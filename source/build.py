@@ -103,20 +103,28 @@ LECTURES = [
     {"no": 11, "date": "10/28", "title_zh": "智能体需要什么数据?",
      "title": "What Data Do Agents Need?", "file": "lecture11.pdf",
      "url": "https://web.stanford.edu/class/cs329z/slides/lecture11.pdf",
-     "video": "https://youtu.be/y2cwbmOy12U"},
+     "video": "https://youtu.be/HbgZFwWj4vY"},
     {"no": 12, "date": "11/2", "title_zh": "数据选择与质量",
      "title": "Data Selection & Quality", "file": "lecture12.pdf",
      "url": "https://web.stanford.edu/class/cs329z/slides/lecture12.pdf",
-     "video": "https://youtu.be/_iVIugwpiUI"},
+     "video": "https://youtu.be/y2cwbmOy12U"},
     {"no": 13, "date": "11/4", "title_zh": "评测基础与基准设计",
      "title": "Evaluation Fundamentals & Benchmark Design", "file": "lecture13.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture13.pdf"},
-    {"no": 15, "date": "11/9", "title_zh": "LLM-as-Judge 与评测基础设施",
+     "url": "https://web.stanford.edu/class/cs329z/slides/lecture13.pdf",
+     "video": "https://youtu.be/_iVIugwpiUI"},
+    {"no": 15, "date": "11/11", "title_zh": "LLM-as-Judge 与评测基础设施",
      "title": "LLM-as-Judge & Evaluation Infrastructure", "file": "lecture15.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture15.pdf"},
-    {"no": 17, "date": "11/11", "title_zh": "安全与风险",
+     "url": "https://web.stanford.edu/class/cs329z/slides/lecture15.pdf",
+     "video": "https://youtu.be/J61-q-mk9y0"},
+    {"no": 17, "date": "11/18", "title_zh": "安全与风险",
      "title": "Safety and Risks", "file": "lecture17.pdf",
      "url": "https://web.stanford.edu/class/cs329z/slides/lecture17.pdf"},
+]
+
+# 只有录像、没有 slides 的讲次(如炉边谈话);date 用于按时间顺序插入讲义表
+VIDEO_ONLY = [
+    {"date": "11/9", "title_zh": "炉边谈话:吴恩达(Andrew Ng)",
+     "title": "Fireside Chat with Andrew Ng", "video": "https://youtu.be/aDHf1r6ZZRA"},
 ]
 
 # 官网发布的作业;HW 链接为官方 GitHub harness 仓库;pdf/zip 为本站镜像(hw/ 目录,存在才显示)
@@ -133,6 +141,12 @@ HOMEWORKS = [
      "released": "10/26", "due": "11/20",
      "url": "https://github.com/cs329z/assignment2-evals",
      "pdf": "cs329z_assignment2_evaluation.pdf", "zip": "assignment2-evals.zip"},
+    # 学生提交的 104 个评测任务(匿名化,官网可浏览/逐个下载);整仓 3.5GB 不做镜像,仅给官方入口
+    {"no": "HW2 提交", "title_zh": "学生自建评测任务集(104 个,匿名)",
+     "title": "Student-Built Evaluation Tasks (Peer Review)",
+     "released": "11/29", "due": "—",
+     "url": "https://cs329z.stanford.edu/hw2-submissions/", "label": "官网浏览页(可逐个下载)",
+     "extra_url": "https://github.com/cs329z/hw2-submissions"},
 ]
 
 def parse_front_matter(text: str):
@@ -497,26 +511,48 @@ def main():
     dates_rows = "\n".join(
         f"""        <tr><td class="d-week">{w}</td><td>{html.escape(item)}</td><td class="d-date">{d}</td></tr>"""
         for w, item, d in IMPORTANT_DATES)
-    lectures_rows = "\n".join(
-        f"""        <tr>
+    # 讲义表按上课日期排序;同一天既有谈话类活动又有正课时,正课排后(官网顺序)
+    def _date_key(item):
+        mth, day = item["date"].split("/")
+        return (int(mth), int(day), 1 if item.get("file") else 0)
+
+    table_rows = sorted(
+        lectures + [v for v in VIDEO_ONLY],
+        key=_date_key)
+
+    def _lecture_row(l):
+        if not l.get("file"):
+            return f"""        <tr>
+          <td class="d-week">📺 座谈</td>
+          <td>{html.escape(l['title_zh'])}<div class="mt-sub">{html.escape(l['title'])}</div></td>
+          <td class="d-date">{l['date']}</td>
+          <td><span class="mt-sub">本场无讲义,仅录像</span></td>
+          <td class="lecture-links"><a class="video-link" href="{l['video']}" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
+        </tr>"""
+        code_links = (f' · <a href="slides/{l["code_zip"]}" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a> · <a href="{l["code_repo"]}" target="_blank" rel="noopener">GitHub</a>'
+                      if l.get("code_zip") and (ROOT / "slides" / l["code_zip"]).exists() else "")
+        video_cell = ('<a class="video-link" href="' + l["video"] + '" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div>'
+                      if l.get("video") else '<span class="mt-sub">待放出</span>')
+        return f"""        <tr>
           <td class="d-week">Lecture {l['no']}</td>
           <td>{html.escape(l['title_zh'])}<div class="mt-sub">{html.escape(l['title'])}</div></td>
           <td class="d-date">{l['date']}</td>
-          <td class="lecture-links"><a class="slide-dl" href="slides/{l['file']}" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="{l['url']}" target="_blank" rel="noopener">官网原始链接</a>{f' · <a href="slides/{l["code_zip"]}" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a> · <a href="{l["code_repo"]}" target="_blank" rel="noopener">GitHub</a>' if l.get("code_zip") and (ROOT / "slides" / l["code_zip"]).exists() else ''}</div></td>
-          <td class="lecture-links">{'<a class="video-link" href="' + l["video"] + '" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div>' if l.get("video") else '<span class="mt-sub">待放出</span>'}</td>
+          <td class="lecture-links"><a class="slide-dl" href="slides/{l['file']}" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="{l['url']}" target="_blank" rel="noopener">官网原始链接</a>{code_links}</div></td>
+          <td class="lecture-links">{video_cell}</td>
         </tr>"""
-        for l in lectures)
+
+    lectures_rows = "\n".join(_lecture_row(l) for l in table_rows)
     homework_rows = "\n".join(
         f"""        <tr>
           <td class="d-week">{h['no']}</td>
           <td>{html.escape(h['title_zh'])}<div class="mt-sub">{html.escape(h['title'])}</div></td>
           <td class="d-date">{h['released']}</td>
           <td class="d-date">{h['due']}</td>
-          <td class="lecture-links">{'<a class="slide-dl" href="hw/' + h["pdf"] + '" target="_blank" rel="noopener">作业讲义 PDF ↗</a>' if h.get("pdf") and (ROOT / "hw" / h["pdf"]).exists() else ''}<div class="mt-sub">{'<a href="hw/' + h["zip"] + '" target="_blank" rel="noopener">完整仓库 zip 镜像下载</a> · ' if h.get("zip") and (ROOT / "hw" / h["zip"]).exists() else ''}<a href="{h['url']}" target="_blank" rel="noopener">官方 GitHub 仓库</a></div></td>
+          <td class="lecture-links">{'<a class="slide-dl" href="hw/' + h["pdf"] + '" target="_blank" rel="noopener">作业讲义 PDF ↗</a>' if h.get("pdf") and (ROOT / "hw" / h["pdf"]).exists() else ''}<div class="mt-sub">{'<a href="hw/' + h["zip"] + '" target="_blank" rel="noopener">完整仓库 zip 镜像下载</a> · ' if h.get("zip") and (ROOT / "hw" / h["zip"]).exists() else ''}<a href="{h['url']}" target="_blank" rel="noopener">{h.get('label') or '官方 GitHub 仓库'}</a>{f' · <a href="{h["extra_url"]}" target="_blank" rel="noopener">GitHub 仓库</a>' if h.get('extra_url') else ''}</div></td>
         </tr>"""
         for h in HOMEWORKS)
 
-    nvideos = sum(1 for l in lectures if l.get("video"))
+    nvideos = sum(1 for l in table_rows if l.get("video"))
     index_body = f"""{topbar("")}
 <div class="hero">
   <div class="hero-inner">
@@ -544,7 +580,7 @@ def main():
 
   <section class="dates lectures" id="lectures">
     <h2 class="sec-title">课程讲义 · Lecture Slides</h2>
-    <div class="lecture-note">课程 9/23 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——已收录 <b>{len(lectures)} 讲</b>,后续讲次待官网发布后跟进(官网编号连续跳过 14/16 号:LLM-as-Judge 为第 15 讲、Safety 为第 17 讲,Lecture 10 为 10/26 Terminal-Bench 嘉宾讲座)。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。</div>
+    <div class="lecture-note">课程 9/23 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——已收录 <b>{len(lectures)} 讲</b>,后续讲次待官网发布后跟进(L10 为 10/26 Terminal-Bench 嘉宾讲座;官网 slides 编号不连续,现缺 14、16 号)。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。</div>
     <table class="dates-table lecture-table">
       <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
 {lectures_rows}
@@ -553,7 +589,7 @@ def main():
 
   <section class="dates homeworks" id="homeworks">
     <h2 class="sec-title">课程作业 · Homework</h2>
-    <div class="lecture-note">作业由课程官方发布(含 starter code),跟做作业请使用官方仓库;截止时间均为 23:59 PT。HW1 已于 10/30 截止;HW2 讲义与完整仓库本站已镜像。</div>
+    <div class="lecture-note">作业由课程官方发布(含 starter code),跟做作业请使用官方仓库;截止时间均为 23:59 PT。HW1 已于 10/30 截止,HW2 已于 11/20 截止;两份作业的讲义与完整 starter 仓库本站均已镜像。</div>
     <table class="dates-table lecture-table">
       <tr><th>作业</th><th>主题</th><th>发布</th><th>截止</th><th>链接</th></tr>
 {homework_rows}
