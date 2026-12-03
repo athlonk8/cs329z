@@ -99,9 +99,9 @@ def extract_web(src: Path, out: Path) -> int:
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     manifest = json.loads((ROOT / "extracted" / "manifest.json").read_text(encoding="utf-8"))
-    if FIGURES.exists():
-        shutil.rmtree(FIGURES)
-    FIGURES.mkdir(parents=True)
+    if FIGURES.exists() and not only:
+        shutil.rmtree(FIGURES)        # 全量重建;指定单篇时只重建该篇的目录,不动其它篇已有的图
+    FIGURES.mkdir(parents=True, exist_ok=True)
     report = []
     for m in manifest:
         slug, rel = m["slug"], m.get("file", "")
@@ -113,6 +113,8 @@ def main():
         if not src.exists():
             continue
         out = FIGURES / slug
+        if out.exists():
+            shutil.rmtree(out)
         out.mkdir(parents=True)
         try:
             n = extract_pdf(src, out) if src.suffix.lower() == ".pdf" else extract_web(src, out)

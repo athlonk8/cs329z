@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Build the CS 329Z Chinese study site: content/*.md + originals -> site/ static HTML."""
+import datetime
 import html
 import json
 import os
@@ -37,149 +38,174 @@ WEEK_ORDER = [
     "week08a_llm_as_judge", "week16_swebench", "week08b_safety", "week09b_coding_agents",
     "week11a_proactive_agents", "week11b_open_problems",
 ]
-WEEK_META = {
-    "week01_introduction": ("L1", "9/23", "课程导论"),
-    "week02a_llms_for_builders": ("L2", "9/28", "给开发者的 LLM"),
-    "week02b_rag": ("L3", "9/30", "检索增强生成 RAG"),
-    "week03a_tool_use_mcp": ("L4", "10/5", "工具调用与 MCP"),
-    "week03b_frameworks": ("L5", "10/7", "框架与编排"),
-    "week04a_agent_patterns": ("L6", "10/12", "Agent 设计模式"),
-    "week04b_memory": ("L7", "10/14", "Agent 记忆"),
-    "week05a_multi_agent": ("L8", "10/19", "多智能体系统"),
-    "week05b_optimization": ("L9", "10/21", "优化:测试时计算与提示优化"),
-    "week10_terminal_bench": ("L10", "10/26", "嘉宾讲座:Terminal-Bench 与 Harbor"),
-    "week06b_data": ("L11", "10/28", "智能体需要什么数据?"),
-    "week07a_data_selection": ("L12", "11/2", "数据选择与质量"),
-    "week07b_evaluation": ("L13", "11/4", "评测基础与基准设计"),
-    "week08a_llm_as_judge": ("L15", "11/11", "LLM-as-Judge 与评测基础设施"),
-    "week16_swebench": ("11/16", "11/16", "嘉宾讲座:SWE-bench"),
-    "week08b_safety": ("L17", "11/18", "安全与风险"),
-    "week09b_coding_agents": ("L18", "11/30", "编程智能体"),
-    "week11a_proactive_agents": ("L19", "12/2", "个人智能体:从被动到主动"),
-    "week11b_open_problems": ("12/9", "12/9", "开放问题与期末演示"),
-}
-IMPORTANT_DATES = [
-    ("10/5", "HW1《Build an Agentic Harness》发布", "周一"),
-    ("10/9", "Project Proposal 截止", "周五 23:59"),
-    ("10/26", "嘉宾讲座:Terminal-Bench(Ryan Marten、Alex Shaw)", "周一"),
-    ("10/30", "HW1 截止", "周五 23:59"),
-    ("11/1", "HW2《Building an Evaluation Task》发布", "周日"),
-    ("11/6", "期中演示视频 · 期中报告 截止", "周五 23:59"),
-    ("11/13", "论文视频截止(10–15 分钟)", "周五 23:59"),
-    ("11/23", "HW2 评测任务提交截止(感恩节假期内)", "周一 23:59"),
-    ("11/30", "论文视频互评截止(2 个视频)", "周一 23:59"),
-    ("12/5", "HW2 互评截止(3 个任务)", "周六 23:59"),
-    ("12/9", "Final Project Demo Day(期末系统演示)", "周三 15:30–18:30"),
-    ("12/11", "Final Report 最终报告 截止", "周五 23:59"),
-]
 
-# 官网阅读清单快照(由 sync_official.py --write 生成,随仓库提交)。
-# 每篇材料是否还在官网清单里、挂在哪一讲、排在第几位,都以这份快照为准,不手工维护名单:
-#   快照里没有的页面        = 官网已不再列出(页面上标「官网已下架」),译文保留;
-#   快照里没有对应页面的条目 = 官网新增,只列原文链接,元数据取自 new_readings.json(按 url 匹配)。
-# 每讲内部按官网顺序排列(Readings 在前、Additional readings 在后),已下架的排在最后。
-_OFFICIAL_PATH = ROOT / "official_list.json"
-OFFICIAL = json.loads(_OFFICIAL_PATH.read_text(encoding="utf-8")) if _OFFICIAL_PATH.exists() else None
-OFFICIAL_BY_SLUG = {e["slug"]: e for e in OFFICIAL["entries"] if e.get("slug")} if OFFICIAL else {}
-DATE_TO_WEEK = {v[1]: k for k, v in WEEK_META.items()}
+# ── 官网数据快照(data/upstream.json,由 sync_official.py --write 生成,随仓库提交)──────────────
+# 课表(讲次日期、slides、录像、讲者)、阅读清单(在册/下架、讲次、Readings / Additional readings 的
+# 分档与顺序)和截止日期,全部来自官网仓库 cs329z/cs329z.github.io 的 data/schedule.json 与
+# data/deadlines.json。本文件不手写这些数据,只保留官网没有的东西:中文标题(TOPICS / LECTURE_ZH /
+# VIDEO_ZH / DEADLINE_ZH)和本站镜像文件名(CODE_ZIPS / HOMEWORKS)。
+# 每篇材料是否在册、挂在哪一讲、排在第几位都以快照为准:快照里没有的页面 = 官网已不再列出
+# (标「官网已下架」,译文保留);快照里没有对应页面的条目 = 官网新增,只列原文链接。
+_UP_PATH = ROOT / "data" / "upstream.json"
+UP = json.loads(_UP_PATH.read_text(encoding="utf-8")) if _UP_PATH.exists() else {
+    "synced": "未核对", "lectures": [], "deadlines": [], "entries": []}
+
+# 小节 id(历史沿用,manifest 与页面锚点都引用它)→ (中文主题名, 对应的官网讲次:slides 文件名或标题关键词)
+TOPICS = {
+    "week01_introduction": ("课程导论", "lecture01.pdf"),
+    "week02a_llms_for_builders": ("给开发者的 LLM", "lecture02.pdf"),
+    "week02b_rag": ("检索增强生成 RAG", "lecture03.pdf"),
+    "week03a_tool_use_mcp": ("工具调用与 MCP", "lecture04.pdf"),
+    "week03b_frameworks": ("框架与编排", "lecture05.pdf"),
+    "week04a_agent_patterns": ("Agent 设计模式", "lecture06.pdf"),
+    "week04b_memory": ("Agent 记忆", "lecture07.pdf"),
+    "week05a_multi_agent": ("多智能体系统", "lecture08.pdf"),
+    "week05b_optimization": ("优化:测试时计算与提示优化", "lecture09.pdf"),
+    "week10_terminal_bench": ("嘉宾讲座:Terminal-Bench 与 Harbor", "lecture10.pdf"),
+    "week06b_data": ("智能体需要什么数据?", "lecture11.pdf"),
+    "week07a_data_selection": ("数据选择与质量", "lecture12.pdf"),
+    "week07b_evaluation": ("评测基础与基准设计", "lecture13.pdf"),
+    "week08a_llm_as_judge": ("LLM-as-Judge 与评测基础设施", "lecture15.pdf"),
+    "week16_swebench": ("嘉宾讲座:SWE-bench", "Guest Lecture: SWE-bench"),
+    "week08b_safety": ("安全与风险", "lecture17.pdf"),
+    "week09b_coding_agents": ("编程智能体", "lecture18.pdf"),
+    "week11a_proactive_agents": ("个人智能体:从被动到主动", "lecture19.pdf"),
+    "week11b_open_problems": ("开放问题与期末演示", "Final Project Demo Day"),
+}
+LECTURE_ZH = {        # slides 文件名 → 中文标题
+    "lecture01.pdf": "课程导论:什么是智能体系统?",
+    "lecture02.pdf": "给开发者的 LLM",
+    "lecture03.pdf": "构建基石:检索增强生成 RAG",
+    "lecture04.pdf": "工具调用与函数调用",
+    "lecture05.pdf": "框架与编排",
+    "lecture06.pdf": "智能体设计模式与脚手架",
+    "lecture07.pdf": "智能体记忆架构",
+    "lecture08.pdf": "多智能体系统",
+    "lecture09.pdf": "优化:测试时计算与提示优化",
+    "lecture10.pdf": "嘉宾讲座:Terminal-Bench 与 Harbor(智能体评测)",
+    "lecture11.pdf": "智能体需要什么数据?",
+    "lecture12.pdf": "数据选择与质量",
+    "lecture13.pdf": "评测基础与基准设计",
+    "lecture15.pdf": "LLM-as-Judge 与评测基础设施",
+    "lecture17.pdf": "安全与风险",
+    "lecture18.pdf": "编程与软件智能体",
+    "lecture19.pdf": "主动式智能体",
+}
+VIDEO_ZH = {          # 只有录像的讲次:标题关键词 → 中文标题
+    "Fireside Chat": "炉边谈话:吴恩达(Andrew Ng)",
+    "Guest Lecture: SWE-bench": "嘉宾讲座:SWE-bench",
+}
+DEADLINE_ZH = {       # 官网截止日期的英文名 → 中文说明
+    "HW1 Released": "HW1《Build an Agentic Harness》发布",
+    "Project Proposal Due": "Project Proposal 截止",
+    "HW1 Due": "HW1 截止",
+    "HW2 Released": "HW2《Building an Evaluation Task》发布",
+    "Midpoint Demo Video Due": "期中演示视频截止",
+    "Midway Report Due": "期中报告截止",
+    "Paper Video Due (10–15 min)": "论文视频截止(10–15 分钟)",
+    "HW2 Task Submission Due (during Thanksgiving Break)": "HW2 评测任务提交截止(感恩节假期内)",
+    "Paper Video Peer Reviews Due (2 videos)": "论文视频互评截止(2 个视频)",
+    "HW2 Peer Reviews Due (3 tasks)": "HW2 互评截止(3 个任务)",
+    "Final System Demo (Demo Day)": "Final Project Demo Day(期末系统演示)",
+    "Final Report Due": "Final Report 最终报告截止",
+}
+CODE_ZIPS = {"lecture05.pdf": "lecture05-code.zip"}     # 官方跟练代码仓库的本站镜像
+
+
+def _find_lecture(ref):
+    """slides 文件名或标题关键词 → 快照里的讲次(找不到返回 None)"""
+    if ref.endswith(".pdf"):
+        return next((l for l in UP["lectures"] if l["slides"] == ref), None)
+    return next((l for l in UP["lectures"] if ref in l["title"]), None)
+
+
+TOPIC_LECTURE = {k: _find_lecture(ref) for k, (_, ref) in TOPICS.items()}
+
+
+def _label(l):
+    return f"L{l['no']}" if l and l["no"] else (l["date"] if l else "?")
+
+
+WEEK_META = {k: (_label(TOPIC_LECTURE[k]), TOPIC_LECTURE[k]["date"] if TOPIC_LECTURE[k] else "?", topic)
+             for k, (topic, _) in TOPICS.items()}
+DATE_TO_WEEK = {v[1]: k for k, v in WEEK_META.items() if v[1] != "?"}
+OFFICIAL, OFFICIAL_BY_SLUG = UP, {e["slug"]: e for e in UP["entries"] if e.get("slug")}
+OFFICIAL_SYNCED = UP["synced"]
 
 LIST_LABEL = {"current": "官网清单", "retired": "官网已下架"}
 NEW_KIND = {"paper": "全译进行中", "blog": "全文中译进行中", "site": "项目网站"}   # 官网新增条目的类型徽章
-OFFICIAL_SYNCED = OFFICIAL["synced"] if OFFICIAL else "未核对"
 
-# 官网(cs329z.stanford.edu)开课后放出的讲义;PDF 放在 slides/ 目录,存在即收录
-# video 字段 = 官网放出的课程录像(YouTube)
-LECTURES = [
-    {"no": 1, "date": "9/23", "title_zh": "课程导论:什么是智能体系统?",
-     "title": "Introduction — What Are Agentic Systems?", "file": "lecture01.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture01.pdf",
-     "video": "https://youtu.be/DGI4vucR71w"},
-    {"no": 2, "date": "9/28", "title_zh": "给开发者的 LLM",
-     "title": "LLMs for Builders", "file": "lecture02.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture02.pdf",
-     "video": "https://youtu.be/Vr1NzH8bT44"},
-    {"no": 3, "date": "9/30", "title_zh": "构建基石:检索增强生成 RAG",
-     "title": "Building Blocks: Retrieval-Augmented Generation (RAG)", "file": "lecture03.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture03.pdf",
-     "video": "https://youtu.be/psLc-46GqY0"},
-    {"no": 4, "date": "10/5", "title_zh": "工具调用与函数调用",
-     "title": "Tool Use & Function Calling", "file": "lecture04.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture04.pdf",
-     "video": "https://youtu.be/s0S38lz6O7M"},
-    {"no": 5, "date": "10/7", "title_zh": "框架与编排",
-     "title": "Frameworks & Orchestration", "file": "lecture05.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture05.pdf",
-     "video": "https://youtu.be/q0Q-Hy8TTps",
-     "code_zip": "lecture05-code.zip",
-     "code_repo": "https://github.com/cs329z/lecture5-frameworks"},
-    {"no": 6, "date": "10/12", "title_zh": "智能体设计模式与脚手架",
-     "title": "Agent Design Patterns & Scaffolds", "file": "lecture06.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture06.pdf",
-     "video": "https://youtu.be/JC_pLC5EX_w"},
-    {"no": 7, "date": "10/14", "title_zh": "智能体记忆架构",
-     "title": "Agent Memory Architectures", "file": "lecture07.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture07.pdf",
-     "video": "https://youtu.be/qh5tP6PBZ6U"},
-    {"no": 8, "date": "10/19", "title_zh": "多智能体系统",
-     "title": "Multi-Agent Systems", "file": "lecture08.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture08.pdf",
-     "video": "https://youtu.be/TlX_ft_PQIM"},
-    {"no": 9, "date": "10/21", "title_zh": "优化:测试时计算与提示优化",
-     "title": "Optimization: Test-Time Compute, Prompt Optimization & Finetuning", "file": "lecture09.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture09.pdf",
-     "video": "https://youtu.be/e_m99aR7_3Q"},
-    {"no": 10, "date": "10/26", "title_zh": "嘉宾讲座:Terminal-Bench 与 Harbor(智能体评测)",
-     "title": "Guest Lecture: Evaluating Agents — Terminal-Bench & Harbor (Laude Institute)", "file": "lecture10.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture10.pdf",
-     "video": "https://youtu.be/7GW-9ug2nvw"},
-    {"no": 11, "date": "10/28", "title_zh": "智能体需要什么数据?",
-     "title": "What Data Do Agents Need?", "file": "lecture11.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture11.pdf",
-     "video": "https://youtu.be/HbgZFwWj4vY"},
-    {"no": 12, "date": "11/2", "title_zh": "数据选择与质量",
-     "title": "Data Selection & Quality", "file": "lecture12.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture12.pdf",
-     "video": "https://youtu.be/y2cwbmOy12U"},
-    {"no": 13, "date": "11/4", "title_zh": "评测基础与基准设计",
-     "title": "Evaluation Fundamentals & Benchmark Design", "file": "lecture13.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture13.pdf",
-     "video": "https://youtu.be/_iVIugwpiUI"},
-    {"no": 15, "date": "11/11", "title_zh": "LLM-as-Judge 与评测基础设施",
-     "title": "LLM-as-Judge & Evaluation Infrastructure", "file": "lecture15.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture15.pdf",
-     "video": "https://youtu.be/J61-q-mk9y0"},
-    {"no": 17, "date": "11/18", "title_zh": "安全与风险",
-     "title": "Safety and Risks", "file": "lecture17.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture17.pdf",
-     "video": "https://youtu.be/svGRZtwuUs4"},
-    {"no": 18, "date": "11/30", "title_zh": "编程与软件智能体",
-     "title": "Coding & Software Agents", "file": "lecture18.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture18.pdf"},
-    {"no": 19, "date": "12/2", "title_zh": "主动式智能体",
-     "title": "Proactive Agents", "file": "lecture19.pdf",
-     "url": "https://web.stanford.edu/class/cs329z/slides/lecture19.pdf"},
-]
+def _zh_title(l):
+    return (LECTURE_ZH.get(l["slides"]) if l["slides"]
+            else next((zh for k, zh in VIDEO_ZH.items() if k in l["title"]), l["title"]))
 
-# 只有录像、没有 slides 的讲次(如炉边谈话);date 用于按时间顺序插入讲义表
-VIDEO_ONLY = [
-    {"date": "11/9", "title_zh": "炉边谈话:吴恩达(Andrew Ng)",
-     "title": "Fireside Chat with Andrew Ng", "video": "https://youtu.be/aDHf1r6ZZRA"},
-    {"date": "11/16", "title_zh": "嘉宾讲座:SWE-bench(Carlos Jimenez、Alexander Wettig,Anthropic)",
-     "title": "Guest Lecture: SWE-bench", "video": "https://youtu.be/heiGKFgvJvk"},
-]
 
-# 官网发布的作业;HW 链接为官方 GitHub harness 仓库;pdf/zip 为本站镜像(hw/ 目录,存在才显示)
+# 讲义表:官网挂了 slides 的讲次(含嘉宾讲座)。已镜像的给本地 PDF,尚未镜像的先给官网直链
+LECTURES = []
+for _l in UP["lectures"]:
+    if not _l["slides"] or _l["holiday"]:
+        continue
+    _row = {"no": _l["no"], "date": _l["date"], "title_zh": LECTURE_ZH.get(_l["slides"], _l["title"]),
+            "title": _l["title"], "file": _l["slides"], "url": _l["slides_url"], "video": _l["video"],
+            "speakers": [s["name"] for s in _l["speakers"]], "guest": _l["guest"],
+            "mirrored": (SLIDES / _l["slides"]).exists()}
+    if _l["slides"] in CODE_ZIPS and (SLIDES / CODE_ZIPS[_l["slides"]]).exists():
+        _row["code_zip"] = CODE_ZIPS[_l["slides"]]
+    if _l["code"]:
+        _row["code_repo"] = _l["code"]
+    LECTURES.append(_row)
+LECTURE_NOS = sorted(l["no"] for l in LECTURES if l["no"])
+COURSE_START = next((l["date"] for l in UP["lectures"] if l["date"]), "")
+MISSING_LECTURE_NOS = [n for n in range(1, LECTURE_NOS[-1] + 1) if n not in LECTURE_NOS] if LECTURE_NOS else []
+
+# 只有录像、没有 slides 的讲次(炉边谈话、嘉宾讲座);date 用于按时间顺序插入讲义表
+VIDEO_ONLY = [{"date": l["date"], "title_zh": _zh_title(l), "guest": l["guest"],
+               "title": l["title"], "video": l["video"], "speakers": [s["name"] for s in l["speakers"]]}
+              for l in UP["lectures"] if l["video"] and not l["slides"] and not l["holiday"]]
+
+
+def _clock(h, m, ap):
+    return "%d:%s" % (int(h) % 12 + (12 if ap.startswith("p") else 0), m)
+
+
+def _time_zh(t):
+    """'11:59 p.m.' -> '23:59';'3:30–6:30 p.m.' -> '15:30–18:30';'—' -> ''"""
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)", t)
+    if m:
+        return _clock(*m.groups())
+    m = re.fullmatch(r"(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})\s*(a\.m\.|p\.m\.)", t)
+    if m:
+        h1, m1, h2, m2, ap = m.groups()
+        return f"{_clock(h1, m1, ap)}–{_clock(h2, m2, ap)}"
+    return "" if t in ("", "—") else t
+
+
+def _md(date):
+    return tuple(int(x) for x in date.split("/"))
+
+
+# 重要日期:官网截止日期 + 有讲者的嘉宾讲座 / 座谈,按日期合并排序
+IMPORTANT_DATES = sorted(
+    [(d["date"], DEADLINE_ZH.get(d["event"], d["event"]),
+      d["weekday"] + (f" {_time_zh(d['time'])}" if _time_zh(d["time"]) else ""), d.get("url"))
+     for d in UP["deadlines"]]
+    + [(l["date"], _zh_title(l), l["weekday"], None)
+       for l in UP["lectures"] if l["guest"] and not l["holiday"]],
+    key=lambda r: _md(r[0]))
+
+# 官网发布的作业;HW 链接为官方 GitHub harness 仓库;pdf/zip 为本站镜像(hw/ 目录,存在才显示)。
+# 发布 / 截止日期不手写:("deadline", 官网截止日期名) 从快照里取。
 HOMEWORKS = [
     {"no": "HW1", "title_zh": "构建一个智能体脚手架", "title": "Build an Agentic Harness",
-     "released": "10/5", "due": "10/30",
+     "released": ("deadline", "HW1 Released"), "due": ("deadline", "HW1 Due"),
      "url": "https://github.com/cs329z/assignment1-harness",
      "pdf": "cs329z_assignment1_harness.pdf", "zip": "assignment1-harness.zip"},
     {"no": "Paper Video", "title_zh": "论文视频(课程项目交付物)", "title": "Paper Video (Project Deliverable)",
-     "released": "—", "due": "11/13",
+     "released": "—", "due": ("deadline", "Paper Video Due (10–15 min)"),
      "url": "https://web.stanford.edu/class/cs329z/assignments/paper_video.pdf",
      "pdf": "paper_video.pdf"},
     {"no": "HW2", "title_zh": "构建一个评测任务", "title": "Building an Evaluation Task",
-     "released": "11/1", "due": "11/23",
+     "released": ("deadline", "HW2 Released"), "due": ("deadline", "HW2 Task Submission Due (during Thanksgiving Break)"),
      "url": "https://github.com/cs329z/assignment2-evals",
      "pdf": "cs329z_assignment2_evaluation.pdf", "zip": "assignment2-evals.zip"},
     # 学生提交的 104 个评测任务(匿名化,官网可浏览/逐个下载);整仓 3.5GB 不做镜像,仅给官方入口
@@ -189,7 +215,16 @@ HOMEWORKS = [
      "url": "https://cs329z.stanford.edu/hw2-submissions/", "label": "官网浏览页(可逐个下载)",
      "extra_url": "https://github.com/cs329z/hw2-submissions"},
 ]
+_DL = {d["event"]: d for d in UP["deadlines"]}
 
+
+def _dl_date(v):
+    return _DL[v[1]]["date"] if isinstance(v, tuple) and v[1] in _DL else (v if isinstance(v, str) else "—")
+
+
+for _h in HOMEWORKS:
+    _h["released"], _h["due"] = _dl_date(_h["released"]), _dl_date(_h["due"])
+HW_DATES = {h["no"]: (h["released"], h["due"]) for h in HOMEWORKS}
 FM_RE = re.compile(r"^---[ \t]*\n(.*?)\n---[ \t]*(?:\n|$)(.*)$", re.S)
 
 def parse_front_matter(text: str):
@@ -203,7 +238,11 @@ def parse_front_matter(text: str):
     for line in fm_raw.splitlines():
         if ":" in line:
             k, v = line.split(":", 1)
-            meta[k.strip()] = v.strip()
+            v = v.strip()
+            # 值两侧成对的引号是 YAML 写法,不是标题的一部分(此前 29 篇论文的标题带着引号显示)
+            if len(v) > 1 and v[0] == v[-1] and v[0] in "\"'":
+                v = v[1:-1]
+            meta[k.strip()] = v
     return meta, body
 
 EN_BLOCK = re.compile(r"^:::[ \t]*en[ \t]*\n(.*?)\n:::[ \t]*$", re.S | re.M)
@@ -234,10 +273,14 @@ def restore_math(html_out: str, math_store) -> str:
         html_out = html_out.replace(f"MATHPLACEHOLDER{i}ENDMATH", f'<{tag} class="{cls}">{esc}</{tag}>')
     return html_out
 
+# 每个英文块只与紧随其后的一个块(段落 / 列表 / 表格)配对。(?:(?!<div class="en-orig">).) 限制英文块的匹配
+# 不能越过下一个英文块:此前当英文块后面跟的是列表而非 <p> 时,正则会回溯,把下一个英文块也吞进同一对照段,
+# 造成左栏出现两段英文、右栏配错(Kapoor 一文暴露,旧页面同样可能受影响)。
 PAIR_RE = re.compile(
-    r'(<div class="en-orig"><span class="en-tag">EN</span><p>.*?</p></div>)\s*(<p>.*?</p>)', re.S)
+    r'(<div class="en-orig"><span class="en-tag">EN</span><p>(?:(?!<div class="en-orig">).)*</p></div>)\s*'
+    r'(<p>.*?</p>|<ol[^>]*>.*?</ol>|<ul>.*?</ul>|<table>.*?</table>)', re.S)
 
-def pair_bilingual(html_out: str) -> str:
+def pair_bilingual(html_out: str):
     """Wrap each EN block + its Chinese paragraph into a side-by-side pair container."""
     return PAIR_RE.sub(lambda m: f'<div class="pair">{m.group(1)}{m.group(2)}</div>', html_out)
 
@@ -353,7 +396,7 @@ def main():
             **m, "week": week, "meta": meta, "body_html": body_html, "bilingual": is_bilingual,
             "toc": toc_html(toc_tokens), "week_no": week_no, "date": date, "topic": topic,
             # 没有快照时不判断在册/下架(一律按在册),免得把整份清单误标成已下架
-            "official": "current" if (off or OFFICIAL is None) else "retired",
+            "official": "current" if off else "retired",
             "order": off["n"] if off else 10_000,        # 官网清单里的位次;已下架的排最后
         })
     if missing or broken:
@@ -385,7 +428,7 @@ def main():
     strip = lambda u: re.sub(r"^https?://(www\.)?", "", u).rstrip("/")
     meta_by_url = {strip(it["url"]): it for it in new_meta}
     link_only = []
-    for oe in (OFFICIAL["entries"] if OFFICIAL else []):
+    for oe in OFFICIAL["entries"]:
         if oe.get("slug") in have:
             continue
         it = meta_by_url.get(strip(oe["url"])) or {}
@@ -422,12 +465,12 @@ def main():
     shutil.copytree(ROOT / "assets" / "katex", SITE / "assets" / "katex")
     shutil.copytree(SRC_MATERIALS, SITE / "originals",
                     ignore=shutil.ignore_patterns("README.md", ".DS_Store"))
-    lectures = [l for l in LECTURES if (SLIDES / l["file"]).exists()]
+    lectures = [l for l in LECTURES if l["mirrored"]]      # 官网已挂出且本站已镜像的讲义
     if lectures:
         (SITE / "slides").mkdir(exist_ok=True)
         for l in lectures:
             shutil.copy2(SLIDES / l["file"], SITE / "slides" / l["file"])
-            if l.get("code_zip") and (SLIDES / l["code_zip"]).exists():
+            if l.get("code_zip"):
                 shutil.copy2(SLIDES / l["code_zip"], SITE / "slides" / l["code_zip"])
     hw_dir = HW_DIR
     if hw_dir.exists():
@@ -644,38 +687,47 @@ def main():
     cur = [e for e in course if e.get("official") == "current"]
     n_cur_paper = sum(1 for e in cur if e.get("bilingual"))    # 在册且有中文版的论文 / 博客
     n_cur_blog = len(cur) - n_cur_paper
-    dates_rows = "\n".join(
-        f"""        <tr><td class="d-week">{date}</td><td>{html.escape(item)}</td><td class="d-date">{when}</td></tr>"""
-        for date, item, when in IMPORTANT_DATES)
+    def _date_row(date, item, when, url):
+        link = f' <a href="{url}" target="_blank" rel="noopener">↗</a>' if url else ""
+        return f'        <tr><td class="d-week">{date}</td><td>{html.escape(item)}{link}</td><td class="d-date">{when}</td></tr>'
+    dates_rows = "\n".join(_date_row(*r) for r in IMPORTANT_DATES)
     # 讲义表按上课日期排序;同一天既有谈话类活动又有正课时,正课排后(官网顺序)
     def _date_key(item):
         mth, day = item["date"].split("/")
         return (int(mth), int(day), 1 if item.get("file") else 0)
 
-    table_rows = sorted(
-        lectures + [v for v in VIDEO_ONLY],
-        key=_date_key)
+    table_rows = sorted(LECTURES + VIDEO_ONLY, key=_date_key)
 
     def _lecture_row(l):
+        def speakers():
+            return f'<div class="mt-sub">嘉宾:{html.escape("、".join(l["speakers"]))}</div>' if l.get("speakers") else ""
         if not l.get("file"):
+            kind = "座谈" if "Fireside" in l["title"] else "嘉宾讲座"
             return f"""        <tr>
-          <td class="d-week">📺 座谈</td>
-          <td>{html.escape(l['title_zh'])}<div class="mt-sub">{html.escape(l['title'])}</div></td>
-          <td class="d-date">{l['date']}</td>
-          <td><span class="mt-sub">本场无讲义,仅录像</span></td>
-          <td class="lecture-links"><a class="video-link" href="{l['video']}" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
-        </tr>"""
-        code_links = (f' · <a href="slides/{l["code_zip"]}" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a> · <a href="{l["code_repo"]}" target="_blank" rel="noopener">GitHub</a>'
-                      if l.get("code_zip") and (SLIDES / l["code_zip"]).exists() else "")
+            <td class="d-week">📺 {kind}</td>
+            <td>{html.escape(l['title_zh'])}{speakers()}<div class="mt-sub">{html.escape(l['title'])}</div></td>
+            <td class="d-date">{l['date']}</td>
+            <td><span class="mt-sub">本场无讲义,仅录像</span></td>
+            <td class="lecture-links"><a class="video-link" href="{l['video']}" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
+          </tr>"""
+        if l["mirrored"]:
+            code_links = f' · <a href="slides/{l["code_zip"]}" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a>' if l.get("code_zip") else ""
+            code_links += f' · <a href="{l["code_repo"]}" target="_blank" rel="noopener">官方代码仓库</a>' if l.get("code_repo") else ""
+            slide_cell = (f'<a class="slide-dl" href="slides/{l["file"]}" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a>'
+                          f'<div class="mt-sub"><a href="{l["url"]}" target="_blank" rel="noopener">官网原始链接</a>{code_links}</div>')
+        else:
+            slide_cell = (f'<a class="slide-dl" href="{l["url"]}" target="_blank" rel="noopener">官网 PDF ↗</a>'
+                          '<div class="mt-sub">本站尚未镜像</div>')
         video_cell = ('<a class="video-link" href="' + l["video"] + '" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div>'
                       if l.get("video") else '<span class="mt-sub">待放出</span>')
+        guest_tag = '<div class="mt-sub">嘉宾讲座</div>' if l.get("guest") else ""
         return f"""        <tr>
-          <td class="d-week">Lecture {l['no']}</td>
-          <td>{html.escape(l['title_zh'])}<div class="mt-sub">{html.escape(l['title'])}</div></td>
-          <td class="d-date">{l['date']}</td>
-          <td class="lecture-links"><a class="slide-dl" href="slides/{l['file']}" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="{l['url']}" target="_blank" rel="noopener">官网原始链接</a>{code_links}</div></td>
-          <td class="lecture-links">{video_cell}</td>
-        </tr>"""
+            <td class="d-week">Lecture {l['no']}{guest_tag}</td>
+            <td>{html.escape(l['title_zh'])}{speakers()}<div class="mt-sub">{html.escape(l['title'])}</div></td>
+            <td class="d-date">{l['date']}</td>
+            <td class="lecture-links">{slide_cell}</td>
+            <td class="lecture-links">{video_cell}</td>
+          </tr>"""
 
     lectures_rows = "\n".join(_lecture_row(l) for l in table_rows)
     homework_rows = "\n".join(
@@ -689,6 +741,20 @@ def main():
         for h in HOMEWORKS)
 
     nvideos = sum(1 for l in table_rows if l.get("video"))
+    n_lec_pending = len(LECTURES) - len(lectures)
+    missing_nos = "、".join(f"{n} 号" for n in MISSING_LECTURE_NOS)
+    lecture_note = (f"课程 {COURSE_START} 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——官网已挂出 <b>{len(LECTURES)} 讲</b>,"
+                    f"本站已镜像 <b>{len(lectures)} 讲</b>" + (f",其余 {n_lec_pending} 讲待镜像" if n_lec_pending else "")
+                    + (f"(官网 slides 编号不连续,现缺 {missing_nos};嘉宾讲座沿用官网编号)" if missing_nos else "")
+                    + "。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。")
+
+    def _passed(date):
+        return date != "—" and _md(date) < (datetime.date.today().month, datetime.date.today().day)
+    hw1_due, hw2_due = HW_DATES["HW1"][1], HW_DATES["HW2"][1]
+    hw2_review_due = _DL["HW2 Peer Reviews Due (3 tasks)"]["date"]
+    def _when(date):
+        return f"{'已于' if _passed(date) else '将于'} {date} 截止"
+    hw_note = f"HW1 {_when(hw1_due)},HW2 的任务提交{_when(hw2_due)}(同伴互评{_when(hw2_review_due)});"
     index_body = f"""{topbar("")}
 <div class="hero">
   <div class="hero-inner">
@@ -716,7 +782,7 @@ def main():
 
   <section class="dates lectures" id="lectures">
     <h2 class="sec-title">课程讲义 · Lecture Slides</h2>
-    <div class="lecture-note">课程 9/23 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——已收录 <b>{len(lectures)} 讲</b>,后续讲次待官网发布后跟进(L10 为 10/26 Terminal-Bench 嘉宾讲座;官网 slides 编号不连续,现缺 14、16 号)。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。</div>
+    <div class="lecture-note">{lecture_note}</div>
     <table class="dates-table lecture-table">
       <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
 {lectures_rows}
@@ -725,7 +791,7 @@ def main():
 
   <section class="dates homeworks" id="homeworks">
     <h2 class="sec-title">课程作业 · Homework</h2>
-    <div class="lecture-note">作业由课程官方发布(含 starter code),跟做作业请使用官方仓库;截止时间均为 23:59 PT。HW1 已于 10/30 截止,HW2 的任务提交已于 11/23 截止(同伴互评 12/5 截止);两份作业的讲义与完整 starter 仓库本站均已镜像。</div>
+    <div class="lecture-note">作业由课程官方发布(含 starter code),跟做作业请使用官方仓库;截止时间均为 23:59 PT。{hw_note}两份作业的讲义与完整 starter 仓库本站均已镜像。</div>
     <table class="dates-table lecture-table">
       <tr><th>作业</th><th>主题</th><th>发布</th><th>截止</th><th>链接</th></tr>
 {homework_rows}
@@ -751,7 +817,7 @@ def main():
         <ul>
           <li>示例任务 <code>humaneval-0</code>:完整 Harbor 任务结构(environment/Dockerfile + instruction + solution + tests)</li>
           <li><code>pinned_agent.py</code>:固定 <b>mini-SWE-agent</b> 作为被测智能体,保证结果可复现</li>
-          <li><b>writeup 分节</b>:基础问答 → 跑示例任务 → 自建任务(LaTeX 报告模板)→ 同伴互评(12/5 截止)</li>
+          <li><b>writeup 分节</b>:基础问答 → 跑示例任务 → 自建任务(LaTeX 报告模板)→ 同伴互评({hw2_review_due} 截止)</li>
           <li><code>check_submission.py</code>:提交前自检完整性</li>
           <li><b>环境</b>:uv + Docker(任务跑在容器里)</li>
         </ul>

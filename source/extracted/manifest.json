@@ -537,5 +537,38 @@
     "pages": 28,
     "chars": 86800,
     "extracted": "extracted/Yao2022_WebShop_NeurIPS2022.txt"
+  },
+  {
+    "week": "week02a_llms_for_builders",
+    "week_label": "L2 · 9/28",
+    "week_topic": "给开发者的 LLM",
+    "file": "week02a_llms_for_builders/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.pdf",
+    "slug": "Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017",
+    "kind": "pdf",
+    "pages": 15,
+    "chars": 3763,
+    "extracted": "extracted/batch2/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.paras.json"
+  },
+  {
+    "week": "week02a_llms_for_builders",
+    "week_label": "L2 · 9/28",
+    "week_topic": "给开发者的 LLM",
+    "file": "week02a_llms_for_builders/Katharopoulos2020_Transformers_are_RNNs_ICML2020.pdf",
+    "slug": "Katharopoulos2020_Transformers_are_RNNs_ICML2020",
+    "kind": "pdf",
+    "pages": 17,
+    "chars": 5116,
+    "extracted": "extracted/batch2/Katharopoulos2020_Transformers_are_RNNs_ICML2020.paras.json"
+  },
+  {
+    "week": "week01_introduction",
+    "week_label": "L1 · 9/23",
+    "week_topic": "课程导论",
+    "file": "week01_introduction/Kapoor2024_AI_Agents_That_Matter_TMLR2025.pdf",
+    "slug": "Kapoor2024_AI_Agents_That_Matter_TMLR2025",
+    "kind": "pdf",
+    "pages": 33,
+    "chars": 7187,
+    "extracted": "extracted/batch2/Kapoor2024_AI_Agents_That_Matter_TMLR2025.paras.json"
   }
 ]

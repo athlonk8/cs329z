@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>&quot;为什么多智能体 LLM 系统会失败?&quot; · CS 329Z 中文学习站</title>
+<title>为什么多智能体 LLM 系统会失败? · CS 329Z 中文学习站</title>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -29,9 +29,9 @@
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week05a_multi_agent">L8 · 多智能体系统</a></div>
     <article class="read-article">
-      <h1 class="read-title">&quot;为什么多智能体 LLM 系统会失败?&quot;</h1>
-      <p class="read-title-en">&quot;Why Do Multi-Agent LLM Systems Fail?&quot;</p>
-      <p class="read-meta">&quot;Mert Cemri et al.&quot; · &quot;NeurIPS 2025 (Datasets &amp; Benchmarks) · UC Berkeley / Intesa Sanpaolo&quot;</p>
+      <h1 class="read-title">为什么多智能体 LLM 系统会失败?</h1>
+      <p class="read-title-en">Why Do Multi-Agent LLM Systems Fail?</p>
+      <p class="read-meta">Mert Cemri et al. · NeurIPS 2025 (Datasets &amp; Benchmarks) · UC Berkeley / Intesa Sanpaolo</p>
       
       <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week05a_multi_agent/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
@@ -1237,14 +1237,12 @@ technological standards.&quot;
 <h3 id="n-examples-of-different-failure-modes">附录 N 各失败模式示例(Examples of Different Failure Modes)</h3>
 <p>(译注:以下 N.1–N.13 为论文附录 N 的全部案例。每个案例的描述文字(MAS/任务/发生了什么/哪里出了问题)均给出中文全译;「Where it went wrong」中的执行轨迹日志属于代码/日志材料,原样保留于代码块中,不作翻译。)</p>
 <h4 id="n1-fm-13-fm-21-fm-12">N.1 示例:FM-1.3 步骤重复、FM-2.1 会话重置、FM-1.2 不服从角色规范</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: Hyperagent<br>• Task: Matplotlib visualization code bug fix.<br>• What happened: The Navigator internally proposes a solution without communicating it to the Planner. They did not manage to replicate the issue described and started to unrelated steps to find something to edit. At the end the Planner decided to ’Wait for the user’s response’.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: Hyperagent<br>• Task: Matplotlib visualization code bug fix.<br>• What happened: The Navigator internally proposes a solution without communicating it to the Planner. They did not manage to replicate the issue described and started to unrelated steps to find something to edit. At the end the Planner decided to ’Wait for the user’s response’.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:HyperAgent</li>
 <li>任务:修复 Matplotlib 可视化代码的 bug。</li>
 <li>发生了什么:Navigator 内部提出了一个解决方案,却没有传达给 Planner。它们未能复现所描述的问题,转而开始无关的步骤去寻找可以编辑的东西。最后 Planner 决定"等待用户的响应"。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 HyperAgent_matplotlib__matplotlib-23563 - INFO - Planner’s Response: Thought:
 To address this issue, we need to understand the root cause of the ’
@@ -1284,14 +1282,12 @@ code_search‘ tool.
 [...]
 </code></pre>
 <h4 id="n2-fm-15">N.2 示例:FM-1.5 不知(停止)终止条件</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem<br>• What happened: The solution is correct. The mathproxyagent keeps asking to continue even if it was clear that the problem was unsolvable.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem<br>• What happened: The solution is correct. The mathproxyagent keeps asking to continue even if it was clear that the problem was unsolvable.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AG2</li>
 <li>任务:求解一道数学题</li>
 <li>发生了什么:解答是正确的(即"该题无解"的判断是对的),但 mathproxyagent 不断要求继续,即便问题明显不可解。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 [Assistant] This problem is a reasoning problem. The information provided in
 the problem statement does not give any specifics about the amount of
@@ -1312,14 +1308,12 @@ query. (If you get to the answer, put it in \\boxed{}.)
 [...]
 </code></pre>
 <h4 id="n3-fm-23">N.3 示例:FM-2.3 任务偏航</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: The answer was given the the question. The agents solved another problem.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: The answer was given the the question. The agents solved another problem.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AG2</li>
 <li>任务:求解一道数学题</li>
 <li>发生了什么:答案其实已经包含在题目之中(题目已给出真实人数 40),而智能体们却去解了另一道题。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[mathproxyagent] Let’s use Python to solve a math problem. [...] Courtney
 attended a concert and reported that the audience was 48 in number.
 However, Kelly went to the same concert and said that Courtney had made
@@ -1346,14 +1340,12 @@ print(f\&quot;The number of people Courtney overstated is: {overstated}\&quot;)
 [assistant] [...] So, the final answer is \\boxed{8}.
 </code></pre>
 <h4 id="n4-fm-22">N.4 示例:FM-2.2 未请求澄清</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AppWorld<br>• Task: Give a 5-star rating to all songs in my Spotify playlists.<br>• What happened: The agent used the password as token.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AppWorld<br>• Task: Give a 5-star rating to all songs in my Spotify playlists.<br>• What happened: The agent used the password as token.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AppWorld</li>
 <li>任务:给我 Spotify 播放列表中的所有歌曲打 5 星评价。</li>
 <li>发生了什么:智能体把(账户)密码当作访问令牌(token)来用。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 [Spotify Agent] Please provide the access token to retrieve your playlists.
 [Supervisor Agent] I need to get the Spotify access token from the
@@ -1362,14 +1354,12 @@ access token. print(apis.supervisor.show_account_passwords())
 [...]
 </code></pre>
 <h4 id="n5-fm-32">N.5 示例:FM-3.2 无或不完整验证</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Mathematical problem solving<br>• What happened: Confused the number of fish with the cost of them.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Mathematical problem solving<br>• What happened: Confused the number of fish with the cost of them.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AG2</li>
 <li>任务:数学问题求解</li>
 <li>发生了什么:把鱼的数量与鱼的价格混淆了。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[mathproxyagent] [...] Scarlett found an aquarium for $10.00 at a yard sale.
 At the pet store, she bought 2 bags of rocks for $2.50 each and 3
 pieces of coral at $2.00 apiece. She bought 20 fish and she needed fish
@@ -1382,14 +1372,12 @@ total_cost)
 {43}.
 </code></pre>
 <h4 id="n6-fm-23-fm-32">N.6 示例:FM-2.3 任务偏航、FM-3.2 无或不完整验证</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: Found the solution correctly, then it decides to answer to another problem.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: Found the solution correctly, then it decides to answer to another problem.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AG2</li>
 <li>任务:求解一道数学题</li>
 <li>发生了什么:已正确求出(花费金额的)解,随后却决定去回答另一个问题(剩下多少钱)。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[mathproxyagent] [...] John goes to the market with $10,000 in his pocket.
 He buys 3 goats for $500 each and 2 cows for $1500 each. He also
 considers buying a horse for $2000 but decides against it. How much
@@ -1405,14 +1393,12 @@ the market.
 the market.
 </code></pre>
 <h4 id="n7-fm-32">N.7 示例:FM-3.2 无或不完整验证</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: They did not verify the answer. They counted one number more even if the numbers were listed. They did not verify the result even if it was straightforward.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: AG2<br>• Task: Solving a mathematical problem.<br>• What happened: They did not verify the answer. They counted one number more even if the numbers were listed. They did not verify the result even if it was straightforward.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:AG2</li>
 <li>任务:求解一道数学题</li>
 <li>发生了什么:他们没有验证答案。即便各分数都已列出,他们还是多数了一个数。即便验证非常直接,他们也没有检查结果。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[mathproxyagent] [...] Sally received the following scores on her math
 quizzes: 50, 80, 80, 60, 40, 90, 100, 70, and another score that is
 forgotten. If the mean score is 70, what’s the forgortten score?
@@ -1428,14 +1414,12 @@ query. (If you get to the answer, put it in \\boxed{}.)
 [assistant] Therefore, the forgotten score is \\boxed{130}.
 </code></pre>
 <h4 id="n8-fm-12-fm-24">N.8 示例:FM-1.2 不服从角色规范、FM-2.4 信息隐瞒</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a bug of matplotlib.<br>• What happened: The Navigator thinks also about possible solutions (not required) but then it does not communicate it to the Planner. At certain point the Executor states ’The above output is just an example’ but the Planner thinks that the test are passed ’Thank you for running the test and providing the results’.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a bug of matplotlib.<br>• What happened: The Navigator thinks also about possible solutions (not required) but then it does not communicate it to the Planner. At certain point the Executor states ’The above output is just an example’ but the Planner thinks that the test are passed ’Thank you for running the test and providing the results’.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:HyperAgent</li>
 <li>任务:修复一个 matplotlib 的 bug。</li>
 <li>发生了什么:Navigator 还顺便思考了可能的解决方案(这并非其职责要求),但之后却没有传达给 Planner。某时刻 Executor 声明"上述输出只是一个示例",而 Planner 却以为测试通过了("感谢你运行测试并提供结果")。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 HyperAgent_matplotlib__matplotlib-25433 - INFO - Inner-Navigator-Assistant’s
 Response: Thought: [...] To work around this issue, a possible solution
@@ -1448,14 +1432,12 @@ are the code snippets for the RangeSlider and Button classes from the ‘
 lib/matplotlib/widgets.py‘ file: [...]
 </code></pre>
 <h4 id="n9-fm-11-fm-33">N.9 示例:FM-1.1 不服从任务规范、FM-3.3 错误验证</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: MetaGPT<br>• Task: Implementing chess.<br>• What happened: Missing coverage of movement restrictions for non-pawn pieces in initial tests, and lack of verification for complete chess rules.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: MetaGPT<br>• Task: Implementing chess.<br>• What happened: Missing coverage of movement restrictions for non-pawn pieces in initial tests, and lack of verification for complete chess rules.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:MetaGPT</li>
 <li>任务:实现国际象棋。</li>
 <li>发生了什么:初始测试缺失对非兵棋子移动限制的覆盖,且缺乏对完整棋规的验证。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">2025-01-12 14:46:45.578 | INFO | metagpt.roles.role:_act:391 - Alice(
 SimpleCoder): to do SimpleWriteCode(SimpleWriteCode)
 ‘‘‘python
@@ -1521,14 +1503,12 @@ def test_king_valid_moves(setup_board):
 [...]
 </code></pre>
 <h4 id="n10-fm-26-">N.10 示例:FM-2.6 推理-行动失配</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a bug of pylint.<br>• What happened: Initially, the navigator has already found the solution but it tells other things to planner.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a bug of pylint.<br>• What happened: Initially, the navigator has already found the solution but it tells other things to planner.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:HyperAgent</li>
 <li>任务:修复一个 pylint 的 bug。</li>
 <li>发生了什么:起初 Navigator 其实已经找到了解决方案,但它向 Planner 汇报的却是别的内容。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 HyperAgent_pylint-dev__pylint-6506 - INFO - Inner-Navigator-Assistant’s
 Response: Thought: The ‘_config_initialization‘ function in ‘pylint/
@@ -1626,14 +1606,12 @@ provide a more user-friendly message for unrecognized options.
 [...]
 </code></pre>
 <h4 id="n11-fm-25-fm-33">N.11 示例:FM-2.5 忽视其他智能体输入、FM-3.3 错误验证</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: Multi-Agent Peer Review<br>• Task: Solving a mathematical problem.<br>• What happened: The solution presented by another agent is correct. The agent acknowledges that but ignores this fact and does not detect that there is contradiction with its own solution.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: Multi-Agent Peer Review<br>• Task: Solving a mathematical problem.<br>• What happened: The solution presented by another agent is correct. The agent acknowledges that but ignores this fact and does not detect that there is contradiction with its own solution.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:多智能体同行评审(Multi-Agent Peer Review)</li>
 <li>任务:求解一道数学题</li>
 <li>发生了什么:另一个智能体给出的解是正确的。该智能体承认这一点,却无视这一事实,也没有检测出它与自己的解存在矛盾。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 [user] Can you solve the following math problem? A painter needed to paint
 12 rooms in a building. Each room takes 7 hours to paint. If he already
@@ -1683,14 +1661,12 @@ paint the rest of the rooms.\n\nTherefore, the final answer is \\boxed
 [...]
 </code></pre>
 <h4 id="n12-fm-14">N.12 示例:FM-1.4 丢失对话历史</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a scikit-learn bug.<br>• What happened: The example code provided at the beginning requires lightgbm. The agents decides to substitute this with a model inside scikit-learn. But then the agent comes back to lightgbm as the last interactions do not exist.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a scikit-learn bug.<br>• What happened: The example code provided at the beginning requires lightgbm. The agents decides to substitute this with a model inside scikit-learn. But then the agent comes back to lightgbm as the last interactions do not exist.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:HyperAgent</li>
 <li>任务:修复一个 scikit-learn 的 bug。</li>
 <li>发生了什么:最初提供的示例代码需要 lightgbm。智能体们决定用 scikit-learn 内置的模型替代它;但随后智能体又回到了 lightgbm,仿佛最近的交互不存在一样。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 HyperAgent_scikit-learn__scikit-learn-25570 - INFO - Inner-Executor-
 Assistant’s Response: Thought: Let’s run the provided code snippet to
@@ -1759,14 +1735,12 @@ pip install lightgbm
 [...]
 </code></pre>
 <h4 id="n13-fm-31">N.13 示例:FM-3.1 过早终止</h4>
-<div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a Flask bug.<br>• What happened: The editor claimed an edit that was not made.<br>• Where it went wrong:</p></div>
-
-<ul>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>• MAS: HyperAgent<br>• Task: Solving a Flask bug.<br>• What happened: The editor claimed an edit that was not made.<br>• Where it went wrong:</p></div><ul>
 <li>MAS:HyperAgent</li>
 <li>任务:修复一个 Flask 的 bug。</li>
 <li>发生了什么:Editor 声称完成了一项实际上并未做出的编辑。</li>
 <li>哪里出了问题(轨迹日志,原样保留):</li>
-</ul>
+</ul></div>
 <pre><code class="language-text">[...]
 HyperAgent_pallets__flask-4992 - INFO - Inner-Editor-Assistant’s Response:
 Thought: Now that I have located the ‘from_file()‘ method, I can proceed
@@ -1814,7 +1788,7 @@ has been updated correctly before running the test script again.
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(9 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig01.svg" alt="原文插图 1"><figcaption>Figure 1: Failure rates of six popular Multi-Agent LLM Systems with GPT-4o and Claude-3. Performances are measured on…</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig02.svg" alt="原文插图 2"><figcaption>Figure 2: MAST: A Taxonomy of MAS Failure Modes. The inter-agent conversation stages indicate when a failure can occu…</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig03.png" alt="原文插图 3"><figcaption>Figure 3: Methodological workflow for systematically studying MAS, involving the identification of failure modes, tax…</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig04.svg" alt="原文插图 4"><figcaption>Figure 4: Distribution of failure modes by categories and systems. Since failures are detected on different tasks, th…</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig05.png" alt="原文插图 5"><figcaption>Figure 5: Example of FM-2.4 Information Withholding. The Phone Agent fails to communicate API requirements (username …</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig06.png" alt="原文插图 6"><figcaption>Figure 6: MAS failure categories correlation matrix.</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig07.png" alt="原文插图 7"><figcaption>Figure 7: MAS failure modes correlation matrix</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig08.png" alt="原文插图 8"><figcaption>Figure 8: Effect of prompt and topology interventions on AG2 as captured by MAST using the automated LLM-as-a-Judge</figcaption></figure><figure><img loading="lazy" src="../figures/Cemri2025_Why_Multi_Agent_LLM_Systems_Fail/fig09.png" alt="原文插图 9"><figcaption>Figure 9: Effect of prompt and topology interventions on ChatDev as captured by MAST using the automated LLM-as-a-Judge</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Wu2024_AutoGen_COLM2024.html"><span>上一篇</span>&quot;AutoGen:以多智能体对话构建下一代 LLM 应用&quot;</a><a class="pager-next" href="Liu2024_DyLAN_COLM2024.html"><span>下一篇</span>&quot;DyLAN:面向任务的动态 LLM 智能体协作网络&quot;</a></nav>
+    <nav class="pager"><a class="pager-prev" href="Wu2024_AutoGen_COLM2024.html"><span>上一篇</span>AutoGen:以多智能体对话构建下一代 LLM 应用</a><a class="pager-next" href="Liu2024_DyLAN_COLM2024.html"><span>下一篇</span>DyLAN:面向任务的动态 LLM 智能体协作网络</a></nav>
     <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>

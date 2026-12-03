@@ -25,11 +25,12 @@ def get(url, timeout=40):
 
 
 def title_of(slug):
-    t = (CONTENT / f"{slug}.md").read_text(encoding="utf-8")
-    m = re.search(r"^title:\s*(.+)$", t, re.M)
-    if not m:
-        return ""
-    return m.group(1).strip().strip("\"'")
+    # 论文的全译对照版在 content/bilingual/,博客等全文中译在 content/
+    for p in (CONTENT / "bilingual" / f"{slug}.md", CONTENT / f"{slug}.md"):
+        if p.exists():
+            m = re.search(r"^title:\s*(.+)$", p.read_text(encoding="utf-8"), re.M)
+            return m.group(1).strip().strip("\"'") if m else ""
+    return ""
 
 
 def arxiv_id_for(title):
