@@ -45,13 +45,23 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 
 确认改动渲染正常后提交 PR。如果是 UI/排版改动,请在 PR 里附截图。
 
+### 新增一篇论文的全译对照(维护者流程)
+
+课表、阅读清单与截止日期都来自官网仓库的结构化数据,`build.py` 不再手写这些;新增论文的流程是:
+
+1. `python3 source/sync_official.py` 对账,确认官网新增了哪篇;`--write` 把官网数据写入快照 `source/data/upstream.json`,并在 `source/new_readings.json` 补上该条的标题与简介
+2. 原 PDF 放入 `originals/`(路径与 `new_readings.json` 的 `file` 一致);在 `source/split_paragraphs.py` 的 `BATCH2` 列表加上文件名(不含 `.pdf`),运行 `python3 source/split_paragraphs.py <slug 关键词>` 按版式切成段落(`source/extracted/batch2/<slug>.paras.json`)
+3. 逐段翻译,写成 `<slug>.zh.json`(每个段落一条中文;提取噪声用 `en` 给出核对过的原文、`skip` 跳过非正文碎片)和 `<slug>.meta.json`(标签 / 导读 / 译注 / 要点速览 / 简介)
+4. `python3 source/make_bilingual.py <slug 关键词>`:每一段都有着落才会写出 `source/content/bilingual/<slug>.md` 并登记 manifest;`python3 source/extract_figures.py <slug 关键词>` 与 `python3 source/arxiv_figures.py <slug 关键词>` 提取插图
+5. 博客 / 文档类全文中译不逐段对照:直接写 `source/content/<slug>.md`(含「导读 / 全文中译 / 要点速览」),再 `python3 source/make_bilingual.py --blog <slug 关键词>` 校验并登记
+
 ## 同步新讲义 / 新材料
 
 课程官网会随进度放出讲义和作业:
 
-1. 下载 PDF 放入仓库根目录 `slides/`(命名 `lectureNN.pdf`)
-2. 在 `source/build.py` 的 `LECTURES` 列表加一行(讲次/日期/主题/文件名/官网链接)
-3. 维护者本地重新构建并推送,线上自动部署
+1. `python3 source/sync_official.py` 会列出需要补的东西:新挂的 slides(给出下载地址)、没有中文标题的新讲次、新的截止日期
+2. 下载 PDF 放入仓库根目录 `slides/`(文件名与官网一致,如 `lectureNN.pdf`);若该讲在 `source/build.py` 的 `LECTURE_ZH` 里没有中文标题,补一行
+3. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署
 
 ## 其他
 
