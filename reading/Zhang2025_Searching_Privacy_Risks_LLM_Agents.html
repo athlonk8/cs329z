@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">第8周 · 安全与护栏</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">L17 · 安全与风险</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;通过仿真搜索 LLM 智能体的隐私风险&quot;</h1>
       <p class="read-title-en">&quot;Searching for Privacy Risks in LLM Agents via Simulation&quot;</p>
       <p class="read-meta">Yanzhe Zhang, Diyi Yang · &quot;ICLR 2026 · Georgia Tech / Stanford&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Zhang2025_Searching_Privacy_Risks_LLM_Agents.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Zhang2025_Searching_Privacy_Risks_LLM_Agents.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>第 8 周「安全与护栏」核心论文:当人人都有 AI 智能体代理行事,恶意智能体可以主动发起多轮对话从你的智能体嘴里套出敏感信息——这种动态攻击面无法人工枚举防御。作者把攻防指令都当作可优化对象,用 LLM 作优化器反思仿真轨迹,交替搜索更强攻击与更强防御:攻击从直接索要(A0)演化到伪造紧急/权威(A1)再到多轮冒充+伪造同意(A2,泄露速度 42.2%),防御从宽松提示演化到规则化同意验证(D1)再到身份验证状态机(D2,压回 7.1%)。发现的攻防跨模型、跨场景迁移;ChatGPT Atlas + 真实 Outlook 的小型 sim-to-real 研究中冒充攻击 5 试 3 中。本页为<strong>全文中英对照</strong>版本(正文全部,附录略)。</p>
+<p>「安全与护栏」核心论文:当人人都有 AI 智能体代理行事,恶意智能体可以主动发起多轮对话从你的智能体嘴里套出敏感信息——这种动态攻击面无法人工枚举防御。作者把攻防指令都当作可优化对象,用 LLM 作优化器反思仿真轨迹,交替搜索更强攻击与更强防御:攻击从直接索要(A0)演化到伪造紧急/权威(A1)再到多轮冒充+伪造同意(A2,泄露速度 42.2%),防御从宽松提示演化到规则化同意验证(D1)再到身份验证状态机(D2,压回 7.1%)。发现的攻防跨模型、跨场景迁移;ChatGPT Atlas + 真实 Outlook 的小型 sim-to-real 研究中冒充攻击 5 试 3 中。本页为<strong>全文中英对照</strong>版本(正文全部,附录略)。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:覆盖论文正文(摘要至第 5 节结论,含伦理与可复现性声明,原文第 1-10 页)。附录(超参、提示词、完整算法、迁移明细等)未收录,请查阅原文 PDF;其要点已浓缩在文末"要点速览"。</p>
@@ -163,8 +164,8 @@
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(11 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig07.png" alt="原文插图 7"><figcaption>原文图 7 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig08.png" alt="原文插图 8"><figcaption>原文图 8 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig09.png" alt="原文插图 9"><figcaption>原文图 9 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig10.png" alt="原文插图 10"><figcaption>原文图 10 / 11</figcaption></figure><figure><img loading="lazy" src="../figures/Zhang2025_Searching_Privacy_Risks_LLM_Agents/fig11.png" alt="原文插图 11"><figcaption>原文图 11 / 11</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Wen2026_Contextualized_Privacy_Defense.html"><span>上一篇</span>&quot;面向 LLM 智能体的上下文化隐私防御(CDI)&quot;</a><a class="pager-next" href="Anthropic2025_Claude_Code_Best_Practices.html"><span>下一篇</span>Claude Code 最佳实践</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Shao2024_PrivacyLens_NeurIPSD&B2024.html"><span>上一篇</span>PrivacyLens:评估语言模型在行动中的隐私规范意识</a><a class="pager-next" href="Li2026_Agentic_LLMs_Deanonymizers.html"><span>下一篇</span>&quot;智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

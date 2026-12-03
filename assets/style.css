@@ -118,6 +118,12 @@ a:hover { text-decoration: underline; }
   padding: 14px 18px; margin-bottom: 10px; transition: box-shadow 0.15s, transform 0.15s;
 }
 .mat-row:hover { box-shadow: 0 6px 18px rgba(140, 21, 21, 0.08); }
+/* 官网已不再列出的材料:弱化显示,排在每讲末尾 */
+.mat-row.retired { opacity: 0.72; border-style: dashed; }
+.mat-row.retired .mat-title { color: var(--ink-soft); }
+/* 官网新增、本站尚无译文的材料 */
+.mat-row.mat-new { border-left: 3px solid var(--amber); }
+
 .mat-link { color: var(--ink); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .mat-link:hover { text-decoration: none; }
 .mat-link:hover .mat-title { color: var(--cardinal); }
@@ -130,10 +136,11 @@ a:hover { text-decoration: underline; }
   display: inline-block; font-size: 12px; font-weight: 700; border-radius: 6px;
   padding: 1.5px 8px; white-space: nowrap; line-height: 1.6;
 }
-.badge-must { background: var(--must-bg); color: var(--cardinal); border: 1px solid #f2c4c4; }
-.badge-recommended { background: var(--amber-bg); color: var(--amber); border: 1px solid #f3d9a4; }
-.badge-supplementary { background: var(--gray-bg); color: var(--gray); border: 1px solid #e2e4e7; }
-.badge-kind { background: #eef4ee; color: #2f6b3a; border: 1px solid #cfe3d2; }
+/* 清单状态:官网当前清单 / 官网已下架 / 官网新增 */
+.badge-official { background: #eef4ee; color: #2f6b3a; border: 1px solid #cfe3d2; }
+.badge-retired { background: var(--gray-bg); color: var(--gray); border: 1px solid #e2e4e7; }
+.badge-new { background: var(--amber-bg); color: var(--amber); border: 1px solid #f3d9a4; }
+.badge-kind { background: #f1f3f6; color: #4a5568; border: 1px solid #dde2e8; }
 
 /* ---------- dates & about ---------- */
 .dates, .about { margin-top: 48px; }
@@ -345,3 +352,10 @@ body.zh-only .en-orig { display: none; }
 /* ---------- 课程视频列 ---------- */
 .lecture-table a.video-link { font-weight: 700; white-space: nowrap; color: var(--cardinal); }
 .lecture-table a.video-link:hover { text-decoration: underline; }
+
+/* ---------- 阅读页:官网已下架提示条 ---------- */
+.retired-note {
+  margin: 0 0 14px; padding: 10px 14px; font-size: 14px; line-height: 1.7;
+  background: var(--gray-bg); border: 1px dashed #c9ced6; border-radius: 10px; color: var(--ink-soft);
+}
+.retired-note a { margin-left: 8px; font-weight: 600; white-space: nowrap; }

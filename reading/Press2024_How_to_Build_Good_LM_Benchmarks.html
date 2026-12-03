@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07b_evaluation">第7周 · 评测基础</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07b_evaluation">L13 · 评测基础与基准设计</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;如何构建好的语言建模基准&quot;</h1>
       <p class="read-title-en">&quot;How to Build Good Language Modeling Benchmarks&quot;</p>
       <p class="read-meta">&quot;Ofir Press&quot; · &quot;Blog · Ofir Press (Princeton), 2024-08-07&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07b_evaluation/Press2024_How_to_Build_Good_LM_Benchmarks.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07b_evaluation/Press2024_How_to_Build_Good_LM_Benchmarks.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 7 周「评测基础」单元的入门读物,作者 Ofir Press 是 SWE-bench、SWE-agent、SciCode、Bamboogle 等知名基准的缔造者之一(Princeton)。这篇 2024 年 8 月撰写、此后三次增补(2025 年 1 月、2025 年 5 月、2026 年 6 月)的博客,把他多年「既造基准、又刷基准」的经验浓缩为三条核心性质——<strong>自然(Natural)、可自动评测(Automatically Evaluateable)、有挑战(Challenging)</strong>——外加防训练数据泄漏的加分项与若干实操准则(单一指标、强基线、150–500 个任务等)。</p>
+<p>本文是「评测基础」单元的入门读物,作者 Ofir Press 是 SWE-bench、SWE-agent、SciCode、Bamboogle 等知名基准的缔造者之一(Princeton)。这篇 2024 年 8 月撰写、此后三次增补(2025 年 1 月、2025 年 5 月、2026 年 6 月)的博客,把他多年「既造基准、又刷基准」的经验浓缩为三条核心性质——<strong>自然(Natural)、可自动评测(Automatically Evaluateable)、有挑战(Challenging)</strong>——外加防训练数据泄漏的加分项与若干实操准则(单一指标、强基线、150–500 个任务等)。</p>
 <p>它的价值在于视角:基准不是论文附属品,而是「把 AI 前沿向前推」的第一驱动力。文中三次改口的「发射时准确率建议」(1%–35% → 0.1%–9% → 负 200%)生动记录了模型能力的爆炸式迭代速度,也预告了本单元后续论文(tinyBenchmarks 的评测成本问题、《Rigorous Agentic Benchmarks》指出的基准缺陷)所回应的时代背景。课程将其置于评测单元首位,正是为给「什么是好评测」树立作者视角的直觉标准。</p>
 <h2 id="_2">全文中译</h2>
 <h3 id="_3">如何构建好的语言建模基准</h3>
@@ -97,8 +98,8 @@
       </div>
 
     </article>
-    <nav class="pager"><a class="pager-prev" href="Polo2024_tinyBenchmarks_ICML2024.html"><span>上一篇</span>&quot;tinyBenchmarks:用更少样本评测大语言模型&quot;</a><a class="pager-next" href="Zhu2025_Rigorous_Agentic_Benchmarks.html"><span>下一篇</span>&quot;构建严谨 Agent 基准的最佳实践&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Zhu2025_Rigorous_Agentic_Benchmarks.html"><span>上一篇</span>&quot;构建严谨 Agent 基准的最佳实践&quot;</a><a class="pager-next" href="Polo2024_tinyBenchmarks_ICML2024.html"><span>下一篇</span>&quot;tinyBenchmarks:用更少样本评测大语言模型&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -11,7 +11,7 @@ summary: 吴恩达提出反思、工具使用、规划、多智能体协作四�
 
 ## 导读
 
-本文是吴恩达(Andrew Ng)在 DeepLearning.AI《The Batch》通讯上发表的「Agentic 设计模式」系列开篇(2024 年 3 月 20 日),被安排在第 1 周课程导论中,用来建立对「什么是 Agentic 工作流」的第一印象。文章的核心论点是:今年 AI 的最大进步可能不是来自下一代基础模型,而是来自 Agent 工作流。作者用 HumanEval 编程基准的数据说明:GPT-3.5 零样本正确率为 48.1%,GPT-4 零样本为 67.0%,而把 GPT-3.5 包裹进迭代式 Agent 循环后最高可达 95.1%——工作流带来的增益远超模型换代。在此基础上,文章给出了一个日后被广泛引用的 Agentic 设计模式分类框架:反思(Reflection)、工具使用(Tool Use)、规划(Planning)与多智能体协作(Multi-agent collaboration),为整个课程的 Agent 主题提供了概念地图。
+本文是吴恩达(Andrew Ng)在 DeepLearning.AI《The Batch》通讯上发表的「Agentic 设计模式」系列开篇(2024 年 3 月 20 日),被安排在课程导论中,用来建立对「什么是 Agentic 工作流」的第一印象。文章的核心论点是:今年 AI 的最大进步可能不是来自下一代基础模型,而是来自 Agent 工作流。作者用 HumanEval 编程基准的数据说明:GPT-3.5 零样本正确率为 48.1%,GPT-4 零样本为 67.0%,而把 GPT-3.5 包裹进迭代式 Agent 循环后最高可达 95.1%——工作流带来的增益远超模型换代。在此基础上,文章给出了一个日后被广泛引用的 Agentic 设计模式分类框架:反思(Reflection)、工具使用(Tool Use)、规划(Planning)与多智能体协作(Multi-agent collaboration),为整个课程的 Agent 主题提供了概念地图。
 
 ## 全文中译
 

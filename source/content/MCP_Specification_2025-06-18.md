@@ -11,7 +11,7 @@ summary: MCP 官方规范概览页全文中译：开放协议以 JSON-RPC 2.0 �
 
 ## 导读
 
-本文是第 3 周"工具调用与 MCP"专题的核心材料。MCP（Model Context Protocol，模型上下文协议）是一个开放协议，为 LLM 应用接入外部数据源与工具提供标准化方式，被称为"AI 应用的 USB-C 接口"。本页是 2025-06-18 版官方规范站的概览页（Specification/Overview），它规定了整个协议的骨架：架构上的三种角色（Host、Client、Server）、通信基础（JSON-RPC 2.0 消息、有状态连接、能力协商）、Server 提供的三类能力（Resources、Prompts、Tools）与 Client 提供的三类能力（Sampling、Roots、Elicitation），以及贯穿协议的安全与信任原则。
+本文是"工具调用与 MCP"专题的核心材料。MCP（Model Context Protocol，模型上下文协议）是一个开放协议，为 LLM 应用接入外部数据源与工具提供标准化方式，被称为"AI 应用的 USB-C 接口"。本页是 2025-06-18 版官方规范站的概览页（Specification/Overview），它规定了整个协议的骨架：架构上的三种角色（Host、Client、Server）、通信基础（JSON-RPC 2.0 消息、有状态连接、能力协商）、Server 提供的三类能力（Resources、Prompts、Tools）与 Client 提供的三类能力（Sampling、Roots、Elicitation），以及贯穿协议的安全与信任原则。
 
 这份概览值得逐句精读：它定义了工具调用的信任边界（工具即任意代码执行、工具描述应视为不可信）、采样的用户控制权（用户须批准每次 LLM 采样并能看到实际发出的提示），这些原则直接决定构建 Agent 工具层的安全设计。下文完整翻译该概览页的全部内容，未补充存档之外的规范细节；各子规范的深入内容（Architecture、Base Protocol、Server Features、Client Features）可按文末"延伸阅读"所列条目在官网继续查阅。
 

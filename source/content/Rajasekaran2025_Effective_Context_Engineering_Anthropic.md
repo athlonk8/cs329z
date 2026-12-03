@@ -11,7 +11,7 @@ summary: Anthropic 提出「上下文工程」是提示工程的演进:上下文
 
 ## 导读
 
-本文是 Anthropic 应用 AI 团队(Prithvi Rajasekaran、Ethan Dixon、Carly Ryan、Jeremy Hadfield)发表于 2025 年 9 月 29 日的工程博客,被安排在第 2 周「给开发者的 LLM」单元。它系统阐述了从「提示工程(prompt engineering)」到「上下文工程(context engineering)」的转变:提示工程关注如何写好一段指令,而上下文工程关注在多轮推理、更长时程的 Agent 运行中,如何策展(curate)进入有限上下文窗口的全部信息——系统提示、工具、示例、消息历史、外部数据等。文章解释了为什么这很重要(注意力预算有限、上下文腐烂 context rot)、高效上下文的构成原则(最小高信号 token 集),并给出三大运行时技术:即时(just-in-time)Agentic 检索,以及面向长时程任务的压缩(compaction)、结构化笔记与子智能体架构。这些内容直接对应课程中 Agent 上下文管理与记忆系统的设计讨论,与 Claude Code 的实际工程实践紧密相关。
+本文是 Anthropic 应用 AI 团队(Prithvi Rajasekaran、Ethan Dixon、Carly Ryan、Jeremy Hadfield)发表于 2025 年 9 月 29 日的工程博客,被安排在「给开发者的 LLM」单元。它系统阐述了从「提示工程(prompt engineering)」到「上下文工程(context engineering)」的转变:提示工程关注如何写好一段指令,而上下文工程关注在多轮推理、更长时程的 Agent 运行中,如何策展(curate)进入有限上下文窗口的全部信息——系统提示、工具、示例、消息历史、外部数据等。文章解释了为什么这很重要(注意力预算有限、上下文腐烂 context rot)、高效上下文的构成原则(最小高信号 token 集),并给出三大运行时技术:即时(just-in-time)Agentic 检索,以及面向长时程任务的压缩(compaction)、结构化笔记与子智能体架构。这些内容直接对应课程中 Agent 上下文管理与记忆系统的设计讨论,与 Claude Code 的实际工程实践紧密相关。
 
 ## 全文中译
 

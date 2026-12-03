@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week09b_coding_agents">第9周 · 编程智能体</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week09b_coding_agents">L18 · 编程智能体</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;长时运行智能体的高效 Harness 设计&quot;</h1>
       <p class="read-title-en">&quot;Effective harnesses for long-running agents&quot;</p>
       <p class="read-meta">Justin Young (Anthropic) · &quot;Anthropic Engineering Blog · 2025-11-26&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week09b_coding_agents/Young2025_Effective_Harnesses_Long_Running_Agents.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week09b_coding_agents/Young2025_Effective_Harnesses_Long_Running_Agents.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>这是第 9 周「编程智能体」的工程实践博客(Anthropic,2025-11),与同讲 Claude Code Best Practices 互补:那篇讲单会话交互,这篇讲<strong>跨多个上下文窗口的长时任务</strong>(数小时甚至数天)。核心困难被比作"轮班制的软件团队,每个新工程师上岗时对上一班毫无记忆"。作者的解法朴素得漂亮:向优秀的人类工程师取经——用<strong>初始化智能体</strong>搭好环境(功能清单、init.sh、进度文件、git 初始提交),再用<strong>编码智能体</strong>每个会话只推进一个特性、收尾时留下"可合并到主分支"的干净状态。四个失效模式(过早宣布完成、留下烂摊子、未经测试标记完成、浪费时间搞清怎么跑应用)各有对应解法,全部是 prompt + 文件约定层面的工程设计,可直接照抄到自己的 harness 里。</p>
+<p>这是「编程智能体」的工程实践博客(Anthropic,2025-11),与同讲 Claude Code Best Practices 互补:那篇讲单会话交互,这篇讲<strong>跨多个上下文窗口的长时任务</strong>(数小时甚至数天)。核心困难被比作"轮班制的软件团队,每个新工程师上岗时对上一班毫无记忆"。作者的解法朴素得漂亮:向优秀的人类工程师取经——用<strong>初始化智能体</strong>搭好环境(功能清单、init.sh、进度文件、git 初始提交),再用<strong>编码智能体</strong>每个会话只推进一个特性、收尾时留下"可合并到主分支"的干净状态。四个失效模式(过早宣布完成、留下烂摊子、未经测试标记完成、浪费时间搞清怎么跑应用)各有对应解法,全部是 prompt + 文件约定层面的工程设计,可直接照抄到自己的 harness 里。</p>
 <h2 id="_2">全文中译</h2>
 <p><em>(Anthropic 工程博客,发布于 2025 年 11 月 26 日;作者 Justin Young)</em></p>
 <p>智能体在跨多个上下文窗口工作时仍面临挑战。我们向人类工程师寻求灵感,为长时运行智能体构建更有效的 harness。</p>
@@ -161,8 +162,8 @@
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(2 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Young2025_Effective_Harnesses_Long_Running_Agents/fig01.svg" alt="原文插图 1"><figcaption>原文图 1 / 2</figcaption></figure><figure><img loading="lazy" src="../figures/Young2025_Effective_Harnesses_Long_Running_Agents/fig02.gif" alt="原文插图 2"><figcaption>原文图 2 / 2</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Yang2024_SWE-agent_NeurIPS2024.html"><span>上一篇</span>&quot;SWE-agent:智能体-计算机接口(ACI)实现自动化软件工程&quot;</a><a class="pager-next" href="Shaikh2025_General_User_Models_UIST2025.html"><span>下一篇</span>从计算机使用中构建通用用户模型</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Anthropic2025_Claude_Code_Best_Practices.html"><span>上一篇</span>Claude Code 最佳实践</a><a class="pager-next" href="Shaikh2025_General_User_Models_UIST2025.html"><span>下一篇</span>从计算机使用中构建通用用户模型</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

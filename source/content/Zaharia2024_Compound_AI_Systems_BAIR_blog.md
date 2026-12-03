@@ -11,7 +11,7 @@ summary: 伯克利 BAIR 博客指出最先进 AI 结果越来越来自多组件�
 
 ## 导读
 
-本文是 UC Berkeley BAIR 博客 2024 年 2 月 18 日的文章,作者包括 Matei Zaharia(Databricks/UC Berkeley)、Omar Khattab(DSPy 作者)等,是课程第 1 周明确标注的**必读材料**。它为整门课奠定了一个核心世界观:最先进的 AI 结果越来越多地来自「复合 AI 系统(Compound AI Systems)」——由多个模型调用、检索器、外部工具组合而成的系统——而非单一的大模型。文章回答了三个问题:开发者为什么要构建复合系统(系统设计某些任务上比扩容更划算、能接入动态数据、便于控制与信任、性能与成本可按需调节)?这一范式是否会随模型进步而延续?以及设计、优化、运维复合系统有哪些新挑战与新兴工具(如 DSPy、FrugalGPT、AI 网关、LLMOps)?本课程后续讨论的 RAG、Agent 工作流、DSPy 程序化优化等主题,都可以在这篇文章里找到源头性的框架。
+本文是 UC Berkeley BAIR 博客 2024 年 2 月 18 日的文章,作者包括 Matei Zaharia(Databricks/UC Berkeley)、Omar Khattab(DSPy 作者)等,是课程导论的核心读本。它为整门课奠定了一个核心世界观:最先进的 AI 结果越来越多地来自「复合 AI 系统(Compound AI Systems)」——由多个模型调用、检索器、外部工具组合而成的系统——而非单一的大模型。文章回答了三个问题:开发者为什么要构建复合系统(系统设计某些任务上比扩容更划算、能接入动态数据、便于控制与信任、性能与成本可按需调节)?这一范式是否会随模型进步而延续?以及设计、优化、运维复合系统有哪些新挑战与新兴工具(如 DSPy、FrugalGPT、AI 网关、LLMOps)?本课程后续讨论的 RAG、Agent 工作流、DSPy 程序化优化等主题,都可以在这篇文章里找到源头性的框架。
 
 ## 全文中译
 
@@ -20,7 +20,7 @@ summary: 伯克利 BAIR 博客指出最先进 AI 结果越来越来自多组件�
 **BAIR 博客 — 2024 年 2 月 18 日**
 作者:Matei Zaharia、Omar Khattab、Lingjiao Chen、Jared Quincy Davis、Heather Miller、Chris Potts、James Zou、Michael Carbin、Jonathan Frankle、Naveen Rao、Ali Ghodsi
 原文:https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/
-(CS 329Z 第 1 周必读材料)
+(CS 329Z 课程导论阅读材料)
 
 2023 年,LLM(Large Language Models,大语言模型)吸引了所有人的目光:只需提示,就能让它完成翻译、编程等通用任务。这自然让大家把「模型」当作 AI 应用开发的首要成分,人人都在猜测新一代 LLM 会带来什么能力。
 

@@ -11,7 +11,7 @@ summary: Letta 团队系统讲解 Agent 记忆的分类（消息缓冲、核心/
 
 ## 导读
 
-这篇博客来自 MemGPT 原班团队创办的 Letta 公司（2025 年 7 月 7 日发布于其 Concepts 栏目），是第 4 周「Agent 记忆」专题的配套工程视角材料（importance: recommended）。如果说 MemGPT 论文给出了"LLM 即操作系统"的学术原型，这篇博文则把它沉淀为一套可直接照着做的工程分类法：Agent 记忆由消息缓冲（message buffer）、核心记忆（core memory）、召回记忆（recall memory）、归档记忆（archival memory）四类组件构成，分别对应"最近消息、常驻上下文的记忆块、可检索的对话历史、外部知识库"。
+这篇博客来自 MemGPT 原班团队创办的 Letta 公司（2025 年 7 月 7 日发布于其 Concepts 栏目），是「Agent 记忆」专题的配套工程视角材料。如果说 MemGPT 论文给出了"LLM 即操作系统"的学术原型，这篇博文则把它沉淀为一套可直接照着做的工程分类法：Agent 记忆由消息缓冲（message buffer）、核心记忆（core memory）、召回记忆（recall memory）、归档记忆（archival memory）四类组件构成，分别对应"最近消息、常驻上下文的记忆块、可检索的对话历史、外部知识库"。
 
 全文最有价值的观点是把记忆问题统一为**上下文工程（context engineering）**：Agent"记住"什么，本质上由推理那一刻上下文窗口里有什么 token 决定；因此设计记忆就是决定"哪些 token 进入窗口、如何组织"。博文还介绍了逐出与递归摘要、记忆块管理、向量/图数据库外部存储等具体技术，以及 MemGPT 的"操作系统方法"与"睡眠时计算（sleep-time compute）"两种系统化方案，是连接本讲三篇论文（MemGPT、Mem0、生成式 Agent）与生产实践的桥梁。
 

@@ -11,7 +11,7 @@ summary: "Anthropic 评测工程长文:系统讲解 Agent 评测的构成(任务
 
 ## 导读
 
-如果说 Zheng et al. (2023) 奠定了「用 LLM 评审 LLM」的学术范式,这篇 Anthropic 工程博客则回答了工业界落地的问题:真实的 Agent 产品团队到底应该怎么搭评测?文章价值在于三点:第一,给出一套精确的评测词汇表(task/trial/grader/transcript/outcome/eval harness/agent harness/eval suite),这是团队沟通的基础设施;第二,把评分器系统分为代码型、模型型、人类三类并给出选型建议,与本周论文的 LLM-as-Judge 直接呼应;第三,给出从零到一的八步路线图(尽早开始、20-50 个任务起步、写无歧义任务、平衡正反例、读轨迹、监控饱和),每一步都来自 Claude Code、Claude for Chrome 等一线产品的真实教训(如 Opus 4.5 在 CORE-Bench 上因评分 bug 从 42% 跳到 95%)。对要动手做课程项目评测的同学,这是本周最实用的一份材料。
+如果说 Zheng et al. (2023) 奠定了「用 LLM 评审 LLM」的学术范式,这篇 Anthropic 工程博客则回答了工业界落地的问题:真实的 Agent 产品团队到底应该怎么搭评测?文章价值在于三点:第一,给出一套精确的评测词汇表(task/trial/grader/transcript/outcome/eval harness/agent harness/eval suite),这是团队沟通的基础设施;第二,把评分器系统分为代码型、模型型、人类三类并给出选型建议,与本讲论文的 LLM-as-Judge 直接呼应;第三,给出从零到一的八步路线图(尽早开始、20-50 个任务起步、写无歧义任务、平衡正反例、读轨迹、监控饱和),每一步都来自 Claude Code、Claude for Chrome 等一线产品的真实教训(如 Opus 4.5 在 CORE-Bench 上因评分 bug 从 42% 跳到 95%)。对要动手做课程项目评测的同学,这是本讲最实用的一份材料。
 
 ## 全文中译
 

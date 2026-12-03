@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week02b_rag">第2周 · 检索增强生成 RAG</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week02b_rag">L3 · 检索增强生成 RAG</a></div>
     <article class="read-article">
       <h1 class="read-title">面向知识密集型 NLP 任务的检索增强生成</h1>
       <p class="read-title-en">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</p>
       <p class="read-meta">Patrick Lewis et al. · &quot;NeurIPS 2020 · Facebook AI Research / UCL / NYU&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week02b_rag/Lewis2020_RAG_NeurIPS2020.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week02b_rag/Lewis2020_RAG_NeurIPS2020.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是 CS 329Z 第 2 周"检索增强生成（RAG）"专题的核心论文，"RAG"这一术语即出自此文。在它之前，REALM、ORQA 等混合模型只能把可微检索器与掩码语言模型结合，且仅用于抽取式问答；本文则第一次把"参数记忆 + 非参数记忆"的混合范式带入 NLP 的主力机型——序列到序列（seq2seq）生成模型，并给出一个可对任意 seq2seq 任务直接套用的通用微调配方。</p>
+<p>本文是 CS 329Z "检索增强生成（RAG）"专题的核心论文，"RAG"这一术语即出自此文。在它之前，REALM、ORQA 等混合模型只能把可微检索器与掩码语言模型结合，且仅用于抽取式问答；本文则第一次把"参数记忆 + 非参数记忆"的混合范式带入 NLP 的主力机型——序列到序列（seq2seq）生成模型，并给出一个可对任意 seq2seq 任务直接套用的通用微调配方。</p>
 <p>论文的核心贡献有三点：（1）把检索文档当作隐变量（latent variable），提出 RAG-Sequence 与 RAG-Token 两种边缘化方式，让检索器与生成器无需任何检索监督即可端到端联合训练；（2）在 Natural Questions、WebQuestions、CuratedTrec 三个开放域问答基准上取得当时最优结果，并证明自由生成可以超过抽取式方法；（3）展示了非参数记忆可"热插拔"——仅替换维基百科索引即可更新模型的世界知识而无需重训。理解本文是理解今天一切 LLM 检索模块与 Agent 知识底座的前提。</p>
 <h2 id="_2">全文对照翻译</h2>
 <p>以下为论文正文（Abstract 至附录）的逐段中英对照翻译。英文段一律原样收录，每段英文之后紧跟完整中文译文；References 部分不收录。</p>
@@ -605,8 +606,8 @@ d(z) = BERT_d(z),  q(x) = BERT_q(x)
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(4 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Lewis2020_RAG_NeurIPS2020/fig01.svg" alt="原文插图 1"><figcaption>Figure 1: Overview of our approach. We combine a pre-trained retriever (Query Encoder + Document Index) with a pre-tr…</figcaption></figure><figure><img loading="lazy" src="../figures/Lewis2020_RAG_NeurIPS2020/fig02.png" alt="原文插图 2"><figcaption>Figure 2: RAG-Token document posterior p⁡(zi|x,yi,y−i)p(z_{i}|x,y_{i},y_{-i}) for each generated token for input “Hem…</figcaption></figure><figure><img loading="lazy" src="../figures/Lewis2020_RAG_NeurIPS2020/fig03.svg" alt="原文插图 3"><figcaption>Figure 3: Left: NQ performance as more documents are retrieved. Center: Retrieval recall performance in NQ. Right: MS…</figcaption></figure><figure><img loading="lazy" src="../figures/Lewis2020_RAG_NeurIPS2020/fig04.png" alt="原文插图 4"><figcaption>Figure 4: Annotation interface for human evaluation of factuality. A pop-out for detailed instructions and a worked e…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Khattab2020_ColBERT_SIGIR2020.html"><span>上一篇</span>ColBERT：基于 BERT 上下文化延迟交互的高效段落检索</a><a class="pager-next" href="MCP_Specification_2025-06-18.html"><span>下一篇</span>模型上下文协议（MCP）规范（2025-06-18 版）</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Rajasekaran2025_Effective_Context_Engineering_Anthropic.html"><span>上一篇</span>为 AI Agent 做高效的上下文工程</a><a class="pager-next" href="Khattab2020_ColBERT_SIGIR2020.html"><span>下一篇</span>ColBERT：基于 BERT 上下文化延迟交互的高效段落检索</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

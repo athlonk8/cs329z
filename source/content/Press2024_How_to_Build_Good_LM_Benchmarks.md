@@ -11,7 +11,7 @@ summary: SWE-bench 作者 Ofir Press 的基准设计经验谈:好基准应自然
 
 ## 导读
 
-本文是第 7 周「评测基础」单元的入门读物,作者 Ofir Press 是 SWE-bench、SWE-agent、SciCode、Bamboogle 等知名基准的缔造者之一(Princeton)。这篇 2024 年 8 月撰写、此后三次增补(2025 年 1 月、2025 年 5 月、2026 年 6 月)的博客,把他多年「既造基准、又刷基准」的经验浓缩为三条核心性质——**自然(Natural)、可自动评测(Automatically Evaluateable)、有挑战(Challenging)**——外加防训练数据泄漏的加分项与若干实操准则(单一指标、强基线、150–500 个任务等)。
+本文是「评测基础」单元的入门读物,作者 Ofir Press 是 SWE-bench、SWE-agent、SciCode、Bamboogle 等知名基准的缔造者之一(Princeton)。这篇 2024 年 8 月撰写、此后三次增补(2025 年 1 月、2025 年 5 月、2026 年 6 月)的博客,把他多年「既造基准、又刷基准」的经验浓缩为三条核心性质——**自然(Natural)、可自动评测(Automatically Evaluateable)、有挑战(Challenging)**——外加防训练数据泄漏的加分项与若干实操准则(单一指标、强基线、150–500 个任务等)。
 
 它的价值在于视角:基准不是论文附属品,而是「把 AI 前沿向前推」的第一驱动力。文中三次改口的「发射时准确率建议」(1%–35% → 0.1%–9% → 负 200%)生动记录了模型能力的爆炸式迭代速度,也预告了本单元后续论文(tinyBenchmarks 的评测成本问题、《Rigorous Agentic Benchmarks》指出的基准缺陷)所回应的时代背景。课程将其置于评测单元首位,正是为给「什么是好评测」树立作者视角的直觉标准。
 

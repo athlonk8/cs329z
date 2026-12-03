@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">第8周 · 安全与护栏</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">L17 · 安全与风险</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别&quot;</h1>
       <p class="read-title-en">&quot;Agentic LLMs as Powerful Deanonymizers: Re-identification of Participants in the Anthropic Interviewer Dataset&quot;</p>
       <p class="read-meta">Tianshi Li · &quot;arXiv 2601.05918 · Northeastern University&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Li2026_Agentic_LLMs_Deanonymizers.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Li2026_Agentic_LLMs_Deanonymizers.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>这是第 8 周「安全与护栏」的一篇 4 页立场+实证短文,却可能是整个安全讲最"扎心"的一篇。2025 年 12 月 Anthropic 发布 AI 访谈工具并公开了 1250 份访谈记录(含 125 位科学家)。作者(东北大学 Tianshi Li,一人完成)证明:<strong>带网络搜索的现成 LLM 智能体,只需几句自然语言提示,就能把访谈中"我最近做了什么研究"的描述与公开论文匹配,恢复作者身份</strong>——24 篇提及发表工作的访谈中 6 篇被重识别,涉及学位论文的案例直接唯一锁定个人;单篇成本 &lt;0.5 美元、约 4 分钟,还有无需写代码的消费级变体。其核心论点与同讲 Zhang et al. 的攻防搜索互为印证:<strong>智能体能力(搜索+交叉引用+规划)把过去需要专家数日的去匿名化攻击变成了人人可用的低成本操作</strong>,且可以通过把恶意目标拆解为良性子任务绕过模型安全护栏。对任何要发布"富定性数据"(访谈、日志、案例)的团队,这是必读的警示。</p>
+<p>这是「安全与护栏」的一篇 4 页立场+实证短文,却可能是整个安全讲最"扎心"的一篇。2025 年 12 月 Anthropic 发布 AI 访谈工具并公开了 1250 份访谈记录(含 125 位科学家)。作者(东北大学 Tianshi Li,一人完成)证明:<strong>带网络搜索的现成 LLM 智能体,只需几句自然语言提示,就能把访谈中"我最近做了什么研究"的描述与公开论文匹配,恢复作者身份</strong>——24 篇提及发表工作的访谈中 6 篇被重识别,涉及学位论文的案例直接唯一锁定个人;单篇成本 &lt;0.5 美元、约 4 分钟,还有无需写代码的消费级变体。其核心论点与同讲 Zhang et al. 的攻防搜索互为印证:<strong>智能体能力(搜索+交叉引用+规划)把过去需要专家数日的去匿名化攻击变成了人人可用的低成本操作</strong>,且可以通过把恶意目标拆解为良性子任务绕过模型安全护栏。对任何要发布"富定性数据"(访谈、日志、案例)的团队,这是必读的警示。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:本文为 4 页短文。本页覆盖正文全部——摘要至第 7 节「伦理考虑」的每一段;致谢(Acknowledgements)与参考文献(References)未收录;该文无附录。原文 PDF 的断词换行已恢复为连续段落,脚注 1 的内容以引用块附于对应段落后。</p>
@@ -102,13 +103,13 @@
 <li><strong>护栏绕过模式</strong>:把恶意总目标拆成良性子任务(标引→检索→匹配),利用意图不可验证性——与提示注入、Zhang et al. 的社会工程攻击共享同一底层问题。</li>
 <li>伤害清单:意外暴露、情绪困扰、声誉、关系、政策违规暴露,且风险随论文发表与模型变强而<strong>随时间增大</strong>。</li>
 <li>对发布者的启示:编辑(redaction)不是匿名化保障;同意流程要如实说明重识别风险;定性数据发布前应做"对抗性重识别审计"。</li>
-<li>与课程关联:与 PrivacyLens(隐私意识评测)、Searching for Privacy Risks(攻防搜索)构成第 8 周隐私三部曲:防泄露 → 防诱导 → 防事后关联。</li>
+<li>与课程关联:与 PrivacyLens(隐私意识评测)、Searching for Privacy Risks(攻防搜索)构成隐私三部曲:防泄露 → 防诱导 → 防事后关联。</li>
 </ul>
       </div>
 
     </article>
-    <nav class="pager"><a class="pager-prev" href="Anthropic2023_Responsible_Scaling_Policy.html"><span>上一篇</span>介绍 Anthropic 的负责任扩展政策</a><a class="pager-next" href="OpenAI2025_Prompt_Injections.html"><span>下一篇</span>理解提示注入:一项前沿安全挑战</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Zhang2025_Searching_Privacy_Risks_LLM_Agents.html"><span>上一篇</span>&quot;通过仿真搜索 LLM 智能体的隐私风险&quot;</a><a class="pager-next" href="Wen2026_Contextualized_Privacy_Defense.html"><span>下一篇</span>&quot;面向 LLM 智能体的上下文化隐私防御(CDI)&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

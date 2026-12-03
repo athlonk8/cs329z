@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week02b_rag">第2周 · 检索增强生成 RAG</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week02b_rag">L3 · 检索增强生成 RAG</a></div>
     <article class="read-article">
       <h1 class="read-title">ColBERT：基于 BERT 上下文化延迟交互的高效段落检索</h1>
       <p class="read-title-en">&quot;ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT&quot;</p>
       <p class="read-meta">Omar Khattab, Matei Zaharia · &quot;SIGIR 2020 · Stanford University&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week02b_rag/Khattab2020_ColBERT_SIGIR2020.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week02b_rag/Khattab2020_ColBERT_SIGIR2020.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 2 周"检索增强生成 RAG"专题的配套检索侧论文，也是神经信息检索的里程碑之作。RAG 一文回答"生成器如何利用检索"，本文回答"检索器本身如何又准又快"：提出延迟交互（late interaction）架构，在 BERT 交叉编码器的效果与双编码器的效率之间找到关键折中。</p>
+<p>本文是"检索增强生成 RAG"专题的配套检索侧论文，也是神经信息检索的里程碑之作。RAG 一文回答"生成器如何利用检索"，本文回答"检索器本身如何又准又快"：提出延迟交互（late interaction）架构，在 BERT 交叉编码器的效果与双编码器的效率之间找到关键折中。</p>
 <p>背景是：BERT 类排序模型要把每个"查询—文档"对整体喂入大网络算分，成本比此前方法高两三个数量级、延迟以万毫秒计，无法实用。ColBERT 保留 token 级细粒度交互的表达力，但把交互推迟到编码之后——查询与文档各自编码为嵌入袋，再用极廉价的 MaxSim 算子聚合打分。文档表示可离线预计算、查询只编码一次，打分机制又对剪枝友好，可借 FAISS 向量索引从千万级文档库直接端到端检索。结果：效果与 BERT-base 持平（MS MARCO MRR@10 34.9），延迟快 170 倍以上、FLOPs 少约 4 个数量级；后续 ColBERTv2 等稠密检索均源于此。</p>
 <h2 id="_2">全文对照翻译</h2>
 <p>以下为论文正文（Abstract 至结论与致谢）的逐段中英对照翻译。英文段一律原样收录（还原 PDF 连字提取瑕疵），每段英文之后紧跟完整中文译文；References 部分不收录。</p>
@@ -447,8 +448,8 @@
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(6 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig01.png" alt="原文插图 1"><figcaption>Figure 1. Effectiveness (MRR@10) versus Mean Query Latency (log-scale) for a number of representative ranking models …</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig02.png" alt="原文插图 2"><figcaption>Figure 2. Schematic diagrams illustrating query–document matching paradigms in neural IR. The figure contrasts existi…</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig03.png" alt="原文插图 3"><figcaption>Figure 3. The general architecture of ColBERT given a query qq and a document dd.</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig04.png" alt="原文插图 4"><figcaption>Figure 4. FLOPs (in millions) and MRR@10 as functions of the re-ranking depth kk. Since the official BM25 ranking is …</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig05.png" alt="原文插图 5"><figcaption>Figure 5. Ablation results on MS MARCO (Dev). Between brackets is the number of BERT layers used in each model.</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig06.png" alt="原文插图 6"><figcaption>Figure 6. Effect of ColBERT’s indexing optimizations on the offline indexing throughput.</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Schluntz2024_Building_Effective_Agents_Anthropic.html"><span>上一篇</span>构建高效的 AI Agent</a><a class="pager-next" href="Lewis2020_RAG_NeurIPS2020.html"><span>下一篇</span>面向知识密集型 NLP 任务的检索增强生成</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Lewis2020_RAG_NeurIPS2020.html"><span>上一篇</span>面向知识密集型 NLP 任务的检索增强生成</a><a class="pager-next" href="MCP_Specification_2025-06-18.html"><span>下一篇</span>模型上下文协议（MCP）规范（2025-06-18 版）</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

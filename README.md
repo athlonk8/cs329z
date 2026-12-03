@@ -2,7 +2,7 @@
 
 # Stanford CS 329Z · Engineering AI Agents 中文学习站
 
-**斯坦福 2026 秋季《AI 智能体工程》课程 · 全部阅读材料逐段中英对照全译**
+**斯坦福 2026 秋季《AI 智能体工程》课程 · 阅读材料中英对照全译**
 
 [![Website](https://img.shields.io/website?down_color=red&down_message=down&up_color=green&up_message=online&url=https%3A%2F%2Fcs.xuyili.com)](https://cs.xuyili.com)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
@@ -18,23 +18,24 @@
 
 **Stanford CS 329Z《Engineering AI Agents》** 是斯坦福 2026 年秋季开设的研究生课程(授课:Diyi Yang、Michael Ryan 等,Stanford NLP Group),从 ReAct、RAG、MCP、记忆系统、多智能体,一路讲到测试时计算、数据工程、评测、安全与编程智能体——恰好是当前 AI 工程方向最抢手的一套能力栈,开课消息公布后在社区引发了大量关注。
 
-本仓库是这个课程的**非官方中文学习站**:把课程公开的全部阅读材料翻译成中文,做成可在线阅读的静态网站,**完全免费、无广告、无追踪**。
+本仓库是这个课程的**非官方中文学习站**:把课程阅读材料翻译成中文,做成可在线阅读的静态网站,**完全免费、无广告、无追踪**。阅读清单以课程官网为准,开课后官网每次调整清单,本站都会跟着对齐(最近一次核对:**2026-12-03**,官网清单 57 条)。
 
 | 收录内容 | 数量 | 形式 |
 |---|---|---|
-| 课程必读/推荐论文 | **35 篇全部完成逐段中英对照全译** | 每段英文原文 + 中文全译左右分栏,共 **2,035** 个对照段、约 **45 万** 中文字 |
+| 论文 | **35 篇全部完成逐段中英对照全译** | 每段英文原文 + 中文全译左右分栏,共 **2,035** 个对照段 |
 | 工程博客 / 规范文档 | 14 篇 | 全文中译(含 MCP 规范、Anthropic 工程博客等) |
+| 官网新增、翻译中 | 18 条(12 篇论文 + 4 篇博客/文档 + 2 个项目网站) | 先列原文链接与本站原件镜像,译完一篇上线一篇 |
 | 背景解读 | 1 篇 | 全文中译(CS329A 免费公开课程背景长文) |
-| 课程讲义 slides | 持续同步 | 官网每放出一讲即收录 PDF 原件(已收录 15 讲(L1–13、L15、L17;官网编号跳过 14/16 号,含嘉宾讲座));HW1/HW2 讲义与完整仓库均已镜像 |
-| 课程视频 | 逐讲放出中 | 官方录像已上线 15 场(正课 Lecture 1–13、L15 及两场嘉宾/座谈),链接见首页「课程讲义」视频列(YouTube 渠道) |
-| PDF / HTML 原件 | 49 篇全部收录 | `originals/` 目录,在线可读 |
+| 课程讲义 slides | 17 讲(L1–13、L15、L17–19) | 官网每放出一讲即收录 PDF 原件(官网编号跳过 14/16 号,含嘉宾讲座);HW1/HW2 讲义与完整仓库均已镜像 |
+| 课程视频 | 17 场 | 官方录像(正课 Lecture 1–13、L15、L17,另有吴恩达炉边谈话与 SWE-bench 嘉宾讲座),链接见首页「课程讲义」视频列(YouTube) |
+| PDF / HTML 原件 | 65 个 | `originals/` 目录,在线可读 |
 
-> 35 篇论文的**全文逐段对照**全部完成——不是摘要式"精读笔记",是从 Abstract 到 Conclusion(多数含实质附录)的完整翻译,参考文献列表保留原文。
+> 以上译文合计约 **51 万**汉字。35 篇论文的**全文逐段对照**全部完成——不是摘要式"精读笔记",是从 Abstract 到 Conclusion(多数含实质附录)的完整翻译,参考文献列表保留原文。另有 10 篇官网已不再列出的材料,译文保留备查。
 
 ## 网站长什么样
 
 <p align="center">
-  <img src="docs/screenshots/home.png" alt="首页:课程表按 12 个主题大类组织" width="820">
+  <img src="docs/screenshots/home.png" alt="首页:阅读材料按主题大类与讲次组织,带「官网清单 / 官网新增 / 官网已下架」徽章" width="820">
 </p>
 
 <p align="center">
@@ -44,8 +45,9 @@
 
 - **左右对照** —— 宽屏(≥1240px)下每段英文原文居左、中文全译居右;一键切换"仅看中文"
 - **公式排版** —— 本地 KaTeX 渲染全部 LaTeX 公式,零外部依赖
-- **主题导航** —— 49 篇材料按 12 个主题大类归类,支持按类型/重要度筛选、全文搜索
-- **重要度徽章** —— 必读 / 推荐 / 补充(编者依据课程大纲判断)
+- **主题导航** —— 阅读材料按 12 个主题大类、再按讲次归类,每讲内部按官网顺序排列;材料总目录支持按类型/清单状态筛选,顶部搜索框可搜全部材料(含尚无译文的新增条目)
+- **清单状态** —— 「官网清单」= 官网当前列出的材料;「官网新增」= 开课后加入、尚无译文;「官网已下架」= 开课前清单中、官网后来移除的材料。本站不另做重要度标注
+- **原文图表** —— 阅读页自动嵌入从原始 PDF / 网页 / arXiv HTML 版提取的插图
 - **讲义同步** —— 官网放出的 Lecture slides 同步收录,PDF 直连无需科学上网访问 Google Drive
 
 ## 快速开始
@@ -62,7 +64,14 @@ python3 build.py                     # 构建完整站点到 source/site/
 python3 -m http.server -d site 8329  # 打开 http://127.0.0.1:8329
 ```
 
-仓库根目录本身就是**已构建好的站点**(GitHub Pages 直接部署它),`source/` 是它的完整源码——fresh clone 开箱即可构建。
+仓库根目录本身就是**已构建好的站点**(GitHub Pages 直接部署它),`source/` 是它的完整源码——fresh clone 开箱即可构建,讲义、作业与图表直接读取仓库根目录下已提交的原件。
+
+**核对官网有没有更新**:
+
+```bash
+python3 sync_official.py             # 抓取官网课表,列出清单/讲义/录像/截止日期的差异
+python3 sync_official.py --write     # 确认无误后,把官网清单快照写入 official_list.json
+```
 
 ## 项目结构
 
@@ -70,18 +79,24 @@ python3 -m http.server -d site 8329  # 打开 http://127.0.0.1:8329
 .
 ├── index.html / materials.html   # 已构建站点(GitHub Pages 部署的就是仓库根目录)
 ├── reading/                      # 50 个阅读页面(HTML)
-├── originals/                    # 课程官方 49 篇 PDF/HTML 原件(约 150MB)
+├── originals/                    # 课程 PDF/HTML 原件(65 个,约 174MB)
 ├── slides/                       # 官网放出的课程讲义 PDF(随课程进度同步)
+├── figures/                      # 从原件提取的插图(build.py 嵌入阅读页)
 ├── assets/                       # 样式 / 脚本 / 搜索索引 / 本地 KaTeX
 ├── source/                       # ★ 全部源码
 │   ├── build.py                  #   静态站点生成器(纯 Python + markdown 库,无框架)
+│   ├── sync_official.py          #   官网课表对账脚本(阅读清单 / 讲义 / 录像 / 截止日期)
+│   ├── official_list.json        #   官网阅读清单快照(在册/下架、讲次、顺序都以它为准)
+│   ├── new_readings.json         #   官网新增条目的标题与简介(尚无译文时用于列表展示)
+│   ├── split_paragraphs.py       #   把论文 PDF 按版式切成段落,供逐段对照翻译使用
+│   ├── extract_figures.py / arxiv_figures.py   # 从原件提取插图
 │   ├── content/                  #   全部译文 Markdown
 │   │   ├── bilingual/            #     35 篇论文的全译对照源(::: en 块 + 中文段落)
 │   │   └── extras/               #     背景阅读
 │   ├── assets/                   #   style.css / site.js / KaTeX 本地副本
-│   └── extracted/manifest.json   #   材料清单元数据(标题/作者/讲次/分类)
+│   └── extracted/manifest.json   #   材料清单元数据(标题/作者/原件路径)
 ├── docs/screenshots/             # README 用截图
-└── .github/                      # Pages 自动部署工作流 + Issue/PR 模板
+└── .github/                      # Issue/PR 模板(另含早期的 Pages 工作流文件;仓库已停用 Actions,部署走分支模式)
 ```
 
 **全译对照的源文件格式**(`source/content/bilingual/*.md`):
@@ -101,12 +116,13 @@ We introduce ReAct, a new paradigm that...
 
 `build.py` 把每个 `::: en` 块与紧随的中文段落配对渲染成左右分栏;`$$…$$` 公式经占位符保护后交给 KaTeX。详见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
-## 内容时效与同步策略
+## 清单如何与官网保持一致
 
-- 阅读材料下载于 **2026-09-14**(开课前),覆盖课程大纲公布的全部 49 篇
-- 课程 **9/23 开课**,官网随进度放出讲义与作业 → 本站同步收录(现为 15 讲(L1–13、L15、L17),HW2 今日(11/20)截止)
-- **HW1 将于 10/5 发布**、HW2 于 10/26 发布,公开后跟进收录
-- 课程**视频逐讲公开中**:已上线 15 场(YouTube 官方渠道,含 Terminal-Bench 嘉宾讲座与吴恩达炉边谈话);看视频搭配本站中译阅读材料,学习闭环完整
+- 阅读清单**以官网为准**。`official_list.json` 是官网课表的快照:`build.py` 据此判定每篇材料是在册还是已下架、属于哪一讲、排在第几位——不靠手工维护名单
+- 官网每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,不做重要度标注
+- 首批 49 篇材料下载于 **2026-09-14**(开课前),已全部完成中文版(35 篇论文逐段对照 + 14 篇博客/规范全文中译);其中 10 篇官网后来不再列出,译文保留并在页面上注明
+- 开课后官网新增的条目先以「官网新增」列出(原文链接 + 原件镜像 + 据原文撰写的简介),译完后自动并入正常条目
+- 讲义、录像、作业与截止日期同样由 `sync_official.py` 逐项比对
 
 ## 如何贡献
 
@@ -117,7 +133,7 @@ We introduce ReAct, a new paradigm that...
 ## 版权与许可
 
 - **本仓库代码**(站点生成器、样式、脚本)以 [MIT License](LICENSE) 开源
-- **原文版权归原作者及机构所有**;译文为 AI 辅助 + 人工校对,仅供个人学习研究使用,请勿商用
+- **原文版权归原作者及机构所有**;译文由 AI 辅助完成、经抽查校对(未逐段人工对读),仅供个人学习研究使用,请勿商用
 - 讲义 slides 版权归 Stanford 所有,本站镜像仅为便于国内访问;如有异议请联系删除
 - 本项目与 Stanford University 无隶属关系,为爱好者自发维护的学习资源
 
@@ -125,10 +141,11 @@ We introduce ReAct, a new paradigm that...
 
 | 日期 | 内容 |
 |---|---|
+| 2026-12-03 | **阅读清单与官网全面对齐**(逐条核对,官网现共 57 条):新增 18 条开课后加入的材料(12 篇论文 + 4 篇博客/文档 + 2 个项目网站),先列原文链接与原件镜像;Data Flywheels、How to Build Good LM Benchmarks 两篇确认为官网在册,「已下架」调整为 10 篇;《Building Effective Agents》按官网移到 Lecture 6。去掉「必读/推荐/补充」重要度徽章,改为「官网清单 / 官网新增 / 官网已下架」清单状态;各讲内部按官网顺序排列;导读里的周次写法统一改为讲次主题。收录 Lecture 18、19 slides 与 Lecture 17 录像(累计 17 讲 / 17 场);勘误 HW2 发布日为 11/1、截止日为 11/23。**修复构建缺陷**:OSWorld、PrivacyLens、Claude Code 最佳实践三个阅读页此前正文被截断(front matter 解析问题),已恢复全文。新增 `sync_official.py` 对账脚本与 `official_list.json` 快照;源码镜像与构建脚本逐字节同步 |
 | 2026-11-30 | 勘误:L11/L12 视频此前各错配到下一讲,已按官网日期修正;L15、L17 上课日期更正为 11/11、11/18。新增 L13、L15 视频与吴恩达炉边谈话录像(累计 15 场);新增 HW2 学生提交评测任务集(104 个)入口 |
 | 2026-11-27 | Lecture 11–12 视频上线(累计 12 讲) |
 | 2026-11-23 | Lecture 10(Terminal-Bench 嘉宾讲座)视频上线(累计 10 讲) |
-| 2026-11-20 | 同步收录 Lecture 17(Safety and Risks)slides;Lecture 8–9 视频上线(累计 9 讲);HW2 今日截止 |
+| 2026-11-20 | 同步收录 Lecture 17(Safety and Risks)slides;Lecture 8–9 视频上线(累计 9 讲) |
 | 2026-11-16 | Lecture 5–7 视频上线(累计 7 讲) |
 | 2026-11-14 | 原文图表大升级:接入 arXiv HTML 版抓取,矢量图+原始图注入库(405 张/覆盖更全) |
 | 2026-11-13 | Lecture 4(Tool Use)视频上线;README 与站内介绍全面同步视频/讲义现状 |
@@ -154,6 +171,6 @@ We introduce ReAct, a new paradigm that...
 <details>
 <summary><b>English TL;DR</b></summary>
 
-Unofficial Chinese study site for Stanford CS 329Z *Engineering AI Agents* (Fall 2026). All 49 course reading materials translated into Chinese: **35 papers fully translated paragraph-by-paragraph with side-by-side English/Chinese alignment** (2,035 aligned pairs), 14 blogs/specs fully translated, plus lecture slides mirrored as they are released. Zero-dependency Python static site generator. Live at **https://cs.xuyili.com**. Original content belongs to its authors; translations are for personal study only.
+Unofficial Chinese study site for Stanford CS 329Z *Engineering AI Agents* (Fall 2026). All 49 materials from the pre-course reading list are translated into Chinese: **35 papers fully translated paragraph-by-paragraph with side-by-side English/Chinese alignment** (2,035 aligned pairs), 14 blogs/specs fully translated, plus lecture slides mirrored as they are released. The site tracks the official syllabus: as of 2026-12-03 the official list has 57 entries — 39 with Chinese versions, 18 added after the course started (translation in progress), and 10 earlier materials that the official site no longer lists (kept for reference). Zero-dependency Python static site generator. Live at **https://cs.xuyili.com**. Original content belongs to its authors; translations are for personal study only.
 
 </details>

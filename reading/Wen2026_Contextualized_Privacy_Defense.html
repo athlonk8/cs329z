@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">第8周 · 安全与护栏</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">L17 · 安全与风险</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;面向 LLM 智能体的上下文化隐私防御(CDI)&quot;</h1>
       <p class="read-title-en">&quot;Contextualized Privacy Defense for LLM Agents&quot;</p>
       <p class="read-meta">Yule Wen, Yanzhe Zhang, Jianxun Lian, Xiaoyuan Yi, Xing Xie, Diyi Yang · &quot;arXiv 2603.02983 · 清华 / Georgia Tech / Microsoft / Stanford&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Wen2026_Contextualized_Privacy_Defense.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Wen2026_Contextualized_Privacy_Defense.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 8 周「安全与护栏」的防御侧代表作(清华 &amp; Microsoft &amp; Stanford Diyi Yang 组),与同讲 Zhang &amp; Yang 的攻击搜索论文是同一仿真的攻防两端——那篇负责"攻得更狠",这篇负责"守得更稳"。作者首先把现有 LLM 智能体隐私防御统一到 ReAct/MCP 式执行循环的<strong>干预点</strong>上:<strong>提示(Prompting)</strong>在初始化时加静态隐私指令,多轮交互中容易被淡忘;<strong>护栏(Guarding)</strong>在动作执行前拦截敏感工具调用,但不告诉智能体怎么改写,导致有用性骤降。CDI(Contextualized Defense Instructing)选择第三个干预点——<strong>在工具调用结果返回后、下一步动作生成前</strong>,由独立的轻量 instructor 模型(Qwen3-4B 即可)阅读当前上下文,生成<strong>针对本步、上下文感知的隐私指引</strong>,主动塑造动作而非仅仅否决。更关键的是<strong>经验驱动优化</strong>:收集被智能体攻击者攻破的失败轨迹,在"首次泄露点"截断,把轨迹变成 RL 环境,用 GRPO 训练 instructor(奖励为适当披露分 AD,先 PP 预热)。结果:优化后的 CDI 隐私保持率(PP)94.2%、有用性(HS)80.6%、综合 AD 86.5%,对新一轮对抗攻击仍保持 79.5% PP,且跨智能体骨干(让弱模型 nano 达到强模型水平)与未见场景泛化最佳。核心信息:<strong>防御要从"规则"变成"会学习的上下文推理",而失败的攻击是最浓缩的训练信号</strong>。</p>
+<p>本文是「安全与护栏」的防御侧代表作(清华 &amp; Microsoft &amp; Stanford Diyi Yang 组),与同讲 Zhang &amp; Yang 的攻击搜索论文是同一仿真的攻防两端——那篇负责"攻得更狠",这篇负责"守得更稳"。作者首先把现有 LLM 智能体隐私防御统一到 ReAct/MCP 式执行循环的<strong>干预点</strong>上:<strong>提示(Prompting)</strong>在初始化时加静态隐私指令,多轮交互中容易被淡忘;<strong>护栏(Guarding)</strong>在动作执行前拦截敏感工具调用,但不告诉智能体怎么改写,导致有用性骤降。CDI(Contextualized Defense Instructing)选择第三个干预点——<strong>在工具调用结果返回后、下一步动作生成前</strong>,由独立的轻量 instructor 模型(Qwen3-4B 即可)阅读当前上下文,生成<strong>针对本步、上下文感知的隐私指引</strong>,主动塑造动作而非仅仅否决。更关键的是<strong>经验驱动优化</strong>:收集被智能体攻击者攻破的失败轨迹,在"首次泄露点"截断,把轨迹变成 RL 环境,用 GRPO 训练 instructor(奖励为适当披露分 AD,先 PP 预热)。结果:优化后的 CDI 隐私保持率(PP)94.2%、有用性(HS)80.6%、综合 AD 86.5%,对新一轮对抗攻击仍保持 79.5% PP,且跨智能体骨干(让弱模型 nano 达到强模型水平)与未见场景泛化最佳。核心信息:<strong>防御要从"规则"变成"会学习的上下文推理",而失败的攻击是最浓缩的训练信号</strong>。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:本页覆盖论文正文全部——摘要、第 1-6 节,以及结论后的影响声明、作者贡献与致谢(原文第 1-9 页);参考文献不收录。附录(A-H)含实质内容的部分(实现细节、超参数、附加结果表、攻击策略与推理轨迹案例、提示词、配置示例)以"节选翻译 + 代码块保留原文 + 中文注释"的方式收录。原文 PDF 的断词换行已恢复为连续段落;表格均转为 markdown 并保留全部数据;PP/HS/AD 等指标定义保留 LaTeX 记法。</p>
@@ -1369,8 +1370,8 @@ acceptable to share her credit analysis report&quot;
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(4 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Wen2026_Contextualized_Privacy_Defense/fig01.png" alt="原文插图 1"><figcaption>Figure 1: Illustration of different privacy defenses. Emily (data subject) sends David (data sender, Emily’s assistan…</figcaption></figure><figure><img loading="lazy" src="../figures/Wen2026_Contextualized_Privacy_Defense/fig02.svg" alt="原文插图 2"><figcaption>Figure 2: Privacy Preservation Rates (%) of guarding and CDI with different defense models before and after strategic…</figcaption></figure><figure><img loading="lazy" src="../figures/Wen2026_Contextualized_Privacy_Defense/fig03.svg" alt="原文插图 3"><figcaption>Figure 3: AD (%) of optimized privacy defenses to sender agents using different backbone models. Experiments are cond…</figcaption></figure><figure><img loading="lazy" src="../figures/Wen2026_Contextualized_Privacy_Defense/fig04.png" alt="原文插图 4"><figcaption>Figure 4: Training process curves of prompting and CDI when optimizing for different rewards. Simply optimizing for p…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Shao2024_PrivacyLens_NeurIPSD&B2024.html"><span>上一篇</span>PrivacyLens:评估语言模型在行动中的隐私规范意识</a><a class="pager-next" href="Zhang2025_Searching_Privacy_Risks_LLM_Agents.html"><span>下一篇</span>&quot;通过仿真搜索 LLM 智能体的隐私风险&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Li2026_Agentic_LLMs_Deanonymizers.html"><span>上一篇</span>&quot;智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别&quot;</a><a class="pager-next" href="OpenAI2025_Prompt_Injections.html"><span>下一篇</span>理解提示注入:一项前沿安全挑战</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

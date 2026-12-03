@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">第4周 · Agent 记忆</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">L7 · Agent 记忆</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;Agent 记忆：如何构建能学习与记忆的 Agent&quot;</h1>
       <p class="read-title-en">&quot;Agent Memory: How to Build Agents That Learn and Remember&quot;</p>
       <p class="read-meta">&quot;Letta Team&quot; · &quot;Letta Blog (Concepts) · 2025-07-07&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Letta2025_Agent_Memory_blog.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
+      <div class="retired-note">⚠️ 本文<b>不在课程官网当前的阅读清单中</b>。它属于开课前(2026-09-14)的清单,官网后来调整时移除了;译文保留在本站供参考,是否仍值得读请自行判断。<a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">查看官网当前清单 ↗</a></div>
+      <p class="read-badges"><span class="badge badge-retired">官网已下架</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Letta2025_Agent_Memory_blog.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>这篇博客来自 MemGPT 原班团队创办的 Letta 公司（2025 年 7 月 7 日发布于其 Concepts 栏目），是第 4 周「Agent 记忆」专题的配套工程视角材料（importance: recommended）。如果说 MemGPT 论文给出了"LLM 即操作系统"的学术原型，这篇博文则把它沉淀为一套可直接照着做的工程分类法：Agent 记忆由消息缓冲（message buffer）、核心记忆（core memory）、召回记忆（recall memory）、归档记忆（archival memory）四类组件构成，分别对应"最近消息、常驻上下文的记忆块、可检索的对话历史、外部知识库"。</p>
+<p>这篇博客来自 MemGPT 原班团队创办的 Letta 公司（2025 年 7 月 7 日发布于其 Concepts 栏目），是「Agent 记忆」专题的配套工程视角材料。如果说 MemGPT 论文给出了"LLM 即操作系统"的学术原型，这篇博文则把它沉淀为一套可直接照着做的工程分类法：Agent 记忆由消息缓冲（message buffer）、核心记忆（core memory）、召回记忆（recall memory）、归档记忆（archival memory）四类组件构成，分别对应"最近消息、常驻上下文的记忆块、可检索的对话历史、外部知识库"。</p>
 <p>全文最有价值的观点是把记忆问题统一为<strong>上下文工程（context engineering）</strong>：Agent"记住"什么，本质上由推理那一刻上下文窗口里有什么 token 决定；因此设计记忆就是决定"哪些 token 进入窗口、如何组织"。博文还介绍了逐出与递归摘要、记忆块管理、向量/图数据库外部存储等具体技术，以及 MemGPT 的"操作系统方法"与"睡眠时计算（sleep-time compute）"两种系统化方案，是连接本讲三篇论文（MemGPT、Mem0、生成式 Agent）与生产实践的桥梁。</p>
 <h2 id="_2">全文中译</h2>
 <blockquote>
@@ -120,8 +121,8 @@
       </div>
 
     </article>
-    <nav class="pager"><a class="pager-prev" href="Chhikara2025_Mem0.html"><span>上一篇</span>&quot;Mem0：构建具备可扩展长期记忆的生产级 AI Agent&quot;</a><a class="pager-next" href="Packer2023_MemGPT.html"><span>下一篇</span>&quot;MemGPT：让 LLM 走向操作系统&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Chhikara2025_Mem0.html"><span>上一篇</span>&quot;Mem0：构建具备可扩展长期记忆的生产级 AI Agent&quot;</a><a class="pager-next" href="Wu2024_AutoGen_COLM2024.html"><span>下一篇</span>&quot;AutoGen:以多智能体对话构建下一代 LLM 应用&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week06b_data">第6周 · 数据</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week06b_data">L11 · 智能体需要什么数据?</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;用于数据标注与合成的 LLM:综述&quot;</h1>
       <p class="read-title-en">&quot;Large Language Models for Data Annotation and Synthesis: A Survey&quot;</p>
       <p class="read-meta">Zhen Tan, Dawei Li, Song Wang, et al. · &quot;EMNLP 2024 · Arizona State / UVA / UIC&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week06b_data/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week06b_data/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>这是第 6 周「数据」一讲的文献综述(EMNLP 2024,28 页)。当 LLM 从"消费者"变成"生产者"——为下游模型生产训练数据——整个数据工程流程都改变了:传统标注昂贵、慢、需要领域专家;GPT-4 级模型却能自动化地打标签、写指令、生成推理链、构造偏好对。本综述把这片快速膨胀的文献组织成一条清晰的流水线:<strong>标注怎么生成 → 生成的东西怎么评估与筛选 → 拿去怎么用</strong>,最后讨论模型坍塌、幻觉、伦理与效率四大挑战。对课程而言,它是"数据飞轮"(同讲 Shankar 博客)与"数据选择"(第 7 周的 LIMA、SWE-smith)之间的理论地图:飞轮的每一圈,都在用这里的某类技术。阅读建议:抓分类框架与代表性方法,不必逐篇记忆。</p>
+<p>这是「数据」一讲的文献综述(EMNLP 2024,28 页)。当 LLM 从"消费者"变成"生产者"——为下游模型生产训练数据——整个数据工程流程都改变了:传统标注昂贵、慢、需要领域专家;GPT-4 级模型却能自动化地打标签、写指令、生成推理链、构造偏好对。本综述把这片快速膨胀的文献组织成一条清晰的流水线:<strong>标注怎么生成 → 生成的东西怎么评估与筛选 → 拿去怎么用</strong>,最后讨论模型坍塌、幻觉、伦理与效率四大挑战。对课程而言,它是"数据飞轮"(同讲 Shankar 博客)与"数据选择"(LIMA、SWE-smith)之间的理论地图:飞轮的每一圈,都在用这里的某类技术。阅读建议:抓分类框架与代表性方法,不必逐篇记忆。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:覆盖论文正文(摘要至第 7 节结论,原文第 1-9 页),逐段对照。References、正文之后的 Limitations(局限)与附录 A(LLM 标注工具与软件清单)、附录 B(AI 辅助声明)、附录 C(LLM 数据标注论文合集)未收录,请查阅原文 PDF;图 1 分类树以文字概述,图 2 示例图附中文说明。</p>
@@ -130,13 +131,13 @@
 <li>过滤三招:规则启发式、外部模型信号(奖励模型/学生反馈)、LLM 自评(困惑度/置信度/排序)——<strong>合成数据必须过滤,不过滤不如不合成</strong>。</li>
 <li>利用三阶段:SFT(自我进化 + 蒸馏小模型)、对齐调优(奖励建模 + DPO 式策略训练)、推理时(ICL 增强 + CoT/ToT 推理)。</li>
 <li>四大挑战与解法:模型坍塌(保留人类数据、混合累积)、幻觉(反向验证、CoT 可验证解释、人机分工)、效率(剪枝/MoE/量化)、伦理(高风险领域人机协同)。</li>
-<li>与课程关联:向上承接"数据飞轮"(Shankar 博客)的闭环叙事,向下衔接第 7 周 LIMA(质量&gt;数量)与 SWE-smith(规模化合成 SWE 数据);LLM-as-a-Judge 评估一节与第 8 周评测讲直接相连。</li>
+<li>与课程关联:向上承接"数据飞轮"(Shankar 博客)的闭环叙事,向下衔接 LIMA(质量&gt;数量)与 SWE-smith(规模化合成 SWE 数据);LLM-as-a-Judge 评估一节与评测讲直接相连。</li>
 </ul>
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(4 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024/fig01.png" alt="原文插图 1"><figcaption>Figure 1: The proposed taxonomy of existing research on LLM for data annotation.</figcaption></figure><figure><img loading="lazy" src="../figures/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024/fig02.png" alt="原文插图 2"><figcaption>Figure 2: The examples for LLM-based annotation generation.</figcaption></figure><figure><img loading="lazy" src="../figures/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024/fig03.png" alt="原文插图 3"><figcaption>Figure 3: Stack AI dashboard. They provide a visual interface for users to design and track the AI workflow.</figcaption></figure><figure><img loading="lazy" src="../figures/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024/fig04.png" alt="原文插图 4"><figcaption>Figure 4: UBIAI annotation result on a pdf document. All the entities in the text of the document have been identifie…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Shankar2024_Data_Flywheels_blog.html"><span>上一篇</span>LLM 应用的数据飞轮</a><a class="pager-next" href="Shankar2024_Who_Validates_the_Validators_UIST2024.html"><span>下一篇</span>&quot;谁来验证验证者?让 LLM 辅助评估与人类偏好对齐&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Shankar2024_Data_Flywheels_blog.html"><span>上一篇</span>LLM 应用的数据飞轮</a><a class="pager-next" href="Yang2025_SWE-smith_NeurIPSD&B2025.html"><span>下一篇</span>&quot;SWE-smith:为软件工程 Agent 扩展数据规模&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

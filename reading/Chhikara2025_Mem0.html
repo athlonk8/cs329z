@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">第4周 · Agent 记忆</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">L7 · Agent 记忆</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;Mem0：构建具备可扩展长期记忆的生产级 AI Agent&quot;</h1>
       <p class="read-title-en">&quot;Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory&quot;</p>
       <p class="read-meta">&quot;Prateek Chhikara et al.&quot; · &quot;arXiv 2025 · Mem0&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Chhikara2025_Mem0.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      <div class="retired-note">⚠️ 本文<b>不在课程官网当前的阅读清单中</b>。它属于开课前(2026-09-14)的清单,官网后来调整时移除了;译文保留在本站供参考,是否仍值得读请自行判断。<a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">查看官网当前清单 ↗</a></div>
+      <p class="read-badges"><span class="badge badge-retired">官网已下架</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Chhikara2025_Mem0.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文属于第 4 周「Agent 记忆」专题（importance: recommended），是 MemGPT 之后 Agent 记忆方向的重要后续：MemGPT 用"操作系统"隐喻解决"上下文装不下"的问题，而 Mem0（读作 mem-zero）则从生产部署视角出发，把记忆问题重新定义为"如何从持续到来的对话中增量式地抽取、去重、更新与检索显著信息"。</p>
+<p>本文属于「Agent 记忆」专题，是 MemGPT 之后 Agent 记忆方向的重要后续：MemGPT 用"操作系统"隐喻解决"上下文装不下"的问题，而 Mem0（读作 mem-zero）则从生产部署视角出发，把记忆问题重新定义为"如何从持续到来的对话中增量式地抽取、去重、更新与检索显著信息"。</p>
 <p>论文来自 Mem0 团队（Chhikara 等，arXiv 2504.19413，2025 年 4 月），提出两个互补架构：基础版 Mem0 用两阶段流水线（抽取 + 更新）把对话蒸馏为自然语言记忆事实，并通过 LLM 工具调用在 ADD / UPDATE / DELETE / NOOP 四种操作间自主决策；图增强版 Mem0g 把记忆表示为有向标签图以捕捉实体关系。在 LOCOMO 长对话基准上，Mem0 相对 OpenAI 的记忆功能在 LLM-as-a-Judge 指标上有 26% 的相对提升，同时相比全上下文方法把 p95 延迟降低 91%、节省 90% 以上的 token 成本——兼顾了记忆质量与生产可行性，是"记忆不仅要准，还要快和省"这一工程立场的代表工作。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -718,8 +719,8 @@ powerful.
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(5 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Chhikara2025_Mem0/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Chhikara2025_Mem0/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Chhikara2025_Mem0/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Chhikara2025_Mem0/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Chhikara2025_Mem0/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 5</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Yao2023_ReAct_ICLR2023.html"><span>上一篇</span>&quot;ReAct:在语言模型中协同推理与行动&quot;</a><a class="pager-next" href="Letta2025_Agent_Memory_blog.html"><span>下一篇</span>&quot;Agent 记忆：如何构建能学习与记忆的 Agent&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Park2023_Generative_Agents_UIST2023.html"><span>上一篇</span>&quot;生成式 Agent：人类行为的交互式拟真&quot;</a><a class="pager-next" href="Letta2025_Agent_Memory_blog.html"><span>下一篇</span>&quot;Agent 记忆：如何构建能学习与记忆的 Agent&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -11,7 +11,7 @@ summary: 提出 Agent 基准检查清单 ABC,从任务有效性与结果有效�
 
 ## 导读
 
-本文是第 7 周「评测基础」单元的核心必读,作者阵容横跨 UIUC、Stanford、UC Berkeley、Yale、Princeton、MIT、UK AI Safety Institute 等机构(Daniel Kang 组牵头)。它直面 Agent 时代的评测危机:传统基准靠分类准确率或自动指标(如 BLEU)评分,而 Agent 基准以「完成端到端任务」定义成功,用单元测试、字符串匹配、状态比对、LLM 裁判等方式给非结构化结果打分——这套「基于结果的评测」看似客观,实则暗藏大量可被利用或可致系统性偏差的漏洞。
+本文是「评测基础」单元的核心论文,作者阵容横跨 UIUC、Stanford、UC Berkeley、Yale、Princeton、MIT、UK AI Safety Institute 等机构(Daniel Kang 组牵头)。它直面 Agent 时代的评测危机:传统基准靠分类准确率或自动指标(如 BLEU)评分,而 Agent 基准以「完成端到端任务」定义成功,用单元测试、字符串匹配、状态比对、LLM 裁判等方式给非结构化结果打分——这套「基于结果的评测」看似客观,实则暗藏大量可被利用或可致系统性偏差的漏洞。
 
 论文的两大支柱:其一,**有效性分类学**——严谨的 Agent 评测须同时满足「任务有效性(task validity):任务当且仅当 Agent 具备目标能力才可解」与「结果有效性(outcome validity):评测通过当且仅当任务真正完成」;其二,把两类条件落地为可操作的 **Agentic Benchmark Checklist(ABC)**,覆盖工具、环境、实现、四类评测方法与结果报告。用 ABC 审计十大流行 Agent 基准的结论触目惊心:七个违反任务有效性、七个违反结果有效性、十个全部存在报告局限;τ-bench 上「什么都不做」的平凡 Agent 拿 38% 成功率反超 GPT-4o Agent,SWE-Lancer 的 Agent 不解任何任务也能拿满分,KernelBench 高估约 31%,OSWorld 因网站漂移低估 28%。对任何要造基准、刷榜单或据榜单做决策的人,ABC 都是一份即拿即用的审计清单,与本单元 Press 的设计经验谈、tinyBenchmarks 的降本方法构成完整闭环。
 

@@ -5,6 +5,7 @@ HTML/MD:下载 <img src> / ![]() 指向的远程图片
 """
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -14,7 +15,9 @@ from pathlib import Path
 import pymupdf
 
 ROOT = Path(__file__).parent
-MATERIALS = Path(os.environ.get("CS329Z_MATERIALS", ROOT.parent / "originals-parent"))  # 见 README:需指向材料目录
+# 课程原件目录,查找规则同 build.py(仓库同级 originals/ 或 cs329z-materials/,或环境变量 CS329Z_MATERIALS)
+_MATERIALS = (ROOT.parent / "originals", ROOT.parent / "cs329z-materials")
+MATERIALS = Path(os.environ.get("CS329Z_MATERIALS") or next((p for p in _MATERIALS if p.is_dir()), _MATERIALS[0]))
 FIGURES = ROOT / "figures"
 
 MIN_W, MIN_H = 160, 120      # 过滤小图标

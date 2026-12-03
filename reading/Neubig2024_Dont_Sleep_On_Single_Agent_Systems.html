@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week05a_multi_agent">第5周 · 多智能体系统</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week05a_multi_agent">L8 · 多智能体系统</a></div>
     <article class="read-article">
       <h1 class="read-title">别忽视单智能体系统</h1>
       <p class="read-title-en">Don&#x27;t Sleep on Single-agent Systems</p>
       <p class="read-meta">Graham Neubig · &quot;OpenHands Blog · 2024-09-26&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week05a_multi_agent/Neubig2024_Dont_Sleep_On_Single_Agent_Systems.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
+      <div class="retired-note">⚠️ 本文<b>不在课程官网当前的阅读清单中</b>。它属于开课前(2026-09-14)的清单,官网后来调整时移除了;译文保留在本站供参考,是否仍值得读请自行判断。<a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">查看官网当前清单 ↗</a></div>
+      <p class="read-badges"><span class="badge badge-retired">官网已下架</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week05a_multi_agent/Neubig2024_Dont_Sleep_On_Single_Agent_Systems.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 5 周"多智能体系统"的反思性阅读材料。当周的 AutoGen、DyLAN 等论文展示了多智能体框架的能力，而 Graham Neubig（OpenHands 框架的作者之一，CMU 教授）在这篇 2024 年 9 月的博文中提出了一个重要的反方视角：多智能体并不是银弹，很多时候<strong>一个足够强的单智能体（single-agent）系统反而更简单、更强大、更易维护</strong>。</p>
+<p>本文是"多智能体系统"的反思性阅读材料。本讲的 AutoGen、DyLAN 等论文展示了多智能体框架的能力，而 Graham Neubig（OpenHands 框架的作者之一，CMU 教授）在这篇 2024 年 9 月的博文中提出了一个重要的反方视角：多智能体并不是银弹，很多时候<strong>一个足够强的单智能体（single-agent）系统反而更简单、更强大、更易维护</strong>。</p>
 <p>文章的价值在于它给出了一个清晰的分析框架：任何 LLM Agent 都由三个要素构成——底层 LLM、提示（Prompt）、动作空间（Action Space），而所谓"多智能体系统"本质上就是在不同智能体之间改变这三个要素中的至少一个。由此出发，作者逐条剖析多智能体系统的三大痛点（结构僵化、上下文丢失、可维护性差），并论证这三点恰恰是单智能体系统的优势所在。它与 Cemri et al. 2025 对多智能体失败模式的实证分析互为印证，适合对照阅读：多智能体的"组织病"是真实存在的，工程上应当先问"是否真的需要多个智能体"。</p>
 <h2 id="_2">全文中译</h2>
 <p><strong>《别忽视单智能体系统》</strong></p>
@@ -91,13 +92,13 @@
 <li>动作空间可以合并：把多个 Agent 的工具箱拼接成一套通用工具（写代码、运行代码、浏览网页），即可覆盖大多数多智能体系统的功能，OpenHands 的 CodeActAgent 是现成原型。</li>
 <li>提示是单智能体最难的一环，两条路线：直接拼接所有提示（依赖长上下文，代价是成本与"分心"风险，可用 prompt caching 缓解）或检索增强式提示（把提示工程转化为检索问题，Agent 场景下研究尚少）。</li>
 <li>多智能体仍有真实适用场景：需要隔离特权信息、或不同 Agent 代表不同委托人行动时。</li>
-<li>核心工程教训：先证明"确实需要多个 Agent"，再引入多智能体复杂度；与本周 Cemri et al. (2025) 对多智能体失败模式的实证结论互为印证。</li>
+<li>核心工程教训：先证明"确实需要多个 Agent"，再引入多智能体复杂度；与本讲 Cemri et al. (2025) 对多智能体失败模式的实证结论互为印证。</li>
 </ul>
       </div>
 
     </article>
-    <nav class="pager"><a class="pager-prev" href="Liu2024_DyLAN_COLM2024.html"><span>上一篇</span>&quot;DyLAN:面向任务的动态 LLM 智能体协作网络&quot;</a><a class="pager-next" href="Wu2024_AutoGen_COLM2024.html"><span>下一篇</span>&quot;AutoGen:以多智能体对话构建下一代 LLM 应用&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Liu2024_DyLAN_COLM2024.html"><span>上一篇</span>&quot;DyLAN:面向任务的动态 LLM 智能体协作网络&quot;</a><a class="pager-next" href="Agrawal2026_GEPA.html"><span>下一篇</span>&quot;GEPA:反思式提示进化可以胜过强化学习&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week11a_proactive_agents">第11周 · 主动式智能体</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week11a_proactive_agents">L19 · 个人智能体:从被动到主动</a></div>
     <article class="read-article">
       <h1 class="read-title">从人机交互中学习下一动作预测器</h1>
       <p class="read-title-en">&quot;Learning Next Action Predictors from Human-Computer Interaction&quot;</p>
       <p class="read-meta">&quot;Omar Shaikh, Valentin Teutschbein, Kanishk Gandhi, et al.&quot; · &quot;arXiv 2026 (Preprint) · Stanford University &amp; HPI&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week11a_proactive_agents/Shaikh2026_Next_Action_Predictors.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week11a_proactive_agents/Shaikh2026_Next_Action_Predictors.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是 GUM(通用用户模型)论文的直接续作,同属第 11 周"主动式智能体"专题。GUM 回答了"如何从观察中理解用户现在是谁",本文则更进一步:预测"用户接下来会做什么"。真正主动式 AI 系统必须在用户开口之前预判其需求,而这需要推理用户看到和做的一切,而不是只看提示词里那点稀疏信号。</p>
+<p>本文是 GUM(通用用户模型)论文的直接续作,同属"主动式智能体"专题。GUM 回答了"如何从观察中理解用户现在是谁",本文则更进一步:预测"用户接下来会做什么"。真正主动式 AI 系统必须在用户开口之前预判其需求,而这需要推理用户看到和做的一切,而不是只看提示词里那点稀疏信号。</p>
 <p>论文做了两件事。<strong>数据上</strong>,作者形式化了下一动作预测(Next Action Prediction, NAP)任务,并开源 NAPsack 流水线:不要求用户手动标注,而是被动录制自然使用行为,再用视觉-语言模型(VLM)事后标注。他们据此标注了 20 名用户一个月的连续手机使用,共 36 万余条动作、1800 小时亮屏时间。<strong>模型上</strong>,作者提出 LongNAP(Long-context Next Action Predictor):结合参数化学习与上下文学习,先"为检索而推理"、再"为预测而推理",用 GRPO 策略梯度端到端训练。单用户训练时 LongNAP 比监督微调高 79%、比最强提示基线高 39%;在无限可能的动作空间中,17.1% 的预测轨迹与用户真实行为高度对齐(LLM 评审分 ≥0.5),高置信预测下升至约 26%。对于关心"智能体如何获得并利用长期用户记忆"的读者,这篇论文展示了从用户建模走向用户行为预测的完整技术路径。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -919,7 +920,7 @@
 <details class="fig-gallery"><summary>🖼 原文图表(10 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig07.png" alt="原文插图 7"><figcaption>原文图 7 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig08.png" alt="原文插图 8"><figcaption>原文图 8 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig09.png" alt="原文插图 9"><figcaption>原文图 9 / 10</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2026_Next_Action_Predictors/fig10.png" alt="原文插图 10"><figcaption>原文图 10 / 10</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Shaikh2025_General_User_Models_UIST2025.html"><span>上一篇</span>从计算机使用中构建通用用户模型</a><a class="pager-next" href="Xie2024_OSWorld_NeurIPSD&B2024.html"><span>下一篇</span>&quot;OSWorld:在真实计算机环境中评测多模态智能体的开放式任务能力&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

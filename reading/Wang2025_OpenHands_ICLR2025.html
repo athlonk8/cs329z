@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week09b_coding_agents">第9周 · 编程智能体</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week09b_coding_agents">L18 · 编程智能体</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;OpenHands:AI 软件开发者通用智能体的开放平台&quot;</h1>
       <p class="read-title-en">&quot;OpenHands: An Open Platform for AI Software Developers as Generalist Agents&quot;</p>
       <p class="read-meta">Xingyao Wang, Boxuan Li, Yufan Song, et al. (Graham Neubig 组) · &quot;ICLR 2025 · UIUC / CMU / Yale / All Hands AI 等&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week09b_coding_agents/Wang2025_OpenHands_ICLR2025.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week09b_coding_agents/Wang2025_OpenHands_ICLR2025.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 9 周「编程智能体」的平台级论文(ICLR 2025,Neubig 组 + All Hands AI)。如果说 SWE-agent 揭示了"智能体-计算机接口(ACI)"的重要性,OpenHands 回答的是下一层问题:<strong>一套让社区能一起开发、安全执行、统一评测智能体的开放基础设施</strong>。它的设计立场鲜明——人类改变世界最强大的方式是软件,所以让智能体"像人类开发者那样"用写代码、跑命令、浏览网页来行动。技术上四大件:(1)<strong>事件流架构</strong>(Action/Observation 追加式历史,UI/智能体/环境三方共享);(2)<strong>Docker 沙箱运行时</strong>(bash + IPython + Playwright 浏览器,任意镜像可装 action execution API);(3)<strong>CodeAct 动作空间</strong>(用执行代码代替 JSON 函数调用,足够通用且可自造工具)+ AgentSkills 可扩展技能库;(4)<strong>多智能体委派</strong>(AgentDelegateAction)。评测覆盖 15 个基准:同一个 CodeAct 智能体不改系统提示,在 SWE-bench Lite 26%、WebArena 15.3%、GPQA 52% 等三类任务上都具竞争力——专基线各有单项更强,但通用性无人能敌。MIT 协议、188+ 贡献者、32K star,是学术与工业都能直接用的底座。</p>
+<p>本文是「编程智能体」的平台级论文(ICLR 2025,Neubig 组 + All Hands AI)。如果说 SWE-agent 揭示了"智能体-计算机接口(ACI)"的重要性,OpenHands 回答的是下一层问题:<strong>一套让社区能一起开发、安全执行、统一评测智能体的开放基础设施</strong>。它的设计立场鲜明——人类改变世界最强大的方式是软件,所以让智能体"像人类开发者那样"用写代码、跑命令、浏览网页来行动。技术上四大件:(1)<strong>事件流架构</strong>(Action/Observation 追加式历史,UI/智能体/环境三方共享);(2)<strong>Docker 沙箱运行时</strong>(bash + IPython + Playwright 浏览器,任意镜像可装 action execution API);(3)<strong>CodeAct 动作空间</strong>(用执行代码代替 JSON 函数调用,足够通用且可自造工具)+ AgentSkills 可扩展技能库;(4)<strong>多智能体委派</strong>(AgentDelegateAction)。评测覆盖 15 个基准:同一个 CodeAct 智能体不改系统提示,在 SWE-bench Lite 26%、WebArena 15.3%、GPQA 52% 等三类任务上都具竞争力——专基线各有单项更强,但通用性无人能敌。MIT 协议、188+ 贡献者、32K star,是学术与工业都能直接用的底座。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:覆盖论文正文全部内容(标题与摘要、第 1-5 节,原文第 1-10 页)。References 与其后的附录 A-J(局限与未来工作、伦理声明、相关工作、用户界面、框架质量保障、运行时实现细节、GPQA 其他子集、AgentSkills 完整清单、浏览器动作全集、BrowsingAgent 完整提示词等)未收录,请查阅原文 PDF;要点已浓缩在文末"要点速览"。术语首现处给中英对照:<strong>事件流(event stream)</strong>、<strong>动作执行 API(action execution API)</strong>、<strong>AgentSkills(智能体技能库)</strong> 等;LLM、Agent、Docker、bash 等通用英文缩写保留原文。原文表 1 的 ✓/✗ 符号在文本提取中有乱码,已对照 arXiv v3 版本核校修正。</p>
@@ -972,13 +973,13 @@
 <li><strong>AgentSkills 收录哲学</strong>:LLM 已会的(如 pandas)不重复造轮子;只加"直接写代码做不到"或"需外部模型"的技能——这是工具设计的反直觉但正确原则。</li>
 <li>安全模型:所有执行隔离在每会话的 Docker 沙箱;action execution API 可装进任意镜像 → 任意软件环境。</li>
 <li>评测要点:同一 CodeActAgent 零改动横跨 SWE-bench Lite 26% / WebArena 15.3% / GPQA 52%;附每例成本,评测可复现。</li>
-<li>与课程关联:与 SWE-bench(基准)、SWE-agent(ACI 思想来源,其 edit_file 等被 AgentSkills 吸收)构成编程智能体三角;其"通用 vs 专用"的张力呼应第 5 周 Neubig 的"别小看单智能体系统"之辩(Neubig 正是本文共同作者)。</li>
+<li>与课程关联:与 SWE-bench(基准)、SWE-agent(ACI 思想来源,其 edit_file 等被 AgentSkills 吸收)构成编程智能体三角;其"通用 vs 专用"的张力呼应 Neubig 的"别小看单智能体系统"之辩(Neubig 正是本文共同作者)。</li>
 </ul>
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(7 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 7</figcaption></figure><figure><img loading="lazy" src="../figures/Wang2025_OpenHands_ICLR2025/fig07.png" alt="原文插图 7"><figcaption>原文图 7 / 7</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Jimenez2024_SWE-bench_ICLR2024.html"><span>上一篇</span>&quot;SWE-bench:语言模型能解决真实世界的 GitHub Issue 吗?&quot;</a><a class="pager-next" href="Yang2024_SWE-agent_NeurIPS2024.html"><span>下一篇</span>&quot;SWE-agent:智能体-计算机接口(ACI)实现自动化软件工程&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Yang2024_SWE-agent_NeurIPS2024.html"><span>上一篇</span>&quot;SWE-agent:智能体-计算机接口(ACI)实现自动化软件工程&quot;</a><a class="pager-next" href="Anthropic2025_Claude_Code_Best_Practices.html"><span>下一篇</span>Claude Code 最佳实践</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

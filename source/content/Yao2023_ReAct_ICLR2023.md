@@ -11,7 +11,7 @@ summary: 提出 ReAct 范式，让 LLM 交错生成推理轨迹与任务动作�
 
 ## 导读
 
-本文是第 4 周「Agent 设计模式」专题的核心论文（importance: must）。ReAct（Reason + Act）是普林斯顿大学 Shunyu Yao 等人在 ICLR 2023 发表的经典工作，也是当今几乎所有 LLM Agent 框架的基石范式：让模型在解决任务时交替产生"思考（Thought）"与"行动（Action）"，用推理指导行动、用行动获取外部信息反哺推理。
+本文是「Agent 设计模式」专题的核心论文。ReAct（Reason + Act）是普林斯顿大学 Shunyu Yao 等人在 ICLR 2023 发表的经典工作，也是当今几乎所有 LLM Agent 框架的基石范式：让模型在解决任务时交替产生"思考（Thought）"与"行动（Action）"，用推理指导行动、用行动获取外部信息反哺推理。
 
 在 ReAct 之前，LLM 的推理能力（如思维链 Chain-of-Thought）与行动能力（如动作规划生成）是被分开研究的两个主题。ReAct 首次证明二者可以协同增效：推理轨迹帮助模型分解目标、跟踪进度、处理异常；行动则让模型与 Wikipedia API、模拟环境等外部世界交互，获取额外信息。论文在 HotpotQA、Fever 两个知识密集型任务和 ALFWorld、WebShop 两个交互式决策任务上验证了有效性，并系统分析了 ReAct 与 CoT 各自的成败模式。读懂 ReAct，才能理解后续 Reflexion、AutoGPT、各类工具调用 Agent 的设计源头。
 

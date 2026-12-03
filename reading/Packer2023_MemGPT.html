@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">第4周 · Agent 记忆</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">L7 · Agent 记忆</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;MemGPT：让 LLM 走向操作系统&quot;</h1>
       <p class="read-title-en">&quot;MemGPT: Towards LLMs as Operating Systems&quot;</p>
       <p class="read-meta">&quot;Charles Packer et al.&quot; · &quot;arXiv 2023 · UC Berkeley&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Packer2023_MemGPT.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Packer2023_MemGPT.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 4 周「Agent 记忆」专题的开山之作（importance: must），由 UC Berkeley 的 Charles Packer 等人于 2023 年提出（后发展为商业公司 Letta）。它回答的问题非常根本：LLM 的上下文窗口（context window）是固定且有限的，如何让它"看起来"拥有无限上下文？</p>
+<p>本文是「Agent 记忆」专题的开山之作，由 UC Berkeley 的 Charles Packer 等人于 2023 年提出（后发展为商业公司 Letta）。它回答的问题非常根本：LLM 的上下文窗口（context window）是固定且有限的，如何让它"看起来"拥有无限上下文？</p>
 <p>MemGPT 的答案是向传统操作系统（OS）借智慧：正如操作系统通过内存与磁盘之间的分页（paging）为应用程序营造出"内存远大于物理内存"的虚拟内存（virtual memory）假象，MemGPT 把 LLM 的上下文窗口当作受限的"主存"，把外部存储当作"磁盘"，并借助函数调用（function calling）让 LLM 自主地在两级存储之间换入换出数据。这一"LLM 即操作系统"的隐喻直接定义了后来 Agent 记忆系统的基本词汇：主上下文/外置上下文、工作记忆（working context）、召回存储（recall storage）、归档存储（archival storage）、记忆压力（memory pressure）警告等。论文在文档分析与多会话对话两个长上下文场景上验证：MemGPT 能让 GPT-4 在深度记忆检索任务上把准确率从 32.1% 提升到 92.5%。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -519,8 +520,8 @@ is also a key, return the value of key 'y'.
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(8 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig01.png" alt="原文插图 1"><figcaption>Figure 1: MemGPT (left) writes data to persistent memory after it receives a system alert about limited context space.</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig02.png" alt="原文插图 2"><figcaption>Figure 2: MemGPT (left) can search out-of-context data to bring relevant information into the current context window.</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig03.svg" alt="原文插图 3"><figcaption>Figure 3: In MemGPT, a fixed-context LLM processor is augmented with a hierarchical memory system and functions that …</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig04.png" alt="原文插图 4"><figcaption>Figure 4: An example conversation snippet where MemGPT (left) updates stored information. Here the information is sto…</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig05.svg" alt="原文插图 5"><figcaption>Figure 5: Document QA task performance. MemGPT’s performance is unaffected by increased context length. Methods such …</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig06.svg" alt="原文插图 6"><figcaption>Figure 6: An example of MemGPT (left) solving the document QA task. A database of Wikipedia documents is uploaded to …</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig07.svg" alt="原文插图 7"><figcaption>Figure 7: Nested KV retrieval task performance. MemGPT is the only approach that is able to consistently complete the…</figcaption></figure><figure><img loading="lazy" src="../figures/Packer2023_MemGPT/fig08.svg" alt="原文插图 8"><figcaption>Figure 8: An example of MemGPT (left) solving the nested KV task (UUIDs shortened for readability). In this particula…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Letta2025_Agent_Memory_blog.html"><span>上一篇</span>&quot;Agent 记忆：如何构建能学习与记忆的 Agent&quot;</a><a class="pager-next" href="Park2023_Generative_Agents_UIST2023.html"><span>下一篇</span>&quot;生成式 Agent：人类行为的交互式拟真&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Schluntz2024_Building_Effective_Agents_Anthropic.html"><span>上一篇</span>构建高效的 AI Agent</a><a class="pager-next" href="Park2023_Generative_Agents_UIST2023.html"><span>下一篇</span>&quot;生成式 Agent：人类行为的交互式拟真&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

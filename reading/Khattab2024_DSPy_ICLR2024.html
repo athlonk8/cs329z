@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week03b_frameworks">第3周 · 框架与编排</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week03b_frameworks">L5 · 框架与编排</a></div>
     <article class="read-article">
       <h1 class="read-title">DSPy：将声明式语言模型调用编译为自我改进的流水线</h1>
       <p class="read-title-en">&quot;DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines&quot;</p>
       <p class="read-meta">Omar Khattab et al. · &quot;ICLR 2024 · Stanford / UC Berkeley / CMU 等&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week03b_frameworks/Khattab2024_DSPy_ICLR2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week03b_frameworks/Khattab2024_DSPy_ICLR2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 3 周"框架与编排"专题的核心论文。当时 LM 流水线（LangChain、LlamaIndex 等）普遍依赖手写的"提示模板"——一大段试错凑出的长字符串。论文视之为"手工调权重"式的脆弱做法：换个模型或领域就可能失效。DSPy 把这些技术"编程化"：像 PyTorch 之于神经网络，为 LM 流水线提供可组合的抽象与自动优化器。</p>
+<p>本文是"框架与编排"专题的核心论文。当时 LM 流水线（LangChain、LlamaIndex 等）普遍依赖手写的"提示模板"——一大段试错凑出的长字符串。论文视之为"手工调权重"式的脆弱做法：换个模型或领域就可能失效。DSPy 把这些技术"编程化"：像 PyTorch 之于神经网络，为 LM 流水线提供可组合的抽象与自动优化器。</p>
 <p>DSPy 的三大抽象是：<strong>签名（signatures）</strong>——用自然语言类型化的声明描述一次文本变换的输入输出；<strong>模块（modules）</strong>——把 Chain of Thought、ReAct 等提示技术改造成可配签名的参数化组件；<strong>提示优化器（teleprompters）</strong>——把"提示"当作优化问题，通过自举（bootstrapping）示教例证自动编译整个流水线。两个案例研究（GSM8K 数学题、HotPotQA 多跳问答）显示：几行 DSPy 代码在数分钟编译后，GPT-3.5 与 llama2-13b-chat 上的流水线普遍比标准少样本提示高出 25% 与 65% 以上，甚至能让 770M 参数的 T5-Large 与依赖专家提示链的 GPT-3.5 方案掰手腕。理解它就抓住了 Agent 工程从手工提示走向系统化优化的转向。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -770,7 +771,7 @@ query_gen(context=&quot;Language typology&quot;)
 
     </article>
     <nav class="pager"><a class="pager-prev" href="MCP_Specification_2025-06-18.html"><span>上一篇</span>模型上下文协议（MCP）规范（2025-06-18 版）</a><a class="pager-next" href="Yao2023_ReAct_ICLR2023.html"><span>下一篇</span>&quot;ReAct:在语言模型中协同推理与行动&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -11,7 +11,7 @@ summary: 借鉴操作系统虚拟内存与分层存储思想，为固定上下�
 
 ## 导读
 
-本文是第 4 周「Agent 记忆」专题的开山之作（importance: must），由 UC Berkeley 的 Charles Packer 等人于 2023 年提出（后发展为商业公司 Letta）。它回答的问题非常根本：LLM 的上下文窗口（context window）是固定且有限的，如何让它"看起来"拥有无限上下文？
+本文是「Agent 记忆」专题的开山之作，由 UC Berkeley 的 Charles Packer 等人于 2023 年提出（后发展为商业公司 Letta）。它回答的问题非常根本：LLM 的上下文窗口（context window）是固定且有限的，如何让它"看起来"拥有无限上下文？
 
 MemGPT 的答案是向传统操作系统（OS）借智慧：正如操作系统通过内存与磁盘之间的分页（paging）为应用程序营造出"内存远大于物理内存"的虚拟内存（virtual memory）假象，MemGPT 把 LLM 的上下文窗口当作受限的"主存"，把外部存储当作"磁盘"，并借助函数调用（function calling）让 LLM 自主地在两级存储之间换入换出数据。这一"LLM 即操作系统"的隐喻直接定义了后来 Agent 记忆系统的基本词汇：主上下文/外置上下文、工作记忆（working context）、召回存储（recall storage）、归档存储（archival storage）、记忆压力（memory pressure）警告等。论文在文档分析与多会话对话两个长上下文场景上验证：MemGPT 能让 GPT-4 在深度记忆检索任务上把准确率从 32.1% 提升到 92.5%。
 

@@ -28,7 +28,10 @@
       box.innerHTML = '<div class="sr-empty">没有匹配的材料</div>';
     } else {
       box.innerHTML = hits.map(function (it) {
-        return '<a href="' + prefix + it.slug + '.html">' + esc(it.title_zh) +
+        // 带 url 的是官网新增、尚无译文的条目:跳原文链接
+        var href = it.url ? it.url : prefix + it.slug + ".html";
+        var ext = it.url ? ' target="_blank" rel="noopener"' : "";
+        return '<a href="' + href + '"' + ext + '>' + esc(it.title_zh) +
           ' <span class="sr-week">· ' + esc(it.week) + " · " + esc(it.kind) + "</span></a>";
       }).join("");
     }
@@ -69,10 +72,10 @@
 (function () {
   var bar = document.getElementById("filter-bar");
   if (!bar) return;
-  var f = { kind: "all", imp: "all" };
+  var f = { kind: "all", status: "all" };
   function rowOk(r) {
     return (f.kind === "all" || r.getAttribute("data-kind") === f.kind) &&
-           (f.imp === "all" || r.getAttribute("data-imp") === f.imp);
+           (f.status === "all" || r.getAttribute("data-status") === f.status);
   }
   function apply() {
     var rows = document.querySelectorAll("[data-row]");

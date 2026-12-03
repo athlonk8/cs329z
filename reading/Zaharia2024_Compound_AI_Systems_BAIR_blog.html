@@ -27,21 +27,22 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week01_introduction">第1周 · 课程导论</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week01_introduction">L1 · 课程导论</a></div>
     <article class="read-article">
       <h1 class="read-title">从模型到复合 AI 系统的转变</h1>
       <p class="read-title-en">&quot;The Shift from Models to Compound AI Systems&quot;</p>
       <p class="read-meta">&quot;Matei Zaharia et al.&quot; · &quot;BAIR Blog 2024 · UC Berkeley&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week01_introduction/Zaharia2024_Compound_AI_Systems_BAIR_blog.md" target="_blank" rel="noopener">查看原文(MD) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week01_introduction/Zaharia2024_Compound_AI_Systems_BAIR_blog.md" target="_blank" rel="noopener">查看原文(MD) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是 UC Berkeley BAIR 博客 2024 年 2 月 18 日的文章,作者包括 Matei Zaharia(Databricks/UC Berkeley)、Omar Khattab(DSPy 作者)等,是课程第 1 周明确标注的<strong>必读材料</strong>。它为整门课奠定了一个核心世界观:最先进的 AI 结果越来越多地来自「复合 AI 系统(Compound AI Systems)」——由多个模型调用、检索器、外部工具组合而成的系统——而非单一的大模型。文章回答了三个问题:开发者为什么要构建复合系统(系统设计某些任务上比扩容更划算、能接入动态数据、便于控制与信任、性能与成本可按需调节)?这一范式是否会随模型进步而延续?以及设计、优化、运维复合系统有哪些新挑战与新兴工具(如 DSPy、FrugalGPT、AI 网关、LLMOps)?本课程后续讨论的 RAG、Agent 工作流、DSPy 程序化优化等主题,都可以在这篇文章里找到源头性的框架。</p>
+<p>本文是 UC Berkeley BAIR 博客 2024 年 2 月 18 日的文章,作者包括 Matei Zaharia(Databricks/UC Berkeley)、Omar Khattab(DSPy 作者)等,是课程导论的核心读本。它为整门课奠定了一个核心世界观:最先进的 AI 结果越来越多地来自「复合 AI 系统(Compound AI Systems)」——由多个模型调用、检索器、外部工具组合而成的系统——而非单一的大模型。文章回答了三个问题:开发者为什么要构建复合系统(系统设计某些任务上比扩容更划算、能接入动态数据、便于控制与信任、性能与成本可按需调节)?这一范式是否会随模型进步而延续?以及设计、优化、运维复合系统有哪些新挑战与新兴工具(如 DSPy、FrugalGPT、AI 网关、LLMOps)?本课程后续讨论的 RAG、Agent 工作流、DSPy 程序化优化等主题,都可以在这篇文章里找到源头性的框架。</p>
 <h2 id="_2">全文中译</h2>
 <h1 id="ai">从模型到复合 AI 系统的转变</h1>
 <p><strong>BAIR 博客 — 2024 年 2 月 18 日</strong>
 作者:Matei Zaharia、Omar Khattab、Lingjiao Chen、Jared Quincy Davis、Heather Miller、Chris Potts、James Zou、Michael Carbin、Jonathan Frankle、Naveen Rao、Ali Ghodsi
 原文:https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/
-(CS 329Z 第 1 周必读材料)</p>
+(CS 329Z 课程导论阅读材料)</p>
 <p>2023 年,LLM(Large Language Models,大语言模型)吸引了所有人的目光:只需提示,就能让它完成翻译、编程等通用任务。这自然让大家把「模型」当作 AI 应用开发的首要成分,人人都在猜测新一代 LLM 会带来什么能力。</p>
 <p>然而,随着越来越多开发者开始基于 LLM 构建,我们相信这一重心正在迅速改变:<strong>最先进的 AI 结果越来越多地来自由多个组件构成的复合系统(compound systems),而不仅仅是单体模型(monolithic models)</strong>。</p>
 <p>例如,Google 的 AlphaCode 2 通过一个精心设计的系统在编程领域创下最先进结果:先用 LLM 为一道题目生成多达 100 万个候选解,再对解集合做过滤。AlphaGeometry 同样把 LLM 与传统符号求解器结合起来解决奥赛几何题。在企业侧,我们在 Databricks 的同事发现,60% 的 LLM 应用使用了某种形式的检索增强生成(RAG),30% 使用了多步链(multi-step chains)。</p>
@@ -165,8 +166,8 @@
       </div>
 
     </article>
-    <nav class="pager"><a class="pager-prev" href="Si2026_Execution-Grounded_Automated_AI_Research.html"><span>上一篇</span>迈向执行接地的自动化 AI 研究</a><a class="pager-next" href="Rajasekaran2025_Effective_Context_Engineering_Anthropic.html"><span>下一篇</span>为 AI Agent 做高效的上下文工程</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><span></span><a class="pager-next" href="Ng2024_Agentic_Design_Patterns_TheBatch.html"><span>下一篇</span>Agentic 设计模式(一):四种提升 GPT-4 与 GPT-3.5 表现的 AI Agent 策略</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

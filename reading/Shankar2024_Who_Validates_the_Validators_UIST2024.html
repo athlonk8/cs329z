@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07a_data_selection">第7周 · 数据选择与质量</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07a_data_selection">L12 · 数据选择与质量</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;谁来验证验证者?让 LLM 辅助评估与人类偏好对齐&quot;</h1>
       <p class="read-title-en">&quot;Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences&quot;</p>
       <p class="read-meta">&quot;Shreya Shankar et al.&quot; · &quot;UIST 2024 · UC Berkeley&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07a_data_selection/Shankar2024_Who_Validates_the_Validators_UIST2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07a_data_selection/Shankar2024_Who_Validates_the_Validators_UIST2024.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文位于课程第 7 周「数据选择与质量」单元,回答一个在 LLM 评测实践中尖锐的问题:当人们用 LLM(LLM-as-a-judge)来评估 LLM 输出时,「验证者」本身由谁来验证?作者来自 UC Berkeley(Shreya Shankar、J.D. Zamfirescu-Pereira、Björn Hartmann、Aditya G. Parameswaran)与蒙特利尔大学(Ian Arawjo),发表于 UIST 2024。</p>
+<p>本文位于课程「数据选择与质量」单元,回答一个在 LLM 评测实践中尖锐的问题:当人们用 LLM(LLM-as-a-judge)来评估 LLM 输出时,「验证者」本身由谁来验证?作者来自 UC Berkeley(Shreya Shankar、J.D. Zamfirescu-Pereira、Björn Hartmann、Aditya G. Parameswaran)与蒙特利尔大学(Ian Arawjo),发表于 UIST 2024。</p>
 <p>论文贡献有二。其一是系统层面:EvalGen——嵌入开源提示工程工具 ChainForge 的混合主动(mixed-initiative)界面,把「评估标准的提出、候选断言(代码函数或 LLM 评分提示)的生成、人工打分、对齐度报告」整合进一个循环,并用基于断言选择率(selectivity)的采样策略来决定让用户给哪些输出打分。其二、也是更具思想冲击力的发现:<strong>标准漂移(criteria drift)</strong>——用户需要先有标准才能打分,而打分又反过来帮助他们(重新)定义标准;评估标准依赖于所见的具体模型输出,而非可以预先独立写定。这对所有假设「评估标准先于观察输出而存在」的对齐方法(如基于专家预标注的校准流程)提出了根本性质疑。对于构建 AI Agent 评测体系的工程师,本文是「评测本身就是迭代过程」这一世界观的重要实证。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -338,13 +339,13 @@ FFR(F) = [Σ_i I[y_i = 1 ∧ (∃f∈F, f(e_i) = 0)]] / [Σ_i I[y_i = 1]]</p>
 <li><strong>打分采样的启示</strong>:随机采样导致对齐度方差巨大;按断言选择率加权的非随机采样(如好坏交替)稳定更优——「该让用户标哪些样本」本身就是个主动学习问题。</li>
 <li><strong>对评测方法论的挑战</strong>:对 AutoCalibrate 等「标准预先敲定+专家标签」的校准范式的适用性提出质疑;「对齐」可能永远是进行中的工作,不存在一组只需获取的地面真值标签。</li>
 <li><strong>工程启示</strong>:代码断言适合格式/计数/短语检查、可部署于关键路径;LLM 断言适合模糊质量判断但需持续维护;可设想 PR 评审 + CI/CD 式的断言协作与上线流程。</li>
-<li><strong>课程关联</strong>:与第 7 周评测单元的 LLM-as-a-Judge、tinyBenchmarks 及数据选择单元的 LIMA 互补——三者分别触及「谁当裁判」「评多少才够」「用什么数据教模型」,本文补充了「评估标准本身如何随观察演化」这一维度。</li>
+<li><strong>课程关联</strong>:与评测单元的 LLM-as-a-Judge、tinyBenchmarks 及数据选择单元的 LIMA 互补——三者分别触及「谁当裁判」「评多少才够」「用什么数据教模型」,本文补充了「评估标准本身如何随观察演化」这一维度。</li>
 </ul>
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(5 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 5</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.html"><span>上一篇</span>&quot;用于数据标注与合成的 LLM:综述&quot;</a><a class="pager-next" href="Yang2025_SWE-smith_NeurIPSD&B2025.html"><span>下一篇</span>&quot;SWE-smith:为软件工程 Agent 扩展数据规模&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Yang2025_SWE-smith_NeurIPSD&B2025.html"><span>上一篇</span>&quot;SWE-smith:为软件工程 Agent 扩展数据规模&quot;</a><a class="pager-next" href="Zhou2023_LIMA_NeurIPS2023.html"><span>下一篇</span>&quot;LIMA:对齐中的「少即是多」&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

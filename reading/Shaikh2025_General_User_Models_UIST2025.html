@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week11a_proactive_agents">第11周 · 主动式智能体</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week11a_proactive_agents">L19 · 个人智能体:从被动到主动</a></div>
     <article class="read-article">
       <h1 class="read-title">从计算机使用中构建通用用户模型</h1>
       <p class="read-title-en">&quot;Creating General User Models from Computer Use&quot;</p>
       <p class="read-meta">&quot;Omar Shaikh et al.&quot; · &quot;UIST 2025 · Stanford University &amp; Microsoft Research&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week11a_proactive_agents/Shaikh2025_General_User_Models_UIST2025.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week11a_proactive_agents/Shaikh2025_General_User_Models_UIST2025.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是 CS 329Z 第 11 周"主动式智能体"专题的核心论文。前几周讨论的 Agent 大多在"用户明确发起任务后"才介入,而真正的主动式智能体必须在用户开口之前就理解其处境、预见其需求。要做到这一点,智能体需要的不只是好的推理能力,更是对用户的深度理解——这正是本文要解决的问题。</p>
+<p>本文是 CS 329Z "主动式智能体"专题的核心论文。前几周讨论的 Agent 大多在"用户明确发起任务后"才介入,而真正的主动式智能体必须在用户开口之前就理解其处境、预见其需求。要做到这一点,智能体需要的不只是好的推理能力,更是对用户的深度理解——这正是本文要解决的问题。</p>
 <p>作者团队(Stanford 的 Omar Shaikh、Michael Bernstein、Diyi Yang 等人与微软研究院的 Eric Horvitz)提出通用用户模型(General User Model, GUM):一种从任意非结构化观察(屏幕截图、文件、通知流)中持续学习用户行为、知识、信念与偏好的计算架构。GUM 的核心表示是带置信度与衰减分数的自然语言命题,围绕 Propose(提出)、Retrieve(检索)、Revise(修订)、Audit(隐私审计)四个模块构建。在应用层面,论文展示了 GUM 如何为 LLM 对话补全上下文、为操作系统过滤通知,并实现了一个能自主发现并执行建议的主动式助手 Gumbo。评价包括 18 人邮件场景的准确率与校准测试,以及 5 人、5 天的真实屏幕使用部署。这篇论文把 HCI 领域数十年的"了解用户的机器"愿景,落到了一个可运行、可评价的系统架构上,是理解"智能体如何获得用户上下文"的必读材料。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -544,7 +545,7 @@ Xcode 中打开的标签页:
 <details class="fig-gallery"><summary>🖼 原文图表(6 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 6</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 6</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 6</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 6</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 6</figcaption></figure><figure><img loading="lazy" src="../figures/Shaikh2025_General_User_Models_UIST2025/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 6</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Young2025_Effective_Harnesses_Long_Running_Agents.html"><span>上一篇</span>&quot;长时运行智能体的高效 Harness 设计&quot;</a><a class="pager-next" href="Shaikh2026_Next_Action_Predictors.html"><span>下一篇</span>从人机交互中学习下一动作预测器</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

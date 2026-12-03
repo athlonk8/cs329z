@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">第8周 · 安全与护栏</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">L17 · 安全与风险</a></div>
     <article class="read-article">
       <h1 class="read-title">介绍 Anthropic 的负责任扩展政策</h1>
       <p class="read-title-en">&quot;Introducing Anthropic&#x27;s Responsible Scaling Policy&quot;</p>
       <p class="read-meta">Anthropic · &quot;Anthropic Blog · 2023-09-19&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Anthropic2023_Responsible_Scaling_Policy.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Anthropic2023_Responsible_Scaling_Policy.html" target="_blank" rel="noopener">查看原文(HTML) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本篇是 Anthropic 于 2023 年 9 月 19 日发布的官方公告,首次公开其「负责任扩展政策」(Responsible Scaling Policy, RSP)。在第 8 周「安全与护栏」中,前面几篇材料关注的是攻击与防御的技术细节(提示注入、隐私再识别、Agent 隐私仿真),而本篇给出的是治理层面的顶层答案:当模型能力持续增长、前沿实验室自己也无法完全预知下一版模型会什么时,应当用什么制度来管理风险?RSP 的核心是「AI 安全等级」(AI Safety Levels, ASL)框架——参照美国政府处理危险生物材料的生物安全等级(BSL)标准,按模型造成灾难性风险的潜力分级,等级越高,要求的安全、安保与运营证明越严格。文中逐条给出 ASL-1 到 ASL-4+ 的定义,并说明该框架如何在「暂停训练以保安全」与「解锁下一级扩展」之间建立激励兼容:安全问题不解决,就不能继续放大模型。理解这份政策,有助于把课程中讨论的技术护栏放进「能力评估—安全承诺—董事会监督」的完整制度链条中,也是观察 2023 年以来前沿 AI 治理演进的起点文本。</p>
+<p>本篇是 Anthropic 于 2023 年 9 月 19 日发布的官方公告,首次公开其「负责任扩展政策」(Responsible Scaling Policy, RSP)。在「安全与护栏」中,前面几篇材料关注的是攻击与防御的技术细节(提示注入、隐私再识别、Agent 隐私仿真),而本篇给出的是治理层面的顶层答案:当模型能力持续增长、前沿实验室自己也无法完全预知下一版模型会什么时,应当用什么制度来管理风险?RSP 的核心是「AI 安全等级」(AI Safety Levels, ASL)框架——参照美国政府处理危险生物材料的生物安全等级(BSL)标准,按模型造成灾难性风险的潜力分级,等级越高,要求的安全、安保与运营证明越严格。文中逐条给出 ASL-1 到 ASL-4+ 的定义,并说明该框架如何在「暂停训练以保安全」与「解锁下一级扩展」之间建立激励兼容:安全问题不解决,就不能继续放大模型。理解这份政策,有助于把课程中讨论的技术护栏放进「能力评估—安全承诺—董事会监督」的完整制度链条中,也是观察 2023 年以来前沿 AI 治理演进的起点文本。</p>
 <h2 id="_2">全文中译</h2>
 <blockquote>
 <p>原文:Introducing Anthropic's Responsible Scaling Policy(Anthropic,2023 年 9 月 19 日)</p>
@@ -70,13 +71,13 @@
 <li><strong>ASL 阶梯</strong>:ASL-1(无实质风险,如棋类引擎)→ ASL-2(当前大模型所处等级,对应白宫承诺水平的安保)→ ASL-3(灾难性滥用风险实质性增加或出现低水平自主性;要求更强的安保 + "红队测出有意义风险就不部署"的承诺)→ ASL-4+(待定义,可能需要可解释性等尚未解决的研究)。</li>
 <li><strong>治理设计</strong>:RSP 经董事会批准,修改须与长期利益信托(LTBT)协商——把安全承诺嵌入公司治理而非仅靠自律。</li>
 <li><strong>战略意图</strong>:创造"竞相向上"(race to the top)的行业动态,让竞争激励指向解决安全问题;商业上不改变 Claude 现有用途。</li>
-<li><strong>与课程关联</strong>:第 8 周「安全与护栏」的政策/治理侧读本——与 PrivacyLens(泄露评测)、提示注入(攻击面)、攻防搜索(技术对抗)互补,展示"能力扩展与安全保障如何制度化地同步演进"。</li>
+<li><strong>与课程关联</strong>:「安全与护栏」的政策/治理侧读本——与 PrivacyLens(泄露评测)、提示注入(攻击面)、攻防搜索(技术对抗)互补,展示"能力扩展与安全保障如何制度化地同步演进"。</li>
 </ul>
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(2 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Anthropic2023_Responsible_Scaling_Policy/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 2</figcaption></figure><figure><img loading="lazy" src="../figures/Anthropic2023_Responsible_Scaling_Policy/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 2</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820.html"><span>上一篇</span>&quot;AutoLibra:从开放式人类反馈归纳 Agent 评测指标&quot;</a><a class="pager-next" href="Li2026_Agentic_LLMs_Deanonymizers.html"><span>下一篇</span>&quot;智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="OpenAI2025_Prompt_Injections.html"><span>上一篇</span>理解提示注入:一项前沿安全挑战</a><a class="pager-next" href="Yang2024_SWE-agent_NeurIPS2024.html"><span>下一篇</span>&quot;SWE-agent:智能体-计算机接口(ACI)实现自动化软件工程&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -73,10 +73,10 @@ Aakanksha Chowdhery 主导过 Google 540B 参数 PaLM 模型的训练,那是当�
 
 ## 要点速览
 
-- **产业信号**:Anthropic「Research Engineer, Agents」与 Code RL 岗位年薪 50-85 万美元,要求正是:设计 agent harness、建严格 benchmark、优化训练数据——恰好对应本站第 5/7/8/9 周的内容。
+- **产业信号**:Anthropic「Research Engineer, Agents」与 Code RL 岗位年薪 50-85 万美元,要求正是:设计 agent harness、建严格 benchmark、优化训练数据——恰好对应本站「优化」「评测基础与基准设计」「LLM-as-Judge」「编程智能体」几讲的内容。
 - **CS 329A**(2025 秋)是 CS 329Z(2026 秋,本站材料)的前身课程:同属"智能体工程"脉络,17 讲视频免费公开于 Stanford Online 的 YouTube 频道。
 - 讲师阵容:Aakanksha Chowdhery(PaLM 540B 训练负责人、Gemini MoE 预训练)+ Azalia Mirhoseini(斯坦福 Scaling Intelligence 实验室,曾参与 Claude 研发)。
-- **"自我进化智能体"的技术栈** = 本站学习路径:测试时计算扩展(第 5 周 Snell)→ 验证器与奖励(第 5/8 周)→ RL 训练 → 多步推理与规划(ReAct,第 4 周)→ 记忆与工具(第 3/4 周)→ 长程任务评估(第 7/9 周)。
+- **"自我进化智能体"的技术栈** = 本站学习路径:测试时计算扩展(「优化」一讲:Snell)→ 验证器与奖励(「优化」「LLM-as-Judge」两讲)→ RL 训练(「优化」一讲:DeepSeekMath)→ 多步推理与规划(「Agent 设计模式」一讲:ReAct)→ 记忆与工具(「Agent 记忆」「工具调用与 MCP」两讲)→ 长程任务评估(「评测基础与基准设计」「编程智能体」两讲)。
 - 学习方法建议:每周一讲 + 同步读论文 + 动手做小项目,公开做、边做边记——与本站"精读 + 原文对照"的用法一致。
 
 ## 延伸资源

@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07a_data_selection">第7周 · 数据选择与质量</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07a_data_selection">L12 · 数据选择与质量</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;LIMA:对齐中的「少即是多」&quot;</h1>
       <p class="read-title-en">&quot;LIMA: Less Is More for Alignment&quot;</p>
       <p class="read-meta">&quot;Chunting Zhou et al.&quot; · &quot;NeurIPS 2023 · Meta AI&quot;</p>
-      <p class="read-badges"><span class="badge badge-must">必读</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07a_data_selection/Zhou2023_LIMA_NeurIPS2023.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week07a_data_selection/Zhou2023_LIMA_NeurIPS2023.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>在课程第 7 周「数据选择与质量」单元中,LIMA 是讨论「数据质量 vs 数量」绕不开的名作。2023 年,当业界普遍认为对齐(alignment)需要数百万条指令数据与人类反馈强化学习(RLHF)时,Meta AI 团队用一项极其简洁的实验提出异议:在 LLaMa 65B 上仅用 1,000 条精心筛选的提示-回复对做标准监督微调,不使用任何 RLHF 或偏好建模,得到的模型 LIMA 在人类评估中即可与 DaVinci003、Bard 抗衡,甚至在 43% 的场景下不输 GPT-4。</p>
+<p>在课程「数据选择与质量」单元中,LIMA 是讨论「数据质量 vs 数量」绕不开的名作。2023 年,当业界普遍认为对齐(alignment)需要数百万条指令数据与人类反馈强化学习(RLHF)时,Meta AI 团队用一项极其简洁的实验提出异议:在 LLaMa 65B 上仅用 1,000 条精心筛选的提示-回复对做标准监督微调,不使用任何 RLHF 或偏好建模,得到的模型 LIMA 在人类评估中即可与 DaVinci003、Bard 抗衡,甚至在 43% 的场景下不输 GPT-4。</p>
 <p>论文提出「表层对齐假说(Superficial Alignment Hypothesis)」:模型的知识与能力几乎全部在预训练阶段习得,对齐只是教模型在与用户交互时应使用哪种输出格式子分布。这一论断直接塑造了此后两年「以质取胜」的数据策展(data curation)思潮——质量与多样性带来的收益远超单纯堆量,这也是本讲将其与 SWE-smith、Data Flywheels 等数据工程文献并列的原因。对构建 AI Agent 的学习者而言,LIMA 提示:与其无差别扩大微调语料,不如把预算投入在高价值样本的筛选与撰写上。本页为<strong>全文中英对照</strong>版本:英文原段与中文全译逐段交替,图表与附录要点以译注形式覆盖。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -251,8 +252,8 @@
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(3 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Zhou2023_LIMA_NeurIPS2023/fig01.svg" alt="原文插图 1"><figcaption>Figure 1: Human preference evaluation, comparing LIMA to 5 different baselines across 300 test prompts.</figcaption></figure><figure><img loading="lazy" src="../figures/Zhou2023_LIMA_NeurIPS2023/fig02.svg" alt="原文插图 2"><figcaption>Figure 5: Performance of 7B models trained with 2,000 examples from different sources. Filtered Stack Exchange contai…</figcaption></figure><figure><img loading="lazy" src="../figures/Zhou2023_LIMA_NeurIPS2023/fig03.svg" alt="原文插图 3"><figcaption>Figure 9: Validation set perplexity versus generation quality (as evaluated by ChatGPT), across the training process …</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Yang2025_SWE-smith_NeurIPSD&B2025.html"><span>上一篇</span>&quot;SWE-smith:为软件工程 Agent 扩展数据规模&quot;</a><a class="pager-next" href="Polo2024_tinyBenchmarks_ICML2024.html"><span>下一篇</span>&quot;tinyBenchmarks:用更少样本评测大语言模型&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Shankar2024_Who_Validates_the_Validators_UIST2024.html"><span>上一篇</span>&quot;谁来验证验证者?让 LLM 辅助评估与人类偏好对齐&quot;</a><a class="pager-next" href="Zhu2025_Rigorous_Agentic_Benchmarks.html"><span>下一篇</span>&quot;构建严谨 Agent 基准的最佳实践&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

@@ -27,15 +27,16 @@
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
-    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">第4周 · Agent 记忆</a></div>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04b_memory">L7 · Agent 记忆</a></div>
     <article class="read-article">
       <h1 class="read-title">&quot;生成式 Agent：人类行为的交互式拟真&quot;</h1>
       <p class="read-title-en">&quot;Generative Agents: Interactive Simulacra of Human Behavior&quot;</p>
       <p class="read-meta">&quot;Joon Sung Park et al.&quot; · &quot;UIST 2023 · Stanford &amp; Google&quot;</p>
-      <p class="read-badges"><span class="badge badge-recommended">推荐</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Park2023_Generative_Agents_UIST2023.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week04b_memory/Park2023_Generative_Agents_UIST2023.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>本文是第 4 周「Agent 记忆」专题中最出圈的一篇（importance: recommended）——俗称"斯坦福小镇 / AI 小镇"论文（Joon Sung Park 等，UIST 2023）。它把 25 个由 ChatGPT（gpt-3.5-turbo）驱动的 Agent 放进一个类似《模拟人生》的沙盒小镇 Smallville：Agent 会起床、做早餐、去上班、互相打招呼、传播八卦、组织情人节派对。用户只需给一个 Agent 设定"想办派对"的初始意图，两天后派对真的办成了——邀请扩散、装饰布置、邀约赴会全部由架构自发涌现。</p>
+<p>本文是「Agent 记忆」专题中最出圈的一篇——俗称"斯坦福小镇 / AI 小镇"论文（Joon Sung Park 等，UIST 2023）。它把 25 个由 ChatGPT（gpt-3.5-turbo）驱动的 Agent 放进一个类似《模拟人生》的沙盒小镇 Smallville：Agent 会起床、做早餐、去上班、互相打招呼、传播八卦、组织情人节派对。用户只需给一个 Agent 设定"想办派对"的初始意图，两天后派对真的办成了——邀请扩散、装饰布置、邀约赴会全部由架构自发涌现。</p>
 <p>对课程而言，这篇论文的价值在于它给出了 Agent 记忆的经典<strong>认知架构</strong>：记忆流（memory stream）以自然语言记录全部经历；检索按<strong>时近性（recency）、重要性（importance）、相关性（relevance）</strong>三要素打分；<strong>反思（reflection）</strong>机制周期性把观察合成为更高层的推论（形成反思树）；<strong>规划（planning）</strong>自顶向下递归分解为分钟级行动。消融实验证明观察、反思、规划每个组件都对"可信度"有因果性贡献。它是 Generative Agents / 社会模拟方向的奠基工作，也直接启发了后来的 Agent 记忆研究。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
@@ -485,8 +486,8 @@ statements?
       </div>
 <details class="fig-gallery"><summary>🖼 原文图表(9 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig07.png" alt="原文插图 7"><figcaption>原文图 7 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig08.png" alt="原文插图 8"><figcaption>原文图 8 / 9</figcaption></figure><figure><img loading="lazy" src="../figures/Park2023_Generative_Agents_UIST2023/fig09.png" alt="原文插图 9"><figcaption>原文图 9 / 9</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
-    <nav class="pager"><a class="pager-prev" href="Packer2023_MemGPT.html"><span>上一篇</span>&quot;MemGPT：让 LLM 走向操作系统&quot;</a><a class="pager-next" href="Cemri2025_Why_Multi_Agent_LLM_Systems_Fail.html"><span>下一篇</span>&quot;为什么多智能体 LLM 系统会失败?&quot;</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>58</b> stars)</div>
+    <nav class="pager"><a class="pager-prev" href="Packer2023_MemGPT.html"><span>上一篇</span>&quot;MemGPT：让 LLM 走向操作系统&quot;</a><a class="pager-next" href="Chhikara2025_Mem0.html"><span>下一篇</span>&quot;Mem0：构建具备可扩展长期记忆的生产级 AI Agent&quot;</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>
