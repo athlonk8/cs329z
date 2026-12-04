@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>谁来验证验证者?让 LLM 辅助评估与人类偏好对齐 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,7 +19,8 @@
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="read-layout">
@@ -28,7 +30,7 @@
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week07a_data_selection">L12 · 数据选择与质量</a></div>
-    <article class="read-article">
+    <article class="read-article" data-pagefind-body>
       <h1 class="read-title">谁来验证验证者?让 LLM 辅助评估与人类偏好对齐</h1>
       <p class="read-title-en">Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences</p>
       <p class="read-meta">Shreya Shankar et al. · UIST 2024 · UC Berkeley</p>
@@ -345,7 +347,7 @@ FFR(F) = [Σ_i I[y_i = 1 ∧ (∃f∈F, f(e_i) = 0)]] / [Σ_i I[y_i = 1]]</p>
 <details class="fig-gallery"><summary>🖼 原文图表(5 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 5</figcaption></figure><figure><img loading="lazy" src="../figures/Shankar2024_Who_Validates_the_Validators_UIST2024/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 5</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Yang2025_SWE-smith_NeurIPSD&B2025.html"><span>上一篇</span>SWE-smith:为软件工程 Agent 扩展数据规模</a><a class="pager-next" href="Zhou2023_LIMA_NeurIPS2023.html"><span>下一篇</span>LIMA:对齐中的「少即是多」</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

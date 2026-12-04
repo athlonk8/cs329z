@@ -43,7 +43,9 @@ python3 build.py                    # 构建到 source/site/
 python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 ```
 
-确认改动渲染正常后提交 PR。如果是 UI/排版改动,请在 PR 里附截图。
+构建末尾会调用 Pagefind 重建全文搜索索引 `pagefind/`:需要 Node(在 `source/` 下执行 `npm ci`,只装 pagefind 一个包);没有 Node 时构建照常完成,只是索引保持旧样。
+
+确认改动渲染正常后提交 PR。
 
 ### 新增一篇论文的全译对照(维护者流程)
 
@@ -61,7 +63,8 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 
 1. `python3 source/sync_official.py` 会列出需要补的东西:新挂的 slides(给出下载地址)、没有中文标题的新讲次、新的截止日期
 2. 下载 PDF 放入仓库根目录 `slides/`(文件名与官网一致,如 `lectureNN.pdf`);若该讲在 `source/build.py` 的 `LECTURE_ZH` 里没有中文标题,补一行
-3. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署
+3. 新讲次还需要中文标题与中文简介:`source/build.py` 的 `LECTURE_ZH`(或 `VIDEO_ZH`),以及 `source/data/lecture_intro_zh.json`(官网英文简介的译文,讲次页面用)
+4. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署
 
 ## 其他
 

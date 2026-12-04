@@ -570,5 +570,38 @@
     "pages": 33,
     "chars": 7187,
     "extracted": "extracted/batch2/Kapoor2024_AI_Agents_That_Matter_TMLR2025.paras.json"
+  },
+  {
+    "week": "week03a_tool_use_mcp",
+    "week_label": "L4 · 10/5",
+    "week_topic": "工具调用与 MCP",
+    "file": "week03a_tool_use_mcp/Schick2023_Toolformer_NeurIPS2023.pdf",
+    "slug": "Schick2023_Toolformer_NeurIPS2023",
+    "kind": "pdf",
+    "pages": 17,
+    "chars": 6618,
+    "extracted": "extracted/batch2/Schick2023_Toolformer_NeurIPS2023.paras.json"
+  },
+  {
+    "week": "week03a_tool_use_mcp",
+    "week_label": "L4 · 10/5",
+    "week_topic": "工具调用与 MCP",
+    "file": "week03a_tool_use_mcp/Patil2023_Gorilla_NeurIPS2023.pdf",
+    "slug": "Patil2023_Gorilla_NeurIPS2023",
+    "kind": "pdf",
+    "pages": 18,
+    "chars": 4932,
+    "extracted": "extracted/batch2/Patil2023_Gorilla_NeurIPS2023.paras.json"
+  },
+  {
+    "week": "week02b_rag",
+    "week_label": "L3 · 9/30",
+    "week_topic": "检索增强生成 RAG",
+    "file": "week02b_rag/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.pdf",
+    "slug": "Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020",
+    "kind": "pdf",
+    "pages": 13,
+    "chars": 5561,
+    "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json"
   }
 ]

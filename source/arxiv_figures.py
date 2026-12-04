@@ -95,7 +95,8 @@ def main():
         except Exception as e:
             stats.append((slug[:40], old_n, 0, f"抓取失败 {str(e)[:30]}"))
             continue
-        if len(figs) < max(old_n, 3):
+        need = max(old_n, 3) if old_n else 1          # 原本一张图都没有时,有几张收几张
+        if len(figs) < need:
             stats.append((slug[:40], old_n, len(figs), "少于现有,保留位图"))
             continue
         new_dir = FIGURES / (slug + ".new")
@@ -118,7 +119,7 @@ def main():
             name = f"fig{n:02d}{ext}"
             (new_dir / name).write_bytes(data)
             captions[name] = cap
-        if n >= max(old_n, 3):
+        if n >= need:
             import shutil
             if old.exists():
                 shutil.rmtree(old)

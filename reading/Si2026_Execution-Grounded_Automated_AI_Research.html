@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>迈向执行接地的自动化 AI 研究 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,7 +19,8 @@
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="read-layout">
@@ -28,7 +30,7 @@
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week01_introduction">L1 · 课程导论</a></div>
-    <article class="read-article">
+    <article class="read-article" data-pagefind-body>
       <h1 class="read-title">迈向执行接地的自动化 AI 研究</h1>
       <p class="read-title-en">Towards Execution-Grounded Automated AI Research</p>
       <p class="read-meta">Chenglei Si, Zitong Yang, Yejin Choi, Emmanuel Candès, Diyi Yang, Tatsunori Hashimoto · arXiv 2601.14525, 2026 · Stanford University</p>
@@ -394,7 +396,7 @@ Require: initial exploitation rate a₁ ∈ [0, 100], annealing schedule a(t) fo
 <details class="fig-gallery"><summary>🖼 原文图表(13 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig01.svg" alt="原文插图 1"><figcaption>Figure 1: We build an automated idea executor involving Implementer, Scheduler, and Worker. We then use this automate…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig02.svg" alt="原文插图 2"><figcaption>(a) Self-Execution (GRPO)</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig03.svg" alt="原文插图 3"><figcaption>Figure 3: Best performance at each epoch when performing execution-guided search with different models. For the nanoG…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig04.svg" alt="原文插图 4"><figcaption>Figure 3: Best performance at each epoch when performing execution-guided search with different models. For the nanoG…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig05.svg" alt="原文插图 5"><figcaption>Figure 4: Comparison between best-of-N (blue) and our execution-guided search (red) under the same sampling budget wh…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig06.svg" alt="原文插图 6"><figcaption>原文图 6 / 13</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig07.svg" alt="原文插图 7"><figcaption>原文图 7 / 13</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig08.svg" alt="原文插图 8"><figcaption>Figure 7: We plot how many ideas in each epoch are about either replacing RMSNorm with LayerNorm or doing EMA. The mo…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig09.svg" alt="原文插图 9"><figcaption>Figure 8: RL with dynamic prompt by appending trajectories from previous epochs. Results are on the GRPO environment.</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig10.svg" alt="原文插图 10"><figcaption>Figure 9: Average and max reward throughout RL training when adding the length reward (left), as well as the progress…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig11.svg" alt="原文插图 11"><figcaption>Figure 9: Average and max reward throughout RL training when adding the length reward (left), as well as the progress…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig12.png" alt="原文插图 12"><figcaption>Figure 10: Effectiveness reward (left) and average idea similarity to previous epoch (right) when doing RL with diver…</figcaption></figure><figure><img loading="lazy" src="../figures/Si2026_Execution-Grounded_Automated_AI_Research/fig13.png" alt="原文插图 13"><figcaption>Figure 10: Effectiveness reward (left) and average idea similarity to previous epoch (right) when doing RL with diver…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Ng2024_Agentic_Design_Patterns_TheBatch.html"><span>上一篇</span>Agentic 设计模式(一):四种提升 GPT-4 与 GPT-3.5 表现的 AI Agent 策略</a><a class="pager-next" href="Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.html"><span>下一篇</span>Attention Is All You Need:注意力就是你所需要的一切</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

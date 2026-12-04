@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-03",
+ "synced": "2026-12-04",
  "source": {
   "schedule": "https://github.com/cs329z/cs329z.github.io/blob/main/data/schedule.json",
   "deadlines": "https://github.com/cs329z/cs329z.github.io/blob/main/data/deadlines.json"
@@ -25,21 +25,21 @@
      "tier": "readings",
      "text": "Zaharia et al. \"The Shift from Models to Compound AI Systems.\" BAIR Blog (2024).",
      "url": "https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/",
-     "slug": null,
+     "slug": "Zaharia2024_Compound_AI_Systems_BAIR_blog",
      "n": 1
     },
     {
      "tier": "readings",
      "text": "Weng. \"LLM Powered Autonomous Agents.\" Lil'Log (2023).",
      "url": "https://lilianweng.github.io/posts/2023-06-23-agent/",
-     "slug": null,
+     "slug": "Weng2023_LLM_Powered_Autonomous_Agents_LilLog",
      "n": 2
     },
     {
      "tier": "readings",
      "text": "Kapoor et al. \"AI Agents That Matter.\" TMLR (2025).",
      "url": "https://arxiv.org/abs/2407.01502",
-     "slug": null,
+     "slug": "Kapoor2024_AI_Agents_That_Matter_TMLR2025",
      "n": 3
     }
    ]
@@ -64,21 +64,21 @@
      "tier": "readings",
      "text": "Vaswani et al. \"Attention Is All You Need.\" NeurIPS (2017).",
      "url": "https://arxiv.org/abs/1706.03762",
-     "slug": null,
+     "slug": "Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017",
      "n": 4
     },
     {
      "tier": "readings",
      "text": "Katharopoulos et al. \"Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention.\" ICML (2020).",
      "url": "https://arxiv.org/abs/2006.16236",
-     "slug": null,
+     "slug": "Katharopoulos2020_Transformers_are_RNNs_ICML2020",
      "n": 5
     },
     {
      "tier": "readings",
      "text": "Rajasekaran et al. \"Effective Context Engineering for AI Agents.\" Anthropic (2025).",
      "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
-     "slug": null,
+     "slug": "Rajasekaran2025_Effective_Context_Engineering_Anthropic",
      "n": 6
     }
    ]
@@ -103,21 +103,21 @@
      "tier": "readings",
      "text": "Lewis et al. \"Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.\" NeurIPS (2020).",
      "url": "https://arxiv.org/abs/2005.11401",
-     "slug": null,
+     "slug": "Lewis2020_RAG_NeurIPS2020",
      "n": 7
     },
     {
      "tier": "readings",
      "text": "Karpukhin et al. \"Dense Passage Retrieval for Open-Domain Question Answering.\" EMNLP (2020).",
      "url": "https://arxiv.org/abs/2004.04906",
-     "slug": null,
+     "slug": "Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020",
      "n": 8
     },
     {
      "tier": "readings",
      "text": "Khattab & Zaharia. \"ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT.\" SIGIR (2020).",
      "url": "https://arxiv.org/abs/2004.12832",
-     "slug": null,
+     "slug": "Khattab2020_ColBERT_SIGIR2020",
      "n": 9
     }
    ]
@@ -142,21 +142,21 @@
      "tier": "readings",
      "text": "Schick et al. \"Toolformer: Language Models Can Teach Themselves to Use Tools.\" NeurIPS (2023).",
      "url": "https://arxiv.org/abs/2302.04761",
-     "slug": null,
+     "slug": "Schick2023_Toolformer_NeurIPS2023",
      "n": 10
     },
     {
      "tier": "readings",
      "text": "Patil et al. \"Gorilla: Large Language Model Connected with Massive APIs.\" NeurIPS (2024).",
      "url": "https://arxiv.org/abs/2305.15334",
-     "slug": null,
+     "slug": "Patil2023_Gorilla_NeurIPS2023",
      "n": 11
     },
     {
      "tier": "readings",
      "text": "Model Context Protocol Specification, revision 2025-06-18. modelcontextprotocol.io (2025).",
      "url": "https://modelcontextprotocol.io/specification/2025-06-18",
-     "slug": null,
+     "slug": "MCP_Specification_2025-06-18",
      "n": 12
     }
    ]
@@ -181,21 +181,21 @@
      "tier": "readings",
      "text": "Khattab et al. \"DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines.\" ICLR (2024).",
      "url": "https://arxiv.org/abs/2310.03714",
-     "slug": null,
+     "slug": "Khattab2024_DSPy_ICLR2024",
      "n": 13
     },
     {
      "tier": "readings",
      "text": "LangChain. \"LangGraph Overview.\" LangChain Docs.",
      "url": "https://docs.langchain.com/oss/python/langgraph/overview",
-     "slug": null,
+     "slug": "LangChain_LangGraph_Overview",
      "n": 14
     },
     {
      "tier": "readings",
      "text": "Arena.ai. \"HarnessTax: How Much Does the Harness Matter for Coding Agents?\" Arena Blog (2026).",
      "url": "https://arena.ai/blog/coding-agents-harness-tax",
-     "slug": null,
+     "slug": "Arena2026_HarnessTax",
      "n": 15
     }
    ]
@@ -220,35 +220,35 @@
      "tier": "readings",
      "text": "Yao et al. \"ReAct: Synergizing Reasoning and Acting in Language Models.\" ICLR (2023).",
      "url": "https://arxiv.org/abs/2210.03629",
-     "slug": null,
+     "slug": "Yao2023_ReAct_ICLR2023",
      "n": 16
     },
     {
      "tier": "readings",
      "text": "Schluntz & Zhang. \"Building Effective AI Agents.\" Anthropic (2024).",
      "url": "https://www.anthropic.com/engineering/building-effective-agents",
-     "slug": null,
+     "slug": "Schluntz2024_Building_Effective_Agents_Anthropic",
      "n": 17
     },
     {
      "tier": "readings",
      "text": "LangChain. \"Context Engineering.\" LangChain Blog (2025).",
      "url": "https://www.langchain.com/blog/context-engineering-for-agents",
-     "slug": null,
+     "slug": "LangChain2025_Context_Engineering",
      "n": 18
     },
     {
      "tier": "additional",
      "text": "Shinn et al. \"Reflexion: Language Agents with Verbal Reinforcement Learning.\" NeurIPS (2023).",
      "url": "https://arxiv.org/abs/2303.11366",
-     "slug": null,
+     "slug": "Shinn2023_Reflexion_NeurIPS2023",
      "n": 19
     },
     {
      "tier": "additional",
      "text": "Wang et al. \"Executable Code Actions Elicit Better LLM Agents.\" ICML (2024).",
      "url": "https://arxiv.org/abs/2402.01030",
-     "slug": null,
+     "slug": "Wang2024_CodeAct_ICML2024",
      "n": 20
     }
    ]
@@ -273,21 +273,21 @@
      "tier": "readings",
      "text": "Sumers et al. \"Cognitive Architectures for Language Agents.\" TMLR (2024).",
      "url": "https://arxiv.org/abs/2309.02427",
-     "slug": null,
+     "slug": "Sumers2024_CoALA_TMLR2024",
      "n": 21
     },
     {
      "tier": "readings",
      "text": "Packer et al. \"MemGPT: Towards LLMs as Operating Systems.\" arXiv (2023).",
      "url": "https://arxiv.org/abs/2310.08560",
-     "slug": null,
+     "slug": "Packer2023_MemGPT",
      "n": 22
     },
     {
      "tier": "readings",
      "text": "Park et al. \"Generative Agents: Interactive Simulacra of Human Behavior.\" UIST (2023).",
      "url": "https://arxiv.org/abs/2304.03442",
-     "slug": null,
+     "slug": "Park2023_Generative_Agents_UIST2023",
      "n": 23
     }
    ]
@@ -312,21 +312,21 @@
      "tier": "readings",
      "text": "Wu et al. \"AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation.\" COLM (2024).",
      "url": "https://arxiv.org/abs/2308.08155",
-     "slug": null,
+     "slug": "Wu2024_AutoGen_COLM2024",
      "n": 24
     },
     {
      "tier": "readings",
      "text": "Cemri et al. \"Why Do Multi-Agent LLM Systems Fail?\" NeurIPS Datasets & Benchmarks (2025).",
      "url": "https://arxiv.org/abs/2503.13657",
-     "slug": null,
+     "slug": "Cemri2025_Why_Multi_Agent_LLM_Systems_Fail",
      "n": 25
     },
     {
      "tier": "readings",
      "text": "Kim et al. \"Towards a Science of Scaling Agent Systems.\" arXiv (2025).",
      "url": "https://arxiv.org/abs/2512.08296",
-     "slug": null,
+     "slug": "Kim2025_Towards_a_Science_of_Scaling_Agent_Systems",
      "n": 26
     }
    ]
@@ -351,21 +351,21 @@
      "tier": "readings",
      "text": "Agrawal et al. \"GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning.\" ICLR (2026).",
      "url": "https://arxiv.org/abs/2507.19457",
-     "slug": null,
+     "slug": "Agrawal2026_GEPA",
      "n": 27
     },
     {
      "tier": "readings",
      "text": "Opsahl-Ong et al. \"Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs.\" EMNLP (2024).",
      "url": "https://arxiv.org/abs/2406.11695",
-     "slug": null,
+     "slug": "Opsahl-Ong2024_MIPROv2",
      "n": 28
     },
     {
      "tier": "readings",
      "text": "Shao et al. \"DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models.\" arXiv (2024).",
      "url": "https://arxiv.org/abs/2402.03300",
-     "slug": null,
+     "slug": "Shao2024_DeepSeekMath_ICLR2024",
      "n": 29
     }
    ]
@@ -399,14 +399,14 @@
      "tier": "readings",
      "text": "Terminal-Bench project site (leaderboard, tasks, and harness).",
      "url": "https://www.tbench.ai/",
-     "slug": null,
+     "slug": "TerminalBench_project_site",
      "n": 30
     },
     {
      "tier": "readings",
      "text": "Merrill et al. \"Terminal-Bench: Benchmarking Agents on Hard, Realistic Tasks in Command Line Interfaces.\" ICLR (2026).",
      "url": "https://arxiv.org/abs/2601.11868",
-     "slug": null,
+     "slug": "Merrill2026_Terminal-Bench",
      "n": 31
     }
    ]
@@ -431,14 +431,14 @@
      "tier": "readings",
      "text": "Shankar. \"Data Flywheels for LLM Applications.\" (2024).",
      "url": "https://www.sh-reya.com/blog/ai-engineering-flywheel/",
-     "slug": null,
+     "slug": "Shankar2024_Data_Flywheels_blog",
      "n": 32
     },
     {
      "tier": "additional",
      "text": "Tan et al. \"Large Language Models for Data Annotation and Synthesis: A Survey.\" EMNLP (2024).",
      "url": "https://aclanthology.org/2024.emnlp-main.54/",
-     "slug": null,
+     "slug": "Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024",
      "n": 33
     }
    ]
@@ -463,21 +463,21 @@
      "tier": "readings",
      "text": "Yang et al. \"SWE-smith: Scaling Data for Software Engineering Agents.\" NeurIPS D&B (2025).",
      "url": "https://arxiv.org/abs/2504.21798",
-     "slug": null,
+     "slug": "Yang2025_SWE-smith_NeurIPSD&B2025",
      "n": 34
     },
     {
      "tier": "readings",
      "text": "Shankar et al. \"Who Validates the Validators? Aligning LLM-Assisted Evaluation with Human Preferences.\" UIST (2024).",
      "url": "https://arxiv.org/abs/2404.12272",
-     "slug": null,
+     "slug": "Shankar2024_Who_Validates_the_Validators_UIST2024",
      "n": 35
     },
     {
      "tier": "additional",
      "text": "Zhou et al. \"LIMA: Less Is More for Alignment.\" NeurIPS (2023).",
      "url": "https://arxiv.org/abs/2305.11206",
-     "slug": null,
+     "slug": "Zhou2023_LIMA_NeurIPS2023",
      "n": 36
     }
    ]
@@ -502,21 +502,21 @@
      "tier": "readings",
      "text": "Zhu et al. \"Establishing Best Practices for Building Rigorous Agentic Benchmarks.\" (2025).",
      "url": "https://arxiv.org/abs/2507.02825",
-     "slug": null,
+     "slug": "Zhu2025_Rigorous_Agentic_Benchmarks",
      "n": 37
     },
     {
      "tier": "additional",
      "text": "Press. \"How to Build Good Language Modeling Benchmarks.\" (2024).",
      "url": "https://ofir.io/How-to-Build-Good-Language-Modeling-Benchmarks/",
-     "slug": null,
+     "slug": "Press2024_How_to_Build_Good_LM_Benchmarks",
      "n": 38
     },
     {
      "tier": "additional",
      "text": "Polo et al. \"tinyBenchmarks: Evaluating LLMs with Fewer Examples.\" ICML (2024).",
      "url": "https://arxiv.org/abs/2402.14992",
-     "slug": null,
+     "slug": "Polo2024_tinyBenchmarks_ICML2024",
      "n": 39
     }
    ]
@@ -563,28 +563,28 @@
      "tier": "readings",
      "text": "Grace et al. \"Demystifying Evals for AI Agents.\" Anthropic (2026).",
      "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
-     "slug": null,
+     "slug": "Grace2026_Demystifying_Evals_Anthropic",
      "n": 40
     },
     {
      "tier": "readings",
      "text": "Zheng et al. \"Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena.\" NeurIPS (2023).",
      "url": "https://arxiv.org/abs/2306.05685",
-     "slug": null,
+     "slug": "Zheng2023_LLM_as_a_Judge_MT-Bench_NeurIPS2023",
      "n": 41
     },
     {
      "tier": "readings",
      "text": "Ryan et al. \"AutoMetrics: Approximate Human Judgements with Automatically Generated Evaluators.\" ICLR (2026).",
      "url": "https://arxiv.org/abs/2512.17267",
-     "slug": null,
+     "slug": "Ryan2026_AutoMetrics_ICLR2026",
      "n": 42
     },
     {
      "tier": "additional",
      "text": "Zhu et al. \"AutoLibra: Agent Metric Induction from Open-Ended Human Feedback.\" ICLR (2026).",
      "url": "https://openreview.net/forum?id=4BjGVZ7Bxn",
-     "slug": null,
+     "slug": "Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820",
      "n": 43
     }
    ]
@@ -618,7 +618,7 @@
      "tier": "readings",
      "text": "Jimenez et al. \"SWE-bench: Can Language Models Resolve Real-World GitHub Issues?\" ICLR (2024).",
      "url": "https://arxiv.org/abs/2310.06770",
-     "slug": null,
+     "slug": "Jimenez2024_SWE-bench_ICLR2024",
      "n": 44
     }
    ]
@@ -643,42 +643,42 @@
      "tier": "readings",
      "text": "Shao et al. \"PrivacyLens: Evaluating Privacy Norm Awareness of LMs in Action.\" NeurIPS D&B (2024).",
      "url": "https://arxiv.org/abs/2409.00138",
-     "slug": null,
+     "slug": "Shao2024_PrivacyLens_NeurIPSD&B2024",
      "n": 45
     },
     {
      "tier": "readings",
      "text": "Zhang & Yang. \"Searching for Privacy Risks in LLM Agents via Simulation.\" arXiv (2025).",
      "url": "https://arxiv.org/abs/2508.10880",
-     "slug": null,
+     "slug": "Zhang2025_Searching_Privacy_Risks_LLM_Agents",
      "n": 46
     },
     {
      "tier": "readings",
      "text": "Li. \"Agentic LLMs as Powerful Deanonymizers.\" arXiv (2026).",
      "url": "https://arxiv.org/abs/2601.05918",
-     "slug": null,
+     "slug": "Li2026_Agentic_LLMs_Deanonymizers",
      "n": 47
     },
     {
      "tier": "additional",
      "text": "Wen et al. \"Contextualized Privacy Defense for LLM Agents.\" arXiv (2026).",
      "url": "https://arxiv.org/abs/2603.02983",
-     "slug": null,
+     "slug": "Wen2026_Contextualized_Privacy_Defense",
      "n": 48
     },
     {
      "tier": "additional",
      "text": "OpenAI. \"Understanding Prompt Injections: A Frontier Security Challenge.\" (2025).",
      "url": "https://openai.com/index/prompt-injections/",
-     "slug": null,
+     "slug": "OpenAI2025_Prompt_Injections",
      "n": 49
     },
     {
      "tier": "additional",
      "text": "Anthropic. \"Anthropic's Responsible Scaling Policy.\" (2023).",
      "url": "https://www.anthropic.com/news/anthropics-responsible-scaling-policy",
-     "slug": null,
+     "slug": "Anthropic2023_Responsible_Scaling_Policy",
      "n": 50
     }
    ]
@@ -728,7 +728,7 @@
    "description": "How coding agents work end to end: the SWE-agent, Claude Code, and OpenHands architectures, scaffolds as design decisions, SWE-bench and the 4-tuple framework in practice, and the future of software development with agents.",
    "slides": "lecture18.pdf",
    "slides_url": "https://web.stanford.edu/class/cs329z/slides/lecture18.pdf",
-   "video": null,
+   "video": "https://youtu.be/kx6314HoVPI",
    "code": null,
    "speakers": [],
    "holiday": false,
@@ -737,28 +737,28 @@
      "tier": "readings",
      "text": "Yang et al. \"SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.\" NeurIPS (2024).",
      "url": "https://arxiv.org/abs/2405.15793",
-     "slug": null,
+     "slug": "Yang2024_SWE-agent_NeurIPS2024",
      "n": 51
     },
     {
      "tier": "readings",
      "text": "Wang et al. \"OpenHands: An Open Platform for AI Software Developers.\" ICLR (2025).",
      "url": "https://arxiv.org/abs/2407.16741",
-     "slug": null,
+     "slug": "Wang2025_OpenHands_ICLR2025",
      "n": 52
     },
     {
      "tier": "additional",
      "text": "Anthropic. \"Claude Code: Best Practices for Agentic Coding.\" (2025).",
      "url": "https://www.anthropic.com/engineering/claude-code-best-practices",
-     "slug": null,
+     "slug": "Anthropic2025_Claude_Code_Best_Practices",
      "n": 53
     },
     {
      "tier": "additional",
      "text": "Young. \"Effective Harnesses for Long-Running Agents.\" Anthropic (2025).",
      "url": "https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents",
-     "slug": null,
+     "slug": "Young2025_Effective_Harnesses_Long_Running_Agents",
      "n": 54
     }
    ]
@@ -783,21 +783,21 @@
      "tier": "readings",
      "text": "Shaikh et al. \"Creating General User Models from Computer Use.\" UIST (2025).",
      "url": "https://arxiv.org/abs/2505.10831",
-     "slug": null,
+     "slug": "Shaikh2025_General_User_Models_UIST2025",
      "n": 55
     },
     {
      "tier": "additional",
      "text": "Shaikh et al. \"Learning Next Action Predictors from Human-Computer Interaction.\" arXiv (2026).",
      "url": "https://arxiv.org/abs/2603.05923",
-     "slug": null,
+     "slug": "Shaikh2026_Next_Action_Predictors",
      "n": 56
     },
     {
      "tier": "additional",
      "text": "Steinberger. \"OpenClaw: Open-source proactive AI agent.\" (2025).",
      "url": "https://github.com/openclaw/openclaw",
-     "slug": null,
+     "slug": "OpenClaw_project_site",
      "n": 57
     }
    ]

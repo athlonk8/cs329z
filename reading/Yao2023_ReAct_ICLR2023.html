@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReAct:在语言模型中协同推理与行动 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,7 +19,8 @@
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="read-layout">
@@ -28,7 +30,7 @@
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week04a_agent_patterns">L6 · Agent 设计模式</a></div>
-    <article class="read-article">
+    <article class="read-article" data-pagefind-body>
       <h1 class="read-title">ReAct:在语言模型中协同推理与行动</h1>
       <p class="read-title-en">ReAct: Synergizing Reasoning and Acting in Language Models</p>
       <p class="read-meta">Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao · ICLR 2023 · Princeton / Google Brain</p>
@@ -321,7 +323,7 @@
 <details class="fig-gallery"><summary>🖼 原文图表(4 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Yao2023_ReAct_ICLR2023/fig01.svg" alt="原文插图 1"><figcaption>Figure 1: (1) Comparison of 4 prompting methods, (a) Standard, (b) Chain-of-thought (CoT, Reason Only), (c) Act-only,…</figcaption></figure><figure><img loading="lazy" src="../figures/Yao2023_ReAct_ICLR2023/fig02.svg" alt="原文插图 2"><figcaption>Figure 3: Scaling results for prompting and finetuning on HotPotQA with ReAct (ours) and baselines.</figcaption></figure><figure><img loading="lazy" src="../figures/Yao2023_ReAct_ICLR2023/fig03.svg" alt="原文插图 3"><figcaption>Figure 4: Another example HotpotQA question, where the original label is outdated. Only ReAct is able to obtain the u…</figcaption></figure><figure><img loading="lazy" src="../figures/Yao2023_ReAct_ICLR2023/fig04.svg" alt="原文插图 4"><figcaption>Figure 5: A human-in-the-loop behavior correction example with ReAct in AlfWorld. (a) ReAct trajectory fails due to a…</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Khattab2024_DSPy_ICLR2024.html"><span>上一篇</span>DSPy：将声明式语言模型调用编译为自我改进的流水线</a><a class="pager-next" href="Schluntz2024_Building_Effective_Agents_Anthropic.html"><span>下一篇</span>构建高效的 AI Agent</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

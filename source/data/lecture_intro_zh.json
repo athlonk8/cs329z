@@ -1,0 +1,22 @@
+{
+ "lecture01": "课程安排、智能体简史,以及智能体的解剖结构:LLM 内核、推理、记忆、工具与环境。复合 AI 系统(compound AI systems),工作流与智能体之别,以及可靠性、训练、安全与评测这几大核心挑战。",
+ "lecture02": "面向智能体开发者的语言模型内部机制:解码策略、Transformer 注意力(含线性与混合注意力)与上下文长度、从预训练到后训练的流程、推断与测试时扩展(test-time scaling)、结构化输入输出与受约束解码,以及上下文工程。",
+ "lecture03": "为什么检索有帮助,然后端到端走一遍 RAG 流水线:索引(分块、上下文检索、RAPTOR、HNSW),从 BM25、DPR 到混合检索的检索器,重排序与 ColBERT,智能体式 RAG(Self-RAG、Search-R1),以及常见的失败模式。另有课程项目介绍。",
+ "lecture04": "为什么 LLM 需要工具、它们如何学会用工具:Toolformer,用 Gorilla 和 ToolLLM 扩展到数千个 API,从 REST 到函数调用再到 MCP 的标准接口,用 BFCL、ToolBench 和 τ-bench 评测工具使用,以及常见的失败模式。",
+ "lecture05": "智能体工程的三大支柱——数据、系统与评测,并现场演示 DSPy(签名、模块、优化器)与 LangGraph(状态、节点、边)。一览开源智能体脚手架(mini-SWE-agent、OpenHands、Pi),用 Temporal 做持久化编排,可观测性工具,以及最佳实践。",
+ "lecture06": "工作流与智能体之别,以及各自的设计模式:五种可组合的工作流模式,推理与行动模式(ReAct、Reflexion、CodeAct、ReWOO),上下文管理模式(事件日志、压缩、观测遮蔽、上下文隔离)。以 Pi 脚手架为案例。",
+ "lecture07": "为什么智能体需要记忆,以及四种记忆类型(工作记忆、情景记忆、语义记忆、程序性记忆)。四种架构模式:技能库、MemGPT 式的分层结构、反思式整合、记忆维护。记忆基准,以及遗忘、隐私与过度个性化方面的开放问题。",
+ "lecture08": "何时用单智能体、何时用多智能体系统,以及如何构建:编排模式(编排者、群体、混合),通过交接、消息板与 A2A 协议通信,协调基础设施(任务账本、共享记忆、worktree 隔离)。多智能体系统为什么会失败。",
+ "lecture09": "优化何时值得做、怎么做:上下文优化(自举少样本、MIPROv2、OPRO、TextGrad、GEPA),权重优化(在智能体 rollout 上做 SFT、用 PPO 与 GRPO 做强化学习、on-policy 蒸馏),让智能体做优化器(Darwin Gödel Machine、autoresearch),以及何时优化提示词、何时优化权重。",
+ "lecture10": "Terminal-Bench 的共同创建者、Laude Institute 的 Ryan Marten 与 Alex Shaw,讲如何评测 AI 智能体在终端环境里完成真实任务的能力。",
+ "lecture11": "轨迹(traces)、示范与反馈,用于优化 vs. 用于评测的数据,数据飞轮,合成数据生成,以及从人机交互中收集数据。",
+ "lecture12": "寻找信息量最大的数据,过滤与选择策略,小而精的基准,标注实践,质量评估,以及从智能体轨迹构建数据集。",
+ "lecture13": "为什么评测很难,四元组框架(请求、环境、停止准则、评分器),如何设计每个组件,好基准的性质,贴近真实的脚手架,以及可靠性的各个维度。",
+ "guest-11-9": "与吴恩达(Andrew Ng)的炉边谈话,由 Diyi Yang 主持。吴恩达是 DeepLearning.AI 创始人、Coursera 联合创始人、Google Brain 创始负责人,以及斯坦福大学计算机科学系 adjunct 教授。",
+ "lecture15": "三类评分器(grader),如何设计评判提示词,已知的偏差,成对评测 vs. 逐点评测,非确定性度量(pass@k vs. pass^k),脚手架设计,以及 Anthropic 的八步路线图。",
+ "guest-11-16": "SWE-bench 的创建者、Anthropic 的 Carlos Jimenez 与 Alexander Wettig,讲编程能力及更广泛能力评测的演变与未来。",
+ "lecture17": "工具访问带来的隐私风险,提示注入(含间接注入),红队测试,沙箱与权限模型,输出护栏,责任相关的考量,负责任的部署,以及人在回路模式。",
+ "lecture18": "编程智能体端到端是如何工作的:SWE-agent、Claude Code 与 OpenHands 的架构,脚手架作为设计决策,SWE-bench 与四元组框架的实践,以及智能体时代软件开发的未来。",
+ "lecture19": "从被动响应到主动的个人智能体:General User Models(GUM)、Next Action Prediction、开源的主动式个人智能体、隐私与信任影响,以及智能体何时该主动发起、何时该等待(混合主动)。",
+ "guest-12-9": "在期末考试周举行,15:30–18:30。地点待定。"
+}

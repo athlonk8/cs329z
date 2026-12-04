@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L18 编程与软件智能体 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">课程表</a>
+      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L18</div>
+  <article class="lecture-article" data-pagefind-body>
+    <p class="lecture-kicker">L18 · 11/30 周一 · 正课 · 编程智能体与主动式智能体</p>
+    <h1 class="lecture-title">编程与软件智能体</h1>
+    <p class="lecture-title-en">Coding &amp; Software Agents</p>
+    
+    <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture18.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture18.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/kx6314HoVPI" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <h2 class="lecture-h2">本讲简介</h2>
+    <p class="lecture-desc">编程智能体端到端是如何工作的:SWE-agent、Claude Code 与 OpenHands 的架构,脚手架作为设计决策,SWE-bench 与四元组框架的实践,以及智能体时代软件开发的未来。</p>
+    <details class="orig-desc"><summary>官网英文简介</summary><p>How coding agents work end to end: the SWE-agent, Claude Code, and OpenHands architectures, scaffolds as design decisions, SWE-bench and the 4-tuple framework in practice, and the future of software development with agents.</p></details>
+    <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 2 · Additional readings 2</span></h2>
+    <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Yang2024_SWE-agent_NeurIPS2024.html">SWE-agent:智能体-计算机接口(ACI)实现自动化软件工程</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering</div><div class="mat-summary">提出&quot;智能体-计算机接口(ACI)&quot;概念:为 LLM 专门设计的搜索/查看/编辑命令 + lint 护栏 + 上下文管理,让 GPT-4 Turbo 在 SWE-bench 上从 3.8% 跃升至 12.47%,不改模型权重。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Wang2025_OpenHands_ICLR2025.html">OpenHands:AI 软件开发者通用智能体的开放平台</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">OpenHands: An Open Platform for AI Software Developers as Generalist Agents</div><div class="mat-summary">开源智能体开发平台(前 OpenDevin):事件流架构 + Docker 沙箱运行时 + 代码即动作(CodeAct)+ AgentSkills 工具库 + 多智能体委派,同一 CodeAct 智能体在软件工程、网页、辅助任务 15 个基准上零改动的通用表现。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Anthropic2025_Claude_Code_Best_Practices.html">Claude Code 最佳实践</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全文中译</span><div class="lr-sub">Best practices for Claude Code</div><div class="mat-summary">Anthropic 官方总结的 Claude Code 使用最佳实践:从环境配置、验证闭环、上下文管理到并行扩展的完整工程方法论。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Young2025_Effective_Harnesses_Long_Running_Agents.html">长时运行智能体的高效 Harness 设计</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全文中译</span><div class="lr-sub">Effective harnesses for long-running agents</div><div class="mat-summary">Anthropic 工程实践:让智能体跨多个上下文窗口持续数小时工作——初始化智能体(建特性清单/init 脚本/进度文件)+ 编码智能体(每次只做一个特性、留下干净状态、像人类一样端到端测试)。</div></li></ol>
+    
+    <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week09b_coding_agents">编程智能体</a></p>
+  </article>
+  <nav class="pager"><a class="pager-prev" href="lectures/lecture17.html"><span>上一讲</span>L17 · 安全与风险</a><a class="pager-next" href="lectures/lecture19.html"><span>下一讲</span>L19 · 主动式智能体</a></nav>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

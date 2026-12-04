@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OSWorld:在真实计算机环境中评测多模态智能体的开放式任务能力 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,7 +19,8 @@
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="read-layout">
@@ -28,7 +30,7 @@
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week11b_open_problems">12/9 · 开放问题与期末演示</a></div>
-    <article class="read-article">
+    <article class="read-article" data-pagefind-body>
       <h1 class="read-title">OSWorld:在真实计算机环境中评测多模态智能体的开放式任务能力</h1>
       <p class="read-title-en">OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments</p>
       <p class="read-meta">Tianbao Xie et al. · NeurIPS 2024 D&amp;B · HKU, CMU, Salesforce Research &amp; U. Waterloo</p>
@@ -859,7 +861,7 @@ check_a11y_tree(tree, rules)
 <details class="fig-gallery"><summary>🖼 原文图表(25 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig01.png" alt="原文插图 1"><figcaption>原文图 1 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig02.png" alt="原文插图 2"><figcaption>原文图 2 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig03.png" alt="原文插图 3"><figcaption>原文图 3 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig04.png" alt="原文插图 4"><figcaption>原文图 4 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig05.png" alt="原文插图 5"><figcaption>原文图 5 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig06.png" alt="原文插图 6"><figcaption>原文图 6 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig07.png" alt="原文插图 7"><figcaption>原文图 7 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig08.png" alt="原文插图 8"><figcaption>原文图 8 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig09.png" alt="原文插图 9"><figcaption>原文图 9 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig10.png" alt="原文插图 10"><figcaption>原文图 10 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig11.png" alt="原文插图 11"><figcaption>原文图 11 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig12.png" alt="原文插图 12"><figcaption>原文图 12 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig13.png" alt="原文插图 13"><figcaption>原文图 13 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig14.png" alt="原文插图 14"><figcaption>原文图 14 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig15.png" alt="原文插图 15"><figcaption>原文图 15 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig16.png" alt="原文插图 16"><figcaption>原文图 16 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig17.png" alt="原文插图 17"><figcaption>原文图 17 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig18.png" alt="原文插图 18"><figcaption>原文图 18 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig19.png" alt="原文插图 19"><figcaption>原文图 19 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig20.png" alt="原文插图 20"><figcaption>原文图 20 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig21.png" alt="原文插图 21"><figcaption>原文图 21 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig22.png" alt="原文插图 22"><figcaption>原文图 22 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig23.png" alt="原文插图 23"><figcaption>原文图 23 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig24.png" alt="原文插图 24"><figcaption>原文图 24 / 25</figcaption></figure><figure><img loading="lazy" src="../figures/Xie2024_OSWorld_NeurIPSD&B2024/fig25.png" alt="原文插图 25"><figcaption>原文图 25 / 25</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Shaikh2026_Next_Action_Predictors.html"><span>上一篇</span>从人机交互中学习下一动作预测器</a><a class="pager-next" href="Yao2022_WebShop_NeurIPS2022.html"><span>下一篇</span>WebShop:面向可扩展真实网页交互的接地语言智能体</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

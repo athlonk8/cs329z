@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L9 优化:测试时计算与提示优化 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">课程表</a>
+      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L9</div>
+  <article class="lecture-article" data-pagefind-body>
+    <p class="lecture-kicker">L9 · 10/21 周三 · 正课 · 优化</p>
+    <h1 class="lecture-title">优化:测试时计算与提示优化</h1>
+    <p class="lecture-title-en">Optimization</p>
+    
+    <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture09.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <h2 class="lecture-h2">本讲简介</h2>
+    <p class="lecture-desc">优化何时值得做、怎么做:上下文优化(自举少样本、MIPROv2、OPRO、TextGrad、GEPA),权重优化(在智能体 rollout 上做 SFT、用 PPO 与 GRPO 做强化学习、on-policy 蒸馏),让智能体做优化器(Darwin Gödel Machine、autoresearch),以及何时优化提示词、何时优化权重。</p>
+    <details class="orig-desc"><summary>官网英文简介</summary><p>When optimization pays off and how to do it: context optimization (bootstrapped few-shot, MIPROv2, OPRO, TextGrad, GEPA), weight optimization (SFT on agent rollouts, RL with PPO and GRPO, on-policy distillation), agents as optimizers (Darwin Gödel Machine, autoresearch), and when to optimize prompts vs. weights.</p></details>
+    <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
+    <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Agrawal2026_GEPA.html">GEPA:反思式提示进化可以胜过强化学习</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</div><div class="mat-summary">用自然语言反思替代标量奖励的策略梯度:GEPA 对复合 AI 系统的提示做反思式进化 + 帕累托候选选择,以最多 35 倍少的 rollout 平均超出 GRPO 6%,并在全部基准上超越 MIPROv2。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Opsahl-Ong2024_MIPROv2.html">为多阶段语言模型程序优化指令与示例(MIPRO / MIPROv2)</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs</div><div class="mat-summary">把 LM 程序的提示优化分解为&quot;提议&quot;与&quot;信用分配&quot;两大挑战,提出 MIPRO 优化器联合优化各模块指令与自举少样本示例,7 个任务中 5 个上取得最佳,并给出 5 条实践 lesson。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath:突破开放语言模型数学推理的极限</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span><div class="lr-sub">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · 原文 ↗ · <a href="../originals/week05b_optimization/Shao2024_DeepSeekMath_ICLR2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">DeepSeekMath 7B 在 DeepSeek-Coder-Base-v1.5 7B 的基础上,用从 Common Crawl 获取的 120B 数学相关 token(加上自然语言和代码数据)继续预训练。不借助外部工具和投票,在竞赛级 MATH 基准上达到 51.7%,接近 Gemini-Ultra 和 GPT-4;64 个样本自一致可达 60.9%。论文把能力归因于两点:精细的数据选择流程,以及提出的组相对策略优化(GRPO)——PPO 的变体,同时改善了显存占用。</div></li></ol>
+    <h2 class="lecture-h2">官网已不再列出、译文保留</h2><p class="lecture-note">以下材料属于开课前(2026-09-14)的清单,官网后来调整时移除;译文保留在本站供参考。</p><ol class="lecture-readings"><li class="lr-item retired"><a class="lr-title" href="../reading/Snell2025_Scaling_Test_Time_Compute_ICLR2025.html">优化地扩展 LLM 测试时计算,可以比扩展模型参数更有效</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</div></li><li class="lr-item retired"><a class="lr-title" href="../reading/Soylu2024_FineTuning_and_Prompt_Optimization_EMNLP2024.html">微调与提示优化:单打都不如组合拳(BetterTogether)</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Fine-Tuning and Prompt Optimization: Two Great Steps that Work Better Together</div></li></ol>
+    <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week05b_optimization">优化:测试时计算与提示优化</a></p>
+  </article>
+  <nav class="pager"><a class="pager-prev" href="lectures/lecture08.html"><span>上一讲</span>L8 · 多智能体系统</a><a class="pager-next" href="lectures/lecture10.html"><span>下一讲</span>L10 · 嘉宾讲座:Terminal-Bench 与 Harbor(智能体评测)</a></nav>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

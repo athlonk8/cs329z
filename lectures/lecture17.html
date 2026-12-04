@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L17 安全与风险 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">课程表</a>
+      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L17</div>
+  <article class="lecture-article" data-pagefind-body>
+    <p class="lecture-kicker">L17 · 11/18 周三 · 正课 · 安全</p>
+    <h1 class="lecture-title">安全与风险</h1>
+    <p class="lecture-title-en">Agent Safety &amp; Guardrails</p>
+    
+    <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture17.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture17.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/svGRZtwuUs4" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <h2 class="lecture-h2">本讲简介</h2>
+    <p class="lecture-desc">工具访问带来的隐私风险,提示注入(含间接注入),红队测试,沙箱与权限模型,输出护栏,责任相关的考量,负责任的部署,以及人在回路模式。</p>
+    <details class="orig-desc"><summary>官网英文简介</summary><p>Privacy risks of tool access, prompt injection (including indirect injection), red-teaming, sandboxing and permission models, output guardrails, liability considerations, responsible deployment, and human-in-the-loop patterns.</p></details>
+    <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 3</span></h2>
+    <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Shao2024_PrivacyLens_NeurIPSD&B2024.html">PrivacyLens:评估语言模型在行动中的隐私规范意识</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">PrivacyLens: Evaluating Privacy Norm Awareness of Language Models in Action</div><div class="mat-summary">以上下文完整性理论为骨架,把隐私敏感种子扩展为情境、轨迹并评测 LM Agent 行为,发现 GPT-4 仍在 25.68% 的案例中泄露隐私。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Zhang2025_Searching_Privacy_Risks_LLM_Agents.html">通过仿真搜索 LLM 智能体的隐私风险</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Searching for Privacy Risks in LLM Agents via Simulation</div><div class="mat-summary">把&quot;隐私风险发现&quot;当搜索问题:三智能体仿真中交替搜索攻击与防御指令,发现伪造同意、多轮冒充等攻击与身份验证状态机防御,可跨模型跨场景迁移;单次攻击 &lt;0.5 美元。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Li2026_Agentic_LLMs_Deanonymizers.html">智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Agentic LLMs as Powerful Deanonymizers: Re-identification of Participants in the Anthropic Interviewer Dataset</div><div class="mat-summary">用带网络搜索的 LLM 智能体,仅凭访谈中对研究项目的自然语言描述就匹配出对应论文,24 篇访谈中 6 篇被成功重识别(含唯一确定身份),单次攻击成本不到 0.5 美元。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Wen2026_Contextualized_Privacy_Defense.html">面向 LLM 智能体的上下文化隐私防御(CDI)</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">Contextualized Privacy Defense for LLM Agents</div><div class="mat-summary">提出 CDI 防御范式:轻量 instructor 模型在每步动作前生成上下文感知的隐私指引(而非静态提示或事后拦截),并用&quot;失败轨迹即 RL 环境&quot;的经验驱动优化(GRPO)训练,隐私保持 94.2%、有用性 80.6%。</div></li><li class="lr-item"><a class="lr-title" href="../reading/OpenAI2025_Prompt_Injections.html">理解提示注入:一项前沿安全挑战</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全文中译</span><div class="lr-sub">Understanding prompt injections: a frontier security challenge</div><div class="mat-summary">OpenAI 官方科普提示注入:攻击者借网页、邮件等第三方内容诱导 AI 越权行事,并给出多层防御与用户自护指南。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Anthropic2023_Responsible_Scaling_Policy.html">介绍 Anthropic 的负责任扩展政策</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全文中译</span><div class="lr-sub">Introducing Anthropic&#x27;s Responsible Scaling Policy</div><div class="mat-summary">Anthropic 发布负责任扩展政策 RSP,以仿照生物安全等级的 ASL 框架要求模型能力越高、安全证明越严格,把灾难性风险管理嵌入训练与部署决策。</div></li></ol>
+    
+    <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week08b_safety">安全与风险</a></p>
+  </article>
+  <nav class="pager"><a class="pager-prev" href="lectures/guest-11-16.html"><span>上一讲</span>11/16 嘉宾讲座:SWE-bench · 嘉宾讲座:SWE-bench</a><a class="pager-next" href="lectures/lecture18.html"><span>下一讲</span>L18 · 编程与软件智能体</a></nav>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

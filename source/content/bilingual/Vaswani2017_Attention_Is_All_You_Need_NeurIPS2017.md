@@ -425,4 +425,4 @@ Acknowledgements We are grateful to Nal Kalchbrenner and Stephan Gouws for their
 - 复杂度优势：自注意力层每层 **O(n²·d)**，但顺序操作 **O(1)**、任意两位置最大路径 **O(1)**，长程依赖更易学习。
 - 训练配方：Adam（β1=0.9、β2=0.98），warmup **4000** 步内线性升温、之后按步数平方根倒数衰减；残差 dropout + 标签平滑 **εls=0.1**（损困惑度、升 BLEU）。
 - 迁移能力：不加任务特定调参，4 层 Transformer 在 WSJ 成分句法分析上达 **91.3**（仅 WSJ）/**92.7**（半监督）F1，除 RNNG 外超过所有此前报告的模型。
-- 为什么开发者必读：GPT/Claude/Gemini 等一切 LLM 的架构骨架都出自此文；自注意力让“上下文”成为一等公民，这也是理解本讲后续上下文工程讨论的前提。
+- 为什么对开发者重要：GPT/Claude/Gemini 等一切 LLM 的架构骨架都出自此文；自注意力让“上下文”成为一等公民，这也是理解本讲后续上下文工程讨论的前提。

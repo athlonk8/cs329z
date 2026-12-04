@@ -1,6 +1,7 @@
 # 构建产物(本地预览用)
 source/site/
 __pycache__/
+source/node_modules/
 *.pyc
 
 # 系统

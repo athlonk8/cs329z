@@ -1,0 +1,12 @@
+{
+  "name": "cs329z-site-source",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Stanford CS 329Z 中文学习站的源码目录:这里只装全文搜索索引工具 Pagefind(站点本身由 build.py 用 Python 构建,依赖见 requirements.txt)",
+  "scripts": {
+    "index": "node pagefind_index.mjs site"
+  },
+  "dependencies": {
+    "pagefind": "^1.6.0"
+  }
+}

@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CS 329Z · Engineering AI Agents 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,22 +19,23 @@
       <a href="index.html#dates">重要日期</a>
       <a href="index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="hero">
   <div class="hero-inner">
     <p class="hero-kicker">Stanford CS 329Z · Fall 2026 · https://cs329z.stanford.edu/</p>
     <h1>Engineering AI Agents<br><span class="hero-cn">AI 智能体工程 · 中文学习站</span></h1>
-    <p class="hero-desc">课程官网当前阅读清单共 <b>57</b> 条,其中 <b>42</b> 条已有中文版(74%),<b>15</b> 条为官网开课后新增(13 条翻译进行中,2 个项目网站只列链接)。论文提供<b>逐段中英对照全译</b>,博客与规范提供<b>全文中译</b>,全部可在线阅读并跳转原文。另有 10 篇官网已不再列出的材料,译文保留备查。</p>
-    <div class="hero-stats"><div class="stat"><b>57</b><span>官网清单条目</span></div><div class="stat"><b>42</b><span>条已有中文</span></div><div class="stat"><b>38</b><span>篇全译对照</span></div><div class="stat"><b>15</b><span>条翻译中</span></div></div>
+    <p class="hero-desc">课程官网当前阅读清单共 <b>57</b> 条,其中 <b>45</b> 条已有中文版(79%),<b>12</b> 条为官网开课后新增(10 条翻译进行中,2 个项目网站只列链接)。论文提供<b>逐段中英对照全译</b>,博客与规范提供<b>全文中译</b>,全部可在线阅读并跳转原文。另有 10 篇官网已不再列出的材料,译文保留备查。</p>
+    <div class="hero-stats"><div class="stat"><b>57</b><span>官网清单条目</span></div><div class="stat"><b>45</b><span>条已有中文</span></div><div class="stat"><b>41</b><span>篇全译对照</span></div><div class="stat"><b>12</b><span>条翻译中</span></div></div>
   </div>
 </div>
 <div class="star-banner">
   <div class="star-banner-text">
-    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 57 条中已有 42 条中文版——<b>31 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),11 篇博客与规范为全文中译;另有 10 篇官网已下架材料的译文保留备查。另收录 17 讲讲义与 17 场官方录像。完全免费、无广告、开源。
+    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 57 条中已有 45 条中文版——<b>34 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),11 篇博客与规范为全文中译;另有 10 篇官网已下架材料的译文保留备查。另收录 17 讲讲义与 18 场官方录像。完全免费、无广告、开源。
   </div>
-  <a class="star-btn" href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">⭐ 在 GitHub 点个 Star · 61</a>
+  <a class="star-btn" href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">⭐ 在 GitHub 点个 Star · 60</a>
 </div>
 <nav class="cat-nav">
   <div class="cat-nav-inner">
@@ -51,10 +53,10 @@
       <a href="#cat-12">前沿与开放问题</a>
   </div>
 </nav>
-<main class="index-main">
+<main class="index-main" data-pagefind-body>
   <h2 class="sec-title" id="syllabus">课程表与阅读材料 <a class="all-mats" href="materials.html">材料总目录 →</a></h2>
-  <div class="bi-progress">📖 <b>论文逐段全译对照</b>:38 篇已完成(正文每段英文原文 + 中文全译,页内可切换仅看中文),博客与规范为全文中译。<b>官网开课后新增的 15 条</b>(9 篇论文 + 4 篇博客/文档 + 2 个项目网站(只列链接))正在补译,译完一篇上线一篇。<b>清单说明</b>:课程开课后官网调整了阅读清单,每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,不另标重要度。带「官网清单」徽章的是当前清单内的材料,带「官网已下架」的是开课前清单中、官网后来移除的 10 篇,译文保留备查。清单核对日期:2026-12-03。</div>
-  <section class="cat-section" id="cat-1">
+  <div class="bi-progress">📖 <b>论文逐段全译对照</b>:41 篇已完成(正文每段英文原文 + 中文全译,页内可切换仅看中文),博客与规范为全文中译。<b>官网开课后新增的 12 条</b>(6 篇论文 + 4 篇博客/文档 + 2 个项目网站(只列链接))正在补译,译完一篇上线一篇。<b>清单说明</b>:课程开课后官网调整了阅读清单,每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,官网 Additional readings 档的条目标「官网补充阅读」,本站不另做重要度标注。带「官网清单」徽章的是当前清单内的材料,带「官网已下架」的是开课前清单中、官网后来移除的 10 篇,译文保留备查。清单核对日期:2026-12-04。</div>
+<div data-pagefind-ignore>  <section class="cat-section" id="cat-1">
     <div class="cat-head">
       <div class="cat-no">01</div>
       <div><h2 class="cat-title">导论与背景</h2><p class="cat-desc">课程定位、复合 AI 系统、自主智能体全景与智能体评测 · 共 5 篇</p></div>
@@ -176,13 +178,14 @@
           <div class="mat-sub">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</div>
           <div class="mat-summary">RAG 开山之作：把预训练 seq2seq 生成器与 DPR 神经检索器端到端联合微调，在开放域问答等知识密集型任务上刷新纪录。</div>
         </li>
-        <li class="mat-row mat-new">
-          <a class="mat-link" href="https://arxiv.org/abs/2004.04906" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span>
+        <li class="mat-row">
+          <a class="mat-link" href="reading/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.html">
+            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">DPR:面向开放域问答的稠密段落检索</span>
           </a>
-          <div class="mat-sub">Dense Passage Retrieval for Open-Domain Question Answering · 原文 ↗ · <a href="originals/week02b_rag/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div>
-          <div class="mat-summary">提出 DPR:仅用稠密表示就能实现检索,用简单的双编码器从少量问答与段落对中学习嵌入,取代 TF-IDF/BM25。在多个开放域 QA 数据集上,top-20 段落检索准确率比强 BM25 系统绝对高出 9%–19%,并帮助端到端问答系统在多个基准上刷新最好成绩。</div>
+          <div class="mat-sub">Dense Passage Retrieval for Open-Domain Question Answering</div>
+          <div class="mat-summary">提出稠密段落检索器 DPR:双 BERT 分别编码问题与段落、点积相似,批内负例加 BM25 难负例训练,无需额外预训练;top-20 检索准确率比 BM25 高 9%–19%,端到端问答刷新多个开放域基准(NQ 41.5 EM)。</div>
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Khattab2020_ColBERT_SIGIR2020.html">
@@ -208,21 +211,23 @@
         <div class="topic-count">3 篇材料</div>
       </div>
       <ul class="mat-list">
-        <li class="mat-row mat-new">
-          <a class="mat-link" href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span>
+        <li class="mat-row">
+          <a class="mat-link" href="reading/Schick2023_Toolformer_NeurIPS2023.html">
+            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">Toolformer:语言模型可以自学使用工具</span>
           </a>
-          <div class="mat-sub">Toolformer: Language Models Can Teach Themselves to Use Tools · 原文 ↗ · <a href="originals/week03a_tool_use_mcp/Schick2023_Toolformer_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div>
-          <div class="mat-summary">语言模型擅长从少量示例学会新任务,却在算术、事实查询等基础功能上不如更小的专用模型。Toolformer 以自监督方式训练模型自己决定调用哪个 API、何时调用、传什么参数、如何把结果用于后续预测,每个 API 只需少量示例。接入计算器、问答系统、搜索引擎、翻译、日历等工具后,零样本性能大幅提升,常能媲美更大的模型,且不损害原有语言建模能力。</div>
+          <div class="mat-sub">Toolformer: Language Models Can Teach Themselves to Use Tools</div>
+          <div class="mat-summary">Meta AI 提出自监督流程让 GPT-J 学会调用问答、搜索、计算器、翻译、日历五种 API:采样调用、执行、按是否降低后续词元损失过滤后微调;零样本下 LAMA 三个子集提升 11.7 / 5.2 / 18.6 分、数学基准胜过 GPT-3 175B,且不损害语言建模能力。</div>
         </li>
-        <li class="mat-row mat-new">
-          <a class="mat-link" href="https://arxiv.org/abs/2305.15334" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span>
+        <li class="mat-row">
+          <a class="mat-link" href="reading/Patil2023_Gorilla_NeurIPS2023.html">
+            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">Gorilla:连接海量 API 的大语言模型</span>
           </a>
-          <div class="mat-sub">Gorilla: Large Language Model Connected with Massive APIs · 原文 ↗ · <a href="originals/week03a_tool_use_mcp/Patil2023_Gorilla_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div>
-          <div class="mat-summary">即使是 GPT-4,写 API 调用时也常生成错误的参数、或幻觉出不存在的用法。Gorilla 是基于 LLaMA 微调的模型,在编写 API 调用上超过 GPT-4;配合文档检索器后,能适应测试时的文档变更,并显著缓解幻觉。作者同时发布了 APIBench 数据集,涵盖 HuggingFace、TorchHub、TensorHub 的 API。</div>
+          <div class="mat-sub">Gorilla: Large Language Model Connected with Massive APIs</div>
+          <div class="mat-summary">LLM 写 API 调用易幻觉。构建含 1,645 个 API 的 APIBench,以 AST 子树匹配评测;对 LLaMA-7B 检索感知微调得 Gorilla,零样本准确率超 GPT-4 20.43%,适应测试时文档变更、减少幻觉。</div>
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/MCP_Specification_2025-06-18.html">
@@ -310,7 +315,7 @@
         </li>
         <li class="mat-row mat-new">
           <a class="mat-link" href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span>
+            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="mat-title">Reflexion:通过言语强化学习的语言智能体</span>
           </a>
           <div class="mat-sub">Reflexion: Language Agents with Verbal Reinforcement Learning · 原文 ↗ · <a href="originals/week04a_agent_patterns/Shinn2023_Reflexion_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div>
@@ -318,7 +323,7 @@
         </li>
         <li class="mat-row mat-new">
           <a class="mat-link" href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span>
+            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="mat-title">CodeAct:可执行的代码动作能造就更好的 LLM 智能体</span>
           </a>
           <div class="mat-sub">Executable Code Actions Elicit Better LLM Agents · 原文 ↗ · <a href="originals/week04a_agent_patterns/Wang2024_CodeAct_ICML2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div>
@@ -521,7 +526,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">用于数据标注与合成的 LLM:综述</span>
           </a>
@@ -557,7 +562,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Zhou2023_LIMA_NeurIPS2023.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">LIMA:对齐中的「少即是多」</span>
           </a>
@@ -590,7 +595,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Press2024_How_to_Build_Good_LM_Benchmarks.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全文中译</span>
             <span class="mat-title">如何构建好的语言建模基准</span>
           </a>
@@ -599,7 +604,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Polo2024_tinyBenchmarks_ICML2024.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">tinyBenchmarks:用更少样本评测大语言模型</span>
           </a>
@@ -644,7 +649,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">AutoLibra:从开放式人类反馈归纳 Agent 评测指标</span>
           </a>
@@ -738,7 +743,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Wen2026_Contextualized_Privacy_Defense.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">面向 LLM 智能体的上下文化隐私防御(CDI)</span>
           </a>
@@ -747,7 +752,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/OpenAI2025_Prompt_Injections.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全文中译</span>
             <span class="mat-title">理解提示注入:一项前沿安全挑战</span>
           </a>
@@ -756,7 +761,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Anthropic2023_Responsible_Scaling_Policy.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全文中译</span>
             <span class="mat-title">介绍 Anthropic 的负责任扩展政策</span>
           </a>
@@ -798,7 +803,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Anthropic2025_Claude_Code_Best_Practices.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全文中译</span>
             <span class="mat-title">Claude Code 最佳实践</span>
           </a>
@@ -807,7 +812,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Young2025_Effective_Harnesses_Long_Running_Agents.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全文中译</span>
             <span class="mat-title">长时运行智能体的高效 Harness 设计</span>
           </a>
@@ -840,7 +845,7 @@
         </li>
         <li class="mat-row">
           <a class="mat-link" href="reading/Shaikh2026_Next_Action_Predictors.html">
-            <span class="badge badge-official">官网清单</span>
+            <span class="badge badge-official">官网清单</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="badge badge-kind">全译对照</span>
             <span class="mat-title">从人机交互中学习下一动作预测器</span>
           </a>
@@ -849,7 +854,7 @@
         </li>
         <li class="mat-row mat-new">
           <a class="mat-link" href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">
-            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">项目网站</span>
+            <span class="badge badge-new">官网新增</span><span class="badge badge-kind">项目网站</span><span class="badge badge-tier">官网补充阅读</span>
             <span class="mat-title">OpenClaw:开源的主动式个人 AI 智能体</span>
           </a>
           <div class="mat-sub">OpenClaw: Open-source proactive AI agent · 原文 ↗</div>
@@ -902,142 +907,143 @@
           <div class="mat-summary">Anthropic 为能构建自我进化型 AI 智能体的工程师开出最高 85 万美元年薪;斯坦福把教这门手艺的 CS329A 课程完整免费公开。本文是这门课为什么值钱的最好注脚。</div>
         </li>
       </ul>
-    </section>
+    </section></div>
 
   <section class="dates lectures" id="lectures">
     <h2 class="sec-title">课程讲义 · Lecture Slides</h2>
-    <div class="lecture-note">课程 9/23 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——官网已挂出 <b>17 讲</b>,本站已镜像 <b>17 讲</b>(官网 slides 编号不连续,现缺 14 号、16 号;嘉宾讲座沿用官网编号)。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。</div>
+    <div class="lecture-note">课程 9/23 开课后,官网随进度放出各讲幻灯片,本站同步收录 PDF 原件——官网已挂出 <b>17 讲</b>,本站已镜像 <b>17 讲</b>(官网 slides 编号不连续,现缺 14 号、16 号;嘉宾讲座沿用官网编号)。<b>官方录像持续放出中</b>(视频列,YouTube 渠道,国内访问需自备网络)。点击讲次名进入<b>讲次页面</b>(汇总该讲的讲义、录像与阅读清单)。</div>
+<nav class="lecture-chips" aria-label="按讲次浏览"><span class="lc-label">按讲次浏览</span><a href="lectures/lecture01.html">L1</a><a href="lectures/lecture02.html">L2</a><a href="lectures/lecture03.html">L3</a><a href="lectures/lecture04.html">L4</a><a href="lectures/lecture05.html">L5</a><a href="lectures/lecture06.html">L6</a><a href="lectures/lecture07.html">L7</a><a href="lectures/lecture08.html">L8</a><a href="lectures/lecture09.html">L9</a><a href="lectures/lecture10.html">L10</a><a href="lectures/lecture11.html">L11</a><a href="lectures/lecture12.html">L12</a><a href="lectures/lecture13.html">L13</a><a href="lectures/guest-11-9.html">11/9 炉边谈话</a><a href="lectures/lecture15.html">L15</a><a href="lectures/guest-11-16.html">11/16 嘉宾讲座:SWE-bench</a><a href="lectures/lecture17.html">L17</a><a href="lectures/lecture18.html">L18</a><a href="lectures/lecture19.html">L19</a><a href="lectures/guest-12-9.html">12/9 开放问题与期末演示</a></nav>
     <table class="dates-table lecture-table">
       <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
         <tr>
             <td class="d-week">Lecture 1</td>
-            <td>课程导论:什么是智能体系统?<div class="mt-sub">Introduction — What Are Agentic Systems?</div></td>
+            <td><a class="lecture-link" href="lectures/lecture01.html">课程导论:什么是智能体系统?</a><div class="mt-sub">Introduction — What Are Agentic Systems?</div><div class="mt-sub"><a href="lectures/lecture01.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">9/23</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture01.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/DGI4vucR71w" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 2</td>
-            <td>给开发者的 LLM<div class="mt-sub">LLMs for Builders</div></td>
+            <td><a class="lecture-link" href="lectures/lecture02.html">给开发者的 LLM</a><div class="mt-sub">LLMs for Builders</div><div class="mt-sub"><a href="lectures/lecture02.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">9/28</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture02.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/Vr1NzH8bT44" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 3</td>
-            <td>构建基石:检索增强生成 RAG<div class="mt-sub">Retrieval-Augmented Generation (RAG)</div></td>
+            <td><a class="lecture-link" href="lectures/lecture03.html">构建基石:检索增强生成 RAG</a><div class="mt-sub">Retrieval-Augmented Generation (RAG)</div><div class="mt-sub"><a href="lectures/lecture03.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">9/30</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture03.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/psLc-46GqY0" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 4</td>
-            <td>工具调用与函数调用<div class="mt-sub">Tool Use &amp; Function Calling</div></td>
+            <td><a class="lecture-link" href="lectures/lecture04.html">工具调用与函数调用</a><div class="mt-sub">Tool Use &amp; Function Calling</div><div class="mt-sub"><a href="lectures/lecture04.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/5</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture04.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/s0S38lz6O7M" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 5</td>
-            <td>框架与编排<div class="mt-sub">Frameworks &amp; Orchestration</div></td>
+            <td><a class="lecture-link" href="lectures/lecture05.html">框架与编排</a><div class="mt-sub">Frameworks &amp; Orchestration</div><div class="mt-sub"><a href="lectures/lecture05.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/7</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture05.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener">官网原始链接</a> · <a href="slides/lecture05-code.zip" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a> · <a href="https://github.com/cs329z/lecture5-frameworks" target="_blank" rel="noopener">官方代码仓库</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/q0Q-Hy8TTps" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 6</td>
-            <td>智能体设计模式与脚手架<div class="mt-sub">Agent Design Patterns &amp; Scaffolds</div></td>
+            <td><a class="lecture-link" href="lectures/lecture06.html">智能体设计模式与脚手架</a><div class="mt-sub">Agent Design Patterns &amp; Scaffolds</div><div class="mt-sub"><a href="lectures/lecture06.html">读本 3 篇 · 补充 2 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/12</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture06.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture06.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/JC_pLC5EX_w" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 7</td>
-            <td>智能体记忆架构<div class="mt-sub">Agent Memory Architectures</div></td>
+            <td><a class="lecture-link" href="lectures/lecture07.html">智能体记忆架构</a><div class="mt-sub">Agent Memory Architectures</div><div class="mt-sub"><a href="lectures/lecture07.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/14</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture07.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/qh5tP6PBZ6U" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 8</td>
-            <td>多智能体系统<div class="mt-sub">Multi-Agent Systems</div></td>
+            <td><a class="lecture-link" href="lectures/lecture08.html">多智能体系统</a><div class="mt-sub">Multi-Agent Systems</div><div class="mt-sub"><a href="lectures/lecture08.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/19</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture08.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture08.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/TlX_ft_PQIM" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 9</td>
-            <td>优化:测试时计算与提示优化<div class="mt-sub">Optimization</div></td>
+            <td><a class="lecture-link" href="lectures/lecture09.html">优化:测试时计算与提示优化</a><div class="mt-sub">Optimization</div><div class="mt-sub"><a href="lectures/lecture09.html">读本 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/21</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture09.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 10<div class="mt-sub">嘉宾讲座</div></td>
-            <td>嘉宾讲座:Terminal-Bench 与 Harbor(智能体评测)<div class="mt-sub">嘉宾:Ryan Marten、Alex Shaw</div><div class="mt-sub">Guest Lecture: Terminal-Bench</div></td>
+            <td><a class="lecture-link" href="lectures/lecture10.html">嘉宾讲座:Terminal-Bench 与 Harbor(智能体评测)</a><div class="mt-sub">嘉宾:Ryan Marten、Alex Shaw</div><div class="mt-sub">Guest Lecture: Terminal-Bench</div><div class="mt-sub"><a href="lectures/lecture10.html">读本 2 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/26</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture10.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture10.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/7GW-9ug2nvw" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 11</td>
-            <td>智能体需要什么数据?<div class="mt-sub">What Data Do Agents Need?</div></td>
+            <td><a class="lecture-link" href="lectures/lecture11.html">智能体需要什么数据?</a><div class="mt-sub">What Data Do Agents Need?</div><div class="mt-sub"><a href="lectures/lecture11.html">读本 1 篇 · 补充 1 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">10/28</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture11.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture11.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/HbgZFwWj4vY" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 12</td>
-            <td>数据选择与质量<div class="mt-sub">Data Selection &amp; Quality</div></td>
+            <td><a class="lecture-link" href="lectures/lecture12.html">数据选择与质量</a><div class="mt-sub">Data Selection &amp; Quality</div><div class="mt-sub"><a href="lectures/lecture12.html">读本 2 篇 · 补充 1 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/2</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture12.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture12.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/y2cwbmOy12U" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 13</td>
-            <td>评测基础与基准设计<div class="mt-sub">Evaluation Fundamentals &amp; Benchmark Design</div></td>
+            <td><a class="lecture-link" href="lectures/lecture13.html">评测基础与基准设计</a><div class="mt-sub">Evaluation Fundamentals &amp; Benchmark Design</div><div class="mt-sub"><a href="lectures/lecture13.html">读本 1 篇 · 补充 2 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/4</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture13.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture13.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/_iVIugwpiUI" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">📺 座谈</td>
-            <td>炉边谈话:吴恩达(Andrew Ng)<div class="mt-sub">嘉宾:Andrew Ng</div><div class="mt-sub">Fireside Chat with Andrew Ng</div></td>
+            <td><a class="lecture-link" href="lectures/guest-11-9.html">炉边谈话:吴恩达(Andrew Ng)</a><div class="mt-sub">嘉宾:Andrew Ng</div><div class="mt-sub">Fireside Chat with Andrew Ng</div><div class="mt-sub"><a href="lectures/guest-11-9.html">讲次页面 →</a></div></td>
             <td class="d-date">11/9</td>
             <td><span class="mt-sub">本场无讲义,仅录像</span></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/aDHf1r6ZZRA" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 15</td>
-            <td>LLM-as-Judge 与评测基础设施<div class="mt-sub">LLM-as-Judge &amp; Evaluation Infrastructure</div></td>
+            <td><a class="lecture-link" href="lectures/lecture15.html">LLM-as-Judge 与评测基础设施</a><div class="mt-sub">LLM-as-Judge &amp; Evaluation Infrastructure</div><div class="mt-sub"><a href="lectures/lecture15.html">读本 3 篇 · 补充 1 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/11</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture15.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture15.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/J61-q-mk9y0" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">📺 嘉宾讲座</td>
-            <td>嘉宾讲座:SWE-bench<div class="mt-sub">嘉宾:Carlos Jimenez、Alexander Wettig</div><div class="mt-sub">Guest Lecture: SWE-bench</div></td>
+            <td><a class="lecture-link" href="lectures/guest-11-16.html">嘉宾讲座:SWE-bench</a><div class="mt-sub">嘉宾:Carlos Jimenez、Alexander Wettig</div><div class="mt-sub">Guest Lecture: SWE-bench</div><div class="mt-sub"><a href="lectures/guest-11-16.html">读本 1 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/16</td>
             <td><span class="mt-sub">本场无讲义,仅录像</span></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/heiGKFgvJvk" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 17</td>
-            <td>安全与风险<div class="mt-sub">Agent Safety &amp; Guardrails</div></td>
+            <td><a class="lecture-link" href="lectures/lecture17.html">安全与风险</a><div class="mt-sub">Agent Safety &amp; Guardrails</div><div class="mt-sub"><a href="lectures/lecture17.html">读本 3 篇 · 补充 3 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/18</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture17.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture17.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><a class="video-link" href="https://youtu.be/svGRZtwuUs4" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 18</td>
-            <td>编程与软件智能体<div class="mt-sub">Coding &amp; Software Agents</div></td>
+            <td><a class="lecture-link" href="lectures/lecture18.html">编程与软件智能体</a><div class="mt-sub">Coding &amp; Software Agents</div><div class="mt-sub"><a href="lectures/lecture18.html">读本 2 篇 · 补充 2 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">11/30</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture18.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture18.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
-            <td class="lecture-links"><span class="mt-sub">待放出</span></td>
+            <td class="lecture-links"><a class="video-link" href="https://youtu.be/kx6314HoVPI" target="_blank" rel="noopener">▶ 观看视频 ↗</a><div class="mt-sub">YouTube</div></td>
           </tr>
         <tr>
             <td class="d-week">Lecture 19</td>
-            <td>主动式智能体<div class="mt-sub">Proactive Agents</div></td>
+            <td><a class="lecture-link" href="lectures/lecture19.html">主动式智能体</a><div class="mt-sub">Proactive Agents</div><div class="mt-sub"><a href="lectures/lecture19.html">读本 1 篇 · 补充 2 篇 · 讲次页面 →</a></div></td>
             <td class="d-date">12/2</td>
             <td class="lecture-links"><a class="slide-dl" href="slides/lecture19.pdf" target="_blank" rel="noopener">在线阅读 / 下载 PDF ↗</a><div class="mt-sub"><a href="https://web.stanford.edu/class/cs329z/slides/lecture19.pdf" target="_blank" rel="noopener">官网原始链接</a></div></td>
             <td class="lecture-links"><span class="mt-sub">待放出</span></td>
@@ -1135,14 +1141,14 @@
     <h2 class="sec-title">关于本站</h2>
     <div class="markdown-body">
       <p><b>这是什么</b>:一个把斯坦福 CS 329Z《Engineering AI Agents》课程阅读材料翻译成中文的免费学习网站。课程是 AI 智能体工程方向最系统的研究生课之一——从 ReAct、RAG、MCP、记忆系统、多智能体,到数据工程、评测、安全与编程智能体,恰好是当前工业界最抢手的能力栈。</p>
-      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框支持全文检索。</p>
+      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的讲义、录像与阅读清单;论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
       <p><b>怎么读论文</b>:先看「导读」了解文章在课程中的位置 → 中英对照精读正文 → 「要点速览」巩固。公式均已排版。</p>
       <p><b>关于译文质量</b>:译文由 AI 辅助完成,经抽查校对(每篇抽若干段与原文比对,并核对数字、专名与公式),<b>未逐段人工对读</b>,个别漏译或错译在所难免。遇到可疑之处,请以原文 PDF 为准,并欢迎提 Issue 指正。</p>
-      <p><b>支持本项目</b>:全部译文与网站代码开源于 <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">GitHub · athlonk8/cs329z</a>(<b>61</b> stars)。如果这个站帮你省下了啃英文论文的时间,<b>欢迎去点一个 ⭐ Star</b>——这是对几十万字翻译工作最好的肯定,也会让更多需要的人看到它。欢迎 Issue 提错译与建议。</p>
+      <p><b>支持本项目</b>:全部译文与网站代码开源于 <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">GitHub · athlonk8/cs329z</a>(<b>60</b> stars)。如果这个站帮你省下了啃英文论文的时间,<b>欢迎去点一个 ⭐ Star</b>——这是对几十万字翻译工作最好的肯定,也会让更多需要的人看到它。欢迎 Issue 提错译与建议。</p>
       <ul>
         <li><b>翻译策略</b>:论文正文(摘要至结论,多数含实质附录)逐段英文原文+中文全译;参考文献列表不译;博客服从原文结构全文中译。</li>
-        <li><b>清单来源</b>:阅读清单以 <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">课程官网</a> 为准。「官网清单」= 官网当前列出的材料;「官网已下架」= 开课前(2026-09-14)清单中、官网后来移除的材料,译文保留备查。官网每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,不做重要度标注。</li>
-        <li><b>时效说明</b>:首批材料下载于 2026-09-14(开课前);开课后官网新增的阅读材料、讲义(slides)、作业(HW1、HW2)与课程录像陆续同步收录(见「课程讲义」「课程作业」)。阅读清单最近一次与官网核对:2026-12-03。</li>
+        <li><b>清单来源</b>:阅读清单以 <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">课程官网</a> 为准。「官网清单」= 官网当前列出的材料;「官网已下架」= 开课前(2026-09-14)清单中、官网后来移除的材料,译文保留备查。官网每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,Additional readings 档的条目标「官网补充阅读」,本站不另做重要度标注。</li>
+        <li><b>时效说明</b>:首批材料下载于 2026-09-14(开课前);开课后官网新增的阅读材料、讲义(slides)、作业(HW1、HW2)与课程录像陆续同步收录(见「课程讲义」「课程作业」)。阅读清单最近一次与官网核对:2026-12-04。</li>
         <li><b>版权</b>:原文版权归原作者及机构所有,AI 辅助译文仅供个人学习研究使用,请勿商用。</li>
       </ul>
     </div>

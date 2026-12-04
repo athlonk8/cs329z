@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L1 课程导论:什么是智能体系统? · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">课程表</a>
+      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L1</div>
+  <article class="lecture-article" data-pagefind-body>
+    <p class="lecture-kicker">L1 · 9/23 周三 · 正课 · 基础与全景</p>
+    <h1 class="lecture-title">课程导论:什么是智能体系统?</h1>
+    <p class="lecture-title-en">Introduction — What Are Agentic Systems?</p>
+    
+    <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture01.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/DGI4vucR71w" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <h2 class="lecture-h2">本讲简介</h2>
+    <p class="lecture-desc">课程安排、智能体简史,以及智能体的解剖结构:LLM 内核、推理、记忆、工具与环境。复合 AI 系统(compound AI systems),工作流与智能体之别,以及可靠性、训练、安全与评测这几大核心挑战。</p>
+    <details class="orig-desc"><summary>官网英文简介</summary><p>Course logistics, a brief history of agents, and the anatomy of an agent: LLM core, reasoning, memory, tools, and environment. Compound AI systems and workflows vs. agents, plus the key challenges of reliability, training, safety, and evaluation.</p></details>
+    <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
+    <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Zaharia2024_Compound_AI_Systems_BAIR_blog.html">从模型到复合 AI 系统的转变</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">The Shift from Models to Compound AI Systems</div><div class="mat-summary">伯克利 BAIR 博客指出最先进 AI 结果越来越来自多组件复合系统而非单一模型,并分析其动因、设计挑战与新兴工具范式。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener">LLM Powered Autonomous Agents:由 LLM 驱动的自主智能体</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全文中译进行中</span><div class="lr-sub">LLM Powered Autonomous Agents · 原文 ↗ · <a href="../originals/week01_introduction/Weng2023_LLM_Powered_Autonomous_Agents_LilLog.html" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">以 LLM 为中枢的自主智能体综述,把智能体拆成三个组件:规划(子目标分解与自我反思,涵盖 CoT、ToT、ReAct、Reflexion、Chain of Hindsight、Algorithm Distillation)、记忆(短期记忆即上下文学习,长期记忆靠外部向量库与近似最近邻检索,比较 LSH、ANNOY、HNSW、FAISS、ScaNN)和工具使用(MRKL、TALM、Toolformer、HuggingGPT、API-Bank)。另有 ChemCrow、Generative Agents、AutoGPT、GPT-Engineer 等案例,并指出有限上下文、长期规划与自然语言接口可靠性三大挑战。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Kapoor2024_AI_Agents_That_Matter_TMLR2025.html">AI Agents That Matter:重要的 AI 智能体</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">AI Agents That Matter</div><div class="mat-summary">对智能体评估的系统批评:只看准确率使 SOTA 智能体复杂而昂贵,HumanEval 上简单基线以低近两个数量级的成本比肩 SOTA;HotPotQA 联合优化降本 53%/41%;主张成本可控、区分模型与下游评估、按泛化层级配留出集。</div></li></ol>
+    <h2 class="lecture-h2">官网已不再列出、译文保留</h2><p class="lecture-note">以下材料属于开课前(2026-09-14)的清单,官网后来调整时移除;译文保留在本站供参考。</p><ol class="lecture-readings"><li class="lr-item retired"><a class="lr-title" href="../reading/Ng2024_Agentic_Design_Patterns_TheBatch.html">Agentic 设计模式(一):四种提升 GPT-4 与 GPT-3.5 表现的 AI Agent 策略</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Agentic Design Patterns Part 1: Four AI Agent Strategies That Improve GPT-4 and GPT-3.5 Performance</div></li><li class="lr-item retired"><a class="lr-title" href="../reading/Si2026_Execution-Grounded_Automated_AI_Research.html">迈向执行接地的自动化 AI 研究</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Towards Execution-Grounded Automated AI Research</div></li></ol>
+    <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week01_introduction">课程导论</a></p>
+  </article>
+  <nav class="pager"><span></span><a class="pager-next" href="lectures/lecture02.html"><span>下一讲</span>L2 · 给开发者的 LLM</a></nav>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

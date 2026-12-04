@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>材料总目录 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,14 +19,15 @@
       <a href="index.html#dates">重要日期</a>
       <a href="index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="hero hero-compact">
   <div class="hero-inner">
     <p class="hero-kicker">CS 329Z 中文学习站</p>
     <h1>材料总目录 <span class="hero-cn">按主题大类归类 · 官网清单 57 条 + 已下架 10 篇</span></h1>
-    <p class="hero-desc">按 12 个主题大类浏览全部阅读材料;可用下方按钮按<b>翻译类型</b>与<b>清单状态</b>筛选。「官网清单」为课程官网当前列出的材料(其中「官网新增」是开课后加入、本站尚无译文、只列原文链接的);「官网已下架」为开课前清单中、官网后来移除的材料,译文保留备查。<a href="index.html">← 返回课程主页</a></p>
+    <p class="hero-desc">按 12 个主题大类浏览全部阅读材料,或用下方「按讲次浏览」进入每讲的讲义、录像与读本;可用下方按钮按<b>翻译类型</b>与<b>清单状态</b>筛选。「官网清单」为课程官网当前列出的材料(其中「官网新增」是开课后加入、本站尚无译文、只列原文链接的);「官网已下架」为开课前清单中、官网后来移除的材料,译文保留备查。<a href="index.html">← 返回课程主页</a></p>
   </div>
 </div>
 <div class="filter-bar" id="filter-bar">
@@ -43,6 +45,7 @@
   </div>
 </div>
 <main class="materials-main">
+<nav class="lecture-chips" aria-label="按讲次浏览"><span class="lc-label">按讲次浏览</span><a href="lectures/lecture01.html">L1</a><a href="lectures/lecture02.html">L2</a><a href="lectures/lecture03.html">L3</a><a href="lectures/lecture04.html">L4</a><a href="lectures/lecture05.html">L5</a><a href="lectures/lecture06.html">L6</a><a href="lectures/lecture07.html">L7</a><a href="lectures/lecture08.html">L8</a><a href="lectures/lecture09.html">L9</a><a href="lectures/lecture10.html">L10</a><a href="lectures/lecture11.html">L11</a><a href="lectures/lecture12.html">L12</a><a href="lectures/lecture13.html">L13</a><a href="lectures/guest-11-9.html">11/9 炉边谈话</a><a href="lectures/lecture15.html">L15</a><a href="lectures/guest-11-16.html">11/16 嘉宾讲座:SWE-bench</a><a href="lectures/lecture17.html">L17</a><a href="lectures/lecture18.html">L18</a><a href="lectures/lecture19.html">L19</a><a href="lectures/guest-12-9.html">12/9 开放问题与期末演示</a></nav>
   <section class="mat-cat" data-group data-kind="" >
     <h2 class="mat-cat-title"><span class="cat-no">01</span>导论与背景 <span class="mat-cat-count">5 篇</span></h2>
     <table class="mat-table">
@@ -118,10 +121,10 @@
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L3 · 检索增强生成 RAG</td>
       </tr>
-      <tr data-row data-kind="翻译进行中" data-status="官网清单">
-        <td><a href="https://arxiv.org/abs/2004.04906" target="_blank" rel="noopener">DPR:面向开放域问答的稠密段落检索</a><div class="mt-sub">Dense Passage Retrieval for Open-Domain Question Answering · 原文 ↗ · <a href="originals/week02b_rag/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
-        <td><span class="badge badge-kind">全译进行中</span></td>
-        <td><span class="badge badge-new">官网新增</span></td>
+      <tr data-row data-kind="全译对照" data-status="官网清单">
+        <td><a href="reading/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.html">DPR:面向开放域问答的稠密段落检索</a><div class="mt-sub">Dense Passage Retrieval for Open-Domain Question Answering</div></td>
+        <td><span class="badge badge-kind">全译对照</span></td>
+        <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L3 · 检索增强生成 RAG</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
@@ -138,16 +141,16 @@
     <table class="mat-table">
       <thead><tr><th>材料</th><th>类型</th><th>清单状态</th><th>讲次</th></tr></thead>
       <tbody>
-      <tr data-row data-kind="翻译进行中" data-status="官网清单">
-        <td><a href="https://arxiv.org/abs/2302.04761" target="_blank" rel="noopener">Toolformer:语言模型可以自学使用工具</a><div class="mt-sub">Toolformer: Language Models Can Teach Themselves to Use Tools · 原文 ↗ · <a href="originals/week03a_tool_use_mcp/Schick2023_Toolformer_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
-        <td><span class="badge badge-kind">全译进行中</span></td>
-        <td><span class="badge badge-new">官网新增</span></td>
+      <tr data-row data-kind="全译对照" data-status="官网清单">
+        <td><a href="reading/Schick2023_Toolformer_NeurIPS2023.html">Toolformer:语言模型可以自学使用工具</a><div class="mt-sub">Toolformer: Language Models Can Teach Themselves to Use Tools</div></td>
+        <td><span class="badge badge-kind">全译对照</span></td>
+        <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L4 · 工具调用与 MCP</td>
       </tr>
-      <tr data-row data-kind="翻译进行中" data-status="官网清单">
-        <td><a href="https://arxiv.org/abs/2305.15334" target="_blank" rel="noopener">Gorilla:连接海量 API 的大语言模型</a><div class="mt-sub">Gorilla: Large Language Model Connected with Massive APIs · 原文 ↗ · <a href="originals/week03a_tool_use_mcp/Patil2023_Gorilla_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
-        <td><span class="badge badge-kind">全译进行中</span></td>
-        <td><span class="badge badge-new">官网新增</span></td>
+      <tr data-row data-kind="全译对照" data-status="官网清单">
+        <td><a href="reading/Patil2023_Gorilla_NeurIPS2023.html">Gorilla:连接海量 API 的大语言模型</a><div class="mt-sub">Gorilla: Large Language Model Connected with Massive APIs</div></td>
+        <td><span class="badge badge-kind">全译对照</span></td>
+        <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L4 · 工具调用与 MCP</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
@@ -201,13 +204,13 @@
         <td class="mt-week">L6 · Agent 设计模式</td>
       </tr>
       <tr data-row data-kind="翻译进行中" data-status="官网清单">
-        <td><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion:通过言语强化学习的语言智能体</a><div class="mt-sub">Reflexion: Language Agents with Verbal Reinforcement Learning · 原文 ↗ · <a href="originals/week04a_agent_patterns/Shinn2023_Reflexion_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
+        <td><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion:通过言语强化学习的语言智能体</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Reflexion: Language Agents with Verbal Reinforcement Learning · 原文 ↗ · <a href="originals/week04a_agent_patterns/Shinn2023_Reflexion_NeurIPS2023.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
         <td><span class="badge badge-kind">全译进行中</span></td>
         <td><span class="badge badge-new">官网新增</span></td>
         <td class="mt-week">L6 · Agent 设计模式</td>
       </tr>
       <tr data-row data-kind="翻译进行中" data-status="官网清单">
-        <td><a href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">CodeAct:可执行的代码动作能造就更好的 LLM 智能体</a><div class="mt-sub">Executable Code Actions Elicit Better LLM Agents · 原文 ↗ · <a href="originals/week04a_agent_patterns/Wang2024_CodeAct_ICML2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
+        <td><a href="https://arxiv.org/abs/2402.01030" target="_blank" rel="noopener">CodeAct:可执行的代码动作能造就更好的 LLM 智能体</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Executable Code Actions Elicit Better LLM Agents · 原文 ↗ · <a href="originals/week04a_agent_patterns/Wang2024_CodeAct_ICML2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div></td>
         <td><span class="badge badge-kind">全译进行中</span></td>
         <td><span class="badge badge-new">官网新增</span></td>
         <td class="mt-week">L6 · Agent 设计模式</td>
@@ -333,7 +336,7 @@
         <td class="mt-week">L11 · 智能体需要什么数据?</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.html">用于数据标注与合成的 LLM:综述</a><div class="mt-sub">Large Language Models for Data Annotation and Synthesis: A Survey</div></td>
+        <td><a href="reading/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.html">用于数据标注与合成的 LLM:综述</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Large Language Models for Data Annotation and Synthesis: A Survey</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L11 · 智能体需要什么数据?</td>
@@ -351,7 +354,7 @@
         <td class="mt-week">L12 · 数据选择与质量</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Zhou2023_LIMA_NeurIPS2023.html">LIMA:对齐中的「少即是多」</a><div class="mt-sub">LIMA: Less Is More for Alignment</div></td>
+        <td><a href="reading/Zhou2023_LIMA_NeurIPS2023.html">LIMA:对齐中的「少即是多」</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">LIMA: Less Is More for Alignment</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L12 · 数据选择与质量</td>
@@ -371,13 +374,13 @@
         <td class="mt-week">L13 · 评测基础与基准设计</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
-        <td><a href="reading/Press2024_How_to_Build_Good_LM_Benchmarks.html">如何构建好的语言建模基准</a><div class="mt-sub">How to Build Good Language Modeling Benchmarks</div></td>
+        <td><a href="reading/Press2024_How_to_Build_Good_LM_Benchmarks.html">如何构建好的语言建模基准</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">How to Build Good Language Modeling Benchmarks</div></td>
         <td><span class="badge badge-kind">全文中译</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L13 · 评测基础与基准设计</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Polo2024_tinyBenchmarks_ICML2024.html">tinyBenchmarks:用更少样本评测大语言模型</a><div class="mt-sub">tinyBenchmarks: evaluating LLMs with fewer examples</div></td>
+        <td><a href="reading/Polo2024_tinyBenchmarks_ICML2024.html">tinyBenchmarks:用更少样本评测大语言模型</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">tinyBenchmarks: evaluating LLMs with fewer examples</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L13 · 评测基础与基准设计</td>
@@ -401,7 +404,7 @@
         <td class="mt-week">L15 · LLM-as-Judge 与评测基础设施</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820.html">AutoLibra:从开放式人类反馈归纳 Agent 评测指标</a><div class="mt-sub">AutoLibra: Agent Metric Induction from Open-Ended Human Feedback</div></td>
+        <td><a href="reading/Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820.html">AutoLibra:从开放式人类反馈归纳 Agent 评测指标</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">AutoLibra: Agent Metric Induction from Open-Ended Human Feedback</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L15 · LLM-as-Judge 与评测基础设施</td>
@@ -451,19 +454,19 @@
         <td class="mt-week">L17 · 安全与风险</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Wen2026_Contextualized_Privacy_Defense.html">面向 LLM 智能体的上下文化隐私防御(CDI)</a><div class="mt-sub">Contextualized Privacy Defense for LLM Agents</div></td>
+        <td><a href="reading/Wen2026_Contextualized_Privacy_Defense.html">面向 LLM 智能体的上下文化隐私防御(CDI)</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Contextualized Privacy Defense for LLM Agents</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L17 · 安全与风险</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
-        <td><a href="reading/OpenAI2025_Prompt_Injections.html">理解提示注入:一项前沿安全挑战</a><div class="mt-sub">Understanding prompt injections: a frontier security challenge</div></td>
+        <td><a href="reading/OpenAI2025_Prompt_Injections.html">理解提示注入:一项前沿安全挑战</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Understanding prompt injections: a frontier security challenge</div></td>
         <td><span class="badge badge-kind">全文中译</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L17 · 安全与风险</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
-        <td><a href="reading/Anthropic2023_Responsible_Scaling_Policy.html">介绍 Anthropic 的负责任扩展政策</a><div class="mt-sub">Introducing Anthropic&#x27;s Responsible Scaling Policy</div></td>
+        <td><a href="reading/Anthropic2023_Responsible_Scaling_Policy.html">介绍 Anthropic 的负责任扩展政策</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Introducing Anthropic&#x27;s Responsible Scaling Policy</div></td>
         <td><span class="badge badge-kind">全文中译</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L17 · 安全与风险</td>
@@ -489,13 +492,13 @@
         <td class="mt-week">L18 · 编程智能体</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
-        <td><a href="reading/Anthropic2025_Claude_Code_Best_Practices.html">Claude Code 最佳实践</a><div class="mt-sub">Best practices for Claude Code</div></td>
+        <td><a href="reading/Anthropic2025_Claude_Code_Best_Practices.html">Claude Code 最佳实践</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Best practices for Claude Code</div></td>
         <td><span class="badge badge-kind">全文中译</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L18 · 编程智能体</td>
       </tr>
       <tr data-row data-kind="全文中译" data-status="官网清单">
-        <td><a href="reading/Young2025_Effective_Harnesses_Long_Running_Agents.html">长时运行智能体的高效 Harness 设计</a><div class="mt-sub">Effective harnesses for long-running agents</div></td>
+        <td><a href="reading/Young2025_Effective_Harnesses_Long_Running_Agents.html">长时运行智能体的高效 Harness 设计</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Effective harnesses for long-running agents</div></td>
         <td><span class="badge badge-kind">全文中译</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L18 · 编程智能体</td>
@@ -515,13 +518,13 @@
         <td class="mt-week">L19 · 个人智能体:从被动到主动</td>
       </tr>
       <tr data-row data-kind="全译对照" data-status="官网清单">
-        <td><a href="reading/Shaikh2026_Next_Action_Predictors.html">从人机交互中学习下一动作预测器</a><div class="mt-sub">Learning Next Action Predictors from Human-Computer Interaction</div></td>
+        <td><a href="reading/Shaikh2026_Next_Action_Predictors.html">从人机交互中学习下一动作预测器</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">Learning Next Action Predictors from Human-Computer Interaction</div></td>
         <td><span class="badge badge-kind">全译对照</span></td>
         <td><span class="badge badge-official">官网清单</span></td>
         <td class="mt-week">L19 · 个人智能体:从被动到主动</td>
       </tr>
       <tr data-row data-kind="项目网站" data-status="官网清单">
-        <td><a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">OpenClaw:开源的主动式个人 AI 智能体</a><div class="mt-sub">OpenClaw: Open-source proactive AI agent · 原文 ↗</div></td>
+        <td><a href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">OpenClaw:开源的主动式个人 AI 智能体</a><span class="badge badge-tier">官网补充阅读</span><div class="mt-sub">OpenClaw: Open-source proactive AI agent · 原文 ↗</div></td>
         <td><span class="badge badge-kind">项目网站</span></td>
         <td><span class="badge badge-new">官网新增</span></td>
         <td class="mt-week">L19 · 个人智能体:从被动到主动</td>

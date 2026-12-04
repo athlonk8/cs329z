@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L15 LLM-as-Judge 与评测基础设施 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">课程表</a>
+      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L15</div>
+  <article class="lecture-article" data-pagefind-body>
+    <p class="lecture-kicker">L15 · 11/11 周三 · 正课 · 智能体系统的评测</p>
+    <h1 class="lecture-title">LLM-as-Judge 与评测基础设施</h1>
+    <p class="lecture-title-en">LLM-as-Judge &amp; Evaluation Infrastructure</p>
+    
+    <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture15.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture15.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/J61-q-mk9y0" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <h2 class="lecture-h2">本讲简介</h2>
+    <p class="lecture-desc">三类评分器(grader),如何设计评判提示词,已知的偏差,成对评测 vs. 逐点评测,非确定性度量(pass@k vs. pass^k),脚手架设计,以及 Anthropic 的八步路线图。</p>
+    <details class="orig-desc"><summary>官网英文简介</summary><p>The three grader types, designing judge prompts, known biases, pairwise vs. pointwise evaluation, non-determinism metrics (pass@k vs. pass^k), harness design, and Anthropic&#x27;s 8-step roadmap.</p></details>
+    <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 1</span></h2>
+    <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Grace2026_Demystifying_Evals_Anthropic.html">解构 AI Agent 评测</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">Demystifying evals for AI agents</div><div class="mat-summary">Anthropic 评测工程长文:系统讲解 Agent 评测的构成(任务/试验/评分器/轨迹/harness)、三类评分器、pass@k 与 pass^k,以及从零到一搭建可信评测的八步路线图。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Zheng2023_LLM_as_a_Judge_MT-Bench_NeurIPS2023.html">评审 LLM-as-a-Judge:MT-Bench 与 Chatbot Arena</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</div><div class="mat-summary">LLM-as-a-Judge 开山之作:提出 MT-Bench 与 Chatbot Arena 两大基准,系统研究 GPT-4 评审与人类偏好超 80% 的一致性,并分析位置、冗长、自我增强等偏差及缓解手段。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Ryan2026_AutoMetrics_ICLR2026.html">AutoMetrics:用自动生成的评估器逼近人类判断</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">AutoMetrics: Approximate Human Judgments with Automatically Generated Evaluators</div><div class="mat-summary">提出 AutoMetrics 框架:以少于 100 条人类反馈为输入,自动生成并从 48 个指标的 MetricBank 中检索候选,经 PLS 回归合成与人类判断高相关(最高提升 33.4% Kendall τ)的可解释指标,并可充当代理奖励。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Zhu2026_AutoLibra_ICLR2026_arXiv2505.02820.html">AutoLibra:从开放式人类反馈归纳 Agent 评测指标</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">AutoLibra: Agent Metric Induction from Open-Ended Human Feedback</div><div class="mat-summary">提出 AutoLibra:把「按钮禁用就别再点」这类开放式人类反馈落地到轨迹行为、聚类归纳为可解释指标,并以覆盖度/冗余度两个元指标自动优化,可反哺提示优化使 Agent 成功率提升 20% 以上。</div></li></ol>
+    
+    <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week08a_llm_as_judge">LLM-as-Judge 与评测基础设施</a></p>
+  </article>
+  <nav class="pager"><a class="pager-prev" href="lectures/guest-11-9.html"><span>上一讲</span>11/9 炉边谈话 · 炉边谈话:吴恩达(Andrew Ng)</a><a class="pager-next" href="lectures/guest-11-16.html"><span>下一讲</span>11/16 嘉宾讲座:SWE-bench · 嘉宾讲座:SWE-bench</a></nav>
+</main>
+<script src="../assets/site.js"></script>
+</body>
+</html>

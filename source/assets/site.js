@@ -3,51 +3,125 @@
   var input = document.getElementById("search-input");
   var box = document.getElementById("search-results");
   if (!input || !box) return;
-  var data = null;
-  var inReading = /\/reading\//.test(location.pathname);
-  var prefix = inReading ? "" : "reading/";
+  var data = null;          // assets/search.json:标题 / 简介 / 标签(含尚无译文的新增条目与讲次页面)
+  var pf = null;            // Pagefind:全文索引,首次输入时才加载
+  var pfLoading = null;
+  var seq = 0;              // 输入序号:过期的全文结果直接丢弃
+  var inSub = /\/(reading|lectures)\//.test(location.pathname);
+  var base = inSub ? "../" : "";
 
-  fetch((inReading ? "../" : "") + "assets/search.json")
+  function norm(u) { return String(u).replace(/^(\.\.\/)+/, "").replace(/^\//, "").replace(/^reading\//, ""); }
+  // Pagefind 返回的 url 可能带开头的 "/" 或 "./",按当前页面深度补前缀
+  function pfHref(u) {
+    u = String(u);
+    if (/^(https?:)?\/\//.test(u)) return u;
+    if (u.indexOf(base) === 0) return u;
+    return base + u.replace(/^\.?\//, "");
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+  // 带 url 的是外部链接(官网新增、尚无译文)或讲次页面(站内相对路径)
+  function hrefOf(it) {
+    if (it.url) return /^(https?:)?\/\//.test(it.url) ? it.url : base + it.url;
+    return base + "reading/" + it.slug + ".html";
+  }
+  function external(it) { return it.url && /^(https?:)?\/\//.test(it.url); }
+
+  fetch(base + "assets/search.json")
     .then(function (r) { return r.json(); })
     .then(function (d) { data = d; })
     .catch(function () { data = []; });
 
-  function esc(s) {
-    return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  }
-
-  function render(q) {
-    if (!data) return;
-    q = q.trim().toLowerCase();
-    if (!q) { box.hidden = true; return; }
-    var hits = data.filter(function (it) {
+  function metaHits(q) {
+    if (!data) return [];
+    return data.filter(function (it) {
       return (it.title_zh + " " + it.title + " " + it.summary + " " + it.tags + " " + it.week)
         .toLowerCase().indexOf(q) !== -1;
-    }).slice(0, 12);
-    if (!hits.length) {
-      box.innerHTML = '<div class="sr-empty">没有匹配的材料</div>';
-    } else {
-      box.innerHTML = hits.map(function (it) {
-        // 带 url 的是官网新增、尚无译文的条目:跳原文链接
-        var href = it.url ? it.url : prefix + it.slug + ".html";
-        var ext = it.url ? ' target="_blank" rel="noopener"' : "";
-        return '<a href="' + href + '"' + ext + '>' + esc(it.title_zh) +
-          ' <span class="sr-week">· ' + esc(it.week) + " · " + esc(it.kind) + "</span></a>";
-      }).join("");
-    }
+    }).slice(0, 8);
+  }
+
+  function metaHtml(hits) {
+    return hits.map(function (it) {
+      return '<a href="' + esc(hrefOf(it)) + '"' + (external(it) ? ' target="_blank" rel="noopener"' : "") +
+        ' data-kind="' + esc(it.kind) + '"><span class="sr-title">' + esc(it.title_zh) +
+        '</span> <span class="sr-week">· ' + esc(it.week) + " · " + esc(it.kind) + "</span></a>";
+    }).join("");
+  }
+
+  function fullHtml(items) {
+    return items.map(function (d) {
+      return '<a class="sr-full" href="' + esc(pfHref(d.url)) + '">' +
+        '<span class="sr-title">' + esc(d.meta.title || "") + "</span>" +
+        '<span class="sr-excerpt">' + d.excerpt + "</span></a>";
+    }).join("");
+  }
+
+  function loadPagefind() {
+    if (pf) return Promise.resolve(pf);
+    if (pfLoading) return pfLoading;
+    pfLoading = import(new URL(base + "pagefind/pagefind.js", location.href).href)
+      .then(function (m) { pf = m; return pf.options({ baseUrl: base }); })
+      .then(function () { return pf.init(); })
+      .then(function () { return pf; });
+    return pfLoading;
+  }
+
+  function render() {
+    var my = ++seq;
+    var q = input.value.trim();
+    if (!q) { box.hidden = true; return; }
+    var hits = metaHits(q);
+    var html = hits.length ? '<div class="sr-group">材料</div>' + metaHtml(hits) : "";
+    box.innerHTML = html + '<div class="sr-status">正在搜索全文…</div>';
     box.hidden = false;
+    loadPagefind().then(function (p) {
+      return p.search(q).then(function (r) {
+        return Promise.all(r.results.slice(0, 12).map(function (x) { return x.data(); }));
+      });
+    }).then(function (items) {
+      if (my !== seq) return;                       // 用户已继续输入,丢弃过期结果
+      var seen = {};
+      hits.forEach(function (it) { seen[norm(hrefOf(it))] = 1; });
+      var full = items.filter(function (d) { var k = norm(d.url); if (seen[k]) return false; seen[k] = 1; return true; }).slice(0, 6);
+      if (!html && !full.length) { box.innerHTML = '<div class="sr-empty">没有匹配的材料</div>'; return; }
+      box.innerHTML = html + (full.length ? '<div class="sr-group">全文命中(前 ' + full.length + " 页)</div>" + fullHtml(full) : "");
+    }).catch(function () {
+      // 全文索引不可用(离线 / 旧索引):只保留材料结果
+      if (my !== seq) return;
+      box.innerHTML = html || '<div class="sr-empty">没有匹配的材料</div>';
+    });
   }
 
   var timer = null;
   input.addEventListener("input", function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { render(input.value); }, 120);
+    timer = setTimeout(render, 160);
   });
   input.addEventListener("keydown", function (e) {
     if (e.key === "Escape") { box.hidden = true; input.blur(); }
   });
   document.addEventListener("click", function (e) {
     if (!box.contains(e.target) && e.target !== input) box.hidden = true;
+  });
+})();
+
+/* 深色 / 浅色模式切换(首屏由 <head> 内联脚本按偏好设置,避免闪烁) */
+(function () {
+  var btn = document.getElementById("theme-toggle");
+  if (!btn) return;
+  function apply(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    btn.textContent = t === "dark" ? "☀️" : "🌙";
+    btn.setAttribute("aria-label", t === "dark" ? "切换到浅色模式" : "切换到深色模式");
+    btn.title = btn.getAttribute("aria-label");
+  }
+  var cur = document.documentElement.getAttribute("data-theme") || "light";
+  apply(cur);
+  btn.addEventListener("click", function () {
+    cur = cur === "dark" ? "light" : "dark";
+    try { localStorage.setItem("cs329z-theme", cur); } catch (e) { /* 隐私模式下忽略 */ }
+    apply(cur);
   });
 })();
 

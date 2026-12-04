@@ -126,11 +126,15 @@ def normalize(schedule, deadlines):
 
 
 def resolve(snap, new_meta):
-    """给每条官网条目标出本站的 slug(没有对应页面则为 None)"""
+    """给每条官网条目标出本站的 slug(没有对应页面则为 None);各讲 readings 里的同一条也同步填上"""
     by_url = {norm(it["url"]): it["slug"] for it in new_meta}
     for e in snap["entries"]:
         e["slug"] = (next((s for s, k in SLUG_KEYS if k in e["url"]), None)
                      or by_url.get(norm(e["url"])))
+    by_n = {e["n"]: e["slug"] for e in snap["entries"]}
+    for lec in snap["lectures"]:
+        for r in lec["readings"]:
+            r["slug"] = by_n.get(r["n"])
 
 
 def lec_key(l):
@@ -141,6 +145,8 @@ def report(snap):
     old = json.loads(SNAPSHOT.read_text(encoding="utf-8")) if SNAPSHOT.exists() else None
     new_meta_p = ROOT / "new_readings.json"
     new_meta = json.loads(new_meta_p.read_text(encoding="utf-8")) if new_meta_p.exists() else []
+    intro_p = ROOT / "data" / "lecture_intro_zh.json"      # 各讲官网简介的中文译文
+    intro_zh = json.loads(intro_p.read_text(encoding="utf-8")) if intro_p.exists() else {}
     resolve(snap, new_meta)
     page_slugs = {m["slug"] for m in json.loads((ROOT / "extracted" / "manifest.json").read_text(encoding="utf-8"))}
     out = []
@@ -215,6 +221,9 @@ def report(snap):
         if it["slug"] not in page_slugs and norm(it["url"]) not in official_urls:
             out.append(f"[清单] new_readings.json 里的条目官网已不再列出: {it['slug']}")
     for l in snap["lectures"]:
+        key = l["slides"][:-4] if l["slides"] else "guest-" + l["date"].replace("/", "-")
+        if not l["holiday"] and key not in intro_zh:
+            out.append(f"[讲次] {l['date']} {l['title']} 没有中文简介(在 data/lecture_intro_zh.json 补一条)")
         if l["slides"]:
             if not (build.SLIDES / l["slides"]).exists():
                 out.append(f"[讲义] 需要下载 {l['slides']}({l['date']} {l['title'][:40]}): {l['slides_url']}")

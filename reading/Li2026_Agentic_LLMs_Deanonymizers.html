@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
 <link rel="stylesheet" href="../assets/style.css">
 
 </head>
@@ -18,7 +19,8 @@
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
-    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料 / 主题…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
 <div class="read-layout">
@@ -28,7 +30,7 @@
       <script defer src="../assets/katex/katex.min.js"></script>
       <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week08b_safety">L17 · 安全与风险</a></div>
-    <article class="read-article">
+    <article class="read-article" data-pagefind-body>
       <h1 class="read-title">智能体化 LLM 是强大的去匿名化工具:Anthropic 访谈数据集参与者的重识别</h1>
       <p class="read-title-en">Agentic LLMs as Powerful Deanonymizers: Re-identification of Participants in the Anthropic Interviewer Dataset</p>
       <p class="read-meta">Tianshi Li · arXiv 2601.05918 · Northeastern University</p>
@@ -36,7 +38,7 @@
       <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全译对照</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week08b_safety/Li2026_Agentic_LLMs_Deanonymizers.pdf" target="_blank" rel="noopener">查看原文(PDF) ↗</a></p>
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
-<p>这是「安全与护栏」的一篇 4 页立场+实证短文,却可能是整个安全讲最"扎心"的一篇。2025 年 12 月 Anthropic 发布 AI 访谈工具并公开了 1250 份访谈记录(含 125 位科学家)。作者(东北大学 Tianshi Li,一人完成)证明:<strong>带网络搜索的现成 LLM 智能体,只需几句自然语言提示,就能把访谈中"我最近做了什么研究"的描述与公开论文匹配,恢复作者身份</strong>——24 篇提及发表工作的访谈中 6 篇被重识别,涉及学位论文的案例直接唯一锁定个人;单篇成本 &lt;0.5 美元、约 4 分钟,还有无需写代码的消费级变体。其核心论点与同讲 Zhang et al. 的攻防搜索互为印证:<strong>智能体能力(搜索+交叉引用+规划)把过去需要专家数日的去匿名化攻击变成了人人可用的低成本操作</strong>,且可以通过把恶意目标拆解为良性子任务绕过模型安全护栏。对任何要发布"富定性数据"(访谈、日志、案例)的团队,这是必读的警示。</p>
+<p>这是「安全与护栏」的一篇 4 页立场+实证短文,却可能是整个安全讲最"扎心"的一篇。2025 年 12 月 Anthropic 发布 AI 访谈工具并公开了 1250 份访谈记录(含 125 位科学家)。作者(东北大学 Tianshi Li,一人完成)证明:<strong>带网络搜索的现成 LLM 智能体,只需几句自然语言提示,就能把访谈中"我最近做了什么研究"的描述与公开论文匹配,恢复作者身份</strong>——24 篇提及发表工作的访谈中 6 篇被重识别,涉及学位论文的案例直接唯一锁定个人;单篇成本 &lt;0.5 美元、约 4 分钟,还有无需写代码的消费级变体。其核心论点与同讲 Zhang et al. 的攻防搜索互为印证:<strong>智能体能力(搜索+交叉引用+规划)把过去需要专家数日的去匿名化攻击变成了人人可用的低成本操作</strong>,且可以通过把恶意目标拆解为良性子任务绕过模型安全护栏。对任何要发布"富定性数据"(访谈、日志、案例)的团队,这是值得每一位从业者警惕的前车之鉴。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p><strong>译注</strong>:本文为 4 页短文。本页覆盖正文全部——摘要至第 7 节「伦理考虑」的每一段;致谢(Acknowledgements)与参考文献(References)未收录;该文无附录。原文 PDF 的断词换行已恢复为连续段落,脚注 1 的内容以引用块附于对应段落后。</p>
@@ -103,7 +105,7 @@
 
     </article>
     <nav class="pager"><a class="pager-prev" href="Zhang2025_Searching_Privacy_Risks_LLM_Agents.html"><span>上一篇</span>通过仿真搜索 LLM 智能体的隐私风险</a><a class="pager-next" href="Wen2026_Contextualized_Privacy_Defense.html"><span>下一篇</span>面向 LLM 智能体的上下文化隐私防御(CDI)</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>
