@@ -31,7 +31,7 @@ Original English paragraph...
   - tool use → 工具调用;prompt → 提示(词);in-context learning → 上下文学习
   - 首次出现的专有名词、系统名、数据集名保留英文(如 ReAct、SWE-bench、DSPy)
 - **数字、模型名、引用标记**(如 [12]、Figure 3)**与原文严格一致**
-- **公式不翻译**,保持 LaTeX 原样
+- **公式不翻译**,保持 LaTeX 原样:一律写成 `$…$` / `$$…$$`,不要用 Unicode 数学斜体字符(𝑅、𝛽 这类从 PDF 复制出来的往往是坏的,上下标和空格都丢了)。`::: en` 块里也一样——英文栏是纯文本 + LaTeX,不能写 Markdown / HTML;需要逐行排列的示例块用 `⏎` 表示换行。美元金额(`$1.33`)照常写,不会被当成公式
 - 长句优先拆分,不为通顺牺牲准确性,也不为准确牺牲可读性
 
 ### 构建与验证
@@ -44,6 +44,8 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 ```
 
 构建末尾会调用 Pagefind 重建全文搜索索引 `pagefind/`:需要 Node(在 `source/` 下执行 `npm ci`,只装 pagefind 一个包);没有 Node 时构建照常完成,只是索引保持旧样。
+
+构建最后会把全站公式逐条用 KaTeX 试渲染(`katex_check.mjs`,需要 Node):有解析失败的公式会逐条列出——多半是 LaTeX 写错或 `$` 没有成对,请修正后再提交。
 
 确认改动渲染正常后提交 PR。
 

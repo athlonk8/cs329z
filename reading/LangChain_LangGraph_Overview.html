@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LangGraph 概览 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../assets/style.css">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../materials.html">材料总目录</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
+      <a href="../index.html#dates">重要日期</a>
+      <a href="../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<div class="read-layout">
+  <aside class="read-toc"><div class="read-toc-title">本页目录</div><ul><li><a href="#_1">导读</a></li><li class="has-sub"><a href="#_2">全文中译</a><ul><li><a href="#langgraph">LangGraph 概览</a></li><li><a href="#_3">安装 (译注:原文标题前带有一个导出残留的空格实体,原文如此)</a></li><li><a href="#capabilities">能力(Capabilities)</a></li><li><a href="#integrations-deployment-and-observability">集成、部署与可观测性(Integrations, deployment, and observability)</a></li><li><a href="#see-also">另请参阅(See also)</a></li></ul></li><li><a href="#_4">要点速览</a></li></ul></aside>
+  <main class="read-main">
+      <link rel="stylesheet" href="../assets/katex/katex.min.css">
+      <script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
+    <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week03b_frameworks">L5 · 框架与编排</a></div>
+    <article class="read-article" data-pagefind-body>
+      <h1 class="read-title">LangGraph 概览</h1>
+      <p class="read-title-en">LangGraph Overview</p>
+      <p class="read-meta">LangChain · LangChain Docs</p>
+      
+      <p class="read-badges"><span class="badge badge-official">官网清单</span><span class="badge badge-kind">全文中译</span><button class="lang-toggle" id="lang-toggle" type="button">仅看中文</button><a class="orig-link" href="../originals/week03b_frameworks/LangChain_LangGraph_Overview.md" target="_blank" rel="noopener">查看原文(MD) ↗</a></p>
+      <div class="markdown-body">
+<h2 id="_1">导读</h2>
+<p>本文译自 LangChain 官方文档站的「LangGraph overview」概览页。页面把 LangGraph 定位为面向长时间运行、有状态智能体的低层(low-level)编排框架(orchestration framework)与运行时(runtime):工作流被定义为由共享状态、节点(node)与边(edge)组成的图(graph),同一张图里可混用确定性步骤与由 LLM 驱动的步骤。原文同时划出边界:LangGraph 只聚焦持久化执行(durable execution)、流式传输(streaming)、人在回路(human-in-the-loop)等编排能力,不规定提示词或智能体架构;若首先想要一个更高层的智能体循环,官方建议改用 Deep Agents 或 LangChain 的 agents。</p>
+<p>在课程第五讲「框架与编排」专题中,这份读本与 DSPy、AutoGen 等同属框架一类:文中一方面梳理了 LangChain 各产品的分工——Deep Agents 是建于 LangGraph 之上的脚手架(agent harness),LangChain 提供模型、工具与智能体循环的抽象和集成,LangSmith 承担追踪、评估、提示词与部署;另一方面给出安装方式、最小图示例与核心能力清单,便于对照理解编排型框架能做什么、不做什么。</p>
+<h2 id="_2">全文中译</h2>
+<p><em>(LangChain 官方文档 · LangGraph overview)</em></p>
+<h3 id="langgraph">LangGraph 概览</h3>
+<blockquote>
+<p>面向长时间运行、有状态智能体的低层编排框架与运行时</p>
+</blockquote>
+<p>LangGraph 是一个面向长时间运行(long-running)、有状态(stateful)智能体的低层(low-level)编排框架(orchestration framework)与运行时。你把工作流定义为由共享状态、节点(node)与边(edge)组成的图(graph),并可以在同一张图中混用确定性步骤与由 LLM 驱动的步骤。</p>
+<p>LangGraph 聚焦于编排能力,例如<a href="https://docs.langchain.com/oss/python/langgraph/persistence.md">持久化执行(durable execution)</a>、<a href="https://docs.langchain.com/oss/python/langgraph/streaming.md">流式传输(streaming)</a>与<a href="https://docs.langchain.com/oss/python/langgraph/interrupts.md">人在回路(human-in-the-loop)</a>。它不规定提示词或智能体架构。</p>
+<p>在开始之前,先学习智能体用到的构建块,尤其是<a href="https://docs.langchain.com/oss/python/langchain/models.md">模型</a>与<a href="https://docs.langchain.com/oss/python/langchain/tools.md">工具</a>。文档示例经常用 <a href="https://docs.langchain.com/oss/python/langchain/overview.md">LangChain</a> 来做这类集成,但 LangGraph 并不要求使用 LangChain。</p>
+<p>如果你首先想要一个更高层的智能体循环,可以使用 <a href="https://docs.langchain.com/oss/python/deepagents/overview.md">Deep Agents</a> 或 LangChain 的 <a href="https://docs.langchain.com/oss/python/langchain/agents.md">agents</a>。当你需要对状态与控制流做显式控制时,则使用 LangGraph。</p>
+<p><strong>LangChain 各产品如何协作</strong></p>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/deepagents/overview.md">Deep Agents</a> 是一个<a href="https://docs.langchain.com/oss/python/concepts/products.md#agent-harnesses-like-the-deep-agents-sdk">脚手架(agent harness)</a>:在 LangGraph 之上提供规划、子智能体、文件系统工具与上下文管理。</li>
+<li><a href="https://docs.langchain.com/oss/python/langchain/overview.md">LangChain</a> 是智能体框架:为模型、工具与智能体循环提供抽象与集成。</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/overview.md">LangGraph</a> 是编排运行时:持久化执行、流式传输、人在回路与持久化。</li>
+<li><a href="https://docs.langchain.com/langsmith/observability.md">LangSmith</a> 是跨框架提供追踪、评估、提示词与部署的平台。</li>
+<li><a href="https://docs.langchain.com/langsmith/engine.md">LangSmith Engine</a> 检测 LangGraph 智能体轨迹(trace)中的问题并提出修复建议。你可以在 Engine 标签页中用建议的修复发起拉取请求(pull request)。</li>
+<li><a href="https://docs.langchain.com/langsmith/fleet/index.md">LangSmith Fleet</a> 是面向模板、集成与常规自动化的无代码智能体构建器。</li>
+</ul>
+<p>关于开源技术栈的对比,参见<a href="https://docs.langchain.com/oss/python/concepts/products.md">框架、运行时与脚手架</a>。</p>
+<blockquote>
+<p>[!TIP]</p>
+<p><a href="https://github.com/langchain-ai/langchain-skills/tree/main/skills/langchain-build-agent"><code>langchain-build-agent</code></a> 技能可以帮助你的编码智能体在 Deep Agents、LangGraph 与 LangChain 之间做选择,并使用它们当前的 API。安装方式参见 <a href="https://docs.langchain.com/langsmith/skills.md">LangSmith 技能</a>。</p>
+</blockquote>
+<h3 id="_3">安装 <em>(译注:原文标题前带有一个导出残留的空格实体,原文如此)</em></h3>
+<pre><code class="language-bash">pip install -U langgraph
+</code></pre>
+<p><em>(译注:原文各代码块的语言标记行带有文档站点导出残留的主题配置串,此处略去;代码内容未作改动)</em></p>
+<pre><code class="language-bash">uv add langgraph
+</code></pre>
+<p>创建一个最小的图:</p>
+<pre><code class="language-python">from langgraph.graph import StateGraph, MessagesState, START, END
+
+def mock_llm(state: MessagesState):
+    return {&quot;messages&quot;: [{&quot;role&quot;: &quot;ai&quot;, &quot;content&quot;: &quot;hello world&quot;}]}
+
+graph = StateGraph(MessagesState)
+graph.add_node(mock_llm)
+graph.add_edge(START, &quot;mock_llm&quot;)
+graph.add_edge(&quot;mock_llm&quot;, END)
+graph = graph.compile()
+
+graph.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;hi!&quot;}]})
+</code></pre>
+<p>完整的计算器智能体示例,参见 <a href="https://docs.langchain.com/oss/python/langgraph/quickstart.md">LangGraph 快速入门</a>。</p>
+<h3 id="capabilities">能力(Capabilities)</h3>
+<p>LangGraph 为有状态、长时间运行的工作流提供运行时原语(runtime primitives)。它不抽象提示词,也不强加固定的智能体架构。</p>
+<ul>
+<li><strong>确定性步骤与智能体式步骤(agentic steps)</strong>:在一张图中把手写节点与模型驱动的节点组合起来。</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/persistence.md"><strong>持久化(Persistence)</strong></a>:对状态做检查点(checkpoint)保存,在失败或暂停之后恢复。</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/interrupts.md"><strong>人在回路(Human-in-the-loop)</strong></a>:暂停执行,检查或编辑状态,然后继续。</li>
+<li><a href="https://docs.langchain.com/oss/python/concepts/memory.md"><strong>记忆(Memory)</strong></a>:短期线程(thread)状态,以及跨会话的更长期记忆。</li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/streaming.md"><strong>流式传输(Streaming)</strong></a>:在图运行时流式输出令牌(token)、状态更新及其他事件。</li>
+</ul>
+<h3 id="integrations-deployment-and-observability">集成、部署与可观测性(Integrations, deployment, and observability)</h3>
+<p>LangGraph 可以独立使用。不过,你也可以把它与其他 LangChain 产品搭配:</p>
+<blockquote>
+<p><strong><a href="https://docs.langchain.com/oss/python/langchain/overview.md">LangChain</a></strong></p>
+<p>构建于 LangGraph 之上的集成与智能体抽象。</p>
+<p><strong><a href="https://docs.langchain.com/langsmith/deploy-overview.md">LangSmith Agent Server</a></strong></p>
+<p>部署并扩展有状态智能体,并可在 Studio 中进行可视化原型设计。</p>
+<p><strong><a href="https://docs.langchain.com/langsmith/observability.md">LangSmith Observability</a></strong></p>
+<p>追踪请求、评估输出并监控部署。</p>
+</blockquote>
+<h3 id="see-also">另请参阅(See also)</h3>
+<ul>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/quickstart.md">LangGraph 快速入门</a></li>
+<li><a href="https://docs.langchain.com/oss/python/langgraph/graph-api.md">图 API 概览</a></li>
+<li><a href="https://docs.langchain.com/oss/python/concepts/products.md">框架、运行时与脚手架</a></li>
+<li><a href="https://docs.langchain.com/langsmith/deploy-other-frameworks.md">纳入现有代码与其他框架</a>(将非 LangGraph 的智能体包装后接入 LangSmith Agent Server)</li>
+</ul>
+<hr />
+<p><a href="https://docs.langchain.com/use-these-docs.md">将这些文档</a>通过 MCP 连接到你选择的智能体,以获得实时解答。</p>
+<p><a href="https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/overview.mdx">在 GitHub 上编辑此页</a>或<a href="https://github.com/langchain-ai/docs/issues/new/choose">提交 issue</a>。</p>
+<h2 id="_4">要点速览</h2>
+<ul>
+<li><strong>产品定位</strong>:LangGraph 是面向长时间运行、有状态智能体的低层编排框架与运行时,工作流被定义为由共享状态、节点与边组成的图。</li>
+<li><strong>能力边界</strong>:只聚焦持久化执行、流式传输、人在回路等编排能力,不规定提示词或智能体架构;需要更高层的智能体循环时,官方指向 Deep Agents 或 LangChain 的 agents。</li>
+<li><strong>步骤混排</strong>:同一张图中可把手写节点(确定性步骤)与模型驱动的节点(LLM 步骤)组合起来。</li>
+<li><strong>持久化与恢复</strong>:对状态做检查点保存,在失败或暂停之后恢复执行;人在回路支持暂停执行、检查或编辑状态后继续。</li>
+<li><strong>记忆与流式</strong>:提供短期线程状态与跨会话的更长期记忆;图运行时可流式输出令牌、状态更新及其他事件。</li>
+<li><strong>前置知识</strong>:官方建议先掌握智能体的构建块,尤其是模型与工具;文档示例常用 LangChain,但 LangGraph 并不要求使用 LangChain。</li>
+<li><strong>上手方式</strong>:<code>pip install -U langgraph</code> 或 <code>uv add langgraph</code>;用 StateGraph 定义最小图,添加节点与边后编译并调用;完整计算器智能体示例见 LangGraph quickstart。</li>
+<li><strong>搭配产品</strong>:LangGraph 可独立使用,也可与 LangChain(集成与智能体抽象)、LangSmith Agent Server(部署扩展与 Studio 可视化原型)、LangSmith Observability(追踪请求、评估输出、监控部署)搭配。</li>
+</ul>
+      </div>
+
+    </article>
+    <nav class="pager"><a class="pager-prev" href="Khattab2024_DSPy_ICLR2024.html"><span>上一篇</span>DSPy：将声明式语言模型调用编译为自我改进的流水线</a><a class="pager-next" href="Arena2026_HarnessTax.html"><span>下一篇</span>HarnessTax:脚手架对编程智能体到底有多重要?</a></nav>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
+  </main>
+</div>
+<script src="../assets/site.js"></script>
+</body>
+</html>

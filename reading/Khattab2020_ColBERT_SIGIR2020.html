@@ -27,8 +27,7 @@
   <aside class="read-toc"><div class="read-toc-title">本页目录</div><ul><li><a href="#_1">导读</a></li><li class="has-sub"><a href="#_2">全文对照翻译</a><ul><li><a href="#abstract">摘要（Abstract）</a></li><li><a href="#1-introduction">1 引言（Introduction）</a></li><li><a href="#2-related-work">2 相关工作（Related Work）</a></li><li><a href="#3-colbert">3 ColBERT</a></li><li><a href="#4-experimental-evaluation">4 实验评估（Experimental Evaluation）</a></li><li><a href="#5-conclusions">5 结论（Conclusions）</a></li><li><a href="#acknowledgments">致谢（Acknowledgments）</a></li></ul></li><li><a href="#_3">要点速览</a></li></ul></aside>
   <main class="read-main">
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
-      <script defer src="../assets/katex/katex.min.js"></script>
-      <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
+      <script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-week02b_rag">L3 · 检索增强生成 RAG</a></div>
     <article class="read-article" data-pagefind-body>
       <h1 class="read-title">ColBERT：基于 BERT 上下文化延迟交互的高效段落检索</h1>
@@ -451,7 +450,7 @@
 <details class="fig-gallery"><summary>🖼 原文图表(6 张)—— 提取自原始文献,点击展开</summary><div class="fig-grid"><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig01.png" alt="原文插图 1"><figcaption>Figure 1. Effectiveness (MRR@10) versus Mean Query Latency (log-scale) for a number of representative ranking models …</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig02.png" alt="原文插图 2"><figcaption>Figure 2. Schematic diagrams illustrating query–document matching paradigms in neural IR. The figure contrasts existi…</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig03.png" alt="原文插图 3"><figcaption>Figure 3. The general architecture of ColBERT given a query qq and a document dd.</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig04.png" alt="原文插图 4"><figcaption>Figure 4. FLOPs (in millions) and MRR@10 as functions of the re-ranking depth kk. Since the official BM25 ranking is …</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig05.png" alt="原文插图 5"><figcaption>Figure 5. Ablation results on MS MARCO (Dev). Between brackets is the number of BERT layers used in each model.</figcaption></figure><figure><img loading="lazy" src="../figures/Khattab2020_ColBERT_SIGIR2020/fig06.png" alt="原文插图 6"><figcaption>Figure 6. Effect of ColBERT’s indexing optimizations on the offline indexing throughput.</figcaption></figure></div><p class="fig-note">以上图片提取自原始 PDF/网页或 arXiv 官方 HTML 版(含矢量图与原始图注),已镜像至本站;与正文的对应关系请以原文为准。</p></details>
     </article>
     <nav class="pager"><a class="pager-prev" href="Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.html"><span>上一篇</span>DPR:面向开放域问答的稠密段落检索</a><a class="pager-next" href="Schick2023_Toolformer_NeurIPS2023.html"><span>下一篇</span>Toolformer:语言模型可以自学使用工具</a></nav>
-    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>60</b> stars)</div>
+    <div class="read-star">📖 觉得有帮助?欢迎在 GitHub 给本项目一个 ⭐ <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">athlonk8/cs329z</a>(<b>61</b> stars)</div>
   </main>
 </div>
 <script src="../assets/site.js"></script>

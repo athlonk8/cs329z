@@ -33,7 +33,16 @@ def title_of(slug):
     return ""
 
 
-def arxiv_id_for(title):
+def arxiv_id_for(slug, title):
+    # 先用清单里登记的 arXiv 链接;没有(或清单读取失败)再按标题检索
+    try:
+        nr = json.loads((ROOT / "new_readings.json").read_text(encoding="utf-8"))
+        m = next((re.search(r"arxiv\.org/abs/([\d.]+)", it.get("url", "")) for it in nr
+                  if it.get("slug") == slug and "arxiv.org/abs/" in it.get("url", "")), None)
+        if m:
+            return m.group(1)
+    except Exception:
+        pass
     for q in (title, title.split(":")[0]):
         url = ("http://export.arxiv.org/api/query?search_query="
                + urllib.parse.quote(f'ti:"{q}"') + "&max_results=3")
@@ -85,7 +94,7 @@ def main():
         title = title_of(slug)
         if not title:
             continue
-        aid = arxiv_id_for(title)
+        aid = arxiv_id_for(slug, title)
         time.sleep(5)                                    # arXiv API 礼貌限速
         if not aid:
             stats.append((slug[:40], old_n, 0, "无 arXiv ID"))

@@ -73,9 +73,12 @@ def fetch(url: str, dest: Path) -> bool:
         return False
 
 
-def extract_web(src: Path, out: Path) -> int:
-    from urllib.parse import unquote
+def extract_web(src: Path, out: Path, base: str = "") -> int:
+    """下载网页里的 <img src>;相对地址按 <base href> / canonical / 清单里登记的原文网址解析"""
+    from urllib.parse import unquote, urljoin
     text = src.read_text(encoding="utf-8", errors="ignore")
+    m = re.search(r'<base[^>]+href=["\']([^"\']+)', text) or re.search(r'<link[^>]+rel=["\']canonical["\'][^>]*href=["\']([^"\']+)', text)
+    base = (m.group(1) if m else base) or ""
     urls = re.findall(r'<img[^>]+src=["\']([^"\']+)["\']', text)
     urls += re.findall(r'!\[[^\]]*\]\(([^)\s]+)', text)
     n = 0
@@ -87,7 +90,9 @@ def extract_web(src: Path, out: Path) -> int:
         if u.startswith("/_next/image?url="):            # Next.js 图像代理 → 解出真实地址
             u = unquote(u.split("url=", 1)[1].split("&", 1)[0])
         elif not u.startswith("http"):
-            continue
+            if not base:
+                continue
+            u = urljoin(base, u)                      # 保存下来的网页里常是相对地址(如 agent-overview.png)
         if u in seen:
             continue
         seen.add(u)
@@ -99,6 +104,10 @@ def extract_web(src: Path, out: Path) -> int:
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else None
     manifest = json.loads((ROOT / "extracted" / "manifest.json").read_text(encoding="utf-8"))
+    try:                                              # 官网新增材料的原文网址(网页里的相对图片地址按它解析)
+        urls = {it["slug"]: it.get("url", "") for it in json.loads((ROOT / "new_readings.json").read_text(encoding="utf-8"))}
+    except Exception:
+        urls = {}
     if FIGURES.exists() and not only:
         shutil.rmtree(FIGURES)        # 全量重建;指定单篇时只重建该篇的目录,不动其它篇已有的图
     FIGURES.mkdir(parents=True, exist_ok=True)
@@ -112,12 +121,14 @@ def main():
         src = MATERIALS / rel
         if not src.exists():
             continue
+        if (FIGURES / slug / "captions.json").exists():
+            continue                                    # 已用 arXiv 版插图(带图注),不覆盖
         out = FIGURES / slug
         if out.exists():
             shutil.rmtree(out)
         out.mkdir(parents=True)
         try:
-            n = extract_pdf(src, out) if src.suffix.lower() == ".pdf" else extract_web(src, out)
+            n = extract_pdf(src, out) if src.suffix.lower() == ".pdf" else extract_web(src, out, urls.get(slug, ""))
         except Exception as e:
             print(f"ERR {slug}: {e}")
             n = 0

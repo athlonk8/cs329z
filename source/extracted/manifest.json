@@ -636,5 +636,71 @@
     "pages": 25,
     "chars": 5804,
     "extracted": "extracted/batch2/Wang2024_CodeAct_ICML2024.paras.json"
+  },
+  {
+    "week": "week05b_optimization",
+    "week_label": "L9 · 10/21",
+    "week_topic": "优化:测试时计算与提示优化",
+    "file": "week05b_optimization/Shao2024_DeepSeekMath_ICLR2024.pdf",
+    "slug": "Shao2024_DeepSeekMath_ICLR2024",
+    "kind": "pdf",
+    "pages": 30,
+    "chars": 7933,
+    "extracted": "extracted/batch2/Shao2024_DeepSeekMath_ICLR2024.paras.json"
+  },
+  {
+    "week": "week10_terminal_bench",
+    "week_label": "L10 · 10/26",
+    "week_topic": "嘉宾讲座:Terminal-Bench 与 Harbor",
+    "file": "week10_terminal_bench/Merrill2026_Terminal-Bench.pdf",
+    "slug": "Merrill2026_Terminal-Bench",
+    "kind": "pdf",
+    "pages": 84,
+    "chars": 4535,
+    "extracted": "extracted/batch2/Merrill2026_Terminal-Bench.paras.json"
+  },
+  {
+    "week": "week03b_frameworks",
+    "week_label": "L5 · 10/7",
+    "week_topic": "框架与编排",
+    "file": "week03b_frameworks/LangChain_LangGraph_Overview.md",
+    "slug": "LangChain_LangGraph_Overview",
+    "kind": "md",
+    "pages": null,
+    "chars": 6110,
+    "extracted": "originals/week03b_frameworks/LangChain_LangGraph_Overview.md"
+  },
+  {
+    "week": "week04a_agent_patterns",
+    "week_label": "L6 · 10/12",
+    "week_topic": "Agent 设计模式",
+    "file": "week04a_agent_patterns/LangChain2025_Context_Engineering.html",
+    "slug": "LangChain2025_Context_Engineering",
+    "kind": "html",
+    "pages": null,
+    "chars": 9550,
+    "extracted": "extracted/LangChain2025_Context_Engineering.txt"
+  },
+  {
+    "week": "week01_introduction",
+    "week_label": "L1 · 9/23",
+    "week_topic": "课程导论",
+    "file": "week01_introduction/Weng2023_LLM_Powered_Autonomous_Agents_LilLog.html",
+    "slug": "Weng2023_LLM_Powered_Autonomous_Agents_LilLog",
+    "kind": "html",
+    "pages": null,
+    "chars": 29375,
+    "extracted": "extracted/Weng2023_LLM_Powered_Autonomous_Agents_LilLog.txt"
+  },
+  {
+    "week": "week03b_frameworks",
+    "week_label": "L5 · 10/7",
+    "week_topic": "框架与编排",
+    "file": "week03b_frameworks/Arena2026_HarnessTax.html",
+    "slug": "Arena2026_HarnessTax",
+    "kind": "html",
+    "pages": null,
+    "chars": 9422,
+    "extracted": "extracted/Arena2026_HarnessTax.txt"
   }
 ]

@@ -22,9 +22,9 @@
 
 | 收录内容 | 数量 | 形式 |
 |---|---|---|
-| 论文 | **44 篇全部完成逐段中英对照全译**(官网在册 37 篇 + 已下架 7 篇) | 每段英文原文 + 中文全译左右分栏,共 **2,603** 个对照段 |
-| 工程博客 / 规范文档 | 14 篇(官网在册 11 篇 + 已下架 3 篇) | 全文中译(含 MCP 规范、Anthropic 工程博客等) |
-| 官网新增、翻译中 | 7 条(3 篇论文 + 4 篇博客/文档) | 先列原文链接与本站原件镜像,译完一篇上线一篇 |
+| 论文 | **46 篇全部完成逐段中英对照全译**(官网在册 39 篇 + 已下架 7 篇) | 每段英文原文 + 中文全译左右分栏,共 **2,743** 个对照段 |
+| 工程博客 / 规范文档 | 18 篇(官网在册 15 篇 + 已下架 3 篇) | 全文中译(含 MCP 规范、Anthropic 工程博客等) |
+| 官网新增、翻译中 | 1 条(1 篇论文:《Towards a Science of Scaling Agent Systems》,正在整理公式记号) | 先列原文链接与本站原件镜像,译完一篇上线一篇 |
 | 项目网站 | 2 个 | 官网清单里的项目网站,只列链接(无需翻译) |
 | 讲次页面 | 20 页 | 每讲一页:官方录像(可内嵌播放)、讲义 / 代码链接、官网简介中译、该讲阅读清单(含翻译进度) |
 | 中文讲义与配套实验 | 1 讲(样板:第三讲 RAG) | 据官方讲义逐页整理的中文讲义 + 零依赖、可直接运行的 Python 实验 |
@@ -33,7 +33,7 @@
 | 课程视频 | 18 场 | 官方录像(正课 Lecture 1–13、L15、L17、L18,另有吴恩达炉边谈话与 SWE-bench 嘉宾讲座),链接见首页「课程讲义」与各讲次页面(YouTube) |
 | PDF / HTML 原件 | 65 个 | `originals/` 目录,在线可读 |
 
-> 以上译文与导读合计约 **60 万**汉字。44 篇论文的**全文逐段对照**全部完成——不是摘要式"精读笔记",是从 Abstract 到 Conclusion(多数含实质附录)的完整翻译,参考文献列表保留原文;开课后新增的论文逐篇补译(已完成《AI Agents That Matter》《Attention Is All You Need》《Transformers are RNNs》《Dense Passage Retrieval》《Toolformer》《Gorilla》《Reflexion》《CodeAct》《CoALA》)。另有 10 篇官网已不再列出的材料,译文保留备查。
+> 以上译文与导读合计约 **63 万**汉字。46 篇论文的**全文逐段对照**全部完成——不是摘要式"精读笔记",是从 Abstract 到 Conclusion(多数含实质附录)的完整翻译,参考文献列表保留原文;开课后新增的论文逐篇补译(已完成《AI Agents That Matter》《Attention Is All You Need》《Transformers are RNNs》《Dense Passage Retrieval》《Toolformer》《Gorilla》《Reflexion》《CodeAct》《CoALA》《DeepSeekMath》《Terminal-Bench》);博客方面新完成 Weng《LLM Powered Autonomous Agents》、LangChain《Context Engineering》、Arena《HarnessTax》与 LangGraph 概览。另有 10 篇官网已不再列出的材料,译文保留备查。
 
 ## 网站长什么样
 
@@ -56,7 +56,7 @@
 </p>
 
 - **左右对照** —— 宽屏(≥1240px)下每段英文原文居左、中文全译居右;一键切换"仅看中文"
-- **公式排版** —— 本地 KaTeX 渲染全部 LaTeX 公式,零外部依赖
+- **公式排版** —— 本地 KaTeX 渲染全部 LaTeX 公式,零外部依赖;哪些是公式由构建统一判定(美元金额不会被误认),每次构建都会把全站公式逐条试渲染把关
 - **以讲次为中心** —— 首页顶部就是课程讲次表(讲义、录像、读本数一目了然),点讲次名进入该讲的页面:官方录像内嵌播放、讲义 / 代码链接、官网简介的中译,以及按官网顺序排好的阅读清单(已译的直达本站页面,翻译中的给原文链接)
 - **中文讲义与配套实验** —— 样板:第三讲(RAG)有据官方 63 页讲义逐页整理的中文讲义(带知识体系与自测题),和一个 200 行、零依赖的 Python 实验,把分块、BM25、RRF 与检索评价指标亲手实现一遍
 - **全文搜索** —— 顶部搜索框先按标题、作者、简介、标签即时匹配(含尚无译文的新增条目与讲次),再搜索全部译文正文,命中处高亮;全文索引(Pagefind)在首次输入时才加载,不拖慢首屏
@@ -95,7 +95,7 @@ python3 sync_official.py --write     # 确认无误后,把官网数据快照写�
 ```
 .
 ├── index.html / materials.html   # 已构建站点(GitHub Pages 部署的就是仓库根目录)
-├── reading/                      # 59 个阅读页面(HTML)
+├── reading/                      # 65 个阅读页面(HTML)
 ├── lectures/                     # 20 个讲次页面(每讲一页)
 ├── pagefind/                     # 全文搜索索引(由构建生成并随仓库提交,搜索时按需加载)
 ├── labs/                         # 配套代码实验(每讲一个目录,README 渲染成说明页)
@@ -110,13 +110,14 @@ python3 sync_official.py --write     # 确认无误后,把官网数据快照写�
 │   ├── data/lecture_intro_zh.json #  各讲官网简介的中文译文(讲次页面用)
 │   ├── data/github_stars.json   #  GitHub 星标数的上次成功值(接口取不到时兜底,构建成功取到会自动更新)
 │   ├── pagefind_index.mjs        #   全文搜索索引脚本(Pagefind),build.py 写完 HTML 后调用
+│   ├── katex_check.mjs          #   全站公式逐条用 KaTeX 试渲染(构建最后一步,需要 Node)
 │   ├── package.json              #   Node 依赖,只有 pagefind
 │   ├── make_bilingual.py         #   把逐段译文拼成全译对照页(校验每一段都有着落,首次写出时登记 manifest)
 │   ├── new_readings.json         #   官网新增条目的标题与简介(尚无译文时用于列表展示)
 │   ├── split_paragraphs.py       #   把论文 PDF 按版式切成段落,供逐段对照翻译使用
 │   ├── extract_figures.py / arxiv_figures.py   # 从原件提取插图
 │   ├── content/                  #   全部译文 Markdown
-│   │   ├── bilingual/            #     44 篇论文的全译对照源(::: en 块 + 中文段落)
+│   │   ├── bilingual/            #     46 篇论文的全译对照源(::: en 块 + 中文段落)
 │   │   ├── lectures/             #     中文讲义(按讲次;<key>.md,有则渲染进讲次页面)
 │   │   └── extras/               #     背景阅读
 │   ├── assets/                   #   style.css / site.js / KaTeX 本地副本
@@ -169,6 +170,7 @@ We introduce ReAct, a new paradigm that...
 
 | 日期 | 内容 |
 |---|---|
+| 2026-12-04 | **新增 2 篇全译对照 + 4 篇博客全文中译;公式渲染根治**。《DeepSeekMath》(GRPO)与《Terminal-Bench》上线逐段对照;Weng《LLM Powered Autonomous Agents》、LangChain《Context Engineering》、Arena《HarnessTax》与 LangGraph 概览四篇上线全文中译——官网清单的 55 条可翻译材料已完成 54 条(98%),只剩《Towards a Science of Scaling Agent Systems》在整理公式记号。**修复**:公式改由构建统一判定、浏览器端只渲染已标记的公式,构建末尾新增全站公式逐条试渲染——此前 5 个页面里的美元金额(如 `$1.33 vs $0.67`)被误渲染成公式乱码、讲义公式丢失 `\{` 花括号、英文栏公式里的 `<` 被双重转义,一并解决。第三讲实验页补充实测:语义检索与 BM25 各漏一题、RRF 融合后 Hit@3 从 0.83 升到 1.00。工具:`extract_figures.py` 支持相对图片地址并保护 arXiv 版插图;`arxiv_figures.py` 优先用清单登记的 arXiv 链接 |
 | 2026-12-04 | **首页改为以讲次为中心;第三讲做成「完整学习单元」样板**。首页顶部的课程讲次表移到最前面(讲义、录像、读本数一目了然,不再需要向下滚很久),统计口径改为「可翻译材料完成率」(48 / 55 = 87%,项目网站不计入分母,翻译中的条目不含项目网站)。讲次页面新增官方录像内嵌播放;**中文讲义**(`source/content/lectures/<key>.md`)与**配套代码实验**(`source/labs/<key>/`)的挂载机制——第三讲(RAG)作为样板:据官方 63 页讲义逐页整理的中文讲义(含知识体系、自测题)+ 零依赖可运行的 `rag_mini.py`(分块 / BM25 / RRF / Hit@k、MRR@k、Recall@k)。**新增 3 篇全译对照**:《Reflexion》(39 对照段)、《CodeAct》(52)、《CoALA》(104) |
 | 2026-12-04 | **讲次页面、全文搜索与深色模式**
 | 2026-12-03 | **构建脚本改为从官网数据源推导**
@@ -202,6 +204,6 @@ We introduce ReAct, a new paradigm that...
 <details>
 <summary><b>English TL;DR</b></summary>
 
-Unofficial Chinese study site for Stanford CS 329Z *Engineering AI Agents* (Fall 2026). All 49 materials from the pre-course reading list are translated into Chinese, plus newly added papers as they are finished: **44 papers fully translated paragraph-by-paragraph with side-by-side English/Chinese alignment** (2,603 aligned pairs), 14 blogs/specs fully translated, plus lecture slides mirrored as they are released and a page per lecture (embedded video, slides, reading list). As a pilot, Lecture 3 (RAG) is a complete learning unit: Chinese lecture notes written from the official slides plus a zero-dependency runnable Python lab. The site tracks the official syllabus — schedule, reading list and deadlines derive from the official course repository's structured data: as of 2026-12-04 the official list has 57 entries — 48 with Chinese versions (87% of the 55 translatable items), 7 in progress (3 papers + 4 blogs), 2 project sites listed as links, and 10 earlier materials that the official site no longer lists (kept for reference). Full-text search (Pagefind, loaded on demand) and a dark mode are built in. Zero-framework Python static site generator. Live at **https://cs.xuyili.com**. Original content belongs to its authors; translations are for personal study only.
+Unofficial Chinese study site for Stanford CS 329Z *Engineering AI Agents* (Fall 2026). All 49 materials from the pre-course reading list are translated into Chinese, plus newly added papers as they are finished: **46 papers fully translated paragraph-by-paragraph with side-by-side English/Chinese alignment** (2,743 aligned pairs), 18 blogs/specs fully translated, plus lecture slides mirrored as they are released and a page per lecture (embedded video, slides, reading list). As a pilot, Lecture 3 (RAG) is a complete learning unit: Chinese lecture notes written from the official slides plus a zero-dependency runnable Python lab with measured results for lexical, semantic and fused retrieval. The site tracks the official syllabus — schedule, reading list and deadlines derive from the official course repository's structured data: as of 2026-12-04 the official list has 57 entries — 54 with Chinese versions (98% of the 55 translatable items), 1 paper in progress, 2 project sites listed as links, and 10 earlier materials that the official site no longer lists (kept for reference). Full-text search (Pagefind, loaded on demand) and a dark mode are built in; every build compiles all formulas on the site with KaTeX as a release check. Zero-framework Python static site generator. Live at **https://cs.xuyili.com**. Original content belongs to its authors; translations are for personal study only.
 
 </details>

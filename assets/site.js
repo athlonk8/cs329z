@@ -171,3 +171,19 @@
     apply();
   });
 })();
+
+// 公式渲染:只渲染构建时标记好的公式(.math-inline / .math-display)。不在正文里全文找 $…$——
+// 那会把「$1.33 vs $0.67」这样的美元金额配成公式。公式范围由 build.py 的 MATH_INLINE / MATH_DISPLAY 判定。
+window.renderMarkedMath = function () {
+  if (!window.katex) return;
+  document.querySelectorAll(".math-inline, .math-display").forEach(function (el) {
+    if (el.getAttribute("data-rendered")) return;
+    var tex = el.textContent.replace(/^\$\$?/, "").replace(/\$\$?$/, "").trim();
+    try {
+      katex.render(tex, el, { displayMode: el.classList.contains("math-display"), throwOnError: false, strict: false });
+    } catch (e) {
+      return;                                     // 渲染失败就保留原样
+    }
+    el.setAttribute("data-rendered", "1");
+  });
+};

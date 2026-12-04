@@ -267,7 +267,7 @@ def parse_front_matter(text: str):
 
 EN_BLOCK = re.compile(r"^:::[ \t]*en[ \t]*\n(.*?)\n:::[ \t]*$", re.S | re.M)
 MATH_DISPLAY = re.compile(r"\$\$(.+?)\$\$", re.S)
-MATH_INLINE = re.compile(r"(?<![\w$])\$([^$\n]{1,200}?)\$(?![\w$])")
+MATH_INLINE = re.compile(r"(?<![A-Za-z0-9_$])\$([^$\n]{1,200}?)\$(?![A-Za-z0-9_$])")   # 美元金额的第二个 $ 后面紧跟数字,不会被配成公式
 
 def preprocess_bilingual(text: str) -> str:
     """Turn '::: en ... :::' blocks into styled raw-HTML English-original blocks,
@@ -275,14 +275,14 @@ def preprocess_bilingual(text: str) -> str:
     def repl(m):
         esc = html.escape(m.group(1).strip()).replace("\n", "<br>")
         return f'<div class="en-orig"><span class="en-tag">EN</span><p>{esc}</p></div>'
-    text = EN_BLOCK.sub(repl, text)
-
+    # 先保护公式,再转义英文栏:否则英文栏里的公式会被转义两次(公式里的 < 变成字面的 &lt;,KaTeX 解析失败)
     math_store = []
     def stash(match, display):
         math_store.append((display, match.group(0)))
         return f"MATHPLACEHOLDER{len(math_store)-1}ENDMATH"
     text = MATH_DISPLAY.sub(lambda m: stash(m, True), text)
     text = MATH_INLINE.sub(lambda m: stash(m, False), text)
+    text = EN_BLOCK.sub(repl, text)
     return text, math_store
 
 def restore_math(html_out: str, math_store) -> str:
@@ -303,6 +303,18 @@ PAIR_RE = re.compile(
 def pair_bilingual(html_out: str):
     """Wrap each EN block + its Chinese paragraph into a side-by-side pair container."""
     return PAIR_RE.sub(lambda m: f'<div class="pair">{m.group(1)}{m.group(2)}</div>', html_out)
+
+def check_math():
+    """发布前把关:全站公式逐条用 KaTeX 试渲染(node katex_check.mjs <site>)。有解析失败的公式就列出来——
+    多半是 LaTeX 写错或 `$` 没有成对;没有 Node 时跳过。"""
+    node = shutil.which("node")
+    if not node or not (ROOT / "katex_check.mjs").exists() or not (SITE / "assets" / "katex" / "katex.min.js").exists():
+        return print("NOTE: 未找到 node / katex_check.mjs / assets/katex,公式检查已跳过")
+    r = subprocess.run([node, str(ROOT / "katex_check.mjs"), str(SITE)], capture_output=True, text=True)
+    out = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
+    print("\n".join(out[-40:]) if out else "公式检查: 无输出")
+    if r.returncode:
+        print("NOTE: 有公式无法解析(见上),请修正后再发布")
 
 def build_search_index():
     """全文搜索索引(Pagefind)→ site/pagefind/。只索引带 data-pagefind-body 的正文区。
@@ -572,6 +584,7 @@ def main():
             parts = []
             for n, f in enumerate(figs, 1):
                 cap = cap_map.get(f.name) or f"原文图 {n} / {len(figs)}"
+                cap = cap.replace("$|$", "|")              # arXiv 图注把标题里的竖线排成了行内公式
                 if len(cap) > 120:
                     cap = cap[:117] + "…"
                 parts.append(f'<figure><img loading="lazy" src="../figures/{e["slug"]}/{f.name}" alt="原文插图 {n}"><figcaption>{html.escape(cap)}</figcaption></figure>')
@@ -586,8 +599,7 @@ def main():
   <aside class="read-toc"><div class="read-toc-title">本页目录</div>{e['toc']}</aside>
   <main class="read-main">
       <link rel="stylesheet" href="../assets/katex/katex.min.css">
-      <script defer src="../assets/katex/katex.min.js"></script>
-      <script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{{delimiters:[{{left:'$$',right:'$$',display:true}},{{left:'$',right:'$',display:false}}],ignoredTags:['script','noscript','style','textarea','pre','code']}});"></script>
+      <script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
     <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#week-{e['week']}">{e['week_no']} · {html.escape(e['topic'])}</a></div>
     <article class="read-article" data-pagefind-body>
       <h1 class="read-title">{html.escape(e['meta']['title_zh'])}</h1>
@@ -1081,8 +1093,10 @@ def main():
         if notes_path.exists():
             nt = notes_path.read_text(encoding="utf-8")
             nt_body = nt.split("\n---\n", 1)[1] if nt.startswith("---") else nt
+            nt_protected, notes_math = preprocess_bilingual(nt_body)          # 公式占位保护,免得被 Markdown 吃掉转义
+            notes_md = restore_math(render_markdown(nt_protected)[0], notes_math)
             notes_html = ('<h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2>'
-                          '<div class="markdown-body lecture-notes">' + render_markdown(nt_body)[0] + "</div>")
+                          '<div class="markdown-body lecture-notes">' + notes_md + "</div>")
         # 配套代码实验:labs/<key>/,README.md 渲染成实验页面
         lab_dir = ROOT / "labs" / info["key"]
         lab_card = ""
@@ -1125,8 +1139,7 @@ def main():
         kind = ("座谈" if "Fireside" in l["title"] else "嘉宾讲座") if l["guest"] else "正课"
         kicker = f'{info["label"]} · {l["date"]} {l["weekday"]} · {kind}' + (f' · {info["theme_zh"]}' if l["theme"] else "")
         katex = ('<link rel="stylesheet" href="../assets/katex/katex.min.css">'
-                 '<script defer src="../assets/katex/katex.min.js"></script>'
-                 '<script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector(\'.markdown-body\'),{delimiters:[{left:\'$$\',right:\'$$\',display:true},{left:\'$\',right:\'$\',display:false}],ignoredTags:[\'script\',\'noscript\',\'style\',\'textarea\',\'pre\',\'code\']});"></script>'
+                 '<script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>'
                  ) if notes_html else ""
         body = f"""{topbar("../")}
 <main class="lecture-main">{katex}
@@ -1169,7 +1182,8 @@ def main():
                     shutil.copy2(f, out_dir / f.name)
                     files.append(f.name)
             rt = readme.read_text(encoding="utf-8")
-            body_html, _ = render_markdown(rt)
+            rt_protected, rt_math = preprocess_bilingual(rt)
+            body_html = restore_math(render_markdown(rt_protected)[0], rt_math)
             files_html = "".join(f'<li><a href="{html.escape(f)}" target="_blank" rel="noopener"><code>{html.escape(f)}</code></a></li>' for f in files)
             lec_link = lec_href.get(lab.name, "")
             crumb = (f'<a href="../../{lec_link}">{html.escape(next((i["label"] for i in lectures_info if i["key"] == lab.name), lab.name))}</a> / ' if lec_link else "")
@@ -1186,6 +1200,7 @@ def main():
             (out_dir / "index.html").write_text(page("配套实验 · CS 329Z 中文学习站", lab_body, prefix="../../"), encoding="utf-8")
 
     build_search_index()
+    check_math()
 
     print(f"Built {len(entries)} reading pages + {len(lectures_info)} lecture pages -> {SITE}")
     print(f"missing={len(missing)} broken={len(broken)}")

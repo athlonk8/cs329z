@@ -8,6 +8,7 @@
                             "skip": true —— 不是正文的片段(表格碎片、图内文字、running head 等),或被页/栏切断、
                                       已并入相邻段的半句
                             "kind": "heading" —— 提取器把小节标题误标成脚注时纠正其类型
+                      en 是纯文本 + LaTeX($...$),不能写 Markdown / HTML;需要逐行排列的示例块用 "⏎" 表示换行
   <slug>.meta.json    tags / intro(导读,Markdown)/ note(译注)/ takeaways(要点速览,每条一个字符串)
                       可选 summary(覆盖 new_readings.json 里的简介)
 
@@ -63,8 +64,9 @@ def assemble(slug):
         if not en or not t:
             problems.append(f"#{idx} 中文或英文为空")
             continue
-        if re.search(r"^:::", en, re.M) or "\n" in en:
-            problems.append(f"#{idx} 英文一侧不能含 ':::' 行或换行")
+        en = en.replace("⏎", "\n")            # ⏎ = 英文栏里的强制换行(逐行排列的示例块用;构建时转成 <br>)
+        if re.search(r"^:::", en, re.M):
+            problems.append(f"#{idx} 英文一侧不能含 ':::' 行")
             continue
         stat["英文已修正"] += bool(e.get("en"))
         stat["译"] += 1

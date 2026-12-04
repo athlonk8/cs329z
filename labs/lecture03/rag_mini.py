@@ -200,8 +200,10 @@ def main():
     except ImportError:
         print("\n(可选)安装 sentence-transformers 可以再跑一次真正的稠密检索: pip install sentence-transformers")
     else:
-        evaluate("sentence-transformers", dense_model(docs))
-    print("\n注:这里的「稠密检索」用特征哈希代替神经编码器,本质上仍是 TF-IDF 余弦,只看字面;")
+        st = dense_model(docs)
+        evaluate("sentence-transformers", st)
+        evaluate("RRF(BM25 + ST)", lambda q, k: rrf([bm25.search(q, 5), st(q, 5)], top=k))
+    print("\n注:上面「哈希向量(字面)」一列用特征哈希代替神经编码器,本质上仍是 TF-IDF 余弦,只看字面;")
     print("    所以换了说法的问题它和 BM25 一样会漏——真正的稠密检索器(DPR / E5 等)用学出来的编码器,才能匹配意思。")
 
 

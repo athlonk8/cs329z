@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js"></script><script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L3</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L3 · 9/30 周三 · 正课 · 基本构件</p>
@@ -48,19 +48,19 @@
 </ul>
 <h2 id="rag">二、RAG 流水线</h2>
 <h3 id="21-p1213">2.1 检索器—阅读器框架(p12–13)</h3>
-<p>开放域问答的经典做法(DrQA,Chen et al., 2017)分两步:给定文档集合 $\mathcal{D}={D_1,\dots,D_N}$ 和问题 $Q$,<strong>检索器</strong> $f(\mathcal{D},Q)\to P_1,\dots,P_K$ 先挑出 $K$ 篇段落($K$ 预先定好,比如 100),<strong>阅读器</strong> $g(Q,{P_1,\dots,P_K})\to A$ 再从中读出答案——这本质上是一道阅读理解题。经典 DrQA 里检索器是固定的 TF-IDF 稀疏模型,阅读器是神经阅读理解模型;放到今天,阅读器可以直接是一个零样本的 LLM。</p>
+<p>开放域问答的经典做法(DrQA,Chen et al., 2017)分两步:给定文档集合 <span class="math-inline">$\mathcal{D}=\{D_1,\dots,D_N\}$</span> 和问题 <span class="math-inline">$Q$</span>,<strong>检索器</strong> <span class="math-inline">$f(\mathcal{D},Q)\to P_1,\dots,P_K$</span> 先挑出 <span class="math-inline">$K$</span> 篇段落(<span class="math-inline">$K$</span> 预先定好,比如 100),<strong>阅读器</strong> <span class="math-inline">$g(Q,\{P_1,\dots,P_K\})\to A$</span> 再从中读出答案——这本质上是一道阅读理解题。经典 DrQA 里检索器是固定的 TF-IDF 稀疏模型,阅读器是神经阅读理解模型;放到今天,阅读器可以直接是一个零样本的 LLM。</p>
 <h3 id="22-rag-p1421">2.2 RAG:检索器 + 生成器(p14–21)</h3>
 <p>Lewis et al. (2021) 的 RAG 把两步统一到一个概率模型里(p16–17):</p>
 <ul>
-<li><strong>检索器</strong> $p(z\mid x)$:对查询 $x$ 返回 top-$K$ 个段落;</li>
-<li><strong>生成器</strong> $p(y\mid x,z)$:在查询 $x$ 和检索到的段落 $z$ 的条件下,逐个词元生成答案。</li>
+<li><strong>检索器</strong> <span class="math-inline">$p(z\mid x)$</span>:对查询 <span class="math-inline">$x$</span> 返回 top-<span class="math-inline">$K$</span> 个段落;</li>
+<li><strong>生成器</strong> <span class="math-inline">$p(y\mid x,z)$</span>:在查询 <span class="math-inline">$x$</span> 和检索到的段落 <span class="math-inline">$z$</span> 的条件下,逐个词元生成答案。</li>
 </ul>
 <p>把每个段落的答案按检索器给它的概率加权,就得到边缘化:</p>
-<p>$$p(y\mid x)\approx\sum_{z\in\text{top-}K}p(z\mid x)\,p(y\mid x,z)$$</p>
-<p>两种具体做法:<strong>RAG-Sequence</strong> 选一个段落、用它生成整个答案;<strong>RAG-Token</strong> 在答案的每个词元处重新选段落。训练时联合优化检索器和生成器,最小化负的边缘对数似然 $\sum_j -\log p(y_j\mid x_j)$(p17)。</p>
+<p><div class="math-display">$$p(y\mid x)\approx\sum_{z\in\text{top-}K}p(z\mid x)\,p(y\mid x,z)$$</div></p>
+<p>两种具体做法:<strong>RAG-Sequence</strong> 选一个段落、用它生成整个答案;<strong>RAG-Token</strong> 在答案的每个词元处重新选段落。训练时联合优化检索器和生成器,最小化负的边缘对数似然 <span class="math-inline">$\sum_j -\log p(y_j\mid x_j)$</span>(p17)。</p>
 <ul>
-<li>检索器用 <strong>DPR</strong>(p18):$p(z\mid x)\propto\exp\big(\mathbf{d}(z)^\top\mathbf{q}(x)\big)$,段落向量和问题向量分别由两个 BERT 编码,取 top-$k$ 是一个最大内积搜索(MIPS)问题;</li>
-<li>生成器用 <strong>BART</strong>(p19):任何编码器—解码器都行,把 $x$ 和 $z$ 拼在一起送入。</li>
+<li>检索器用 <strong>DPR</strong>(p18):<span class="math-inline">$p(z\mid x)\propto\exp\big(\mathbf{d}(z)^\top\mathbf{q}(x)\big)$</span>,段落向量和问题向量分别由两个 BERT 编码,取 top-<span class="math-inline">$k$</span> 是一个最大内积搜索(MIPS)问题;</li>
+<li>生成器用 <strong>BART</strong>(p19):任何编码器—解码器都行,把 <span class="math-inline">$x$</span> 和 <span class="math-inline">$z$</span> 拼在一起送入。</li>
 </ul>
 <p>在 Natural Questions、TriviaQA、WebQuestions 和 CuratedTrec 上,报告的是精确匹配(EM)分数;Jeopardy 问题生成任务则做了人工评估(p20)。讲义还引用 Gao et al.(2024)的综述展示了 RAG 的几种变体(p21),具体分类见原讲义该页。</p>
 <h2 id="_3">三、索引:分块、上下文检索与层次结构</h2>
@@ -87,12 +87,12 @@
 <li><strong>GraphRAG</strong>(Edge et al., 2024;Han et al., 2025):在 LLM 构建的图上做面向查询的摘要,图中的社区由社区检测得到(p34–35)。</li>
 </ul>
 <h3 id="35-hnswp3638">3.5 向量搜索与 HNSW(p36–38)</h3>
-<p>任务:给定查询向量,从 $N$ 个块向量里返回 top-$k$。精确搜索是暴力扫描,每次查询 $O(N\cdot d)$;<strong>近似最近邻(ANN)</strong>用一点召回换大量速度:IVF(先聚类,只探查最近的几个质心)、PQ(把每个向量压缩成短码)、HNSW(多层邻近图)。<strong>HNSW</strong> 的要点:所有向量在最底层,越往上采样越稀疏;搜索从顶层开始,朝查询贪心跳,卡住了就降一层;速度大约是 $\log N$ 跳,召回高(p37)。构图时逐个插入向量,随机决定它的最高层(大多数留在第 0 层),每层连 $M$ 个最近邻,并额外加一条通往另一个簇的边,防止贪心游走被困住(p38,讲义标为备用内容)。</p>
+<p>任务:给定查询向量,从 <span class="math-inline">$N$</span> 个块向量里返回 top-<span class="math-inline">$k$</span>。精确搜索是暴力扫描,每次查询 <span class="math-inline">$O(N\cdot d)$</span>;<strong>近似最近邻(ANN)</strong>用一点召回换大量速度:IVF(先聚类,只探查最近的几个质心)、PQ(把每个向量压缩成短码)、HNSW(多层邻近图)。<strong>HNSW</strong> 的要点:所有向量在最底层,越往上采样越稀疏;搜索从顶层开始,朝查询贪心跳,卡住了就降一层;速度大约是 <span class="math-inline">$\log N$</span> 跳,召回高(p37)。构图时逐个插入向量,随机决定它的最高层(大多数留在第 0 层),每层连 <span class="math-inline">$M$</span> 个最近邻,并额外加一条通往另一个簇的边,防止贪心游走被困住(p38,讲义标为备用内容)。</p>
 <h2 id="bm25dprcolbert">四、检索器:BM25、DPR、ColBERT</h2>
 <h3 id="41-bm25p4142">4.1 BM25(p41–42)</h3>
 <p>至今仍被广泛使用的词项重叠打分:</p>
-<p>$$\text{score}(D,Q)=\sum_{i=1}^{n}\text{IDF}(q_i)\cdot\frac{f(q_i,D)\,(k_1+1)}{f(q_i,D)+k_1\left(1-b+b\cdot\frac{|D|}{\text{avgdl}}\right)},\qquad \text{IDF}(q_i)=\ln\frac{N-n(q_i)+0.5}{n(q_i)+0.5}$$</p>
-<p>讲义标出了三项各自的含义:$\text{IDF}(q_i)$ 衡量词有多稀有($N$ 是文档总数,$n(q_i)$ 是包含它的文档数);$f(q_i,D)$ 是词在文档里出现的次数;含 $|D|/\text{avgdl}$ 的那一项做文档长度归一化。p42 对比了不同的 IDF 写法,并展示词频的饱和效应——<strong>本站补充</strong>:词频项随 $f$ 增大趋于上界 $(k_1+1)$,不会线性增长,这正是 BM25 比裸 TF-IDF 稳健的原因;配套实验 <code>rag_mini.py</code> 的第【2】部分把它算了出来。</p>
+<p><div class="math-display">$$\text{score}(D,Q)=\sum_{i=1}^{n}\text{IDF}(q_i)\cdot\frac{f(q_i,D)\,(k_1+1)}{f(q_i,D)+k_1\left(1-b+b\cdot\frac{|D|}{\text{avgdl}}\right)},\qquad \text{IDF}(q_i)=\ln\frac{N-n(q_i)+0.5}{n(q_i)+0.5}$$</div></p>
+<p>讲义标出了三项各自的含义:<span class="math-inline">$\text{IDF}(q_i)$</span> 衡量词有多稀有(<span class="math-inline">$N$</span> 是文档总数,<span class="math-inline">$n(q_i)$</span> 是包含它的文档数);<span class="math-inline">$f(q_i,D)$</span> 是词在文档里出现的次数;含 <span class="math-inline">$|D|/\text{avgdl}$</span> 的那一项做文档长度归一化。p42 对比了不同的 IDF 写法,并展示词频的饱和效应——<strong>本站补充</strong>:词频项随 <span class="math-inline">$f$</span> 增大趋于上界 <span class="math-inline">$(k_1+1)$</span>,不会线性增长,这正是 BM25 比裸 TF-IDF 稳健的原因;配套实验 <code>rag_mini.py</code> 的第【2】部分把它算了出来。</p>
 <h3 id="42-dprp4348">4.2 DPR(p43–48)</h3>
 <p>Karpukhin et al. (2020) 的稠密段落检索,训练用对比损失:<strong>批内负例 + BM25 难负例</strong>。在 5 个数据集中的 4 个上超过 BM25(报告 top-20 与 top-100 检索准确率,Single / Multi 分别表示用单个或合并的训练集训练);<strong>约 1,000 个问答对就足以超过 BM25</strong>;而且不需要额外的预训练,端到端也优于 ORQA 和 REALM(p47–48)。</p>
 <h3 id="43-p4546">4.3 怎么给检索器打分(p45–46)</h3>
@@ -106,40 +106,40 @@
 </thead>
 <tbody>
 <tr>
-<td>Hit@$k$</td>
-<td>前 $k$ 个结果里有任一正确段落即记 1,对问题取平均</td>
+<td>Hit@<span class="math-inline">$k$</span></td>
+<td>前 <span class="math-inline">$k$</span> 个结果里有任一正确段落即记 1,对问题取平均</td>
 <td>不看名次</td>
 </tr>
 <tr>
-<td>Failed@$k$</td>
-<td>$1-\text{Hit}@k$</td>
-<td>前 $k$ 个里没有正确段落的比例</td>
+<td>Failed@<span class="math-inline">$k$</span></td>
+<td><span class="math-inline">$1-\text{Hit}@k$</span></td>
+<td>前 <span class="math-inline">$k$</span> 个里没有正确段落的比例</td>
 </tr>
 <tr>
-<td>nDCG@$k$</td>
-<td>$\text{DCG}@k=\sum_{i=1}^{k}\frac{\text{rel}_{q,i}}{\log_2(i+1)}$,再除以理想排名的 IDCG</td>
+<td>nDCG@<span class="math-inline">$k$</span></td>
+<td><span class="math-inline">$\text{DCG}@k=\sum_{i=1}^{k}\frac{\text{rel}_{q,i}}{\log_2(i+1)}$</span>,再除以理想排名的 IDCG</td>
 <td>按名次位置打折,考虑相关性等级</td>
 </tr>
 <tr>
-<td>MRR@$k$</td>
-<td>第一个正确段落名次的倒数,不在前 $k$ 则记 0</td>
+<td>MRR@<span class="math-inline">$k$</span></td>
+<td>第一个正确段落名次的倒数,不在前 <span class="math-inline">$k$</span> 则记 0</td>
 <td>看第一个命中排得多靠前</td>
 </tr>
 <tr>
-<td>Recall@$k$</td>
-<td>前 $k$ 个里找回的正确段落占全部正确段落的比例</td>
+<td>Recall@<span class="math-inline">$k$</span></td>
+<td>前 <span class="math-inline">$k$</span> 个里找回的正确段落占全部正确段落的比例</td>
 <td>多正确段落时才有区别于 Hit</td>
 </tr>
 </tbody>
 </table>
 <h3 id="44-rrfp49">4.4 混合检索与 RRF(p49)</h3>
 <p>两种方法<strong>失败的方式不同</strong>:BM25 漏掉改写(同义、换说法),稠密检索漏掉罕见的字面量(错误码、产品 ID)。混合检索同时跑两个检索器,再用<strong>倒序排名融合</strong>合并两份排名:</p>
-<p>$$\text{RRF}(d)=\sum_{r\in R}\frac{1}{k+\text{rank}_r(d)},\qquad k=60$$</p>
+<p><div class="math-display">$$\text{RRF}(d)=\sum_{r\in R}\frac{1}{k+\text{rank}_r(d)},\qquad k=60$$</div></p>
 <p>它合并的是位置而不是原始分数,不需要按语料调参,对任意数量的检索器都适用。</p>
 <h3 id="45-p5053">4.5 重排序与延迟交互(p50–53)</h3>
 <ul>
 <li><strong>双编码器</strong>(检索):问题和段落分别编码;<strong>交叉编码器</strong>(重排序):问题和段落一起过模型,两者之间做完整注意力,更准但更慢(Humeau et al., 2020)。</li>
-<li><strong>ColBERT 的延迟交互</strong>:每个词元保留一个向量,问题和段落独立编码,只在打分时交互,打分用 MaxSim:$S_{q,d}=\sum_{i\in q}\max_j\,\mathbf{q}_i\cdot\mathbf{d}_j$(p51–52)。</li>
+<li><strong>ColBERT 的延迟交互</strong>:每个词元保留一个向量,问题和段落独立编码,只在打分时交互,打分用 MaxSim:<span class="math-inline">$S_{q,d}=\sum_{i\in q}\max_j\,\mathbf{q}_i\cdot\mathbf{d}_j$</span>(p51–52)。</li>
 </ul>
 <h3 id="46-p54">4.6 快与慢(p54)</h3>
 <table>
