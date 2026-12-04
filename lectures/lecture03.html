@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js"></script><script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector('.markdown-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],ignoredTags:['script','noscript','style','textarea','pre','code']});"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L3</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L3 · 9/30 周三 · 正课 · 基本构件</p>
@@ -31,9 +31,204 @@
     <p class="lecture-title-en">Retrieval-Augmented Generation (RAG)</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture03.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture03.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/psLc-46GqY0" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/psLc-46GqY0" title="构建基石:检索增强生成 RAG · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么检索有帮助,然后端到端走一遍 RAG 流水线:索引(分块、上下文检索、RAPTOR、HNSW),从 BM25、DPR 到混合检索的检索器,重排序与 ColBERT,智能体式 RAG(Self-RAG、Search-R1),以及常见的失败模式。另有课程项目介绍。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why retrieval helps, then the RAG pipeline end to end: indexing (chunking, contextual retrieval, RAPTOR, HNSW), retrievers from BM25 and DPR to hybrid search, reranking, and ColBERT, agentic RAG (Self-RAG, Search-R1), and common failure modes. Plus a course project overview.</p></details>
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture03.pdf</code>(63 页,2026-09-30,Diyi Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>讲义开篇给出的目标是:<strong>学会 RAG 流水线是怎么搭起来的、它在哪里会坏、该索引什么、以及怎么搜索它</strong>(p9)。整讲按五个问题展开:为什么检索、RAG 流水线长什么样、怎么分块与建索引、用什么检索器、怎么把检索放进智能体的循环里,最后总结失败模式。</p>
+<h2 id="_2">一、为什么要检索</h2>
+<p>讲义从一个例子开始(p10):「这周哪个办公时间人最少?」单靠 LLM,它只能凭常识猜「周三下午通常人少」;加上检索,它先拿到「过去三周排队记录:周二 16 点平均 14 人,周四 9 点 3 人」,于是能回答「周四 9 点,前面大约只有 3 个人」。检索的价值在于把「让模型记住一切」换成「在需要的时候把相关内容递给它」(p11),它有两个特点:</p>
+<ul>
+<li><strong>动态</strong>:往检索系统里增删文档很容易,不用重新训练模型;</li>
+<li><strong>可解释</strong>:模型可以指向被检索的文档,人能据此核验它的生成(引用)。</li>
+</ul>
+<h2 id="rag">二、RAG 流水线</h2>
+<h3 id="21-p1213">2.1 检索器—阅读器框架(p12–13)</h3>
+<p>开放域问答的经典做法(DrQA,Chen et al., 2017)分两步:给定文档集合 $\mathcal{D}={D_1,\dots,D_N}$ 和问题 $Q$,<strong>检索器</strong> $f(\mathcal{D},Q)\to P_1,\dots,P_K$ 先挑出 $K$ 篇段落($K$ 预先定好,比如 100),<strong>阅读器</strong> $g(Q,{P_1,\dots,P_K})\to A$ 再从中读出答案——这本质上是一道阅读理解题。经典 DrQA 里检索器是固定的 TF-IDF 稀疏模型,阅读器是神经阅读理解模型;放到今天,阅读器可以直接是一个零样本的 LLM。</p>
+<h3 id="22-rag-p1421">2.2 RAG:检索器 + 生成器(p14–21)</h3>
+<p>Lewis et al. (2021) 的 RAG 把两步统一到一个概率模型里(p16–17):</p>
+<ul>
+<li><strong>检索器</strong> $p(z\mid x)$:对查询 $x$ 返回 top-$K$ 个段落;</li>
+<li><strong>生成器</strong> $p(y\mid x,z)$:在查询 $x$ 和检索到的段落 $z$ 的条件下,逐个词元生成答案。</li>
+</ul>
+<p>把每个段落的答案按检索器给它的概率加权,就得到边缘化:</p>
+<p>$$p(y\mid x)\approx\sum_{z\in\text{top-}K}p(z\mid x)\,p(y\mid x,z)$$</p>
+<p>两种具体做法:<strong>RAG-Sequence</strong> 选一个段落、用它生成整个答案;<strong>RAG-Token</strong> 在答案的每个词元处重新选段落。训练时联合优化检索器和生成器,最小化负的边缘对数似然 $\sum_j -\log p(y_j\mid x_j)$(p17)。</p>
+<ul>
+<li>检索器用 <strong>DPR</strong>(p18):$p(z\mid x)\propto\exp\big(\mathbf{d}(z)^\top\mathbf{q}(x)\big)$,段落向量和问题向量分别由两个 BERT 编码,取 top-$k$ 是一个最大内积搜索(MIPS)问题;</li>
+<li>生成器用 <strong>BART</strong>(p19):任何编码器—解码器都行,把 $x$ 和 $z$ 拼在一起送入。</li>
+</ul>
+<p>在 Natural Questions、TriviaQA、WebQuestions 和 CuratedTrec 上,报告的是精确匹配(EM)分数;Jeopardy 问题生成任务则做了人工评估(p20)。讲义还引用 Gao et al.(2024)的综述展示了 RAG 的几种变体(p21),具体分类见原讲义该页。</p>
+<h2 id="_3">三、索引:分块、上下文检索与层次结构</h2>
+<h3 id="31-p23">3.1 什么才算好的检索表示(p23)</h3>
+<p>检索需要<strong>每个块对应一个固定维度的向量</strong>,外加一个相似度度量(余弦或内积)。讲义用一张表对比了嵌入的类型:静态词向量(word2vec、GloVe)一个向量对应一个词类型;上下文向量(BERT、RoBERTa)对应上下文中的一个词元;段落向量(Sentence-BERT、DPR、E5)对应一个块;多模态(CLIP)把文本和图像放进同一空间;图嵌入(node2vec、GNN 编码器)对应节点或关系。</p>
+<h3 id="32-p2425">3.2 分块:检索的基本单位(p24–25)</h3>
+<ul>
+<li><strong>固定长度分块</strong>:按大小切(比如 100–500 个词元)。太小,向量里没有上下文;太大,一个向量把很多主题平均掉了。相邻块保留 10%–20% 的重叠,避免句子在边界处丢失。</li>
+<li><strong>语义分块</strong>:按逻辑边界(句子、章节)切。</li>
+<li><strong>上下文增强分块</strong>:每个块附带额外元数据或摘要。</li>
+<li><strong>AI 驱动的动态分块</strong>:用 LLM 找自然断点。</li>
+</ul>
+<p>讲义用同一段课程评分说明演示三种切法(p25):固定 50 词元、固定 + 重叠、按标题结构切——同一份文本,切法不同,检索时能「看到」的东西就不同。</p>
+<h3 id="33-p2629">3.3 上下文检索(p26–29)</h3>
+<p>一个块「公司营收较上季度增长 3%」本身说不清是谁的哪个季度;上下文化之后变成「来自 ACME 公司 2023 年第二季度 SEC 文件;第一季度营收 3.14 亿美元……」,问题「ACME 公司 2023 年 Q2 的营收增长是多少」才能命中(p26)。Anthropic 的做法(p28):把整篇文档和当前块一起交给 LLM,用这样一段提示词——</p>
+<blockquote>
+<p>这是我们要放到整篇文档语境中的块……请给出一段简短扼要的上下文,把这块放进整篇文档里,以便提高它的检索效果。只回答这段上下文,不要回答别的。</p>
+</blockquote>
+<p>——把生成的上下文拼在块前面再做嵌入;再配合 BM25 做<strong>混合检索</strong>:嵌入抓语义,TF-IDF/BM25 抓精确词,两路结果合并(p27)。讲义用数字说明上下文化嵌入降低了检索失败率(p29)。</p>
+<p><strong>Late chunking</strong>(Günther et al., 2024,p30)是另一条路:先用长上下文编码器给整篇文档编码,再在每个块跨越的范围内对词元向量做平均池化。与上下文检索相比,它不调用 LLM、不增加每个块的词元数,上下文直接携带在向量里;不同块大小下的检索结果见 p31。</p>
+<h3 id="34-p3235">3.4 层次索引与图索引(p32–35)</h3>
+<ul>
+<li><strong>RAPTOR</strong>(Sarthi et al., 2025):当答案分散在整篇文档里时,单块表示无能为力。做法是自底向上建树——嵌入块 → 聚类 → 用 LLM 给每个簇写摘要 → 嵌入摘要 → 重复;检索时跨层进行:细节问题匹配叶子,主题性问题匹配上层节点。讲义用《灰姑娘》的两个问题说明(p33):「故事的中心主题是什么」和「她怎么找到幸福结局」,RAPTOR 选中的上下文通常已经包含 DPR 选中的叶子,或者就在某个摘要里。</li>
+<li><strong>GraphRAG</strong>(Edge et al., 2024;Han et al., 2025):在 LLM 构建的图上做面向查询的摘要,图中的社区由社区检测得到(p34–35)。</li>
+</ul>
+<h3 id="35-hnswp3638">3.5 向量搜索与 HNSW(p36–38)</h3>
+<p>任务:给定查询向量,从 $N$ 个块向量里返回 top-$k$。精确搜索是暴力扫描,每次查询 $O(N\cdot d)$;<strong>近似最近邻(ANN)</strong>用一点召回换大量速度:IVF(先聚类,只探查最近的几个质心)、PQ(把每个向量压缩成短码)、HNSW(多层邻近图)。<strong>HNSW</strong> 的要点:所有向量在最底层,越往上采样越稀疏;搜索从顶层开始,朝查询贪心跳,卡住了就降一层;速度大约是 $\log N$ 跳,召回高(p37)。构图时逐个插入向量,随机决定它的最高层(大多数留在第 0 层),每层连 $M$ 个最近邻,并额外加一条通往另一个簇的边,防止贪心游走被困住(p38,讲义标为备用内容)。</p>
+<h2 id="bm25dprcolbert">四、检索器:BM25、DPR、ColBERT</h2>
+<h3 id="41-bm25p4142">4.1 BM25(p41–42)</h3>
+<p>至今仍被广泛使用的词项重叠打分:</p>
+<p>$$\text{score}(D,Q)=\sum_{i=1}^{n}\text{IDF}(q_i)\cdot\frac{f(q_i,D)\,(k_1+1)}{f(q_i,D)+k_1\left(1-b+b\cdot\frac{|D|}{\text{avgdl}}\right)},\qquad \text{IDF}(q_i)=\ln\frac{N-n(q_i)+0.5}{n(q_i)+0.5}$$</p>
+<p>讲义标出了三项各自的含义:$\text{IDF}(q_i)$ 衡量词有多稀有($N$ 是文档总数,$n(q_i)$ 是包含它的文档数);$f(q_i,D)$ 是词在文档里出现的次数;含 $|D|/\text{avgdl}$ 的那一项做文档长度归一化。p42 对比了不同的 IDF 写法,并展示词频的饱和效应——<strong>本站补充</strong>:词频项随 $f$ 增大趋于上界 $(k_1+1)$,不会线性增长,这正是 BM25 比裸 TF-IDF 稳健的原因;配套实验 <code>rag_mini.py</code> 的第【2】部分把它算了出来。</p>
+<h3 id="42-dprp4348">4.2 DPR(p43–48)</h3>
+<p>Karpukhin et al. (2020) 的稠密段落检索,训练用对比损失:<strong>批内负例 + BM25 难负例</strong>。在 5 个数据集中的 4 个上超过 BM25(报告 top-20 与 top-100 检索准确率,Single / Multi 分别表示用单个或合并的训练集训练);<strong>约 1,000 个问答对就足以超过 BM25</strong>;而且不需要额外的预训练,端到端也优于 ORQA 和 REALM(p47–48)。</p>
+<h3 id="43-p4546">4.3 怎么给检索器打分(p45–46)</h3>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th>定义</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hit@$k$</td>
+<td>前 $k$ 个结果里有任一正确段落即记 1,对问题取平均</td>
+<td>不看名次</td>
+</tr>
+<tr>
+<td>Failed@$k$</td>
+<td>$1-\text{Hit}@k$</td>
+<td>前 $k$ 个里没有正确段落的比例</td>
+</tr>
+<tr>
+<td>nDCG@$k$</td>
+<td>$\text{DCG}@k=\sum_{i=1}^{k}\frac{\text{rel}_{q,i}}{\log_2(i+1)}$,再除以理想排名的 IDCG</td>
+<td>按名次位置打折,考虑相关性等级</td>
+</tr>
+<tr>
+<td>MRR@$k$</td>
+<td>第一个正确段落名次的倒数,不在前 $k$ 则记 0</td>
+<td>看第一个命中排得多靠前</td>
+</tr>
+<tr>
+<td>Recall@$k$</td>
+<td>前 $k$ 个里找回的正确段落占全部正确段落的比例</td>
+<td>多正确段落时才有区别于 Hit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="44-rrfp49">4.4 混合检索与 RRF(p49)</h3>
+<p>两种方法<strong>失败的方式不同</strong>:BM25 漏掉改写(同义、换说法),稠密检索漏掉罕见的字面量(错误码、产品 ID)。混合检索同时跑两个检索器,再用<strong>倒序排名融合</strong>合并两份排名:</p>
+<p>$$\text{RRF}(d)=\sum_{r\in R}\frac{1}{k+\text{rank}_r(d)},\qquad k=60$$</p>
+<p>它合并的是位置而不是原始分数,不需要按语料调参,对任意数量的检索器都适用。</p>
+<h3 id="45-p5053">4.5 重排序与延迟交互(p50–53)</h3>
+<ul>
+<li><strong>双编码器</strong>(检索):问题和段落分别编码;<strong>交叉编码器</strong>(重排序):问题和段落一起过模型,两者之间做完整注意力,更准但更慢(Humeau et al., 2020)。</li>
+<li><strong>ColBERT 的延迟交互</strong>:每个词元保留一个向量,问题和段落独立编码,只在打分时交互,打分用 MaxSim:$S_{q,d}=\sum_{i\in q}\max_j\,\mathbf{q}_i\cdot\mathbf{d}_j$(p51–52)。</li>
+</ul>
+<h3 id="46-p54">4.6 快与慢(p54)</h3>
+<table>
+<thead>
+<tr>
+<th>检索器</th>
+<th>离线预计算</th>
+<th>查询延迟</th>
+<th>擅长</th>
+<th>失手于</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BM25(稀疏)</td>
+<td>倒排索引</td>
+<td>62 ms</td>
+<td>精确词:ID、名字、错误码</td>
+<td>改写、同义词</td>
+</tr>
+<tr>
+<td>DPR(双编码器)</td>
+<td>每段一个向量</td>
+<td>几十 ms</td>
+<td>语料规模的语义匹配</td>
+<td>罕见字面量;需要标注对</td>
+</tr>
+<tr>
+<td>ColBERT(延迟交互)</td>
+<td>每个词元一个向量</td>
+<td>458 ms(端到端)</td>
+<td>规模化的词元级证据</td>
+<td>索引按词元数计,很大</td>
+</tr>
+<tr>
+<td>交叉编码器(BERT-base)</td>
+<td>无</td>
+<td>每千段落 10,700 ms</td>
+<td>少量候选上的精度</td>
+<td>不能扫描整个语料</td>
+</tr>
+</tbody>
+</table>
+<p>(延迟数字出自 Khattab &amp; Zaharia 2020 的 MS MARCO 实验;DPR 出自 Karpukhin et al. 2020,硬件不同。)</p>
+<h2 id="ragp5661">五、智能体式 RAG:把检索放进循环(p56–61)</h2>
+<p>讲义在这里点题:前面的一切都只能把「一个问题」回答好,<strong>没有一处决定要不要检索、问什么、何时停</strong>。检索应该是智能体的一个<strong>动作</strong>,涉及三个决定:(1)直接回答还是去检索;(2)发什么查询;(3)结果够不够好(p56)。</p>
+<ul>
+<li><strong>Self-RAG</strong>(Asai et al., 2024):学会检索、批判并生成文本段落,提升整体生成质量、事实性与可验证性(p57);</li>
+<li><strong>CRAG</strong>(Yan et al., 2024):一个评判器给检索结果打分,据此估计置信度,触发不同的知识检索动作(p58);</li>
+<li><strong>Search-R1</strong>(Jin et al., 2025):用强化学习,在多轮搜索交互中优化 LLM 的推理轨迹(p59–61)。</li>
+</ul>
+<h2 id="rag-p63">六、RAG 的问题与失败模式(p63)</h2>
+<p>讲义最后用一张表把问题分成三层:</p>
+<ul>
+<li><strong>检索侧</strong>:召回上限(证据缺失,智能体无从下手);索引过期;嵌入没有更新;权限泄露(用到了无权访问的内容);</li>
+<li><strong>阅读器侧</strong>:「迷失在中间」;位置偏差;被相似但无关的内容干扰;证据冲突(来源之间或与模型知识冲突);</li>
+<li><strong>循环侧</strong>:错误累积(早期错误影响后续决策);没有停止规则(缺少明确的完成条件);提示注入(被检索到的文本操纵智能体)。</li>
+</ul>
+<h2 id="_4">七、本讲知识体系</h2>
+<pre><code>RAG
+├─ 为什么检索:动态、可解释(引用)
+├─ 流水线:检索器 p(z|x) + 生成器 p(y|x,z)
+│   ├─ RAG-Sequence / RAG-Token;联合训练最小化负边缘对数似然
+│   └─ 检索器 DPR(MIPS),生成器 BART
+├─ 索引:索引什么
+│   ├─ 分块:固定长度(+10–20% 重叠)/ 语义 / 上下文增强 / AI 动态
+│   ├─ 上下文化:Contextual Retrieval(LLM 生成上下文)、Late Chunking
+│   ├─ 层次与图:RAPTOR(聚类 + 摘要树)、GraphRAG
+│   └─ 向量搜索:精确 O(N·d);ANN = IVF / PQ / HNSW(~log N 跳)
+├─ 检索:怎么搜索
+│   ├─ BM25:IDF + 饱和词频 + 长度归一化
+│   ├─ DPR:批内负例 + BM25 难负例;1,000 对即可超过 BM25
+│   ├─ ColBERT:词元级延迟交互(MaxSim)
+│   ├─ 评价:Hit@k / nDCG@k / MRR@k / Recall@k
+│   └─ 融合与重排:RRF(k=60)、交叉编码器
+└─ 智能体式 RAG:要不要检索 / 问什么 / 够不够好 —— Self-RAG、CRAG、Search-R1
+    失败模式:检索侧 / 阅读器侧 / 循环侧
+</code></pre>
+<h2 id="_5">八、自测题</h2>
+<ol>
+<li>RAG-Token 和 RAG-Sequence 的区别是什么?——前者在答案的每个词元处重新选段落,后者用一个段落生成整个答案。</li>
+<li>为什么固定长度分块要保留 10%–20% 的重叠?——避免句子在块边界被切断,两边都看不到完整的它(配套实验第【1】部分可复现)。</li>
+<li>BM25 和稠密检索各在哪里失败?为什么 RRF 适合融合它们?——BM25 漏改写,稠密检索漏罕见字面量;RRF 只合并名次,不需要调节两者的分数尺度。</li>
+<li>交叉编码器更准,为什么不用它扫整个语料?——每千段落约 10.7 秒,只能用于对少量候选重排序。</li>
+<li>讲义把 RAG 的问题分成哪三层?——检索侧、阅读器侧、循环侧。</li>
+</ol>
+<h2 id="p48">附:课程项目提示(p4–8)</h2>
+<p>讲义前几页顺带讲了课程项目:选一个你真正感兴趣的任务,想清楚智能体做什么、研究问题是什么、需要哪些数据或 API、用什么框架、怎么评测;<strong>严谨的评测</strong>是得分关键——「只能跑通一次的演示拿不到高分」,要尽早定义任务、数据来源、成功标准,用代码评分器、LLM 评审、人工评分或组合,报告多个任务、基线以及失败的原因。团队建议 1–3 人,尽早动手、先把数据拿到手。</p></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture03/">🧪 第三讲配套实验:用零依赖的 Python 把 RAG 检索做一遍</a><div class="mat-summary">一个 200 行的脚本 `rag_mini.py`,把第三讲里出现的几个核心概念都实现一次:分块(chunking)、BM25、向量检索、倒序排名融合(RRF)和检索评价指标(Hit@k / MRR@k / Recall@k)。语料是 12 段关于本讲内容的短文,不下载任何模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Lewis2020_RAG_NeurIPS2020.html">面向知识密集型 NLP 任务的检索增强生成</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</div><div class="mat-summary">RAG 开山之作：把预训练 seq2seq 生成器与 DPR 神经检索器端到端联合微调，在开放域问答等知识密集型任务上刷新纪录。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.html">DPR:面向开放域问答的稠密段落检索</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Dense Passage Retrieval for Open-Domain Question Answering</div><div class="mat-summary">提出稠密段落检索器 DPR:双 BERT 分别编码问题与段落、点积相似,批内负例加 BM25 难负例训练,无需额外预训练;top-20 检索准确率比 BM25 高 9%–19%,端到端问答刷新多个开放域基准(NQ 41.5 EM)。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Khattab2020_ColBERT_SIGIR2020.html">ColBERT：基于 BERT 上下文化延迟交互的高效段落检索</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT</div><div class="mat-summary">提出&quot;延迟交互&quot;范式：查询与文档各自编码为 token 级嵌入后用 MaxSim 聚合打分，以 BERT 级效果换来数量级更低的延迟，并支持端到端检索。</div></li></ol>

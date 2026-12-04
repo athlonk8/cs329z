@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,12 +31,15 @@
     <p class="lecture-title-en">Agent Memory Architectures</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture07.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/qh5tP6PBZ6U" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/qh5tP6PBZ6U" title="智能体记忆架构 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么智能体需要记忆,以及四种记忆类型(工作记忆、情景记忆、语义记忆、程序性记忆)。四种架构模式:技能库、MemGPT 式的分层结构、反思式整合、记忆维护。记忆基准,以及遗忘、隐私与过度个性化方面的开放问题。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why agents need memory and the four types (working, episodic, semantic, procedural). Four architecture patterns: skill libraries, tiered hierarchies like MemGPT, reflective consolidation, and memory maintenance. Memory benchmarks and open problems in forgetting, privacy, and over-personalization.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
-    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item lr-new"><a class="lr-title" href="https://arxiv.org/abs/2309.02427" target="_blank" rel="noopener">CoALA:语言智能体的认知架构</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span><div class="lr-sub">Cognitive Architectures for Language Agents · 原文 ↗ · <a href="../originals/week04b_memory/Sumers2024_CoALA_TMLR2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">语言智能体借助大语言模型与外界交互,既弥补了 LLM 知识和推理的局限,也让传统智能体少依赖手写规则和强化学习。本文借鉴认知科学中的认知架构传统,提出 CoALA 框架,用记忆、动作与决策循环来描述语言智能体,并用它梳理和对比了大量已有系统,指出尚待探索的设计空间。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Packer2023_MemGPT.html">MemGPT：让 LLM 走向操作系统</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">MemGPT: Towards LLMs as Operating Systems</div><div class="mat-summary">借鉴操作系统虚拟内存与分层存储思想，为固定上下文 LLM 构建可自我管理的记忆层级，实现长对话与长文档分析。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Park2023_Generative_Agents_UIST2023.html">生成式 Agent：人类行为的交互式拟真</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Generative Agents: Interactive Simulacra of Human Behavior</div><div class="mat-summary">斯坦福小镇论文：以记忆流、检索、反思与规划架构驱动 25 个 LLM Agent 模拟可信人类行为，并涌现信息扩散与协作等社会动态。</div></li></ol>
+    <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Sumers2024_CoALA_TMLR2024.html">CoALA:语言智能体的认知架构</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Cognitive Architectures for Language Agents</div><div class="mat-summary">提出语言智能体的认知架构(CoALA):把智能体组织为工作、情景、语义、程序性四类记忆,内部(检索、推理、学习)与外部(接地)动作空间,以及「规划-执行」决策循环;统一梳理 SayCan、ReAct、Voyager 等系统并给出方向。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Packer2023_MemGPT.html">MemGPT：让 LLM 走向操作系统</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">MemGPT: Towards LLMs as Operating Systems</div><div class="mat-summary">借鉴操作系统虚拟内存与分层存储思想，为固定上下文 LLM 构建可自我管理的记忆层级，实现长对话与长文档分析。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Park2023_Generative_Agents_UIST2023.html">生成式 Agent：人类行为的交互式拟真</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Generative Agents: Interactive Simulacra of Human Behavior</div><div class="mat-summary">斯坦福小镇论文：以记忆流、检索、反思与规划架构驱动 25 个 LLM Agent 模拟可信人类行为，并涌现信息扩散与协作等社会动态。</div></li></ol>
     <h2 class="lecture-h2">官网已不再列出、译文保留</h2><p class="lecture-note">以下材料属于开课前(2026-09-14)的清单,官网后来调整时移除;译文保留在本站供参考。</p><ol class="lecture-readings"><li class="lr-item retired"><a class="lr-title" href="../reading/Chhikara2025_Mem0.html">Mem0：构建具备可扩展长期记忆的生产级 AI Agent</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Mem0: Building Production-Ready AI Agents with Scalable Long-Term Memory</div></li><li class="lr-item retired"><a class="lr-title" href="../reading/Letta2025_Agent_Memory_blog.html">Agent 记忆：如何构建能学习与记忆的 Agent</a><span class="badge badge-retired">官网已下架</span><div class="lr-sub">Agent Memory: How to Build Agents That Learn and Remember</div></li></ol>
     <p class="lecture-topics">本讲材料在首页主题目录中的位置:<a href="../index.html#week-week04b_memory">Agent 记忆</a></p>
   </article>

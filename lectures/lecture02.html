@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">LLMs for Builders</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture02.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture02.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/Vr1NzH8bT44" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/Vr1NzH8bT44" title="给开发者的 LLM · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">面向智能体开发者的语言模型内部机制:解码策略、Transformer 注意力(含线性与混合注意力)与上下文长度、从预训练到后训练的流程、推断与测试时扩展(test-time scaling)、结构化输入输出与受约束解码,以及上下文工程。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Language model internals for agent builders: decoding strategies, transformer attention (including linear and hybrid) and context length, the pretraining-to-post-training pipeline, inference and test-time scaling, structured I/O and constrained decoding, and context engineering.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.html">Attention Is All You Need:注意力就是你所需要的一切</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Attention Is All You Need</div><div class="mat-summary">提出 Transformer：弃用循环与卷积，仅以多头自注意力建模全局依赖，辅以正弦位置编码；在 WMT 2014 英德/英法翻译上取得 28.4 与 41.0 BLEU 新纪录，big 模型 8 块 P100 仅训 3.5 天。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Katharopoulos2020_Transformers_are_RNNs_ICML2020.html">Transformers are RNNs:基于线性注意力的快速自回归 Transformer</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</div><div class="mat-summary">把自注意力写成核特征映射的线性点积，用结合律把复杂度从 O(N²) 降到 O(N)；因果掩码下等价于逐步更新记忆的循环神经网络，训练并行、推断常数内存。线性 Transformer 性能与原版相当，自回归预测最高快 4000 倍。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Rajasekaran2025_Effective_Context_Engineering_Anthropic.html">为 AI Agent 做高效的上下文工程</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">Effective Context Engineering for AI Agents</div><div class="mat-summary">Anthropic 提出「上下文工程」是提示工程的演进:上下文是有限资源,需为 Agent 策展最小高信号 token 集合并配合检索、压缩与记忆。</div></li></ol>

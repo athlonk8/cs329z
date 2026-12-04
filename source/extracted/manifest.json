@@ -603,5 +603,38 @@
     "pages": 13,
     "chars": 5561,
     "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json"
+  },
+  {
+    "week": "week04a_agent_patterns",
+    "week_label": "L6 · 10/12",
+    "week_topic": "Agent 设计模式",
+    "file": "week04a_agent_patterns/Shinn2023_Reflexion_NeurIPS2023.pdf",
+    "slug": "Shinn2023_Reflexion_NeurIPS2023",
+    "kind": "pdf",
+    "pages": 19,
+    "chars": 4776,
+    "extracted": "extracted/batch2/Shinn2023_Reflexion_NeurIPS2023.paras.json"
+  },
+  {
+    "week": "week04b_memory",
+    "week_label": "L7 · 10/14",
+    "week_topic": "Agent 记忆",
+    "file": "week04b_memory/Sumers2024_CoALA_TMLR2024.pdf",
+    "slug": "Sumers2024_CoALA_TMLR2024",
+    "kind": "pdf",
+    "pages": 32,
+    "chars": 10966,
+    "extracted": "extracted/batch2/Sumers2024_CoALA_TMLR2024.paras.json"
+  },
+  {
+    "week": "week04a_agent_patterns",
+    "week_label": "L6 · 10/12",
+    "week_topic": "Agent 设计模式",
+    "file": "week04a_agent_patterns/Wang2024_CodeAct_ICML2024.pdf",
+    "slug": "Wang2024_CodeAct_ICML2024",
+    "kind": "pdf",
+    "pages": 25,
+    "chars": 5804,
+    "extracted": "extracted/batch2/Wang2024_CodeAct_ICML2024.paras.json"
   }
 ]

@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">Tool Use &amp; Function Calling</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture04.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/s0S38lz6O7M" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/s0S38lz6O7M" title="工具调用与函数调用 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么 LLM 需要工具、它们如何学会用工具:Toolformer,用 Gorilla 和 ToolLLM 扩展到数千个 API,从 REST 到函数调用再到 MCP 的标准接口,用 BFCL、ToolBench 和 τ-bench 评测工具使用,以及常见的失败模式。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why LLMs need tools and how they learn to use them: Toolformer, scaling to thousands of APIs with Gorilla and ToolLLM, standard interfaces from REST to function calling to MCP, evaluating tool use with BFCL, ToolBench, and τ-bench, and common failure modes.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Schick2023_Toolformer_NeurIPS2023.html">Toolformer:语言模型可以自学使用工具</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Toolformer: Language Models Can Teach Themselves to Use Tools</div><div class="mat-summary">Meta AI 提出自监督流程让 GPT-J 学会调用问答、搜索、计算器、翻译、日历五种 API:采样调用、执行、按是否降低后续词元损失过滤后微调;零样本下 LAMA 三个子集提升 11.7 / 5.2 / 18.6 分、数学基准胜过 GPT-3 175B,且不损害语言建模能力。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Patil2023_Gorilla_NeurIPS2023.html">Gorilla:连接海量 API 的大语言模型</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Gorilla: Large Language Model Connected with Massive APIs</div><div class="mat-summary">LLM 写 API 调用易幻觉。构建含 1,645 个 API 的 APIBench,以 AST 子树匹配评测;对 LLaMA-7B 检索感知微调得 Gorilla,零样本准确率超 GPT-4 20.43%,适应测试时文档变更、减少幻觉。</div></li><li class="lr-item"><a class="lr-title" href="../reading/MCP_Specification_2025-06-18.html">模型上下文协议（MCP）规范（2025-06-18 版）</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">Model Context Protocol Specification (Version 2025-06-18)</div><div class="mat-summary">MCP 官方规范概览页全文中译：开放协议以 JSON-RPC 2.0 连接 Host/Client/Server 三角色，定义 Server 与 Client 双方能力及安全信任原则。</div></li></ol>

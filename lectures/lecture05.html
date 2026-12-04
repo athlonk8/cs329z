@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">Frameworks &amp; Orchestration</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture05.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture05.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link" href="../slides/lecture05-code.zip" target="_blank" rel="noopener">官方跟练代码 zip 镜像</a><a class="res-link" href="https://github.com/cs329z/lecture5-frameworks" target="_blank" rel="noopener">官方代码仓库 ↗</a><a class="res-link video-link" href="https://youtu.be/q0Q-Hy8TTps" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/q0Q-Hy8TTps" title="框架与编排 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">智能体工程的三大支柱——数据、系统与评测,并现场演示 DSPy(签名、模块、优化器)与 LangGraph(状态、节点、边)。一览开源智能体脚手架(mini-SWE-agent、OpenHands、Pi),用 Temporal 做持久化编排,可观测性工具,以及最佳实践。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>The data, system, and evals pillars of agent engineering, with live demos of DSPy (signatures, modules, optimizers) and LangGraph (state, nodes, edges). A tour of open-source agent harnesses (mini-SWE-agent, OpenHands, Pi), durable orchestration with Temporal, observability tooling, and best practices.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Khattab2024_DSPy_ICLR2024.html">DSPy：将声明式语言模型调用编译为自我改进的流水线</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</div><div class="mat-summary">DSPy 把 LM 流水线抽象为文本变换图，用&quot;签名 + 模块 + 优化器&quot;替代手写提示模板，自动编译出超越人工提示工程的系统。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://docs.langchain.com/oss/python/langgraph/overview" target="_blank" rel="noopener">LangGraph 概览</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全文中译进行中</span><div class="lr-sub">LangGraph Overview · 原文 ↗ · <a href="../originals/week03b_frameworks/LangChain_LangGraph_Overview.md" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">LangGraph 官方概览:定位为面向长时运行、有状态智能体的底层编排框架与运行时——把工作流定义为「共享状态 + 节点 + 边」构成的图,可在同一张图里混用确定性步骤与 LLM 驱动的步骤;重点是持久化执行、流式输出与人在回路等编排能力,不规定提示词或智能体架构。文档说明了它与 LangChain(智能体框架)、Deep Agents(智能体脚手架)、LangSmith(追踪与评估平台)的分工,并给出安装、最小图示例和核心能力清单。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://arena.ai/blog/coding-agents-harness-tax" target="_blank" rel="noopener">HarnessTax:脚手架对编程智能体到底有多重要?</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全文中译进行中</span><div class="lr-sub">HarnessTax: How Much Does the Harness Matter for Coding Agents? · 原文 ↗ · <a href="../originals/week03b_frameworks/Arena2026_HarnessTax.html" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">在 SWE-bench Lite 与 Terminal-Bench 2.0 上比较 7 个模型 × 3 种脚手架(Claude Code、Codex CLI、开源的 Pi)共 21 组「模型–脚手架」组合,每题跑 3 次。结论:脚手架对任务成功率影响很小(SWE-bench Lite 上平均在 ±2% 以内),却显著影响成本——同一模型的成功率相近,成本最多相差约 5 倍;Claude Code 的成本约为 Pi 的 2.0 倍、Codex 的 1.6 倍。只提供 read/write/edit/bash 四个工具的极简脚手架 Pi 已能逼近帕累托前沿;在 Anthropic 与 OpenAI 的 6 个模型、两个基准共 12 组比较中,有 9 组是「别家脚手架」拿到该模型的最高成功率。作者把这种为相同质量多付的钱称为「脚手架税」(harness tax)。</div></li></ol>

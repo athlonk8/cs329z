@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">What Data Do Agents Need?</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture11.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture11.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/HbgZFwWj4vY" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/HbgZFwWj4vY" title="智能体需要什么数据? · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">轨迹(traces)、示范与反馈,用于优化 vs. 用于评测的数据,数据飞轮,合成数据生成,以及从人机交互中收集数据。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Traces, demonstrations, and feedback, data for optimization vs. evaluation, data flywheels, synthetic data generation, and collecting data from human-agent interaction.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 1 · Additional readings 1</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Shankar2024_Data_Flywheels_blog.html">LLM 应用的数据飞轮</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">Data Flywheels for LLM Applications</div><div class="mat-summary">提出用生产数据持续改进 LLM 应用的&quot;评估—监控—持续改进&quot;三段式飞轮框架：定义二值指标、动态少样本对齐裁判、把修复过的线上轨迹喂回提示。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Tan2024_LLMs_for_Data_Annotation_Survey_EMNLP2024.html">用于数据标注与合成的 LLM:综述</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">Large Language Models for Data Annotation and Synthesis: A Survey</div><div class="mat-summary">系统梳理 LLM 做数据标注/合成的三大环节——标注生成(指令/标签/理由/成对/文本反馈)、标注评估与过滤、标注利用(SFT/对齐/推理),并讨论模型坍塌、幻觉、伦理等挑战。</div></li></ol>

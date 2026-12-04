@@ -57,6 +57,12 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 4. `python3 source/make_bilingual.py <slug 关键词>`:每一段都有着落才会写出 `source/content/bilingual/<slug>.md` 并登记 manifest;`python3 source/extract_figures.py <slug 关键词>` 与 `python3 source/arxiv_figures.py <slug 关键词>` 提取插图
 5. 博客 / 文档类全文中译不逐段对照:直接写 `source/content/<slug>.md`(含「导读 / 全文中译 / 要点速览」),再 `python3 source/make_bilingual.py --blog <slug 关键词>` 校验并登记
 
+### 给某一讲写中文讲义 / 配套实验
+
+- 讲义:`source/content/lectures/<key>.md`(`<key>` 为 `lecture01` 这样的讲义文件名,或 `guest-11-16` 这样的活动键),用 Markdown 写;构建时自动渲染进该讲的页面,有公式的会自动加载 KaTeX
+- 实验:`source/labs/<key>/README.md`(说明页,第一个标题和第一段会显示在讲次页面的实验卡片上)+ 脚本文件,构建时拷贝到 `labs/<key>/` 并生成说明页。脚本尽量零依赖、不需要 API Key 即可运行
+- **内容必须有据**:讲义只整理官方讲义已有的内容,标注页码(如 p12–13),以原讲义为准;凡本站补充的解释,明确标注「本站补充」。数字、公式、引用要能对应到讲义原文,不确定的不写
+
 ## 同步新讲义 / 新材料
 
 课程官网会随进度放出讲义和作业:

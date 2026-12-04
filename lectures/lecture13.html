@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">Evaluation Fundamentals &amp; Benchmark Design</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture13.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture13.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/_iVIugwpiUI" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/_iVIugwpiUI" title="评测基础与基准设计 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么评测很难,四元组框架(请求、环境、停止准则、评分器),如何设计每个组件,好基准的性质,贴近真实的脚手架,以及可靠性的各个维度。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why evals are hard, the 4-tuple framework (request, environment, stopping criteria, scorer), designing each component, properties of good benchmarks, realistic scaffolding, and reliability dimensions.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 1 · Additional readings 2</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Zhu2025_Rigorous_Agentic_Benchmarks.html">构建严谨 Agent 基准的最佳实践</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Establishing Best Practices for Building Rigorous Agentic Benchmarks</div><div class="mat-summary">提出 Agent 基准检查清单 ABC,从任务有效性与结果有效性审计十大流行 Agent 基准,发现可致最高 100% 相对误差的缺陷,并用 CVE-Bench 示范修复使高估下降 33%。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Press2024_How_to_Build_Good_LM_Benchmarks.html">如何构建好的语言建模基准</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全文中译</span><div class="lr-sub">How to Build Good Language Modeling Benchmarks</div><div class="mat-summary">SWE-bench 作者 Ofir Press 的基准设计经验谈:好基准应自然、可自动评测、有挑战,并附单一指标、强基线、任务数量等实操准则。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Polo2024_tinyBenchmarks_ICML2024.html">tinyBenchmarks:用更少样本评测大语言模型</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">tinyBenchmarks: evaluating LLMs with fewer examples</div><div class="mat-summary">借鉴心理测量学的项目反应理论(IRT),从 MMLU 等 1.4 万级基准中精选 100 题,即可把 LLM 性能估计误差控制在约 2%,评测成本降低两个数量级。</div></li></ol>

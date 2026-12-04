@@ -345,7 +345,9 @@ def toc_html(tokens):
         return h + "</ul>"
     return render(tokens) if tokens else ""
 
-def page(title: str, body: str, extra_head: str = "") -> str:
+def page(title: str, body: str, extra_head: str = "", prefix: str = "../") -> str:
+    """HTML 骨架。prefix 是到仓库根的相对路径:阅读页 / 讲次页在一层目录下用默认的 "../",
+    实验页在两层目录下传 "../../",首页与材料总目录传 """
     return f"""<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -353,7 +355,7 @@ def page(title: str, body: str, extra_head: str = "") -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <script>(function(){{try{{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}}})();</script>
-<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css">
 {extra_head}
 </head>
 <body>
@@ -377,10 +379,19 @@ CATEGORIES = [
 ]
 
 def github_stars():
+    """GitHub 星标数。取不到(限流、国内直连不通)时退回上次成功缓存的 data/github_stars.json,再不行就不显示。"""
+    cache = ROOT / "data" / "github_stars.json"
     try:
         import urllib.request
         with urllib.request.urlopen("https://api.github.com/repos/athlonk8/cs329z", timeout=6) as r:
-            return json.load(r).get("stargazers_count")
+            n = json.load(r).get("stargazers_count")
+        if n is not None:
+            cache.write_text(json.dumps({"stars": n, "fetched": datetime.date.today().isoformat()}), encoding="utf-8")
+            return n
+    except Exception:
+        pass
+    try:
+        return json.loads(cache.read_text(encoding="utf-8")).get("stars")
     except Exception:
         return None
 
@@ -390,8 +401,8 @@ def topbar(prefix: str = "../") -> str:
     <a class="brand" href="{prefix}index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="{prefix}materials.html">材料总目录</a>
-      <a href="{prefix}index.html#syllabus">课程表</a>
-      <a href="{prefix}index.html#lectures">课程讲义</a>
+      <a href="{prefix}index.html#syllabus">阅读清单</a>
+      <a href="{prefix}index.html#lectures">课程讲次</a>
       <a href="{prefix}index.html#dates">重要日期</a>
       <a href="{prefix}index.html#about">关于本站</a>
     </nav>
@@ -630,8 +641,11 @@ def main():
             "theme_zh": THEME_ZH.get(l["theme"] or "", l["theme"] or ""),
             "label": f"L{l['no']}" if l["no"] else f"{l['date']} {short}",
             "topics": [k for k, tl in TOPIC_LECTURE.items() if tl is l],   # 首页主题目录里对应的小节
+            "has_notes": (CONTENT / "lectures" / f"{key}.md").exists(),     # 本站整理的中文讲义
+            "has_lab": (ROOT / "labs" / key / "README.md").exists(),        # 配套代码实验
         })
     lec_href = {info["key"]: info["href"] for info in lectures_info}
+    lec_extra = {info["key"]: (info["has_notes"], info["has_lab"]) for info in lectures_info}
     lec_counts = {info["key"]: (sum(1 for r in info["l"]["readings"] if r["tier"] == "readings"),
                                 sum(1 for r in info["l"]["readings"] if r["tier"] == "additional"))
                   for info in lectures_info}
@@ -753,6 +767,9 @@ def main():
                      + (f" + {n_new_site} 个项目网站(只列链接)" if n_new_site else ""))
     n_official = n_current + n_new                       # 官网当前清单条目数
     site_note = f",{n_new_site} 个项目网站只列链接" if n_new_site else ""
+    n_translating = n_new_paper + n_new_blog                 # 翻译进行中的条目数(项目网站不需要翻译)
+    n_translatable = n_official - n_new_site                # 可翻译材料数
+    done_rate = n_current / n_translatable * 100 if n_translatable else 0
     n_blogs = sum(1 for e in course if e["meta"].get("kind") == "blog")
     n_papers = len(course) - n_blogs
     n_bi = sum(1 for e in course if e.get("bilingual"))
@@ -775,8 +792,9 @@ def main():
             return f'<div class="mt-sub">嘉宾:{html.escape("、".join(l["speakers"]))}</div>' if l.get("speakers") else ""
         key = l["file"][:-4] if l.get("file") else "guest-" + l["date"].replace("/", "-")
         href, (n_read, n_add) = lec_href[key], lec_counts[key]
+        extra = (" · 📝 中文讲义" if lec_extra[key][0] else "") + (" · 🧪 实验" if lec_extra[key][1] else "")
         page_line = (f'<div class="mt-sub"><a href="{href}">' + (f"读本 {n_read} 篇" + (f" · 补充 {n_add} 篇" if n_add else "") + " · " if n_read + n_add else "")
-                     + "讲次页面 →</a></div>")
+                     + f"讲次页面 →{extra}</a></div>")
         title_cell = (f'<td><a class="lecture-link" href="{href}">{html.escape(l["title_zh"])}</a>{speakers()}'
                       f'<div class="mt-sub">{html.escape(l["title"])}</div>{page_line}</td>')
         if not l.get("file"):
@@ -841,8 +859,8 @@ def main():
   <div class="hero-inner">
     <p class="hero-kicker">Stanford CS 329Z · Fall 2026 · https://cs329z.stanford.edu/</p>
     <h1>Engineering AI Agents<br><span class="hero-cn">AI 智能体工程 · 中文学习站</span></h1>
-    <p class="hero-desc">课程官网当前阅读清单共 <b>{n_official}</b> 条,其中 <b>{n_current}</b> 条已有中文版({n_current / n_official * 100:.0f}%),<b>{n_new}</b> 条为官网开课后新增({n_new_paper + n_new_blog} 条翻译进行中{site_note})。论文提供<b>逐段中英对照全译</b>,博客与规范提供<b>全文中译</b>,全部可在线阅读并跳转原文。另有 {n_retired} 篇官网已不再列出的材料,译文保留备查。</p>
-    <div class="hero-stats"><div class="stat"><b>{n_official}</b><span>官网清单条目</span></div><div class="stat"><b>{n_current}</b><span>条已有中文</span></div><div class="stat"><b>{n_bi}</b><span>篇全译对照</span></div><div class="stat"><b>{n_new}</b><span>条翻译中</span></div></div>
+    <p class="hero-desc">课程官网当前阅读清单共 <b>{n_official}</b> 条({n_translatable} 条可翻译材料 + {n_new_site} 个项目网站),其中 <b>{n_current}</b> 条已有中文版,<b>可翻译材料完成率 {done_rate:.0f}%</b>;开课后新增的 {n_new} 条里 {n_translating} 条翻译进行中、{n_new_site} 个项目网站只列链接。论文提供<b>逐段中英对照全译</b>,博客与规范提供<b>全文中译</b>,全部可在线阅读并跳转原文。另有 {n_retired} 篇官网已不再列出的材料,译文保留备查。</p>
+    <div class="hero-stats"><div class="stat"><b>{n_official}</b><span>官网清单条目</span></div><div class="stat"><b>{n_current}</b><span>条已有中文</span></div><div class="stat"><b>{n_bi}</b><span>篇全译对照</span></div><div class="stat"><b>{n_translating}</b><span>条翻译中</span></div><div class="stat"><b>{done_rate:.0f}%</b><span>可翻译材料完成率</span></div></div>
   </div>
 </div>
 <div class="star-banner">
@@ -851,6 +869,15 @@ def main():
   </div>
   <a class="star-btn" href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">⭐ 在 GitHub 点个 Star{banner_stars}</a>
 </div>
+<section class="index-main lecture-overview" id="lectures" data-pagefind-body>
+  <h2 class="sec-title">课程讲次 · Lectures <a class="all-mats" href="#syllabus">阅读材料按主题 ↓</a></h2>
+  <div class="lecture-note">{lecture_note}点击讲次名进入<b>讲次页面</b>(该讲的讲义、录像、中文讲义与阅读清单)。</div>
+{lecture_chips}
+    <table class="dates-table lecture-table">
+      <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
+{lectures_rows}
+    </table>
+</section>
 <nav class="cat-nav">
   <div class="cat-nav-inner">
 {chips_html}
@@ -858,18 +885,8 @@ def main():
 </nav>
 <main class="index-main" data-pagefind-body>
   <h2 class="sec-title" id="syllabus">课程表与阅读材料 <a class="all-mats" href="materials.html">材料总目录 →</a></h2>
-  <div class="bi-progress">📖 <b>论文逐段全译对照</b>:{n_bi} 篇已完成(正文每段英文原文 + 中文全译,页内可切换仅看中文),博客与规范为全文中译。<b>官网开课后新增的 {n_new} 条</b>({new_breakdown})正在补译,译完一篇上线一篇。<b>清单说明</b>:课程开课后官网调整了阅读清单,每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,官网 Additional readings 档的条目标「官网补充阅读」,本站不另做重要度标注。带「官网清单」徽章的是当前清单内的材料,带「官网已下架」的是开课前清单中、官网后来移除的 {n_retired} 篇,译文保留备查。清单核对日期:{OFFICIAL_SYNCED}。</div>
+  <div class="bi-progress">📖 <b>论文逐段全译对照</b>:{n_bi} 篇已完成(正文每段英文原文 + 中文全译,页内可切换仅看中文),博客与规范为全文中译。<b>官网开课后新增的 {n_translating} 条</b>({n_new_paper} 篇论文 + {n_new_blog} 篇博客/文档)正在补译,译完一篇上线一篇{site_note}。<b>清单说明</b>:课程开课后官网调整了阅读清单,每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,官网 Additional readings 档的条目标「官网补充阅读」,本站不另做重要度标注。带「官网清单」徽章的是当前清单内的材料,带「官网已下架」的是开课前清单中、官网后来移除的 {n_retired} 篇,译文保留备查。清单核对日期:{OFFICIAL_SYNCED}。</div>
 <div data-pagefind-ignore>{chr(10).join(weeks_html)}</div>
-
-  <section class="dates lectures" id="lectures">
-    <h2 class="sec-title">课程讲义 · Lecture Slides</h2>
-    <div class="lecture-note">{lecture_note}点击讲次名进入<b>讲次页面</b>(汇总该讲的讲义、录像与阅读清单)。</div>
-{lecture_chips}
-    <table class="dates-table lecture-table">
-      <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
-{lectures_rows}
-    </table>
-  </section>
 
   <section class="dates homeworks" id="homeworks">
     <h2 class="sec-title">课程作业 · Homework</h2>
@@ -935,7 +952,7 @@ def main():
 </main>
 <footer class="footer">CS 329Z · Engineering AI Agents 中文学习站 · 译文仅供个人学习使用 · 原文版权归原作者所有</footer>
 <script src="assets/site.js"></script>"""
-    (SITE / "index.html").write_text(page("CS 329Z · Engineering AI Agents 中文学习站", index_body), encoding="utf-8")
+    (SITE / "index.html").write_text(page("CS 329Z · Engineering AI Agents 中文学习站", index_body, prefix=""), encoding="utf-8")
 
     # ---- materials page(材料总目录) ----
     cat_blocks = []
@@ -1008,7 +1025,7 @@ def main():
   </section>
 </main>
 <script src="assets/site.js"></script>"""
-    (SITE / "materials.html").write_text(page("材料总目录 · CS 329Z 中文学习站", materials_body), encoding="utf-8")
+    (SITE / "materials.html").write_text(page("材料总目录 · CS 329Z 中文学习站", materials_body, prefix=""), encoding="utf-8")
 
     # ---- 讲次页面:每讲一页,汇总讲义 / 录像 / 阅读清单 ----
     by_slug = {e["slug"]: e for e in entries}
@@ -1053,6 +1070,29 @@ def main():
                 links.append(f'<a class="res-link" href="{row["code_repo"]}" target="_blank" rel="noopener">官方代码仓库 ↗</a>')
         if l["video"]:
             links.append(f'<a class="res-link video-link" href="{l["video"]}" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a>')
+        yt = re.search(r"(?:youtu\.be/|youtube\.com/watch\?v=)([\w-]{11})", l["video"] or "")
+        embed = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}" '
+                 f'title="{html.escape(info["title_zh"])} · 官方录像" loading="lazy" '
+                 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                 'allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>' if yt else "")
+        # 中文讲义(本站据官方讲义整理):source/content/lectures/<key>.md,有则渲染进讲次页面
+        notes_path = CONTENT / "lectures" / f'{info["key"]}.md'
+        notes_html = ""
+        if notes_path.exists():
+            nt = notes_path.read_text(encoding="utf-8")
+            nt_body = nt.split("\n---\n", 1)[1] if nt.startswith("---") else nt
+            notes_html = ('<h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2>'
+                          '<div class="markdown-body lecture-notes">' + render_markdown(nt_body)[0] + "</div>")
+        # 配套代码实验:labs/<key>/,README.md 渲染成实验页面
+        lab_dir = ROOT / "labs" / info["key"]
+        lab_card = ""
+        if (lab_dir / "README.md").exists():
+            lab_readme = (lab_dir / "README.md").read_text(encoding="utf-8")
+            lab_title = next((ln.lstrip("# ").strip() for ln in lab_readme.splitlines() if ln.startswith("# ")), "配套代码实验")
+            lab_para = next((p.strip() for p in lab_readme.split("\n\n") if p.strip() and not p.startswith("#")), "")
+            lab_card = (f'<h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/{info["key"]}/">🧪 {html.escape(lab_title)}</a>'
+                        f'<div class="mat-summary">{html.escape(re.sub(r"\s+", " ", lab_para))}</div>'
+                        f'<div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>')
         links_html = "".join(links)
         speakers = "、".join(f'<a href="{sp["url"]}" target="_blank" rel="noopener">{html.escape(sp["name"])}</a>'
                             if sp.get("url") else html.escape(sp["name"]) for sp in l["speakers"])
@@ -1084,8 +1124,12 @@ def main():
         nav += "</nav>"
         kind = ("座谈" if "Fireside" in l["title"] else "嘉宾讲座") if l["guest"] else "正课"
         kicker = f'{info["label"]} · {l["date"]} {l["weekday"]} · {kind}' + (f' · {info["theme_zh"]}' if l["theme"] else "")
+        katex = ('<link rel="stylesheet" href="../assets/katex/katex.min.css">'
+                 '<script defer src="../assets/katex/katex.min.js"></script>'
+                 '<script defer src="../assets/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.querySelector(\'.markdown-body\'),{delimiters:[{left:\'$$\',right:\'$$\',display:true},{left:\'$\',right:\'$\',display:false}],ignoredTags:[\'script\',\'noscript\',\'style\',\'textarea\',\'pre\',\'code\']});"></script>'
+                 ) if notes_html else ""
         body = f"""{topbar("../")}
-<main class="lecture-main">
+<main class="lecture-main">{katex}
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / {info['label']}</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">{kicker}</p>
@@ -1093,9 +1137,12 @@ def main():
     <p class="lecture-title-en">{html.escape(info["title"])}</p>
     {speakers_line}
     <div class="lecture-res">{links_html}</div>
+    {embed}
     <h2 class="lecture-h2">本讲简介</h2>
     {desc}
     {orig_desc}
+    {notes_html}
+    {lab_card}
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings {len(read_items)} · Additional readings {len(add_items)}</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     {readings_html}
@@ -1106,6 +1153,37 @@ def main():
 </main>
 <script src="../assets/site.js"></script>"""
         (SITE / info["href"]).write_text(page(f'{info["label"]} {info["title_zh"]} · CS 329Z 中文学习站', body), encoding="utf-8")
+
+    # ---- 配套实验页面(labs/<key>/index.html):README 渲染成说明页,附文件列表 ----
+    labs_src = ROOT / "labs"
+    if labs_src.exists():
+        for lab in sorted(p for p in labs_src.iterdir() if p.is_dir()):
+            readme = lab / "README.md"
+            if not readme.exists():
+                continue
+            out_dir = SITE / "labs" / lab.name
+            out_dir.mkdir(parents=True, exist_ok=True)
+            files = []
+            for f in sorted(lab.iterdir()):
+                if f.is_file() and f.name != "README.md":
+                    shutil.copy2(f, out_dir / f.name)
+                    files.append(f.name)
+            rt = readme.read_text(encoding="utf-8")
+            body_html, _ = render_markdown(rt)
+            files_html = "".join(f'<li><a href="{html.escape(f)}" target="_blank" rel="noopener"><code>{html.escape(f)}</code></a></li>' for f in files)
+            lec_link = lec_href.get(lab.name, "")
+            crumb = (f'<a href="../../{lec_link}">{html.escape(next((i["label"] for i in lectures_info if i["key"] == lab.name), lab.name))}</a> / ' if lec_link else "")
+            lab_body = f"""{topbar("../../")}
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / {crumb}配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+{body_html}
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files">{files_html}</ul>
+  </article>
+</main>
+<script src="../../assets/site.js"></script>"""
+            (out_dir / "index.html").write_text(page("配套实验 · CS 329Z 中文学习站", lab_body, prefix="../../"), encoding="utf-8")
 
     build_search_index()
 

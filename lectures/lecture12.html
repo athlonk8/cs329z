@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">Data Selection &amp; Quality</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture12.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture12.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/y2cwbmOy12U" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/y2cwbmOy12U" title="数据选择与质量 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">寻找信息量最大的数据,过滤与选择策略,小而精的基准,标注实践,质量评估,以及从智能体轨迹构建数据集。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Finding maximally informative data, filtering and selection strategies, tiny-but-targeted benchmarks, annotation practices, quality assessment, and building datasets from agent traces.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 2 · Additional readings 1</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Yang2025_SWE-smith_NeurIPSD&B2025.html">SWE-smith:为软件工程 Agent 扩展数据规模</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">SWE-smith: Scaling Data for Software Engineering Agents</div><div class="mat-summary">通过向真实代码库注入合成 bug 并以单元测试验证,SWE-smith 用约 20 小时人力构建 5 万实例训练集,训练出 SWE-bench Verified 40.2% 的开源 SOTA 模型。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Shankar2024_Who_Validates_the_Validators_UIST2024.html">谁来验证验证者?让 LLM 辅助评估与人类偏好对齐</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences</div><div class="mat-summary">提出 EvalGen 混合主动式界面,让用户在生成评估标准与断言的同时打分,发现「标准漂移」现象:评估标准依赖具体模型输出、随打分不断演变。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Zhou2023_LIMA_NeurIPS2023.html">LIMA:对齐中的「少即是多」</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">LIMA: Less Is More for Alignment</div><div class="mat-summary">仅用 1,000 条精心筛选的提示-回复数据微调 LLaMa 65B,不依赖 RLHF,即可与 GPT-4 等强模型竞争,证明对齐主要是学习输出格式而非知识。</div></li></ol>

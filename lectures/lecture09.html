@@ -14,8 +14,8 @@
     <a class="brand" href="../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
     <nav class="topnav">
       <a href="../materials.html">材料总目录</a>
-      <a href="../index.html#syllabus">课程表</a>
-      <a href="../index.html#lectures">课程讲义</a>
+      <a href="../index.html#syllabus">阅读清单</a>
+      <a href="../index.html#lectures">课程讲次</a>
       <a href="../index.html#dates">重要日期</a>
       <a href="../index.html#about">关于本站</a>
     </nav>
@@ -31,9 +31,12 @@
     <p class="lecture-title-en">Optimization</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture09.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture09.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/e_m99aR7_3Q" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/e_m99aR7_3Q" title="优化:测试时计算与提示优化 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">优化何时值得做、怎么做:上下文优化(自举少样本、MIPROv2、OPRO、TextGrad、GEPA),权重优化(在智能体 rollout 上做 SFT、用 PPO 与 GRPO 做强化学习、on-policy 蒸馏),让智能体做优化器(Darwin Gödel Machine、autoresearch),以及何时优化提示词、何时优化权重。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>When optimization pays off and how to do it: context optimization (bootstrapped few-shot, MIPROv2, OPRO, TextGrad, GEPA), weight optimization (SFT on agent rollouts, RL with PPO and GRPO, on-policy distillation), agents as optimizers (Darwin Gödel Machine, autoresearch), and when to optimize prompts vs. weights.</p></details>
+    
+    
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Agrawal2026_GEPA.html">GEPA:反思式提示进化可以胜过强化学习</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">GEPA: Reflective Prompt Evolution Can Outperform Reinforcement Learning</div><div class="mat-summary">用自然语言反思替代标量奖励的策略梯度:GEPA 对复合 AI 系统的提示做反思式进化 + 帕累托候选选择,以最多 35 倍少的 rollout 平均超出 GRPO 6%,并在全部基准上超越 MIPROv2。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Opsahl-Ong2024_MIPROv2.html">为多阶段语言模型程序优化指令与示例(MIPRO / MIPROv2)</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Optimizing Instructions and Demonstrations for Multi-Stage Language Model Programs</div><div class="mat-summary">把 LM 程序的提示优化分解为&quot;提议&quot;与&quot;信用分配&quot;两大挑战,提出 MIPRO 优化器联合优化各模块指令与自举少样本示例,7 个任务中 5 个上取得最佳,并给出 5 条实践 lesson。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://arxiv.org/abs/2402.03300" target="_blank" rel="noopener">DeepSeekMath:突破开放语言模型数学推理的极限</a><span class="badge badge-new">官网新增</span><span class="badge badge-kind">全译进行中</span><div class="lr-sub">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models · 原文 ↗ · <a href="../originals/week05b_optimization/Shao2024_DeepSeekMath_ICLR2024.pdf" target="_blank" rel="noopener">本站镜像 ↗</a></div><div class="mat-summary">DeepSeekMath 7B 在 DeepSeek-Coder-Base-v1.5 7B 的基础上,用从 Common Crawl 获取的 120B 数学相关 token(加上自然语言和代码数据)继续预训练。不借助外部工具和投票,在竞赛级 MATH 基准上达到 51.7%,接近 Gemini-Ultra 和 GPT-4;64 个样本自一致可达 60.9%。论文把能力归因于两点:精细的数据选择流程,以及提出的组相对策略优化(GRPO)——PPO 的变体,同时改善了显存占用。</div></li></ol>

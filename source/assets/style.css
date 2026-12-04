@@ -469,3 +469,17 @@ body.zh-only .en-orig { display: none; }
   }
   .theme-toggle, .lecture-chips { display: none !important; }
 }
+
+/* ---------- 首页课程讲次(置顶) / 讲次页面的视频、讲义与实验 ---------- */
+.lecture-overview { padding-top: 30px; padding-bottom: 6px; }
+.lecture-overview .sec-title { margin-top: 0; }
+.video-embed { position: relative; padding-top: 56.25%; max-width: 760px; margin: 0 0 22px; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+.video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-embed .mt-sub { position: absolute; left: 0; right: 0; bottom: -24px; font-style: normal; }
+.lecture-notes { font-size: 15.5px; }
+.lecture-notes h2 { font-size: 19px; margin-top: 26px; }
+.lecture-notes pre { font-size: 12.5px; }
+.lab-card { background: var(--paper); border: 1px solid var(--line); border-left: 3px solid var(--ok-fg); border-radius: 12px; padding: 12px 16px; }
+.lab-files { list-style: none; padding: 0; }
+.lab-files li { margin: 6px 0; }
+.lab-files a { font-weight: 600; }
