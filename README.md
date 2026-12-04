@@ -41,7 +41,12 @@
 
 <p align="center">
   <img src="docs/screenshots/bilingual.png" alt="论文页:英文原文/中文全译左右对照" width="400">
-  <img src="docs/screenshots/lectures.png" alt="课程讲义板块:同步收录官网 slides PDF" width="400">
+  <img src="docs/screenshots/lectures.png" alt="首页课程讲义板块:按讲次浏览、讲义 PDF 与官方录像" width="400">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/lecture.png" alt="讲次页面:官网简介中译、讲义/录像链接与阅读清单" width="400">
+  <img src="docs/screenshots/dark.png" alt="深色模式下的中英对照阅读页" width="400">
 </p>
 
 - **左右对照** —— 宽屏(≥1240px)下每段英文原文居左、中文全译居右;一键切换"仅看中文"
