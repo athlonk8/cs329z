@@ -17,7 +17,9 @@
 
 用法:  python3 make_bilingual.py <slug 关键词>            # 校验并写出;首次写出时同步补 manifest 条目
        python3 make_bilingual.py <slug 关键词> --check    # 只校验
+       python3 make_bilingual.py <slug 关键词> --force   # 明知 md 被直接改过,仍然覆盖
 """
+import hashlib
 import json
 import re
 import sys
@@ -96,16 +98,28 @@ def write(slug):
             + "\n\n".join(blocks) + "\n\n## 要点速览\n\n"
             + "\n".join(t if t.startswith("- ") else f"- {t}" for t in meta["takeaways"]) + "\n")
     out = ROOT / "content" / "bilingual" / f"{slug}.md"
-    out.write_text(body, encoding="utf-8")
 
-    # 首次写出:补 manifest 条目(build.py 以 manifest 为页面入口)
     mpath = ROOT / "extracted" / "manifest.json"
     man = load(mpath)
-    if slug not in {m["slug"] for m in man}:
+    ent = next((m for m in man if m["slug"] == slug), None)
+    digest = hashlib.md5(body.encode("utf-8")).hexdigest()
+    # 对照页只从 zh.json / meta.json 生成。上次生成之后有人直接改过 md 的,重新生成会把这些改动冲掉——先停下来
+    if ent and ent.get("gen_md5") and out.exists() and "--force" not in sys.argv:
+        cur = hashlib.md5(out.read_bytes()).hexdigest()
+        if cur != ent["gen_md5"] and cur != digest:
+            sys.exit(f"  ✗ {out.relative_to(ROOT)} 在上次生成之后被直接改过,重新生成会冲掉这些改动。\n"
+                     f"    要保留它们:先把改动写回 extracted/batch2/{slug}.zh.json / .meta.json;确认可以覆盖就加 --force")
+    out.write_text(body, encoding="utf-8")
+
+    # 首次写出:补 manifest 条目(build.py 以 manifest 为页面入口);之后记下这次生成结果的指纹
+    if ent is None:
         no, date, topic = build.WEEK_META[nr["week"]]
         man.append({"week": nr["week"], "week_label": f"{no} · {date}", "week_topic": topic,
                     "file": nr["file"], "slug": slug, "kind": "pdf", "pages": paras["pdf_pages"],
                     "chars": paras["words"], "extracted": f"extracted/batch2/{slug}.paras.json"})
+        ent = man[-1]
+    if ent.get("gen_md5") != digest:
+        ent["gen_md5"] = digest
         mpath.write_text(json.dumps(man, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return out, stat
 

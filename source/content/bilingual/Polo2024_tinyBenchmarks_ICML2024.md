@@ -534,7 +534,7 @@ in probability as |Î|→∞. The second step uses the fact that σ is 1/4-Lipsc
 
 **命题 4.1 的证明**。见
 
-$$\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \le \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|\sigma(\hat\theta_l^\top \alpha_i - \beta_i) - \sigma(\theta_l^\top \alpha_i - \beta_i)\big| \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|(\hat\theta_l - \theta_l)^\top \alpha_i\big| \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \|\alpha_i\|_2\, \|\hat\theta_l - \theta_l\|_2 \le c\,\|\hat\theta_l - \theta_l\|_2 \to 0$$
+$$\begin{aligned} \big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| & \le \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|\sigma(\hat\theta_l^\top \alpha_i - \beta_i) - \sigma(\theta_l^\top \alpha_i - \beta_i)\big| \\ & \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|(\hat\theta_l - \theta_l)^\top \alpha_i\big| \\ & \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \|\alpha_i\|_2\, \|\hat\theta_l - \theta_l\|_2 \\ & \le c\,\|\hat\theta_l - \theta_l\|_2 \to 0 \end{aligned}$$
 
 (当 $|\hat I| \to \infty$ 时依概率)。第二步用了 $\sigma$ 为 1/4-Lipschitz 的事实,第三步应用 Cauchy-Schwarz 不等式。
 

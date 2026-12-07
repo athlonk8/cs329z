@@ -257,6 +257,8 @@ a:hover { text-decoration: underline; }
 }
 .markdown-body pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
 .markdown-body table { border-collapse: collapse; width: 100%; margin: 16px 0; font-size: 14.5px; display: block; overflow-x: auto; }
+/* 左右分栏的窄栏里,没有空格的长网址 / 标识符折不了行,会把整页撑出横向滚动 → 超出栏宽的词元允许在任意处折行 */
+.markdown-body :is(p, li, td, th, dd, dt) { overflow-wrap: anywhere; }
 .markdown-body th, .markdown-body td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; }
 .markdown-body th { background: var(--line-soft); }
 .markdown-body hr { border: none; border-top: 1px solid var(--line); margin: 28px 0; }
@@ -286,7 +288,7 @@ a:hover { text-decoration: underline; }
   font-family: Georgia, "Times New Roman", "Source Serif 4", serif;
   font-size: 14.5px; line-height: 1.65;
 }
-.en-orig .en-tag {
+.en-tag {
   display: inline-block; font-size: 10.5px; font-weight: 700; color: var(--en-tag-fg);
   border: 1px solid var(--en-tag-line); border-radius: 4px; padding: 0 6px;
   letter-spacing: 1.5px; margin-bottom: 4px; font-family: var(--sans);
@@ -311,6 +313,13 @@ body.zh-only .en-orig { display: none; }
 /* 数学公式 */
 .math-display { text-align: center; margin: 14px 0; overflow-x: auto; }
 .math-inline code, .math-inline { white-space: normal; }
+/* 中英公式对照:中英两栏的公式只差 \text{…} 里的译文时,中文公式在上、英文原式在下,各占整行 */
+.math-dual { margin: 14px 0; }
+.math-dual > .math-display { margin: 0; }
+.math-dual-en { margin-top: 10px; font-size: 13.5px; color: var(--en-fg); }
+.math-dual-en .en-tag { display: table; margin: 0 auto 2px; }
+.math-dual-en > .math-display { margin: 0; }
+body.zh-only .math-dual-en { display: none; }
 
 /* ---------- 中英对照:宽屏左右分栏 ---------- */
 @media (min-width: 1240px) {

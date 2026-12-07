@@ -1,0 +1,18 @@
+{
+"tags": ["LLM 智能体", "CodeAct", "代码动作", "工具调用", "指令微调", "自我调试"],
+"summary": "提出 CodeAct:以可执行代码统一智能体动作空间,多轮交互中自我调试;17 个 LLM 上成功率最高超文本/JSON 20%,最佳模型高 20.7%;据 7k 轨迹 CodeActInstruct 微调出 CodeActAgent。",
+"intro": "LLM 智能体要解决现实问题就得「发出动作」。主流做法是按预定义格式输出 JSON 或文本,但动作空间被人工圈定在有限工具集内,难以一步组合多工具。动作该怎么表示,正是「Agent 设计模式」一讲的核心设计选择之一。\n\nCodeAct 的答案:用可执行 Python 代码统一动作空间。每个动作是一段 Python 程序,交由集成解释器执行,结果与报错作为观察返回,模型多轮交互中动态修订动作。四大优势:①解释器自带反馈,支撑自我调试;②直接复用 PyPI 现有包;③预训练语料含大量代码,模型天然熟悉;④原生支持控制流与数据流,一个 for 循环即可把同一工具序列作用于全部输入。\n\n实证对比 17 个 LLM:API-Bank 原子工具调用(消融控制/数据流)上,多数模型用 CodeAct 相当或更优,开源模型收益最大;在新基准 M3ToolEval(82 个人工构建任务)上,17 个模型中 12 个的成功率与轮数由 CodeAct 最优,gpt-4-1106-preview 比次优文本动作高 20.7%、少 2.1 轮,开源最好(13.4%)与闭源最好(74.4%)差距仍大。据此构建的 CodeActInstruct(7k 轨迹)微调出 CodeActAgent(LLaMA-2/Mistral-7B),智能体任务提升而通用能力不损,相对 AgentInstruct/FireAct 提升 24%/119%。\n\n放在本讲,它与同讲材料互为参照:ReAct 用自然语言写「思考+动作」,CodeAct 换成可执行代码;Reflexion 靠自我反思改进,解释器报错即最即时的反思信号;LangChain 与 Anthropic 两篇材料中的工具编排,在此被压缩成一段 Python 代码。",
+"note": "覆盖正文第 1–9 页:摘要、第 1–5 节全部正文、表 1 的三条表注、图 2/图 3 图注、表 4 表注、致谢与影响陈述;第 10–25 页的参考文献与附录 A–H 未收录,正文引用的 §A/§B/§C–§H 与附表 A.6–A.9 请对照原 PDF。图 1–图 3 内嵌的示例对话/代码/报错与表 2/3/5 的表体碎片以 skip 跳过;图 1 图注与表 2/3/5 表注因被拆碎串入正文而随英文修正剔除,相关表格数字请对照原文 PDF。双栏排版噪声已逐条按 PDF 修正:跨页/跨栏断句(bene-fits、lan-guage、pan-das、Code-ActInstruct、「(RQs) using 17 LLMs」等)已合并;丢失的连字符已补(API-Bank、cost-effective、hand-crafted、if-statement、multi-turn、fine-tuning、self-improved 等);串入正文的页眉与图内文字已剔除;提取器漏掉的三处原文(§2.2 段尾 code data during their training.、§3.1 段首 domains to generate trajectories:、§3.1 段首 Comparing CodeActInstruct with Prior Work.)已按 PDF 补回。原文自身笔误按原样保留,如 an LLM using with CodeAct、mainly focus using text as action、the best closed-source model gpt-4-1106-preview 74.4%(缺谓语)。表 5 的 Miniwob++ 在正文中作 MiniWob++,译文以正文为准;脚注标记(如摘要末 self-debug 的上标 1)原样保留。",
+"takeaways": [
+"动作空间设计是 Agent 的基础模式之一:CodeAct 用可执行 Python 代码统一动作格式,一个动作就是一段可运行、可解释的程序。",
+"解释器即工具层:执行结果与报错自动返回上下文,模型在多轮交互中动态修订或发出新动作,并为自我调试(self-debug)提供现成反馈。",
+"代码原生支持控制流与数据流:一个 for 循环即可把同一工具序列(前一工具的输出作为后一工具的输入)作用于所有输入;文本/JSON 动作须对每个输入分别调用。",
+"四大优势:自动反馈、复用现有 Python 包、预训练代码数据丰富、控制/数据流;③④ 由 17 个 LLM 的对照实验验证,①② 由 CodeActAgent 演示(§2.4)。",
+"API-Bank 原子调用(消融了控制/数据流)上,大多数 LLM 用 CodeAct 相当或更优;开源模型收益最大,闭源模型的 JSON 较强或因定向微调。",
+"M3ToolEval(82 个人工构建任务):**12**/17 个模型的成功率与 **12**/17 个的平均轮数由 CodeAct 最优;gpt-4-1106-preview 比次优的文本动作高 **20.7%**(绝对值)、平均少 **2.1** 轮。",
+"开源/闭源鸿沟:CodeAct 下最好的开源模型仅 **13.4%**,最好的闭源 gpt-4-1106-preview 达 **74.4%**;引言报告成功率最高提升 **20%**、所需动作最多减少 **30%**。",
+"CodeActInstruct:共 **7,139** 条多轮轨迹(表 4),覆盖信息寻求/软件包使用/外部记忆/机器人规划四类用例;特意保留「先犯错后纠正」的轨迹来训练从交互中改进的能力。",
+"CodeActAgent(LLaMA-2 / Mistral-7B 全参微调,序列长 **4,096** / **16,384**):MINT 域内外均超所有被测开源 LLM,Mistral 版在 M3ToolEval 上追平 70B 模型;相对 AgentInstruct / FireAct 提升 **24%** / **119%**(数据量为 **3.8x** / **3.5x**,token 为 **5x** / **19x**)。",
+"局限与安全:原型仍会幻觉(未打印变量就臆测内容);允许在沙箱内自由执行代码存在被绕过的风险,作者呼吁为自主智能体设计更强的安全机制。"
+]
+}

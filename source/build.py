@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the CS 329Z Chinese study site: content/*.md + originals -> site/ static HTML."""
 import datetime
+import hashlib
 import html
 import json
 import os
@@ -266,12 +267,163 @@ def parse_front_matter(text: str):
     return meta, body
 
 EN_BLOCK = re.compile(r"^:::[ \t]*en[ \t]*\n(.*?)\n:::[ \t]*$", re.S | re.M)
+
+# 样式 / 脚本带内容版本号:页面结构依赖新样式时,浏览器缓存着旧的 style.css 也不会错位
+ASSET_VER = hashlib.md5((ROOT / "assets" / "style.css").read_bytes() + (ROOT / "assets" / "site.js").read_bytes()).hexdigest()[:8]
 MATH_DISPLAY = re.compile(r"\$\$(.+?)\$\$", re.S)
 MATH_INLINE = re.compile(r"(?<![A-Za-z0-9_$])\$([^$\n]{1,200}?)\$(?![A-Za-z0-9_$])")   # 美元金额的第二个 $ 后面紧跟数字,不会被配成公式
+
+TEXT_ARG = re.compile(r"\\text\s*\{")
+
+def _strip_text(tex: str) -> str:
+    """去掉 \\text{…} 里的文字(译文会把它翻成中文),只留公式的骨架。"""
+    out, i = [], 0
+    while True:
+        m = TEXT_ARG.search(tex, i)
+        if not m:
+            return "".join(out) + tex[i:]
+        depth, j = 1, m.end()
+        while j < len(tex) and depth:
+            depth += (tex[j] == "{") - (tex[j] == "}")
+            j += 1
+        out.append(tex[i:m.end()] + "}")
+        i = j
+
+PARA_END = re.compile(r"\n[ \t]*\n")
+BLANK = re.compile(r"\n\s*\n")
+# 紧跟在显示公式后面的句读(中文句读,或后面隔空格 / 接汉字的西文句读;".5" 这类小数不动)
+LEAD_PUNCT = re.compile(r"^[。，；：]|^[.,;:](?=\s|[\u4e00-\u9fff])")
+# 段首是这些就不是普通段落:代码、英文块标记、HTML、表格、标题、引用、有序 / 无序列表
+NOT_PARA = re.compile(r"(```|:::|[|#<>]|\d+\.\s|[-*+]\s)")
+
+def _flatten(s: str):
+    """把一段文字摊平成 (类型, 内容):显示公式记 'd',其余按空行成段记 't'。空片段丢掉。"""
+    out = []
+    for k, part in enumerate(MATH_DISPLAY.split(s)):
+        pieces = [part] if k % 2 else BLANK.split(part)
+        out += [("d" if k % 2 else "t", q) for q in pieces if q.strip()]
+    return out
+
+def _zh_units(text: str, start: int):
+    """生成英文块后面的中文内容,同样摊平成 (类型, 内容, 单元起点, 单元终点)。
+    单元 = 空行隔开的一段。遇到列表、表格、标题、代码、引用、HTML 块或下一个英文块就停。"""
+    pos = start
+    while True:
+        sep = re.match(r"[ \t]*\n\s*\n", text[pos:])
+        if not sep:
+            return
+        ustart = pos + sep.end()
+        end_m = PARA_END.search(text, ustart)
+        uend = end_m.start() if end_m else len(text)
+        unit = text[ustart:uend]
+        if unit[:1].isspace() or NOT_PARA.match(unit):
+            return
+        for item in _flatten(unit):
+            yield (*item, ustart, uend)
+        pos = uend
+
+def align_display_math(text: str) -> str:
+    """显示公式夹在段落中间时($$…$$ 前后紧挨着文字),中文段会被浏览器拆成「文字 / 公式 / 文字」三块,
+    公式落到左栏英文块的下面;公式留在英文块里时,又会被半栏截断。这里把「含显示公式的英文块」和它
+    后面的中文内容各摊成一条流(文字段 / 显示公式),逐项合并:文字对文字排成「英文 | 中文」一行,
+    公式对公式排成居中的整行。两栏的公式逐条相同就共用一条;只有 \\text{…} 里的文字不同(译文)就
+    上下排成一条「中英公式对照」(pair_bilingual)。公式后面那段文字开头的句读一并去掉(显示公式后不加标点)。
+    公式对不上时退回:英文块保持原样,只把紧跟其后的中文段里的公式抽出来独占一行。"""
+    norm = lambda s: re.sub(r"\s+", "", s)
+    def after_formula(s, enabled):
+        return LEAD_PUNCT.sub("", s.strip()) if enabled else s.strip()
+    out, pos = [], 0
+    for m in EN_BLOCK.finditer(text):
+        if m.start() < pos:
+            continue                      # 已被上一轮重写
+        en = _flatten(m.group(1))
+        zh, src = [], _zh_units(text, m.end())
+        def more(unit=None):
+            """再取一项;给了 unit 就一直取到该单元结束。返回取没取到东西(主循环靠它判断后面还有没有中文)。"""
+            while True:
+                try:
+                    item = next(src)
+                except StopIteration:
+                    return False
+                zh.append(item)
+                if unit is None or item[2:] != unit:
+                    return True
+
+        def pull():
+            """退回处理:只看紧跟英文块的第一个中文段,段中有公式就抽出来独占一行(公式在段首时排在对照段前面)。
+            返回 (新文本, 单元终点);这一段没有公式就返回 None,什么都不改。"""
+            if not zh and not more():
+                return None
+            more(zh[0][2:])
+            first = [it for it in zh if it[2:] == zh[0][2:]]
+            if not any(it[0] == "d" for it in first):
+                return None
+            pieces, prev_d = [], False
+            for kind, q, _, _ in first:
+                pieces.append(f"$${q.strip()}$$" if kind == "d" else after_formula(q, prev_d))
+                prev_d = kind == "d"
+            order = [pieces[0], m.group(0)] + pieces[1:] if first[0][0] == "d" else [m.group(0)] + pieces
+            return "\n\n".join(order), first[-1][3]
+
+        if not any(kind == "d" for kind, _ in en):
+            # 英文块里没有显示公式:只在紧跟其后的中文段夹着公式时才需要处理
+            done = pull()
+            if done:
+                out += [text[pos:m.start()], done[0]]
+                pos = done[1]
+            continue
+        new, i, j, shared, abort, after_disp = [], 0, 0, 0, False, False
+        while i < len(en):
+            if j >= len(zh) and not more():
+                break                    # 中文一侧到头了(标题 / 列表 / 下一个英文块)
+            kind_e, e = en[i]
+            kind_z, z, ustart, uend = zh[j]
+            if kind_e == kind_z == "t":
+                new += [f"::: en\n{after_formula(e, after_disp)}\n:::", after_formula(z, after_disp)]
+            elif kind_e == kind_z == "d":
+                a, b = norm(e), norm(z)
+                if a == b:
+                    new.append(f"$${z.strip()}$$")
+                elif _strip_text(a) == _strip_text(b):
+                    # 英文块里只放公式,后面紧跟只含公式的中文段 → pair_bilingual 把这一对排成上下对照
+                    new.append(f"::: en\n$${e.strip()}$$\n:::\n\n$${z.strip()}$$")
+                else:
+                    abort = True
+                    break
+                shared, after_disp = shared + 1, True
+            elif kind_e == "t":           # 中文已经到公式,英文还有文字:英文这一段单独成块
+                new.append(f"::: en\n{after_formula(e, after_disp)}\n:::")
+            else:                         # 英文到了公式,中文还有文字:中文这一段不成对,原位保留
+                new.append(after_formula(z, after_disp))
+            i, j = i + (kind_e == kind_z or kind_e == "t"), j + (kind_e == kind_z or kind_z == "t")
+        if abort or not shared:
+            done = pull()
+            if done:
+                out += [text[pos:m.start()], done[0]]
+                pos = done[1]
+            continue
+        # 刚才那一单元里还没排到的部分(段中公式后面的文字)接在后面
+        if j:
+            more(zh[j - 1][2:])
+            for kind, q, _, ue in zh[j:]:
+                if ue != zh[j - 1][3]:
+                    break
+                new.append(f"$${q.strip()}$$" if kind == "d" else after_formula(q, after_disp))
+                after_disp = kind == "d"
+            end = zh[j - 1][3]
+        else:
+            end = m.end()
+        if i < len(en):                   # 中文一侧到头了:英文块里剩下的部分整块接在后面
+            new.append("::: en\n" + "".join(f"$${q}$$" if kind == "d" else q for kind, q in en[i:]).strip() + "\n:::")
+        out += [text[pos:m.start()], "\n\n".join(new)]
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 def preprocess_bilingual(text: str) -> str:
     """Turn '::: en ... :::' blocks into styled raw-HTML English-original blocks,
     and shield LaTeX math from markdown mangling with placeholder tokens."""
+    text = align_display_math(text)
     def repl(m):
         esc = html.escape(m.group(1).strip()).replace("\n", "<br>")
         return f'<div class="en-orig"><span class="en-tag">EN</span><p>{esc}</p></div>'
@@ -300,9 +452,25 @@ PAIR_RE = re.compile(
     r'(<div class="en-orig"><span class="en-tag">EN</span><p>(?:(?!<div class="en-orig">).)*</p></div>)\s*'
     r'(<p>.*?</p>|<ol[^>]*>.*?</ol>|<ul>.*?</ul>|<table>.*?</table>)', re.S)
 
+ONLY_DISPLAY = re.compile(r'<p>(<div class="math-display">.*?</div>)</p>', re.S)
+EN_ONLY_DISPLAY = re.compile(r'(<div class="en-orig"><span class="en-tag">EN</span>)<p>(<div class="math-display">.*?</div>)</p></div>', re.S)
+
 def pair_bilingual(html_out: str):
     """Wrap each EN block + its Chinese paragraph into a side-by-side pair container."""
-    return PAIR_RE.sub(lambda m: f'<div class="pair">{m.group(1)}{m.group(2)}</div>', html_out)
+    def wrap(m):
+        en, zh = m.group(1), m.group(2)
+        # 只有一条显示公式的中文段:去掉外层 <p>(浏览器会把它拆开,公式掉到左栏)。英文块里也只有公式时
+        # (align_display_math 的 row),两栏的公式只差译文,上下排成「中英公式对照」;否则公式独占整行,
+        # 不并排——半栏放不下长公式。
+        only = ONLY_DISPLAY.fullmatch(zh)
+        if not only:
+            return f'<div class="pair">{en}{zh}</div>'
+        en_only = EN_ONLY_DISPLAY.fullmatch(en)
+        if en_only:
+            return (f'<div class="math-dual">{only.group(1)}<div class="math-dual-en">'
+                    f'<span class="en-tag">EN</span>{en_only.group(2)}</div></div>')
+        return f'{en}\n{only.group(1)}'
+    return PAIR_RE.sub(wrap, html_out)
 
 def check_math():
     """发布前把关:全站公式逐条用 KaTeX 试渲染(node katex_check.mjs <site>)。有解析失败的公式就列出来——
@@ -350,7 +518,8 @@ def toc_html(tokens):
         for t in items:
             kids = t.get("children", [])
             cls = ' class="has-sub"' if kids else ""
-            h += f'<li{cls}><a href="#{t["id"]}">{html.escape(t["name"])}</a>'
+            # toc 扩展给的 name 已经是转义过的 HTML 文本(标题里的 & 是 &amp;),不能再转一次
+            h += f'<li{cls}><a href="#{t["id"]}">{t["name"]}</a>'
             if kids:
                 h += render(kids)
             h += "</li>"
@@ -367,7 +536,7 @@ def page(title: str, body: str, extra_head: str = "", prefix: str = "../") -> st
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <script>(function(){{try{{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}}catch(e){{}}}})();</script>
-<link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="{prefix}assets/style.css?v={ASSET_VER}">
 {extra_head}
 </head>
 <body>
@@ -616,7 +785,7 @@ def main():
     <div class="read-star">📖 {star_line}</div>
   </main>
 </div>
-<script src="../assets/site.js"></script>"""
+<script src="../assets/site.js?v={ASSET_VER}"></script>"""
         (SITE / "reading" / f"{e['slug']}.html").write_text(
             page(f"{e['meta']['title_zh']} · CS 329Z 中文学习站", body),
             encoding="utf-8")
@@ -963,7 +1132,7 @@ def main():
   </section>
 </main>
 <footer class="footer">CS 329Z · Engineering AI Agents 中文学习站 · 译文仅供个人学习使用 · 原文版权归原作者所有</footer>
-<script src="assets/site.js"></script>"""
+<script src="assets/site.js?v={ASSET_VER}"></script>"""
     (SITE / "index.html").write_text(page("CS 329Z · Engineering AI Agents 中文学习站", index_body, prefix=""), encoding="utf-8")
 
     # ---- materials page(材料总目录) ----
@@ -1036,7 +1205,7 @@ def main():
     </table>
   </section>
 </main>
-<script src="assets/site.js"></script>"""
+<script src="assets/site.js?v={ASSET_VER}"></script>"""
     (SITE / "materials.html").write_text(page("材料总目录 · CS 329Z 中文学习站", materials_body, prefix=""), encoding="utf-8")
 
     # ---- 讲次页面:每讲一页,汇总讲义 / 录像 / 阅读清单 ----
@@ -1164,7 +1333,7 @@ def main():
   </article>
   {nav}
 </main>
-<script src="../assets/site.js"></script>"""
+<script src="../assets/site.js?v={ASSET_VER}"></script>"""
         (SITE / info["href"]).write_text(page(f'{info["label"]} {info["title_zh"]} · CS 329Z 中文学习站', body), encoding="utf-8")
 
     # ---- 配套实验页面(labs/<key>/index.html):README 渲染成说明页,附文件列表 ----
@@ -1196,7 +1365,7 @@ def main():
     <ul class="lab-files">{files_html}</ul>
   </article>
 </main>
-<script src="../../assets/site.js"></script>"""
+<script src="../../assets/site.js?v={ASSET_VER}"></script>"""
             (out_dir / "index.html").write_text(page("配套实验 · CS 329Z 中文学习站", lab_body, prefix="../../"), encoding="utf-8")
 
     build_search_index()

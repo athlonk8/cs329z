@@ -1,0 +1,25 @@
+{
+ "tags": [
+  "DPR",
+  "稠密检索",
+  "开放域问答",
+  "双编码器",
+  "检索增强生成 RAG",
+  "负例采样"
+ ],
+ "intro": "开放域问答(open-domain QA)由检索器挑候选段落、阅读器抽取答案,瓶颈常在检索:TF-IDF/BM25 词项匹配高效却只认字面,「bad guy」匹配不到「villain」。稠密表示本可互补,但学界认为需海量标注;ORQA 首次让稠密检索超过 BM25,靠的却是昂贵的逆完形填空(ICT)预训练,且上下文编码器不参与微调。\n\nDPR 追问:不做额外预训练,只用问题-段落对微调,能走多远?方案极简:两个 BERT 分别编码问题与段落,取 [CLS] 向量算点积——可分解性让 2100 万段落的向量离线预算,线上 FAISS 做最大内积搜索。关键在负例:batch 内 B 个问题与 B 个金标段落两两算分,对角线外即负例,等效每步 B² 对做对比学习,再补 BM25 难负例;负例怎么选往往起决定作用。\n\n结果:五个数据集中四个刷新端到端 SOTA。NQ top-20 检索准确率 78.4% 对 59.1%(BM25),Top-5 为 65.2% 对 42.9%;端到端在开放 NQ 设定 41.5 EM,比 ORQA 高 8.2 个点。1,000 个样本即可超过 BM25;NQ 模型迁移 WQ/TREC 只掉 3–5 个点。检索 995.0 问题/秒(Lucene 单线程 23.7),代价是建索引 8.8+8.5 小时。\n\n为什么放进「检索增强生成 RAG」一讲?RAG 的生成上限常由检索决定,DPR 给出了检索器的标准做法——Lewis et al. 的 RAG 即以 DPR 为检索组件;同讲的 ColBERT 在 BERT 之上做后期交互(late interaction),被 DPR 点名。三者对照,可见「稀疏→稠密单向量→稠密多向量」的谱系:检索更强,生成才更强。",
+ "note": "覆盖 arXiv v3 版 PDF(2020-09-30,共 13 页)第 1–9 页:摘要、第 1–8 节全部正文、脚注 1–10 与作者贡献说明、表 1–4 的表注、图 1 图注及致谢;参考文献(第 9–11 页)与附录 A–D(第 12–13 页:Distant Supervision、Alternative Similarity Functions & Triplet Loss、Qualitative Analysis、Joint Training of Retriever and Reader)未收录;四个表格的表体数字与图内文字未收录,仅译出表注,引用表中数字请对照原 PDF。提取噪声已逐条对照 PDF 修正:第 1 页标题/作者块串入正文段,已剔除;式 (1)–(5) 在提取中整段丢失或压扁(残留的「1 k」碎片为式 (5) where 从句的下标),已按原式补排为 LaTeX,编号沿用原文;提取文本中「We optimize the loss function (1)」的「(1)」为提取器误插,PDF 中并无;6.2 节一段正文中串入表 4 的行名(Training Model. BM25+BERT…REALMNews),已剔除。跨栏/换页/浮动体切断的段落已合并为完整一段,断开的半句以 skip 标注:4.2 节 CuratedTREC(表 1 切断,#27+#30)、第 5 节首段(表 2 切断,#33+#35)、5.1 节(换页断词 mul-/tiple,#38+#42)、5.2 节 Impact of gold passages(表 3 切断,#48+#50)、6.1 节(脚注 10 与换页,#61+#63)、6.2 节(表 4 切断,#69+#70 重组,该段前半句在 PDF 版面上位于表注之前,英文侧已并入后文)。跨行连字丢失已修复:dualencoder、Lucene- BM25、highdimensional、opendomain、ddimensional、multidataset、crossattention、nondecomposable、stateof-the-art、loglikelihood;「Similarity and loss.」的句点系对齐提取器对其他行内粗体小标题(Sample efficiency. 等)的处理——PDF 中此类标题后并无句点。原文笔误按原样保留:never be shown、The middle bock(应为 block)、individial(表 2 表注)、when the matching is failed、a d-dimensional real-valued vectors、several, much complicated systems 等。",
+ "takeaways": [
+  "两阶段开放域问答(检索器+阅读器)的瓶颈常在检索:BM25 只认字面匹配,「bad guy」检索不到只说「villain」的段落;本文证明稠密检索可以实际取代稀疏检索。",
+  "方案极简:两个独立 BERT(base、uncased)分别编码问题与段落,取 [CLS] 向量(d=**768**),点积为相似度(式 1);可分解性让 **2100 万**段落的嵌入可离线预算,线上用 FAISS 做最大内积搜索(MIPS)。",
+  "训练即负例工程:random/BM25/gold 三种负例在标准 1-of-N 设定下对 top-k 影响不大(k≥20),但换成批内负例——batch 内 **B²** 个问题-段落对共享计算、对角线为正例——结果大幅提升,且 batch 越大越好。",
+  "最佳配方:batch size **128** 的批内负例 + 每问题 **1 个** BM25 难负例(表 3:Top-20 从 73.0 升到 78.0);加两个负例不再有帮助。",
+  "检索主结果:NQ top-20 **78.4%** 对 BM25 **59.1%**,Top-5 **65.2%** 对 **42.9%**;五个数据集上除 SQuAD 外全面领先,摘要口径为 top-20 绝对高出 **9%–19%**。",
+  "样本效率:仅 **1,000** 个问题-段落对训练即超过 BM25,从 1k 到 59k 持续提升;多数据集联合训练让最小的 TREC top-20 从 79.8 升到 **89.1**。",
+  "端到端问答:开放 NQ **41.5 EM** 对 ORQA **33.3**;五个数据集中 **4 个**刷新当时最先进,EM 绝对提升 **1%–12%**;小数据集靠 Multi 设定受益最大(TREC 25.9→49.4)。",
+  "跨数据集泛化:只在 NQ 上训练的 DPR 直接测 WQ/TREC,top-20 为 **69.9/86.3**(距各自微调最佳仅 3–5 点),仍大幅高于 BM25 的 **55.0/70.9**。",
+  "运行时:FAISS 内存索引每秒处理 **995.0** 个问题(返回 top-100),单线程 Lucene-BM25 仅 **23.7**;代价是建索引——**2100 万**段落编码 **8.8** 小时(8 GPU)、FAISS 建索引 **8.5** 小时,而 Lucene 倒排仅约 **30** 分钟。",
+  "在「检索增强生成 RAG」中的位置:用「微调双编码器」这个最简单方案反驳了「稠密检索需要大规模预训练」的成见,成为 RAG(Lewis et al., 2020b)等方法的默认检索器;同讲的 ColBERT 以后期交互走出单向量之外的另一条路。"
+ ],
+ "summary": "提出稠密段落检索器 DPR:双 BERT 分别编码问题与段落、点积相似,批内负例加 BM25 难负例训练,无需额外预训练;top-20 检索准确率比 BM25 高 9%–19%,端到端问答刷新多个开放域基准(NQ 41.5 EM)。"
+}

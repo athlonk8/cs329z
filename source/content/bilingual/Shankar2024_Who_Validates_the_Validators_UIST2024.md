@@ -382,7 +382,7 @@ We unpack these findings below. We first describe the typical participant workfl
 #### 7.1 典型参与者工作流(Typical Participant Workflow)
 
 ::: en
-All participants (𝑛 = 9) used the provided task (a prompt template for NER of a dataset of 100 tweets, described in 6). Three (3) participants changed the prompt: of these three, one (1) person changed the task from NER to sentiment analysis. After participants had settled on their own prompt (or decided they wanted to use our prompt), each engaged in roughly the following activities:
+All participants ($n = 9$) used the provided task (a prompt template for NER of a dataset of 100 tweets, described in 6). Three (3) participants changed the prompt: of these three, one (1) person changed the task from NER to sentiment analysis. After participants had settled on their own prompt (or decided they wanted to use our prompt), each engaged in roughly the following activities:
 :::
 
 所有参与者(n = 9)都使用了所提供的任务(一个对 100 条推文数据集做 NER 的提示模板,见第 6 节)。三(3)位参与者修改了提示:其中一(1)人把任务从 NER 改成了情感分析。在参与者定下自己的提示(或决定用我们的提示)之后,每人大致经历了以下活动:
@@ -692,18 +692,14 @@ One way to establish confidence in whether an LLM output is problematic is to as
 判断一条 LLM 输出是否有问题,一种建立置信度的方法是考察判定它失败的断言的选择率(selectivity,即通过率)。直观上,频繁让输出失败(低选择率)的断言对输出质量的洞察有限。例如,一条对每个输出都平凡地失败的断言毫无辨别力,其选择率为 0。
 
 ::: en
-EvalGen leverages selectivity estimates of assertions to assign a confidence score to each LLM output, indicating the likelihood it is of poor quality. The rationale is straightforward: an output is more likely to be problematic if failed by assertions known for their high selectivity. Concretely, for a set of assertions 𝐹 where each assertion 𝑓∈𝐹 returns 1 for a pass and 0 for a fail, we calculate the confidence score for an LLM output 𝑒 as follows:
-
-𝜎(𝑒) = ∑_{𝑓∈𝐹} selectivity(𝑓)×𝑓(𝑒)
-
-The score 𝜎 is always non-negative. A score of 0 means no assertions have failed the output, indicating a higher likelihood of quality, while lower scores, resulting from failures by non-selective assertions, point to uncertainty or potential issues with the output.
+EvalGen leverages selectivity estimates of assertions to assign a confidence score to each LLM output, indicating the likelihood it is of poor quality. The rationale is straightforward: an output is more likely to be problematic if failed by assertions known for their high selectivity. Concretely, for a set of assertions $F$ where each assertion $f \in F$ returns 1 for a pass and 0 for a fail, we calculate the confidence score for an LLM output $e$ as follows: $$\sigma(e) = \sum_{f \in F} \mathrm{selectivity}(f) \times f(e)$$ The score $\sigma$ is always non-negative. A score of 0 means no assertions have failed the output, indicating a higher likelihood of quality, while lower scores, resulting from failures by non-selective assertions, point to uncertainty or potential issues with the output.
 :::
 
-EvalGen 利用断言的选择率估计为每条 LLM 输出赋一个置信分,指示其为劣质的可能性。理由很直接:若一条输出被以高选择率著称的断言判失败,它更可能有问题。具体地,对断言集 F,其中每条断言 f ∈ F 通过返回 1、失败返回 0,我们如下计算 LLM 输出 e 的置信分:
+EvalGen 利用断言的选择率估计为每条 LLM 输出赋一个置信分,指示其为劣质的可能性。理由很直接:若一条输出被以高选择率著称的断言判失败,它更可能有问题。具体地,对断言集 $F$,其中每条断言 $f \in F$ 通过返回 1、失败返回 0,我们如下计算 LLM 输出 $e$ 的置信分:
 
-σ(e) = Σ_{f∈F} selectivity(f) × f(e)
+$$\sigma(e) = \sum_{f \in F} \mathrm{selectivity}(f) \times f(e)$$
 
-分数 σ 恒为非负。分数为 0 表示没有断言判该输出失败,指示质量较高的可能性;而较低的分数——由非选择性断言的失败所致——则表明该输出存在不确定性或潜在问题。
+分数 $\sigma$ 恒为非负。分数为 0 表示没有断言判该输出失败,指示质量较高的可能性;而较低的分数——由非选择性断言的失败所致——则表明该输出存在不确定性或潜在问题。
 
 #### A.2 打分采样(Sampling Grades)
 
@@ -714,20 +710,20 @@ Given that users may not want to grade so many outputs in the EvalGen interface,
 鉴于用户可能不想在 EvalGen 界面里给那么多输出打分,选择让用户给哪些输出打分,对于把系统评估与用户期望对齐至关重要。不考虑预测质量地随机选择输出可能导致错位,尤其当所选样本不能代表整个数据集时。先行工作也强调了征求有代表性的 LLM 输出打分样本的重要性 [2, 45]。
 
 ::: en
-Given 𝜎 scores as previously defined, we consider a number of strategies to sample outputs for grading:
+Given $\sigma$ scores as previously defined, we consider a number of strategies to sample outputs for grading:
 
 • Random: Sample outputs at random (uniformly)
-• Highest: Sample the outputs with the highest 𝜎. This approach focuses on potentially problematic content.
-• Lowest: Sample the outputs with the lowest 𝜎, prioritizing outputs that don’t fail any assertions or fail low-selectivity assertions.
-• Alternating: Alternate between high and low 𝜎, aiming for a diverse sample with both bad and good outputs.
+• Highest: Sample the outputs with the highest $\sigma$. This approach focuses on potentially problematic content.
+• Lowest: Sample the outputs with the lowest $\sigma$, prioritizing outputs that don’t fail any assertions or fail low-selectivity assertions.
+• Alternating: Alternate between high and low $\sigma$, aiming for a diverse sample with both bad and good outputs.
 :::
 
-给定前述定义的 σ 分数,我们考虑若干为打分采样输出的策略:
+给定前述定义的 $\sigma$ 分数,我们考虑若干为打分采样输出的策略:
 
 - **Random(随机)**:均匀随机地采样输出。
-- **Highest(最高)**:采样 σ 最高的输出。该策略聚焦于潜在的问题内容。
-- **Lowest(最低)**:采样 σ 最低的输出,优先选择不失败任何断言、或只失败低选择率断言的输出。
-- **Alternating(交替)**:在高 σ 与低 σ 之间交替,追求好坏输出兼具的多样样本。
+- **Highest(最高)**:采样 $\sigma$ 最高的输出。该策略聚焦于潜在的问题内容。
+- **Lowest(最低)**:采样 $\sigma$ 最低的输出,优先选择不失败任何断言、或只失败低选择率断言的输出。
+- **Alternating(交替)**:在高 $\sigma$ 与低 $\sigma$ 之间交替,追求好坏输出兼具的多样样本。
 
 ::: en
 In Section 5, we test these strategies against a random baseline on two different LLM pipelines. We employ an alternating sampling policy for the EvalGen user studies. We do not claim to have the best sampling policy; we chose an alternating policy with the hope that it would solicit a balanced sample of good and bad grades.
@@ -744,30 +740,28 @@ One may wonder why we do not list a policy that ranks the outputs by score and s
 #### A.3 选择对齐的断言(Choosing Aligned Assertions)
 
 ::: en
-Once the user stops grading and wants to see the alignment Report Card, as depicted in Figure 2e, for each criterion, we select the candidate assertion with the highest alignment score. We adopt notation from Shankar et al. [45] in defining alignment. Formally, let 𝐸 be a set of LLM pipeline input-output pairs and 𝑓:𝐸→{0,1} represent an assertion. Let 𝑦 be a binary vector, where 𝑦𝑖∈{0,1} represents whether the user thinks an LLM output 𝑒𝑖 is bad. Suppose 𝐹={𝑓1,𝑓2,...,𝑓𝑗} is a set of 𝑗 assertions. Concretely, the coverage and false failure rate (FFR) of 𝐹 is represented by the following equations:
-
-Coverage(𝐹) = [∑𝑖 I[𝑦𝑖 = 0 ∧ (∃𝑓∈𝐹, 𝑓(𝑒𝑖) = 0)]] / [∑𝑖 I[𝑦𝑖 = 0]]
-FFR(𝐹) = [∑𝑖 I[𝑦𝑖 = 1 ∧ (∃𝑓∈𝐹, 𝑓(𝑒𝑖) = 0)]] / [∑𝑖 I[𝑦𝑖 = 1]]
+Once the user stops grading and wants to see the alignment Report Card, as depicted in Figure 2e, for each criterion, we select the candidate assertion with the highest alignment score. We adopt notation from Shankar et al. [45] in defining alignment. Formally, let $E$ be a set of LLM pipeline input-output pairs and $f: E \rightarrow \{0, 1\}$ represent an assertion. Let $y$ be a binary vector, where $y_i \in \{0, 1\}$ represents whether the user thinks an LLM output $e_i$ is bad. Suppose $F = \{f_1, f_2, ..., f_j\}$ is a set of $j$ assertions. Concretely, the coverage and false failure rate (FFR) of $F$ is represented by the following equations: $$\mathrm{Coverage}(F) = \frac{[\sum_i \mathbb{I}[y_i = 0 \wedge (\exists f \in F, f(e_i) = 0)]]}{[\sum_i \mathbb{I}[y_i = 0]]}$$ $$\mathrm{FFR}(F) = \frac{[\sum_i \mathbb{I}[y_i = 1 \wedge (\exists f \in F, f(e_i) = 0)]]}{[\sum_i \mathbb{I}[y_i = 1]]}$$
 :::
 
-一旦用户停止打分、想查看图 2e 所示的对齐成绩单,我们就为每条标准选出对齐分数最高的候选断言。我们沿用 Shankar 等 [45] 的记号定义对齐度。形式化地,设 E 为 LLM 流水线输入-输出对的集合,f: E → {0,1} 表示一条断言。设 y 为二元向量,y_i ∈ {0,1} 表示用户是否认为 LLM 输出 e_i 为坏。设 F = {f1, f2, …, fj} 为 j 条断言的集合。具体地,F 的覆盖率与假失败率(FFR)由下列等式表示:
+一旦用户停止打分、想查看图 2e 所示的对齐成绩单,我们就为每条标准选出对齐分数最高的候选断言。我们沿用 Shankar 等 [45] 的记号定义对齐度。形式化地,设 $E$ 为 LLM 流水线输入-输出对的集合,$f: E \rightarrow \{0, 1\}$ 表示一条断言。设 $y$ 为二元向量,$y_i \in \{0, 1\}$ 表示用户是否认为 LLM 输出 $e_i$ 为坏。设 $F = \{f_1, f_2, \ldots, f_j\}$ 为 $j$ 条断言的集合。具体地,$F$ 的覆盖率与假失败率(FFR)由下列等式表示:
 
-Coverage(F) = [Σ_i I[y_i = 0 ∧ (∃f∈F, f(e_i) = 0)]] / [Σ_i I[y_i = 0]]
-FFR(F) = [Σ_i I[y_i = 1 ∧ (∃f∈F, f(e_i) = 0)]] / [Σ_i I[y_i = 1]]
+$$\mathrm{Coverage}(F) = \frac{[\sum_i \mathbb{I}[y_i = 0 \wedge (\exists f \in F, f(e_i) = 0)]]}{[\sum_i \mathbb{I}[y_i = 0]]}$$
+
+$$\mathrm{FFR}(F) = \frac{[\sum_i \mathbb{I}[y_i = 1 \wedge (\exists f \in F, f(e_i) = 0)]]}{[\sum_i \mathbb{I}[y_i = 1]]}$$
 
 ::: en
-In both definitions, I is the indicator function. Intuitively, coverage represents the set’s true negative rate, while false failure rate represents the set’s false negative rate. An aligned set of assertions would have a high coverage and low false failure rate. We define the alignment of 𝐹 as the harmonic mean of coverage and the inverse of FFR:
+In both definitions, $\mathbb{I}$ is the indicator function. Intuitively, coverage represents the set’s true negative rate, while false failure rate represents the set’s false negative rate. An aligned set of assertions would have a high coverage and low false failure rate. We define the alignment of $F$ as the harmonic mean of coverage and the inverse of FFR:
 
-Alignment(𝐹) = [2×Coverage(𝐹)×(1−FFR(𝐹))] / [Coverage(𝐹)+(1−FFR(𝐹))]
+$$\mathrm{Alignment}(F) = \frac{2 \times [\mathrm{Coverage}(F) \times (1 - \mathrm{FFR}(F))]}{[\mathrm{Coverage}(F) + (1 - \mathrm{FFR}(F))]}$$
 
-Note that alignment is very similar to F1 score; however, we are concerned with the precision and recall of failures (i.e., when 𝑓 = 0, not when 𝑓 = 1), and we are concerned with a set (i.e., when any assertion returns 0).
+Note that alignment is very similar to F1 score; however, we are concerned with the precision and recall of failures (i.e., when $f = 0$, not when $f = 1$), and we are concerned with a set (i.e., when any assertion returns 0).
 :::
 
-两个定义中,I 均为指示函数(indicator function)。直观上,覆盖率代表该集合的真负例率(true negative rate),假失败率代表该集合的假负例率(false negative rate)。一个对齐的断言集应有高覆盖率与低假失败率。我们把 F 的对齐度定义为覆盖率与 FFR 倒数的调和平均:
+两个定义中,$\mathbb{I}$ 均为指示函数(indicator function)。直观上,覆盖率代表该集合的真负例率(true negative rate),假失败率代表该集合的假负例率(false negative rate)。一个对齐的断言集应有高覆盖率与低假失败率。我们把 $F$ 的对齐度定义为覆盖率与 FFR 倒数的调和平均:
 
-Alignment(F) = [2 × Coverage(F) × (1 − FFR(F))] / [Coverage(F) + (1 − FFR(F))]
+$$\mathrm{Alignment}(F) = \frac{2 \times [\mathrm{Coverage}(F) \times (1 - \mathrm{FFR}(F))]}{[\mathrm{Coverage}(F) + (1 - \mathrm{FFR}(F))]}$$
 
-注意对齐度与 F1 分数非常相似;但我们关心的是失败(即 f = 0 而非 f = 1 时)的精确率与召回率,且关心的是一个集合(即任一断言返回 0 时)。
+注意对齐度与 F1 分数非常相似;但我们关心的是失败(即 $f = 0$ 而非 $f = 1$ 时)的精确率与召回率,且关心的是一个集合(即任一断言返回 0 时)。
 
 #### A.4 采样策略评估(Evaluation of Sampling Policy)
 
@@ -788,10 +782,10 @@ The findings, shown in Figure 4, reveal that the random sampling policy exhibits
 图 4:由不同「向用户采样打分」策略所得断言集的对齐度。每种策略测试 10 次试验,每次采样 16 条 LLM 输出。随机采样 LLM 输出打分,会在整个数据集上给对齐度引入显著方差。(图中横轴为采样策略:random、highest、lowest、alternating;纵轴为对齐度(0–0.6);按 product 与 medical 两个数据集分列。)
 
 ::: en
-In this offline study, as shown in Figure 4, there’s no variation in the outcomes of the non-random policies because they are deterministic. However, in real-world use, EvalGen updates its predictions as it receives new information, so there could be some differences in results over time. Initially, when users start grading outputs in EvalGen, they might effectively be grading random outputs for the first one or two outputs, as the 𝜎 scores update and stabilize.
+In this offline study, as shown in Figure 4, there’s no variation in the outcomes of the non-random policies because they are deterministic. However, in real-world use, EvalGen updates its predictions as it receives new information, so there could be some differences in results over time. Initially, when users start grading outputs in EvalGen, they might effectively be grading random outputs for the first one or two outputs, as the $\sigma$ scores update and stabilize.
 :::
 
-在这项离线研究中,如图 4 所示,非随机策略的结果没有变化,因为它们是确定性的。但在真实使用中,EvalGen 会随接收新信息更新其预测,因此结果可能随时间出现一些差异。最初,当用户开始在 EvalGen 中打分时,前一两次打的实际上可能是随机输出,因为 σ 分数需要更新和稳定。
+在这项离线研究中,如图 4 所示,非随机策略的结果没有变化,因为它们是确定性的。但在真实使用中,EvalGen 会随接收新信息更新其预测,因此结果可能随时间出现一些差异。最初,当用户开始在 EvalGen 中打分时,前一两次打的实际上可能是随机输出,因为 $\sigma$ 分数需要更新和稳定。
 
 ### 附录 B 任务提示(TASK PROMPTS)
 

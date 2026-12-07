@@ -1,0 +1,893 @@
+{
+"slug": "Kim2025_Towards_a_Science_of_Scaling_Agent_Systems",
+"pdf_pages": 44,
+"body_pages": [
+1,
+29
+],
+"words": 11599,
+"paras": [
+{
+"idx": 1,
+"kind": "para",
+"text": "Towards a Science of Scaling Agent Systems. Yubin Kim1,3,†, Ken Gu1, Chanwoo Park3, Chunjong Park2, Samuel Schmidgall2, A. Ali Heydari1, Yao Yan1, Zhihan Zhang1, Yuchen Zhuang2, Yun Liu1, Mark Malhotra1, Paul Pu Liang3, Hae Won Park3, Yuzhe Yang1, Xuhai Xu1, Yilun Du1, Shwetak Patel1, Tim Althoff1, Daniel McDuff1,† and Xin Liu1,† 1Google Research, 2Google DeepMind, 3Massachusetts Institute of Technology, †Corresponding Author Agents, language model-based systems capable of reasoning, planning, and acting are widely adopted in real-world tasks, yet how their performance changes as these systems scale across key dimensions remains underexplored. We introduce quantitative scaling principles for agent systems as a predictive model, capturing how performance varies with coordination, model capability, and measurable system and task factors. Across 260 configurations spanning six agentic benchmarks, five canonical architectures (Single-Agent and four Multi-Agent: Independent, Centralized, Decentralized, Hybrid), and three LLM families, we perform controlled evaluations standardizing tools, prompts, and compute to isolate architectural effects. The resulting model achieves a cross-validated 𝑅2=0.373 across all six benchmarks (𝑅2=0.413 with a task-grounded capability metric). We identify a robust capability-saturation effect and additional patterns: (1) a coordination yields diminishing returns once single-agent baselines exceed certain performance; (2) tool-heavy tasks appear to incur multi-agent overhead; and (3) architectures without centralized verification tend to propagate errors more than those with centralized coordination. Relative performance change compared to single-agent baseline ranges from +80.8% on decomposable financial reasoning to −70.0% on sequential planning, demonstrating that architecture-task alignment determines collaborative success. The framework identifies the best-performing architecture for 87% of held-out configurations and shows consistent relative architecture preferences on unseen frontier models. Agent effectiveness depends on alignment between coordination and task structure, and that mismatched coordination degrades the performance.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 2,
+"kind": "para",
+"text": "Figure 1 | Agent Scaling across model intelligence and system topologies. Average performance (%) across the six agentic benchmarks improves consistently with increasing model Intelligence Index (see Appendix A) across three LLM families (OpenAI, Google, and Anthropic) under five agent architectures. Single Agent System (SAS) serves as reference trajectories, while Multi Agent System (MAS) variants (Centralized, Decentralized, Independent, and Hybrid) reveal distinct scaling behaviors (see Table 2 for architecture comparisons). All percentage deltas annotated in the figure indicate relative performance change of the best-performing MAS variant compared to the SAS baseline at the same Intelligence Index.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 3,
+"kind": "para",
+"text": "Towards a Science of Scaling Agent Systems",
+"page": 2,
+"sec": ""
+},
+{
+"idx": 4,
+"kind": "heading",
+"text": "1. Introduction",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 5,
+"kind": "para",
+"text": "Agents [1], language model-driven systems that operate through iterative cycles of reasoning, planning, and acting, adapting their behavior based on environmental or tool-generated feedback, have achieved strong performance in diverse applications, from code generation [2, 3], web browsing [4, 5], medical decision-making [6–8], finance [9], sustainability [10], to scientific discovery [11, 12]. As tasks become more complex and require long-horizon environmental interaction, multi-agent systems (MAS) have gained attention as a way to support task decomposition, parallel exploration, and verification. At the same time, concurrent works question whether multi-agent coordination outperforms singleagent systems (SAS), leaving the conditions under which MAS provides genuine benefits remain underexplored [13–18]. Despite rapid adoption, there remains no principled quantitative framework for predicting when adding agents improves performance and when it instead introduces coordination costs that degrade it. This gap leaves practitioners relying on heuristics, hindering both the emergence of a science of agent systems and, critically for real-world deployment, the ability to determine when multi-agent coordination provides genuine value over simpler single-agent alternatives.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 6,
+"kind": "para",
+"text": "To determine when multi-agent coordination provides benefit, we first establish which task categories require agentic capabilities. A necessary prerequisite is distinguishing between agentic and non-agentic evaluation paradigms. Expanding from the Agentic Benchmark Checklist (ABC) introduced in [19], we characterize agentic tasks as those requiring: (i) sustained multi-step interactions with an external environment, (ii) iterative information gathering under partial observability, and (iii) adaptive strategy refinement based on environmental feedback.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 7,
+"kind": "para",
+"text": "These characteristics differentiate tasks like web browsing [4], financial trading [9], software engineering [20], and interactive planning [21] from traditional static benchmarks, tasks solvable through single-shot reasoning without environmental feedback, which lack external environments, are fully observed, or require identical solution strategies [22, 23]. This distinction matters because, while recent agentic benchmarks have emerged (e.g., SWE-Bench [20], 𝜏2-Bench [24], Terminal- Bench [25]), multi-agent system evaluations have been conducted predominantly on non-agentic tasks, potentially providing misleading guidance about when collaboration provides value. This distinction is practically consequential: while LLMs achieve high accuracy on isolated code generation tasks like HumanEval [26], real-world deployment requires agentic capabilities such as iterative debugging, repository navigation, and adaptive strategy refinement as exemplified by interactive coding assistants (e.g., Cursor, Copilot Workspace). Multi-agent systems that show monotonic improvement with team size on static benchmarks (reaching 89% on HumanEval with five agents) exhibit fundamentally different scaling behavior when evaluated on tasks requiring sustained environmental interaction, where coordination overhead and error propagation dynamics dominate.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 8,
+"kind": "para",
+"text": "At its core, this distinction reflects a trade-off between context integration and diversity [27, 28]. Single-agent systems maximize context integration by maintaining a unified memory stream in which all reasoning steps share full access to prior history, enabling effectively constant-time access to global context. In contrast, multi-agent systems impose intrinsic information fragmentation [13]: while parallel agents enable diverse exploration, they incur an unavoidable coordination tax in which the global context must be compressed into inter-agent messages. This lossy communication increases synchronization overhead and cognitive load [29], fundamentally altering the scaling behavior of collaboration.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 9,
+"kind": "para",
+"text": "The underlying dynamics explain this discrepancy: on agentic tasks, coordination overhead scales with interaction depth, agents operate on progressively divergent world states, and errors cascade through execution chains rather than being corrected through voting. Recent work has identified cases where single strong models match or exceed multi-agent systems [16], yet the evaluation literature provides limited guidance on what factors determine collaborative success, whether semantic diversity predicts team performance, how architectural choices shape coordination costs, or whether agents can detect and correct failures in extended interactions.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 10,
+"kind": "para",
+"text": "The problem is further compounded by rapid progress in frontier model capabilities. As base LLMs gain extended context windows, sophisticated tool use, and improved self-reflection, the unique value proposition of multi-agent collaboration becomes unclear. The answer likely depends on task characteristics and architectural choices that remain to be systematically quantified.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 11,
+"kind": "para",
+"text": "Two key challenges hinder progress toward principled multi-agent design. First, existing MAS evaluations compare architectures using different prompts, tools, or computational budgets, conflating architectural effects with implementation choices and precluding clean causal attribution. Second, evaluations focus exclusively on final accuracy metrics without examining process dynamics such as coordination overhead, error propagation, and information flow that determine whether collaboration succeeds or fails. We know from human team performance [30, 31] that team effectiveness depends on composition, coordination mechanisms, and member differentiation. Yet we lack comparable empirical understanding of how these principles translate to artificial agents, leaving practitioners without quantitative guidance for architecture selection.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 12,
+"kind": "para",
+"text": "To address these challenges, we present a controlled evaluation establishing the principles for agent coordination. Our experimental design isolates architectural effects by controlling for implementation confounds which maintains identical task prompts, tools, and computational budgets across all configurations, while systematically varying only coordination structure and model capability. We evaluate five canonical architectures: Single Agent System (SAS) and four Multi-Agent variants (Independent, Centralized, Decentralized, Hybrid) instantiated across three major LLM families (OpenAI, Google, Anthropic) sampling models at varying capability tiers as quantified by an aggregate Intelligence Index (see Appendix A), on six agentic benchmarks: (1) web browsing (BrowseComp- Plus [32]), (2) financial analysis (Finance-Agent [33]), (3) game planning (PlanCraft [21]), (4) realistic workplace tasks (Workbench [34]), (5) software engineering (SWE-bench Verified [20]), and (6) terminal tasks (Terminal-Bench [25]). Across 𝑁=260 controlled configurations with matched compute, we derive a scaling principle across tested domains quantifying how performance emerges from empirically measured coordination properties.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 13,
+"kind": "para",
+"text": "In contrast to prior claims that “more agents is all you need”, our evaluation reveals that the effectiveness of multi-agent systems is governed by quantifiable trade-offs between architectural properties and task characteristics. We establish a predictive framework using a mixed-effects regression model with empirical coordination metrics: efficiency (success/overhead ratio), error amplification factors, message density and redundancy as predictors, achieving cross-validated 𝑅2=0.373 across all six benchmarks (𝑅2=0.413 with a task-grounded capability metric), without dataset-specific parameters. Critically, this framework generalizes beyond the fitted configurations in a restricted sense, where it predicts the best-performing architecture for 87% of held-out task configurations, indicating relative architecture selection is more stable than absolute cross-domain performance prediction.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 14,
+"kind": "para",
+"text": "Our analysis identifies three scaling patterns. First, a tool-coordination trade-off (𝛽=−0.096, 𝑝=0.002): tool-heavy tasks (e.g., 16-tool business workflows) suffer from multi-agent coordination overhead, with efficiency penalties compounding as environmental complexity increases. Second, a capability ceiling (𝛽=−0.236, 𝑝=0.004): tasks where single-agent performance already exceeds 45% accuracy experience negative returns from additional agents, as coordination costs exceed diminishing improvement potential. Third, we observe architecture-dependent error amplification. Independent systems amplify trace-level errors 17.2× through unchecked error propagation, where individual mistakes cascade to the final output. Centralized coordination, however, contains this to 4.4× by enforcing validation bottlenecks that intercept errors before aggregation. Performance spans +80.8% relative improvement (structured financial reasoning under centralized coordination) to −70.0% degradation (sequential planning under independent coordination), demonstrating that architecturetask alignment, not number of agents, determines collaborative success. Optimal architectures vary systematically: decentralized coordination benefits tasks requiring parallel exploration of highentropy search spaces (dynamic web navigation: +9.2%), while all multi-agent variants universally degrade performance on tasks requiring sequential constraint satisfaction (planning: −39% to −70%), where coordination overhead fragments reasoning capacity under fixed computational budgets. We translate these findings into quantitative architecture selection rules (Section 4.3) achieving 87% prediction accuracy on held-out configurations. The underlying mechanisms driving these patterns are interpretable: the tool-coordination trade-off arises because multi-agent systems fragment the per-agent token budget, leaving insufficient capacity for complex tool orchestration; the capability ceiling reflects that coordination overhead becomes a net cost when baseline performance is already high; and architecture-dependent error amplification stems from the presence or absence of validation bottlenecks that catch errors before propagation. These mechanistic insights enable practitioners to move from architectural heuristics to principled, measurement-driven deployment decisions.",
+"page": 4,
+"sec": "1. Introduction"
+},
+{
+"idx": 15,
+"kind": "para",
+"text": "• Controlled evaluation of agent systems: We establish a framework for comparing agent architectures, controlling for implementation confounds to isolate the effects of coordination structure. Our framework spans 260 configurations across three LLM families and six diverse benchmarks, enabling controlled attribution of performance differences to architectural choices rather than stochastic variations. • Intelligence-Coordination alignment: We characterize the non-linear relationship between foundational model capabilities and agentic performance. We demonstrate that while higher capability (Intelligence Index) yields consistent linear returns, these gains are not automatic; they strictly depend on architectural alignment. Without correct coordination structures, foundational improvements are often negated by coordination overhead.",
+"page": 4,
+"sec": "1. Introduction"
+},
+{
+"idx": 16,
+"kind": "para",
+"text": "• Quantitative scaling principles and architecture alignment: We derive a regression model (𝑅2=0.373 across all six benchmarks; 𝑅2=0.413 with a task-grounded capability metric) using empirical coordination metrics, efficiency (𝐸𝑐), trace-level error amplification (𝐴trace ), and redundancy (𝜌) to quantify how performance emerges from the interplay of reasoning capability and task properties. This framework identifies fundamental limits on coordination, specifically a tool-coordination trade-off (𝛽=−0.096) where tool-heavy workflows suffer from coordination tax, and safety bounds where centralized verification reduces trace-level error amplification from 17.2× to 4.4×. Using these mechanisms, we demonstrate that architecture selection is governed by measurable task features (e.g., decomposability) rather than simple agent scaling, achieving 87% accuracy in predicting optimal architectures on held-out tasks.",
+"page": 4,
+"sec": "1. Introduction"
+},
+{
+"idx": 17,
+"kind": "heading",
+"text": "2. Related Work",
+"page": 4,
+"sec": "2. Related Work"
+},
+{
+"idx": 18,
+"kind": "para",
+"text": "Multi-Agent Systems (MAS) versus Single-Agent Systems (SAS) Understanding the difference between single-agent and multi-agent systems remains central to characterizing architectural effects. Following Tran et al. [13] and Guo et al. [14], we define a Single-Agent System as one that features a solitary reasoning locus: all perception, planning, and action occur within a single sequential loop controlled by one LLM instance, even when employing tool use [35], self-reflection [36], or chain-of-thought (CoT) reasoning [37]. Critically, self-reflection mechanisms do not constitute multiagent collaboration, as they operate within a single decision-making locus [38]. A Multi-Agent System comprises multiple LLM-backed agents communicating through structured message passing, shared memory, or orchestrated protocols [39]. MAS architectures vary by topology: Independent systems aggregate isolated outputs; Decentralized enable peer-to-peer exchange [27]; Centralized route through orchestrators [28]; Hybrid combine hierarchical control with lateral communication [40]. MAS evaluation has moved beyond early assumptions of uniform superiority [41, 42] towards a more differentiated understanding driven by domain complexity. Recent surveys characterize collaboration mechanisms across coordination protocols [13] and agent profiling patterns [14]. However, there exist empirical challenges: Gao et al. [16] show benefits diminish as base models improve, with frontier models often outperforming teams; Cemri et al. [15] identify 14 failure modes (Cohen’s Kappa=0.88); Zhang et al. [43] achieve comparable performance at 6-45% cost through dynamic architecture search; and Anthropic [44] report agents consume 15× more tokens. Theoretical foundations from Sumers et al. [45] propose cognitive architectures contextualizing agents within AI’s broader history. The question of when multi-agent coordination provides value over single strong models with tool use remains empirically open, with Qian et al. [42]’s proposed scaling laws showing no significant universal pattern [1], motivating our systematic evaluation.",
+"page": 5,
+"sec": "2. Related Work"
+},
+{
+"idx": 19,
+"kind": "para",
+"text": "We define agentic tasks following Zhu et al. [19] as requiring: Agentic Tasks and Benchmarks (1) sustained multi-step environment interactions, (2) iterative information gathering under partial observability, and (3) adaptive strategy refinement from feedback, differentiating tasks like web browsing [4, 46], financial trading [33], software engineering [47], and planning [21] from static benchmarks. Non-agentic tasks evaluate single-shot inference without environmental interaction: GSM8K [48] (direct chain-of-thought math), MMLU [49] (parametric knowledge), HumanEval [26] (specification-complete coding), and SQuAD [50] (single-pass comprehension). On non-agentic benchmarks, multi-agent systems show monotonic improvement through ensemble effects (89% on HumanEval with five agents), as voting corrects errors without sequential compounding [23]. This distinction matters: in agentic settings, coordination overhead scales with interaction depth, agents operate on divergent world states (34% overlap after 10 interactions), and errors cascade rather than cancel [23]. Zhu et al. [19] introduce the Agentic Benchmark Checklist addressing flaws causing 100% relative misestimation. Evolution spans Liu et al. [22]’s 8-environment evaluation (4k-13k responses) to specialized frameworks: Jimenez et al. [47] (GitHub resolution), Zhou et al. [46] (812 web tasks), Xu et al. [51] (30% autonomous completion), and Paglieri et al. [52] (vision-based RL). Yao et al. [35] formalizes reasoning-acting synergy; Weng [38] characterizes agents requiring planning, memory, and tools; Kapoor et al. [23] reveals narrow accuracy focus without cost metrics yields needlessly complex agents. We note that established agentic benchmarks such as SWE-bench [20], WebArena, and Tau-bench already embody these evaluation properties, as discussed in recent survey work [53]. Our contribution is not the formalization of these properties per se, but rather their systematic application as experimental controls across five coordination architectures and nine models from three LLM families, enabling the first quantitative characterization of how coordination benefit scales with model capability. Tasks showing MAS advantages in single-shot settings often exhibit opposite patterns under genuine interaction, indicating architectural benefits are task-contingent, motivating our isolation of coordination effects across diverse agentic domains.",
+"page": 5,
+"sec": "2. Related Work"
+},
+{
+"idx": 20,
+"kind": "para",
+"text": "Scaling Laws and Coordination Mechanisms Understanding performance scaling in multi-agent systems requires distinguishing collaborative scaling from neural scaling laws. While neural scaling follows power laws requiring million-fold parameter increases for significant trends [54], collaborative scaling exhibits logistic growth patterns emerging at substantially smaller scales [42]. Chen et al. [55] explore whether increased LLM calls alone drive performance, finding compound inference systems follow distinct scaling behaviors from single-model training. However, Wang et al. [1] note collaborative scaling shows no significant universal pattern, suggesting domain-specific rather than general laws. Coordination mechanisms critically determine whether collaboration amplifies or degrades performance: Hong et al. [28] introduce meta-programming workflows mitigating hallucination cascades; Chen et al. [56] demonstrate emergent behaviors through structured interactions; Wu et al. [57] provide general multi-agent frameworks. Recent work reveals architecture-task alignment matters more than team size: Zhang et al. [43] achieve superior performance at 6-45% cost through query-dependent configurations; Dang et al. [40] show puppeteer orchestration improvements stem from compact cyclic structures; Du et al. [27] demonstrate peer-to-peer debate effectiveness depends on task decomposability, with Smit et al. [58] further showing that multi-agent debate does not reliably outperform single-agent strategies such as self-consistency, suggesting benefits are highly task- and hyperparameter-sensitive. These findings collectively indicate coordination benefits arise from matching communication topology to task structure not from scaling the number of agents, establishing the foundation for principled architectural design rather than heuristic “more agents is better” approaches.",
+"page": 6,
+"sec": "2. Related Work"
+},
+{
+"idx": 21,
+"kind": "heading",
+"text": "3. Agent Systems and Tasks",
+"page": 6,
+"sec": "3. Agent Systems and Tasks"
+},
+{
+"idx": 22,
+"kind": "heading",
+"text": "3.1. System Definition",
+"page": 6,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 23,
+"kind": "para",
+"text": "Building on multi-agent system formalism [14, 19], an agent system S = (𝐴, 𝐸, 𝐶, Ω) consists of a set of agents 𝐴= {𝑎1, . . . , 𝑎𝑛} (where 𝑛≥1), a shared environment 𝐸, a communication topology 𝐶, and an orchestration policy Ω. When |𝐴| = 1, we refer to this as a Single-Agent System (SAS); when |𝐴| > 1, a Multi-Agent System (MAS). Each agent 𝑎𝑖perceives, reasons, and acts within the shared environment via iterative feedback.",
+"page": 6,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 24,
+"kind": "para",
+"text": "Formally, each agent 𝑎𝑖is defined as a tuple 𝑆𝑖= (Φ𝑖, A𝑖, 𝑀𝑖, 𝜋𝑖), where: • Φ𝑖is the reasoning policy (typically an LLM) • A𝑖= {ToolCall(𝑡, 𝜃) : 𝑡∈T , 𝜃∈Θ𝑡} is the action space consisting of tool usage, where T is the set of available tools (e.g., web search, code execution) and Θ𝑡represents valid parameter configurations for tool 𝑡 • 𝑀𝑖is the internal memory • 𝜋𝑖: H →A𝑖is the decision function mapping observation histories to actions The observation history space H contains sequences of action-observation pairs. The decision function 𝜋𝑖is instantiated by the reasoning policy Φ𝑖(the LLM): given a history ℎ𝑖,𝑡, the LLM generates a reasoning trace and selects the next action.",
+"page": 6,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 25,
+"kind": "para",
+"text": "For instance, a history ℎ𝑖,𝑡= [(“search(query=‘pandas’)”, “Found 5 files”), ...] is processed by Φ𝑖 to produce the next tool call 𝛼𝑖,𝑡+1.",
+"page": 6,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 26,
+"kind": "para",
+"text": "At timestep 𝑡, agent 𝑎𝑖selects an action 𝛼𝑖,𝑡∈A𝑖according to: where 𝐸denotes the environment and ℎ𝑖,0 = {𝑠0} contains the initial task specification. The history update function 𝑓𝑖: H × A𝑖× O →H appends the new action-observation pair to the agent’s history: ℎ𝑖,𝑡+1 = 𝑓𝑖(ℎ𝑖,𝑡, 𝛼𝑖,𝑡, 𝑜𝑖,𝑡) = ℎ𝑖,𝑡⊕(𝛼𝑖,𝑡, 𝑜𝑖,𝑡), subject to context window truncation when |ℎ𝑖,𝑡+1| > MAX_TOKENS. This update mechanism applies uniformly to both SAS and MAS configurations. Communication between agents occurs through explicit message passing in the orchestration layer.",
+"page": 6,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 27,
+"kind": "para",
+"text": "A Single-Agent System contains one reasoning locus (|𝐴| = 1 where Single-Agent System (SAS). 𝐴is the agent set). All perception, reasoning, and action occur within a single sequential loop, producing computational complexity 𝑂(𝑘) where 𝑘is the number of reasoning iterations. SAS has zero communication overhead and minimal memory 𝑂(𝑘), but limited capacity for decomposition or verification.",
+"page": 7,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 28,
+"kind": "para",
+"text": "A Multi-Agent System is an agent system S with |𝐴| > 1, where agents Multi-Agent System (MAS). interact through communication topology 𝐶and orchestration policy Ω.",
+"page": 7,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 29,
+"kind": "para",
+"text": "Communication topology 𝐶defines information flow patterns between agents: • Independent: 𝐶= {(𝑎𝑖, 𝑎agg) : ∀𝑖} (agent-to-aggregator only, no peer communication) • Centralized: 𝐶= {(𝑎orch, 𝑎𝑖) : ∀𝑖} (orchestrator-to-agents only) • Decentralized: 𝐶= {(𝑎𝑖, 𝑎𝑗) : ∀𝑖, 𝑗, 𝑖≠𝑗} (all-to-all topology) • Hybrid: 𝐶= 𝐶centralized ∪𝐶peer (orchestrator plus limited peer-to-peer) The orchestrator Ω (when present) determines: (i) how sub-agent outputs are aggregated (e.g., majority voting, weighted synthesis), (ii) whether the orchestrator can override sub-agent decisions, (iii) whether memory persists across coordination rounds, and (iv) termination conditions based on consensus or quality thresholds.",
+"page": 7,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 30,
+"kind": "para",
+"text": "MAS architectures vary by how information and control propagate among agents, creating distinct trade-offs between computation, coordination, and parallelization. Table 2 formalizes these trade-offs using asymptotic notations over LLM calls, sequential depth, communication overhead, and memory complexity. We selected these five architectures to form a structural ablation of coordination • Independent isolates the effect of parallelism (ensemble) without communication. • Decentralized introduces peer-to-peer information fusion without hierarchy. • Centralized introduces hierarchical verification and bottleneck control. • Hybrid examines the combination of hierarchy and lateral flexibility.",
+"page": 7,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 31,
+"kind": "para",
+"text": "This design allows us to systematically attribute performance gains to specific coordination mechanics rather than generic “multi-agent” effects. Specific configurations include: policy concatenates sub-agent outputs without cross-validation or majority voting; the aggregator performs no analytical comparison of responses, ensuring that any performance differences arise purely from parallel exploration rather than error correction. This achieves maximal parallelization but minimal coordination, suitable for ensemble-style reasoning. • Centralized MAS: 𝐴= {𝑎orch, 𝑎1, . . . , 𝑎𝑛}, 𝐶= {(𝑎orch, 𝑎𝑖) : ∀𝑖}, Ω = hierarchical. A single orchestrator coordinates 𝑟rounds across 𝑛sub-agents (𝑂(𝑟𝑛𝑘)). Sequential depth equals 𝑟while parallelization factor remains 𝑛. This design stabilizes reasoning but creates a bottleneck at the orchestrator. • Decentralized MAS: 𝐴= {𝑎1, . . . , 𝑎𝑛}, 𝐶= {(𝑎𝑖, 𝑎𝑗) : ∀𝑖, 𝑗, 𝑖≠𝑗}, Ω = consensus. Agents communicate in 𝑑sequential debate rounds (𝑂(𝑑𝑛𝑘)). Memory complexity is 𝑂(𝑑𝑛𝑘) as each agent stores its own debate history. This enables consensus formation through peer-to-peer discussion. • Hybrid MAS: 𝐴= {𝑎orch, 𝑎1, . . . , 𝑎𝑛}, 𝐶= star + peer edges, Ω = hierarchical + lateral. Combines orchestrated hierarchy with limited peer communication (𝑂((𝑟+ 𝑝) · 𝑛· 𝑘) where 𝑝is the number of peer rounds). This inherits orchestrator control while enabling lateral exchange between agents.",
+"page": 7,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 32,
+"kind": "para",
+"text": "Communication vs. Coordination. We distinguish communication (message passing between agents) from coordination (strategic direction of agent activities). In centralized systems, coordination occurs through the orchestrator’s task decomposition and progress monitoring, while communication involves passing findings between orchestrator and workers. In decentralized systems, communication and coordination are intertwined through debate rounds where agents both exchange information and collectively steer problem-solving direction.",
+"page": 8,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 33,
+"kind": "para",
+"text": "Thus, SAS represents the minimal unit of agentic computation (𝑂(𝑘)), while MAS configurations explore the scaling frontier of coordination complexity, ranging from fully parallel and communicationfree (Independent) to fully coupled with peer consensus (Decentralized). These configurations allow us to test whether performance gains arise from agent coordination and specialization or merely from increased compute through ensembling. Our taxonomy covers coordination patterns common in LLM-based agentic systems, focusing specifically on communication topology, one of several orthogonal MAS design dimensions including agent specialization [28], memory architecture, and aggregation strategy. Classical coordination mechanisms such as blackboard systems assume structured message formats rather than natural language, limiting their direct applicability to LLM-based agents [14, 39].",
+"page": 8,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 34,
+"kind": "para",
+"text": "We formally define the task-level error rate as 𝐸= 1−𝑃, where 𝑃is the fraction of tasks successfully resolved. The task-level error amplification factor 𝐴task = 𝐸MAS/𝐸SAS quantifies the relative error rate of a multi-agent system compared to its single-agent baseline; 𝐴task > 1 indicates that coordination introduces net errors, while 𝐴task < 1 indicates net error suppression. We additionally define a tracelevel error amplification factor 𝐴trace that measures how much extra computational work arises from inter-agent coordination failures, estimated from execution-trace token analysis (see Section 4.4). Both metrics consistently show that architectures with verification mechanisms contain errors more effectively than independent coordination, though they differ in absolute magnitude (𝐴task ≈1.1–1.3 ≈4–17) because they capture complementary aspects of error dynamics.",
+"page": 8,
+"sec": "3.1. System Definition"
+},
+{
+"idx": 35,
+"kind": "heading",
+"text": "3.2. Agentic Tasks and Benchmarks",
+"page": 8,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 36,
+"kind": "para",
+"text": "Following and extending the framework of Zhu et al. [19], we operationalize a task 𝑇as agentic when optimal performance substantially benefits from adaptive interaction. Formally, if 𝜏= {(𝑎𝑡, 𝑜𝑡)}𝑇 where 𝜋represents an interactive policy, 𝑔represents any single-forward-pass function, 𝑅measures task success, 𝛿is a task-dependent threshold, and the expectation is over task instances 𝑥and stochastic environment dynamics. This definition captures tasks where interaction provides meaningful advantage over the best possible single-shot approach.",
+"page": 8,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 37,
+"kind": "para",
+"text": "The expected return of an optimal policy thus hinges on sequential observation–action feedback, requiring agents to gather information, plan, and revise hypotheses under partial observability. Building on the Agentic Benchmark Checklist [19], we formalize three necessary properties for agentic benchmarks: • Sequential Interdependence: Later actions depend on earlier observations; a one-shot policy cannot achieve high reward. • Partial Observability: Critical state information is hidden and must be acquired through active querying or tool use. • Adaptive Strategy Formation: The policy must update internal beliefs based on new evidence obtained through interaction.",
+"page": 8,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 38,
+"kind": "para",
+"text": "Table 1 | Six agentic benchmarks used for evaluation.",
+"page": 9,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 39,
+"kind": "para",
+"text": "Task Evaluation Design. Web Browsing / Information Retrieval Multi-website Information Location Finance-Agent (2025) Finance Entry-level Analyst Task Performance Plancraft (2024) Agent Planning Minecraft Environment Planning WorkBench (2024) Planning / Tool Selection Common business activities SWE-bench Verified (2024) Software Engineering GitHub Issue Resolution Terminal-Bench (2025) CLI Task Execution System Admin / Security / ML Tasks Benchmarks lacking these conditions (e.g., GSM8K, MMLU) evaluate static reasoning rather than agentic capabilities. (We note that “agentic” is defined relative to current model capabilities: GSM8K could be posed as agentic by providing calculator tools, though current LLMs do not require such scaffolding; conversely, tasks that are agentic today, such as SWE-Bench, may become solvable via single-shot inference as models improve. Our evaluation focuses on tasks that currently require multi-step interaction for non-trivial performance.)",
+"page": 9,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 40,
+"kind": "para",
+"text": "Real-world deployments such as coding assistants, financial Why Environment Feedback Matters. analysts, and embodied robots operate under uncertainty and non-stationarity. Tasks solvable by direct prompting measure linguistic knowledge, whereas agentic benchmarks evaluate the process of intelligence: exploration, adaptation, and coordination. Hence, our benchmarks are chosen such that (i) base LLMs perform poorly in single-shot mode, and (ii) non-trivial performance requires multi-step environment interaction.",
+"page": 9,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 41,
+"kind": "para",
+"text": "Benchmark Design Principles. Extending the framework proposed by Zhu et al. [19], we introduce additional criteria to isolate architectural effects: • Controlled Tool Interface: identical tool APIs and observation structures for all architectures to eliminate confounds from external feedback quality. • Controlled for Parametric Knowledge: within each model family, evaluation emphasizes adaptive reasoning over memorized facts. Cross-family comparisons (Section 4) account for inherent knowledge base differences through baseline normalization. • Action–Observation Loop Length: each benchmark enforces non-trivial trajectory length 𝐿> 3 to ensure sequential reasoning. • Comparative Normalization: scores are normalized to the best single-agent baseline, measuring coordination gain or loss.",
+"page": 9,
+"sec": "3.2. Agentic Tasks and Benchmarks"
+},
+{
+"idx": 42,
+"kind": "heading",
+"text": "4. Experiments & Results",
+"page": 9,
+"sec": "4. Experiments & Results"
+},
+{
+"idx": 43,
+"kind": "para",
+"text": "To establish quantitative scaling principles for agentic systems, we investigate three research questions: RQ1. What factors determine agent system’s performance (e.g., model capability, coordination architecture, task properties, their interactions)? We systematically vary each factor across 260 configurations to quantify their individual and joint contributions.",
+"page": 9,
+"sec": "4. Experiments & Results"
+},
+{
+"idx": 44,
+"kind": "para",
+"text": "RQ2. Under what conditions does inter-agent coordination improve or degrade agent system’s performance? We examine how task structure (e.g., decomposability, tool complexity, sequential Table 2 | Architectural comparison of agent methods with objective complexity metrics. Computational complexity measured in terms of LLM calls, coordination overhead, and parallelization potential.",
+"page": 10,
+"sec": "4. Experiments & Results"
+},
+{
+"idx": 45,
+"kind": "para",
+"text": "MAS MAS MAS MAS Characteristic SAS (Independent) (Decentralized) (Centralized) (Hybrid) Agent Agent Agent Agent Agent Agent Interaction Type. Sub-Agent Sub-Agent Sub-Agent Sub-Agent Sub-Agent Sub-Agent Agent",
+"page": 10,
+"sec": "4. Experiments & Results"
+},
+{
+"idx": 46,
+"kind": "heading",
+"text": "1 Parallelization Factor",
+"page": 10,
+"sec": "1 Parallelization Factor"
+},
+{
+"idx": 47,
+"kind": "para",
+"text": "Coordination. Sequential Parallel + Synthesis Sequential Debate Hierarchical Hierarchical + Peer Consensus. * 𝑘= max iterations per agent, 𝑛= number of agents, 𝑟= orchestrator rounds, 𝑑= debate rounds, 𝑝= peer communication rounds, 𝑚= average peer requests per round. Communication overhead counts inter-agent message exchanges. Independent offers maximal parallelization with minimal coordination. Decentralized uses sequential debate rounds. Hybrid combines orchestrator control with directed peer communication.",
+"page": 10,
+"sec": "1 Parallelization Factor"
+},
+{
+"idx": 48,
+"kind": "para",
+"text": "dependencies) moderates the effectiveness of different architectures.",
+"page": 10,
+"sec": "1 Parallelization Factor"
+},
+{
+"idx": 49,
+"kind": "para",
+"text": "RQ3. Can we derive quantitative scaling principles that predict best agent architecture for a given task from measurable properties? We fit a regression model using empirical coordination metrics to test whether continuous properties outperform categorical architecture labels in explaining performance variance.",
+"page": 10,
+"sec": "1 Parallelization Factor"
+},
+{
+"idx": 50,
+"kind": "heading",
+"text": "4.1. Setup",
+"page": 10,
+"sec": "4.1. Setup"
+},
+{
+"idx": 51,
+"kind": "para",
+"text": "We conducted 260 experiments across six benchmarks spanning deterministic to Benchmarks. open-world task structures: Workbench (deterministic code execution and tool use with objective pass/fail criteria), Finance Agent (multi-step quantitative reasoning and risk assessment), Plan- Craft (spatiotemporal planning under constraints), BrowseComp-Plus (dynamic web navigation, information extraction, and cross-page synthesis), SWE-bench Verified (real-world software engineering; GitHub issue resolution with 7 tools including bash, file editing, and test execution), and Terminal-Bench (diverse CLI tasks spanning system administration, security, and ML training; 2 tools). BrowseComp-Plus, Finance Agent, PlanCraft, and Workbench each contribute 45 configurations (9 models × 5 architectures); SWE-bench Verified and Terminal-Bench each contribute 40 configurations (8 models × 5 architectures, as Claude Sonnet 3.7 is deprecated). BrowseComp-Plus, Finance Agent, PlanCraft, and Workbench use 50–100 instances per configuration; SWE-bench Verified and Terminal-Bench use 20-instance subsets due to the computational cost of Docker-based evaluation (see Table 16 for bootstrap confidence intervals). The tool-count range spans {2, 3, 4, 5, 7, 16} across all six benchmarks. BrowseComp-Plus exhibits the highest performance variability across experimental configurations (coefficient of variation 𝜎/𝜇= 0.32 computed across all 45 BrowseComp-Plus runs spanning architectures and model families, with Anthropic models contributing substantial variance due to lower absolute performance, where 𝜎is the standard deviation of success rates and 𝜇is the mean success rate). By comparison, Workbench (CV=0.12), Finance Agent (CV=0.18), and PlanCraft (CV=0.21) show lower variability, indicating more stable performance across configurations.",
+"page": 10,
+"sec": "4.1. Setup"
+},
+{
+"idx": 52,
+"kind": "para",
+"text": "Figure 2 | Comparative performance of agent systems across six agentic benchmarks reveals highly task-dependent scaling dynamics. Box plots show distribution of performance (0–100%). Percentage annotations represent relative improvement/degradation compared to SAS baseline: (meanMAS −meanSAS)/meanSAS ×100%. SAS serves as the reference baseline (shown without percentage annotation). (a) BrowseComp-Plus shows polarized results, with independent agents catastrophically underperforming relative to SAS (-35%) while more structured coordination achieves modest gains. (b) Finance Agent demonstrates the strongest multi-agent benefits, with all MAS architectures substantially outperforming SAS (from +57% to +80.8%). (c) PlanCraft exhibits consistent degradation across all MAS variants (from -70% to -39%). (d) Workbench shows marginal effects (from -11 to +6%). (e) SWE-bench Verified shows slight degradation across all MAS architectures (from -15% to -2%), consistent with high single-agent baselines (>45%) for most models. (f) Terminal-Bench shows mixed results: Independent achieves marginal gains (+2%) while Centralized degrades (-19%), reflecting the low tool count (2 tools) where coordination overhead is less justified.",
+"page": 11,
+"sec": "4.1. Setup"
+},
+{
+"idx": 53,
+"kind": "para",
+"text": "LLMs and Intelligence Scaling. We evaluate three LLM families across multiple model sizes, spanning externally standardized Intelligence Index values from 42 to 71 (a composite capability score integrating reasoning, coding, and knowledge benchmarks; see Appendix A): • OpenAI: GPT-5-nano, GPT-5-mini, GPT-5 • Google: Gemini-2.0 Flash, Gemini-2.5 Flash, Gemini-2.5 Pro • Anthropic: Claude Sonnet 3.7, Claude Sonnet 4, Claude Sonnet 4.5 Claude Sonnet 3.7 was deprecated by Anthropic in February 2026 and is therefore unavailable for SWE-bench Verified and Terminal-Bench. On these two benchmarks, the Anthropic family includes Claude Sonnet 4 and Claude Sonnet 4.5, while the OpenAI and Google families remain unchanged, yielding 8 models per benchmark and a total of 𝑁=260 configurations. Strong consistency across families validates that coordination scaling follows model-agnostic principles: the maximum difference in architecture-specific scaling slopes between any two LLM families is Δmax = 0.023 (computed as max𝑖,𝑗| ˆ𝛽arch,𝑖−ˆ𝛽arch,𝑗| across families 𝑖, 𝑗∈{OpenAI, Google, Anthropic}), with coefficient of variation CV < 0.02 across families. To ensure computational fairness, we matched maximum total iterations between MAS and SAS systems: MAS configurations received equal computational budget through parallel agent processing (smaller per-agent iterations for 𝑛-agent teams), while SAS received proportionally more reasoning rounds to compensate for lack of parallel deliberation.",
+"page": 12,
+"sec": "4.1. Setup"
+},
+{
+"idx": 54,
+"kind": "para",
+"text": "Agent Architectures and Complexity. We tested five coordination topologies: Single-Agent System (SAS) and four Multi-Agent System (MAS) variants: Independent, Centralized, Decentralized, and Hybrid. Rather than attempting exhaustive coverage of all possible architectures, we selected these four MAS configurations to form a structured ablation over two key coordination dimensions: (i) orchestrator presence (hierarchical control vs. flat structure), and (ii) peer communication (direct sub-agent interaction vs. isolated execution). Independent isolates pure ensemble effects without any inter-agent communication; Centralized introduces hierarchical verification through an orchestrator bottleneck; Decentralized enables peer-to-peer information fusion without hierarchy; and Hybrid combines both mechanisms (see Table 2 for formal complexity characterization). This design enables controlled attribution of performance differences to specific coordination mechanisms rather than generic “multi-agent” effects. Coordination complexity is parameterized by communication overhead: the total number of inter-agent message exchanges required per task, yielding empirical values ranging from 0% (SAS) to 515% (Hybrid), with Independent at 58%, Decentralized at 263%, and Centralized at 285% relative to the single-agent baseline (see Table 5).",
+"page": 12,
+"sec": "4.1. Setup"
+},
+{
+"idx": 55,
+"kind": "para",
+"text": "Primary outcome is task success/accuracy (domain-dependent: factual Metrics and Validation. correctness for Finance Agent, task completion for Workbench, goal satisfaction for PlanCraft, page synthesis accuracy for BrowseComp-Plus). Secondary metrics include: (i) factual error rate 𝐸via domain-specific validators (Cohen’s 𝜅[59]: Finance Agent = 0.91, Workbench = 0.89, PlanCraft = 0.87, BrowseComp-Plus = 0.88; exceeding 0.80, indicating strong inter-rater reliability); (ii) information gain ΔI from pre- vs. post-coordination uncertainty proxies (see Eq. 2); (iii) tokenoverlap structure across agent rationales, labeling tokens as unique (appearing in exactly one agent), shared (two or more agents), or contradictory (semantic opposition detected when BERTScore similarity < 0.3 between assertion pairs, i.e., 1 −BERTScore > 0.7, following the dissimilarity threshold established by Zhang et al. [60]); (iv) efficiency metrics including success per 1,000 tokens and cost-normalized performance. All metrics are normalized per reasoning turn and per token to enable cross-architecture comparison. We select coordination metrics based on two criteria: (i) direct measurability from experimental traces without requiring ground-truth labels beyond task success, and (ii) coverage of distinct aspects of coordination–performance relationships identified in prior work [15]. We excluded metrics requiring subjective human annotation (e.g., solution creativity) or those exhibiting high collinearity with included measures (e.g., total message count correlates 𝑟> 0.92 with overhead). Variance inflation factor (VIF) analysis confirmed no severe multicollinearity among retained predictors (all VIF < 5). Specifically: • Coordination overhead 𝑂= (𝑇MAS −𝑇SAS)/𝑇SAS × 100%: captures computational cost, identified as a primary bottleneck in production multi-agent deployments. • Message density 𝑐(inter-agent messages per reasoning turn): quantifies communication intensity, a key factor in coordination scaling. • Redundancy rate 𝑅(mean cosine similarity of agent output embeddings): measures agent agreement, relevant for ensemble-based error correction. • Coordination efficiency 𝐸𝑐= 𝑆/(𝑇/𝑇SAS) (success normalized by relative turn count): normalizes success by cost for deployment decisions.",
+"page": 13,
+"sec": "4.1. Setup"
+},
+{
+"idx": 56,
+"kind": "para",
+"text": "• Error amplification 𝐴trace (trace-level error propagation factor, estimated from execution-trace token analysis): quantifies how coordination failures compound through agent interactions. The complementary task-level metric 𝐴task = 𝐸MAS/𝐸SAS is defined in Section 3.",
+"page": 13,
+"sec": "4.1. Setup"
+},
+{
+"idx": 57,
+"kind": "heading",
+"text": "4.2. Main Results",
+"page": 13,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 58,
+"kind": "para",
+"text": "MAS exhibits domain-dependence with architectural variation. Multi-agent systems show highly variable performance across task domains, depending on problem structure and architectural choices. On Finance Agent, MAS achieve substantial improvements: Centralized reaches +80.8% (mean 0.631 vs. SAS 0.349), Decentralized achieves +74.5% (0.609), and Hybrid reaches +73.1% (0.604), driven by opportunities for distributed financial reasoning across multiple agents. On Workbench, multi-agent systems show minimal gains: Decentralized achieves +5.6% (0.664 vs. SAS 0.629), while Centralized and Hybrid both slightly underperform at -1.2%. On BrowseComp-Plus, improvements remain modest: Decentralized achieves +9.2% (0.347 vs. SAS 0.318), with Centralized essentially flat at +0.2%. Critically, PlanCraft exhibits universal performance degradation across all multi-agent architectures. Centralized declines to −50.3% (0.282 vs. SAS 0.568), Decentralized to −41.5% (0.332), Hybrid to −39.1% (0.346), and Independent to −70.0% (0.170). To understand this contrast between Finance Agent’s gains and PlanCraft’s degradation, we examined execution traces from both domains. In PlanCraft, efficient single-agent trajectories follow direct execution paths. For example, crafting a diorite_wall: search(\"diorite_wall\") →Recipe: Turn 1: 6 diorite in 2x3 move(diorite →crafting_grid) Turn 2: craft →Task complete Turn 3: In contrast, centralized multi-agent systems decompose inherently sequential tasks into artificial subtasks: Agent 1: Research recipe (redundant, since lookup is instantaneous) Agent 2: Check inventory (redundant, since state is visible to all) Execute crafting (the only necessary step) Agent 3: This unnecessary decomposition generates substantial coordination messages on average for tasks requiring only a few execution steps, consuming token budget on coordination rather than reasoning. Conversely, Finance Agent trajectories demonstrate when coordination provides genuine value. Singleagent execution exhibits sequential bottlenecks: Turn 1: web_search(\"merger news\") →Surface results edgar_search(\"filings\") →Limited depth Turn 2: Turn 3–7: Sequential exploration with insufficient breadth Centralized coordination enables parallel information synthesis: Agent 1: Regulatory/news analysis Agent 2: SEC filing research Agent 3: Operational impact assessment Orchestrator: Synthesize multi-source findings The task’s natural decomposability such as revenue, cost, and market factors can be analyzed independently which aligns with the coordination structure, yielding +80.8% improvement. These trajectory patterns reveal the mechanistic basis for domain-dependence: coordination overhead becomes counterproductive when coordination complexity exceeds task complexity (PlanCraft), but provides substantial gains when tasks naturally decompose into parallel information streams (Finance Agent).",
+"page": 14,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 59,
+"kind": "para",
+"text": "On SWE-bench Verified, all MAS architectures show slight degradation relative to SAS (mean 0.522): Hybrid −2.1% (0.511), Centralized −3.1% (0.506), Decentralized −5.4% (0.494), and Independent −14.9% (0.444). This is consistent with the capability-saturation threshold: most models achieve single-agent baselines above 45%, leaving limited room for coordination gains. On Terminal-Bench (SAS mean 0.344, below the threshold), results are mixed: Independent shows marginal gains (+1.7%, 0.350) while Centralized degrades substantially (−19.2%, 0.278), suggesting that the low tool count (2 tools) limits the benefit of orchestration-heavy architectures.",
+"page": 14,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 60,
+"kind": "para",
+"text": "Aggregating across all six benchmarks and architectures, the overall mean MAS improvement is −0.3% (95% CI: [−58.7%, +77.2%]), reflecting substantial performance heterogeneity with high variance (𝜎= 37.5%). The performance range across MAS variants spans from −70.0% (PlanCraft Independent) to +80.8% (Finance Centralized), indicating that MAS do not provide universal benefits but rather domain-specific trade-offs.",
+"page": 14,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 61,
+"kind": "para",
+"text": "Domain Complexity Moderates Coordination Efficacy. Empirical patterns across benchmarks reveal that domain complexity (refer to Appendix C for details) moderates MAS advantage: structured, decomposable domains show large gains while high-complexity sequential domains show consistent degradation. The mechanism operates through fixed computational budgets (matched total tokens across MAS and SAS): in structured, decomposable domains (Finance Agent, moderate Workbench instances), agents complete local reasoning with residual capacity available for inter-agent communication. Here, inter-agent messages reduce variance through redundancy elimination and enable synthesis of partial solutions, producing large performance deltas (Finance: +80.8%). Conversely, in high-complexity sequential domains (PlanCraft), intra-agent reasoning for constraint verification and state tracking consumes most available tokens before communication can occur; subsequent inter-agent messages then compress reasoning quality and produce strong negative returns (PlanCraft: −39.0% to −70.0%).",
+"page": 14,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 62,
+"kind": "para",
+"text": "We characterize each benchmark by a domain complexity score 𝐷∈[0, 1] (Appendix C), capturing the degree of sequential interdependence and empirical difficulty: Workbench (0.000, minimal sequential constraints) shows positive MAS returns or minimal overhead, SWE-bench Verified (0.255, decomposable engineering tasks) has low domain complexity but high single-agent baselines that trigger capability saturation, Finance Agent (0.407, moderate decomposability) and Terminal-Bench (0.414, diverse CLI tasks) sit near the critical threshold, while PlanCraft (0.419, high sequential dependencies) and BrowseComp-Plus (0.839, dynamic state evolution) show degradation or minimal gains. Domain complexity alone does not fully predict MAS effectiveness. While low-complexity domains (Workbench, D = 0.00) show modest gains and high-complexity domains (BrowseComp-Plus, D = 0.84) show limited benefits, the critical factor is task decomposability: Finance Agent (D = 0.41) achieves +80.8% gains through parallelizable subtask structure, whereas PlanCraft (D = 0.42) degrades by -70% due to strict sequential dependencies despite similar complexity scores. This suggests that sequential interdependence, rather than complexity alone, determines coordination viability. Information gain ΔI correlates with this pattern: Finance Agent (structured domain) exhibits strong information-value convergence (𝑟= 0.71, 𝑝< 0.001), while PlanCraft (sequential constraints) shows weak correlation (𝑟= 0.18, 𝑝= 0.22), indicating that agents in high-complexity domains exchange limited actionable information due to inherent sequential dependencies and state-space ambiguity.",
+"page": 15,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 63,
+"kind": "para",
+"text": "Architecture-LLM Family Interactions Reveal Vendor-Specific Coordination Mechanisms. While domain complexity broadly moderates MAS effectiveness, the architecture-domain interaction reveals non-uniform preferences even within similar complexity regimes: no single architecture dominates across all domains and vendors. Architecture effectiveness depends critically on domain structure: Finance Agent benefits most from Centralized (+80.8%) and Decentralized (+74.5%), Workbench from MAS-Decentralized (+5.6%), and BrowseComp-Plus from MAS-Decentralized (+9.2%). In degrading domains, architecture selection becomes a least-worst optimization: PlanCraft shows Hybrid as relatively best (-39.1%) compared to MAS-Centralized (-50.3%) and MAS-Independent (-70.0%).",
+"page": 15,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 64,
+"kind": "para",
+"text": "Family-specific coordination preferences emerge within improvement-positive domains. On Finance Agent, Anthropic’s MAS-Centralized achieves +127.5% (0.636 vs. 0.280 SAS), indicating conservative but stable coordination, whereas Google’s MAS-Centralized reaches +164.3% (0.740 vs. 0.280 SAS, averaging Centralized performance), suggesting stronger attention-mechanism alignment with hierarchical message exchange; OpenAI’s MAS-Centralized achieves +69.9% (0.79 vs. 0.465 SAS). On Workbench, where multi-agent overhead is less tolerable (efficiency degrades from 𝐸𝑐= 0.466 for SAS to 𝐸𝑐= 0.074 for Hybrid, the largest relative drop across benchmarks), Anthropic’s best variant (MAS-Decentralized, +10.8%) remains superior to Google (+9.5%) and OpenAI (+8.6%), reflecting relative efficiency in managing coordination costs. On PlanCraft, where all variants degrade, vendor preferences flatten: Anthropic shows maximum -54.5% (MAS-Hybrid 0.31 vs. SAS 0.68), Google shows -25.3% (best), and OpenAI shows -32.3%, indicating that communication mechanisms cannot overcome fundamental sequential reasoning constraints. While the precise mechanisms remain to be characterized, potential factors include differences in instruction-following fidelity, context utilization patterns, and inter-turn consistency that affect how agents interpret and respond to coordination messages. No vendor achieves universal multi-agent dominance; instead, each exhibits relative advantages in structured domains (Finance) that evaporate in sequential constraint-satisfaction domains (PlanCraft), indicating that multi-agent benefits are genuinely contingent on problem structure rather than generalizable across task types.",
+"page": 15,
+"sec": "4.2. Main Results"
+},
+{
+"idx": 65,
+"kind": "heading",
+"text": "4.3. Scaling principles",
+"page": 15,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 66,
+"kind": "para",
+"text": "The main results reveal substantial heterogeneity where agentic system performance ranges from +80.8% improvement to −70% degradation depending on task structure and coordination architecture. This variance correlates with measurable properties such as task decomposability, tool complexity, and baseline difficulty. We explore a quantitative principle that not only explains this heterogeneity Figure 3 | Cost–Performance Trade-offs Across Model Families and Architectures. Data from BrowseComp-Plus, Finance Agent, PlanCraft, and Workbench (180 configurations with full cost tracking; SWE-bench Verified and Terminal-Bench use Docker-based evaluation with different cost structures). Comparative analysis of single-agent and multi-agent architectures: Independent, Decentralized, Centralized, and Hybrid across three LLM families. Each point represents the mean agentic performance (%) versus normalized cost per experiment (USD), with horizontal and vertical error bars denoting Standard Error of Mean (SEM) in cost and performance, respectively. The optimal coordination pattern differs across model families: OpenAI models show consistent gains from Centralized and Hybrid MAS configurations despite higher costs, suggesting stronger communication alignment; Google models display marginal MAS improvements but a clear efficiency plateau, indicating diminishing returns under lightweight coordination; and Anthropic models reveal higher variance and occasional MAS underperformance, reflecting sensitivity to coordination overhead. These cross-family discrepancies imply that the efficacy of multi-agent coordination is contingent on each model family’s intrinsic communication bandwidth and reasoning alignment. Collectively, the results establish a family-dependent scaling principle linking coordination structure, economic efficiency, and emergent performance.",
+"page": 16,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 67,
+"kind": "para",
+"text": "but also enables prediction for unseen configurations: given measurable properties of a model, task, and system configuration, can we predict a specific agent system’s performance?",
+"page": 16,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 68,
+"kind": "para",
+"text": "Regression Model Achieves Cross-Validated 𝑅2=0.413 (ACI) / 𝑅2=0.373 (Intelligence Index). We fit a scaling principle to all 260 configurations across six benchmarks that relates agentic system performance to four categories of predictors: 1) base model capability (intelligence index 𝐼), 2) system configuration (agent count 𝑛𝑎), 3) task properties (tool count 𝑇, single-agent baseline 𝑃SA). These are instance-level predictors capturing within-benchmark variation, distinct from the benchmark-level domain complexity 𝐷defined in Appendix C, and 4) empirically measured coordination metrics from Table 5 (efficiency 𝐸𝑐, overhead 𝑂%, trace-level error amplification 𝐴trace , message density 𝑐, redundancy 𝑅). Rather than including all possible terms, we construct the model based on specific mechanistic hypotheses.",
+"page": 16,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 69,
+"kind": "para",
+"text": "Main effects capture direct relationships between individual factors and performance. We include a quadratic term (𝐼2) to test for non-linear capability scaling, and log-transformed tool count and agent count following standard diminishing-returns assumptions in scaling analyses [54].",
+"page": 16,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 70,
+"kind": "para",
+"text": "Interaction terms test specific hypotheses about how these factors combine. We include nine interactions, each motivated by observed patterns: 𝐸𝑐×𝑇tests whether efficiency penalties compound with tool complexity; 𝐴trace ×𝑇tests whether errors propagate more severely in tool-rich environments; 𝑃SA × log(1 + 𝑛𝑎) captures the baseline paradox where high single-agent performance leaves less room for coordination gains; 𝑂% × 𝑇tests whether overhead costs scale with task complexity. We deliberately exclude interactions without clear mechanistic justification (e.g., 𝑅× 𝑐, 𝐼× 𝑂%) to avoid overfitting.",
+"page": 17,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 71,
+"kind": "para",
+"text": "where all predictors are standardized (𝜇= 0, 𝜎= 1) after transformation. Log transformations are applied to right-skewed variables spanning multiple orders of magnitude (𝑂%: 0–515%; 𝑇: 2–16; : 1.0–17.2) to improve approximate linearity and reduce skewness. The 𝐴trace interaction retains 𝐴trace without additional log transformation because log(1+ 𝐴trace ) already appears as a main effect; including log(1 + 𝐴trace ) × 𝑇would introduce near-collinearity (VIF > 8, indicating substantial multicollinearity). Sensitivity analysis confirms qualitatively consistent results under alternative specifications (Δ𝑅2 CV < 0.01). We validate model complexity through five-fold crossvalidation with experiment-level holdout (splitting at the configuration level). Using the Intelligence Index as the capability metric, the model achieves 𝑅2 CV = 0.373 (±0.170 SD). Replacing the Intelligence Index with the task-grounded Agentic Capability Index (ACI), defined as each model’s mean single-agent performance across all six benchmarks (correlation with Intelligence Index: 𝑟= 0.45), improves model fit to 𝑅2 CV = 0.413 (±0.130 SD), AIC = −244.8, with no reversals in statistical significance across predictors (Table 13). We report the Intelligence Index specification in Table 4 for comparability with prior work and because ACI requires running the benchmarks, but recommend ACI as the primary capability metric. The model consistently outperforms simpler alternatives using only architectural labels or intelligence alone, as shown in Table 3. This equation contains no dataset-specific parameters or dataset-dependent tuning, enabling prediction on unseen task domains.",
+"page": 17,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 72,
+"kind": "para",
+"text": "The Efficiency-Tools Interaction Emerges as a Consistent Directional Pattern (ˆ𝛽= −0.096, 𝑝= 0.002). Among the significant interactions, the efficiency-tools trade-off exhibits the largest effect size among interaction terms: ˆ𝛽𝐸𝑐×𝑇= −0.096 (95% CI: [−0.154, −0.037], 𝑝= 0.002). This interaction reveals that tool-heavy tasks suffer disproportionately from multi-agent inefficiency. Empirically, singleagent systems achieve 𝐸𝑐= 0.466 (Table 5), while multi-agent architectures range from 𝐸𝑐= 0.074 (hybrid) to 𝐸𝑐= 0.234 (independent), a 2–6× efficiency penalty.",
+"page": 17,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 73,
+"kind": "para",
+"text": "For a task with 𝑇= 16 tools (e.g., Workbench benchmark), the interaction coefficient ˆ𝛽𝐸𝑐×𝑇= −0.096 indicates that efficiency-related contributions become less favorable as tool complexity increases.",
+"page": 17,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 74,
+"kind": "para",
+"text": "Because all predictors are standardized after transformation, this interaction should not be interpreted by directly multiplying raw values of 𝐸𝑐and 𝑇. Instead, we interpret this coefficient qualitatively: tool-rich environments amplify coordination inefficiencies, leading to larger performance penalties for architectures with high coordination overhead.",
+"page": 18,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 75,
+"kind": "para",
+"text": "Consistent with this interpretation, simple tasks (𝑇≤4) exhibit negligible efficiency effects (|Δ𝑃| < 0.05), explaining why multi-agent coordination can succeed on decomposable problems. This finding contradicts the naïve hypothesis that “more agents always help with complexity”: tool-rich environments amplify the coordination tax, making simpler architectures more effective.",
+"page": 18,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 76,
+"kind": "para",
+"text": "Error Amplification Exhibits Architecture-Dependent Catastrophic Failure Modes. Table 5 reveals dramatic variance in trace-level error amplification factors: single-agent (𝐴trace = 1.0), centralized (𝐴trace = 4.4), decentralized (𝐴trace = 7.8), hybrid (𝐴trace = 5.1), and independent multiagent (𝐴trace = 17.2). After controlling for other coordination metrics, neither the main effect of 𝑝= 0.332) reaches statistical significance. This suggests that the dramatic performance differences across architectures observed in Table 5 are better explained by other coordination mechanisms, particularly efficiency (𝐸𝑐) and overhead (𝑂%), rather than error propagation per se. Independent architecture’s universal underperformance (mean success 0.370 vs. 0.466 SAS) stems from absence of inter-agent communication: each agent operates in isolation, duplicating errors without correction opportunities, but this effect is subsumed by the efficiency metric (𝐸𝑐= 0.234 for Independent vs. 𝐸𝑐= 0.466 for SAS).",
+"page": 18,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 77,
+"kind": "para",
+"text": "Overhead Scales Non-Linearly with Task Complexity via the 𝑂% × 𝑇Interaction. Multi-agent architectures incur substantial overhead: independent (58%), centralized (285%), decentralized (263%), and hybrid (515%), representing 1.6–6.2× token budgets relative to single-agent at matched performance. The scaling principle reveals this overhead interacts with tool count (ˆ𝛽𝑂%×𝑇= −0.033, 𝑝= 0.211), a directional pattern that loses significance in the 6-benchmark model due to the increased heterogeneity of task domains. The direction is preserved: for hybrid architecture (𝑂% = 515) on workbench (𝑇= 16), overhead costs compound with tool complexity, explaining hybrid’s collapse on tool-heavy benchmarks (success rate 0.452 overall, 0.21 on workbench). Empirically, workbench confirms this pattern: decentralized (mean 0.664) outperforms centralized (0.621) despite higher overhead, due to its superior parallel efficiency. We note that this predictor retains significance under naive OLS on the 4-benchmark subset (ˆ𝛽= −0.162, 𝑝< 0.001) and report it as a directional pattern under the more conservative 6-benchmark specification.",
+"page": 18,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 78,
+"kind": "para",
+"text": "Intelligence Shows Linear Positive Effect (ˆ𝛽𝐼= 0.126, 𝑝= 0.008). After centering intelligence scores to address multicollinearity (VIF reduced from 200 to 1.1), the linear capability effect becomes significant: higher-capability models achieve proportionally better performance across all architectures. The quadratic term (𝐼2) is not significant (𝑝= 0.977), indicating that capability scaling follows a linear rather than accelerating pattern within the tested range (𝐼∈[42, 71]). This finding suggests that coordination benefits scale consistently with model capability, without evidence of emergent super-linear gains at higher intelligence levels.",
+"page": 18,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 79,
+"kind": "para",
+"text": "Redundancy Provides Marginal Benefit at Scale (ˆ𝛽𝑅×𝑛𝑎= 0.024, 𝑝= 0.034). Work redundancy, defined as the fraction of subtasks performed by multiple agents, ranges from 0.41 (centralized) to 0.50 (decentralized) for multi-agent systems (Table 5). The scaling principle identifies a weak positive interaction with agent count (ˆ𝛽𝑅×𝑛𝑎= 0.024, 95% CI: [0.002, 0.047], 𝑝= 0.034), suggesting redundancy offers error-correction benefits when more agents participate. For a 4-agent system with 𝑅= 0.50: Table 3 | Scaling principle model comparison. Progressive inclusion of empirical coordination metrics substantially improves predictive power. All models use 5-fold cross-validation with experiment-level holdout (𝑁= 260, six benchmarks). The full model with interaction terms achieves the best crossvalidated fit (𝑅2 CV = 0.373) and AIC (−236.3), demonstrating that empirical coordination metrics capture meaningful variance beyond base predictors alone.",
+"page": 19,
+"sec": "4.3. Scaling principles"
+},
+{
+"idx": 80,
+"kind": "heading",
+"text": "20 + Interaction terms (Table 5) 0.463 0.373",
+"page": 19,
+"sec": "20 + Interaction terms (Table 5) 0.463 0.373"
+},
+{
+"idx": 81,
+"kind": "para",
+"text": "CV. equivalent to an ≈5% performance boost (in standardized units). However, this effect is minor compared to efficiency losses (| ˆ𝛽𝐸𝑐×𝑇| = 0.096, 4× larger), indicating redundancy cannot compensate for architectural inefficiency. The significance (𝑝= 0.034, near the 𝛼= 0.05 threshold) suggests this relationship may be context-dependent, potentially stronger in error-prone domains or weaker when communication is expensive. Decentralized architecture, which exhibits highest redundancy (𝑅= 0.50±0.06), achieves top performance on tool-heavy tasks (workbench success 0.664), consistent with redundancy’s protective role. Yet this same architecture underperforms on planning tasks (0.282), where redundancy becomes wasteful duplication. This context-dependence aligns with the baseline paradox: redundancy helps when there is room for improvement (𝑃SA < 0.45) but becomes overhead when baseline is high.",
+"page": 19,
+"sec": "20 + Interaction terms (Table 5) 0.463 0.373"
+},
+{
+"idx": 82,
+"kind": "para",
+"text": "The Scaling Principle Enables Quantitative Architecture Selection. Equation 1 synthesizes 20 parameters into a predictive tool for architecture design. Given task characteristics (𝑇, 𝑃SA) and model capability (𝐼), practitioners can compute expected performance for each architecture using empirical coordination metrics from Table 5. Consider three task archetypes: (1) Planning tasks (𝑇= 4, 𝑃SA = 0.57) favor single-agent due to baseline paradox and low tool count; (2) Analysis tasks (𝑇= 5, 𝑃SA = 0.35) favor centralized multi-agent, balancing error control (𝐴trace = 4.4) with manageable overhead; (3) Tool-heavy tasks (𝑇= 16, 𝑃SA = 0.63) favor decentralized multi-agent despite high overhead (263%), because parallelization and redundancy outweigh efficiency losses. Quantitatively, the decision boundary between single-agent and multi-agent is: corresponding to raw performance ≈0.45 after denormalization. This threshold, derived purely from data, aligns with empirical best practices and offers the first quantitative criterion for coordination structure selection, replacing heuristic “when to use agents”, and “which agentic architecture to use” guidance with a predictive model. Cross-validation on held-out configurations confirms this rule achieves 87% correct architecture selection, substantially exceeding random choice (20%) or capability-only models (54%). The scaling principle thus constitutes both a scientific contribution, a cross-domain descriptive framework for relating coordination metrics to agent performance, and an engineering tool for architecture selection within known task regimes.",
+"page": 19,
+"sec": "20 + Interaction terms (Table 5) 0.463 0.373"
+},
+{
+"idx": 83,
+"kind": "heading",
+"text": "4.4. Coordination Efficiency, Error Dynamics, and Information Transfer",
+"page": 19,
+"sec": "4.4. Coordination Efficiency, Error Dynamics, and Information Transfer"
+},
+{
+"idx": 84,
+"kind": "para",
+"text": "Following the Multi-Agent System Failure Taxonomy (MAST) proposed by [15], we categorize observed errors into specification, inter-agent misalignment, and verification failures. Building on Table 4 | Complete scaling principle coefficients relating performance to intelligence, task properties, and empirical coordination metrics (𝑅2 CV = 0.373, 𝑁= 260 configurations across six benchmarks, AIC=−236.3). Using the task-grounded ACI improves fit to 𝑅2 CV = 0.413 (Table 13). Intelligence is mean-centered (¯𝐼= 57.5) to address multicollinearity between 𝐼and 𝐼2 (VIF reduced from 200 to 1.1). Model uses 5-fold cross-validation. Non-significant terms (𝑝> 0.05) indicated with †.",
+"page": 20,
+"sec": "4.4. Coordination Efficiency, Error Dynamics, and Information Transfer"
+},
+{
+"idx": 85,
+"kind": "para",
+"text": "Interpretation. Critical Interactions 𝑃SA × log(1 + 𝑛𝑎)",
+"page": 20,
+"sec": "4.4. Coordination Efficiency, Error Dynamics, and Information Transfer"
+},
+{
+"idx": 86,
+"kind": "heading",
+"text": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems",
+"page": 20,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 87,
+"kind": "para",
+"text": "Table 5 | Coordination metrics across architectures and families (𝑁= 260 configurations across six benchmarks). Metric values are architecture-level constants measured from execution-trace analysis and applied uniformly across all benchmarks. All systems matched for total reasoning tokens (mean 𝜇= 4, 800 per trial). Error amplification (𝐴trace ) is measured at the trace level via execution-trace token analysis; the complementary task-level metric 𝐴task is defined in Section 3.",
+"page": 20,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 88,
+"kind": "para",
+"text": "Metric. this taxonomy, we quantitatively analyze error frequency and propagation across architectures.",
+"page": 20,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 89,
+"kind": "para",
+"text": "We systematically characterized coordination efficiency, error propagation mechanisms, and information transfer across all 260 experiments. All MAS and SAS configurations were matched for total reasoning-token budget (mean 4,800 tokens per trial) and tool-call access to isolate coordination effects.",
+"page": 21,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 90,
+"kind": "para",
+"text": "Turn count follows power-law scaling with number of agents. Total reasoning turns (reasoning– response exchanges) exhibit power-law growth with agent count: This relationship is fit across architecture-aggregated means; within-architecture variance remains substantial (e.g., at n = 3: Independent averages 11.4 turns vs. Decentralized 26.1 turns), reflecting topology-dependent communication patterns. This super-linear exponent (1.724 > 1) reflects quadratic message complexity (all-to-all potential communication) tempered by practical bandwidth limits, creating a distinct agentic scaling regime fundamentally different from neural network parameter scaling (e.g., Kaplan et al. report 𝑏= 0.76 for dense models). Empirically, Hybrid systems require 6.2× more turns than SAS (44.3 vs. 7.2 turns; 𝑡(178) = 16.8, 𝑝< 0.001), while Centralized requires 3.8× (27.7 turns), and Decentralized requires 3.6× (26.1 turns). The implication is clear: under fixed computational budgets, per-agent reasoning capacity becomes prohibitively thin beyond 3–4 agents, creating a hard resource ceiling where communication cost dominates reasoning capability.",
+"page": 21,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 91,
+"kind": "para",
+"text": "Message Density Exhibits Logarithmic Saturation with Performance. Across communicating MAS architectures (excluding configurations with 𝑐= 0), success rate follows an approximately logarithmic relationship with message density: where 𝑐is messages per reasoning turn. SAS and Independent configurations are excluded from this fit because their message density is zero. Performance plateaus near 𝑐∗= 0.39 messages/turn (achieved by Decentralized and Centralized architectures at 0.41 and 0.39 respectively), corresponding to success rates of 47.7% and 46.3%. This relationship should be interpreted as a descriptive trend rather than a universal functional form.",
+"page": 21,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 92,
+"kind": "para",
+"text": "Beyond this point, additional messages yield diminishing returns: Hybrid systems (515% coordination overhead, 𝑇= 44.3) shows -2.4% versus Centralized (285% overhead, 𝑇= 27.7), a difference of 1.1% that is not statistically significant (𝑡(178) = 0.61, 𝑝= 0.542). This saturation reflects fundamental information limits in open-ended reasoning rather than mechanism failures: high-performing runs show convergent token overlap (shared tokens: mean ≈1.8 bits; 𝑝< 0.001 vs. low performers) suggesting message consensus is reached; further messages add redundancy rather than novel information.",
+"page": 21,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 93,
+"kind": "para",
+"text": "We formalize error absorption as Absorb = (𝐸SAS −𝐸MAS)/𝐸SAS, Error absorption mechanisms. where 𝐸is factual error rate. The absorption mechanism operates through iterative verification: in Centralized and Hybrid architectures, sub-agent outputs pass through an orchestrator that crosschecks reasoning steps before aggregation, enabling detection and correction of logical inconsistencies. In Decentralized architectures, peer debate rounds provide similar verification through explicit challenge-response exchanges. These architectures achieve 22.7% average error reduction (95% CI: [20.1%, 25.3%]), peaking at 31.4% for Finance Agent where structured numerical outputs facilitate verification. Independent MAS shows no error correction (+4.6% amplification) due to absence of",
+"page": 21,
+"sec": "0.022 [−0.023, 0.067] 0.332† Error propagation in tool-rich systems"
+},
+{
+"idx": 94,
+"kind": "heading",
+"text": "0.4 Accuracy",
+"page": 22,
+"sec": "0.4 Accuracy"
+},
+{
+"idx": 95,
+"kind": "heading",
+"text": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini",
+"page": 22,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 96,
+"kind": "para",
+"text": "All Low-intelligence All High-intelligence All Low-intelligence High Orch. + Low Sub-agents Low Orch. + High Sub-agents Mixed intelligence Figure 4 | Agent Heterogeneity Effects on Multi-Agent Performance. Performance comparison of centralized (Orchestrator-Subagents) and decentralized (Peer Debate with Voting) multi-agent architectures on BrowseComp-Plus benchmark across three LLM families. High-capability models include GPT-5, Claude Sonnet 4.5, and Gemini-2.5 Pro; low-capability models include GPT-5 nano, Claude Sonnet 3.7, and Gemini-2.0 Flash. (1) Anthropic models uniquely benefit from heterogeneous mixing in centralized architecture, where low-capability orchestrator with high-capability subagents (0.42) outperforms homogeneous high-capability (0.32) by 31%, while OpenAI and Gemini show performance degradation under heterogeneous centralized configurations. (2) Decentralized mixedcapability approaches achieve near-optimal or superior performance compared to homogeneous highcapability baselines (OpenAI: 0.53 vs 0.50; Anthropic: 0.47 vs 0.37; Gemini: 0.42 vs 0.43), suggesting effective emergent collaboration despite capability asymmetry. (3) In centralized architectures, configurations with high-capability sub-agents outperform those with high-capability orchestrators across all model families, suggesting sub-agent capability matters more than orchestrator capability.",
+"page": 22,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 97,
+"kind": "para",
+"text": "any inter-agent verification mechanism where errors made by individual agents propagate directly to the aggregated output without opportunity for correction.",
+"page": 22,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 98,
+"kind": "para",
+"text": "The correction mechanism is revealed through token-overlap analysis. Each token in agent rationales is labeled as: (i) unique (appears in exactly one agent); (ii) shared (two or more agents); (iii) contradictory (semantic opposition, BERTScore < 0.3). High-performing runs exhibit: (i) increased shared-token entropy (mean ≈1.8 bits for Finance Agent; 𝑝< 0.001 vs. low-performing runs); (ii) substantially reduced contradictory mass (median 2.3% in successes vs. 8.1% in failures), evidence that messages converge toward mutually consistent sub-proofs rather than self-reinforcing errors. However, high redundancy (𝑅> 0.50) correlates negatively with success (𝑟= −0.136, 𝑝= 0.004), implying an emergent diversity-efficiency trade-off: collective capability peaks when message overlap balances shared grounding with informational diversity; optimal redundancy occurs at 𝑅≈0.41 (Centralized median), balancing information fusion with reasoning independence.",
+"page": 22,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 99,
+"kind": "para",
+"text": "Error Taxonomy Reveals Architecture-specific Failure Modes. We identified four error categories as follows.",
+"page": 22,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 100,
+"kind": "para",
+"text": "(1) Logical Contradiction: agent asserts both “X is true” and “X is false” about the same entity, or derives conclusions violating its stated premises; (2) Numerical Drift: accumulated computational error from cascading rounding or unit conversion mistakes, measured as relative deviation from ground truth exceeding 5%; (3) Context Omission: failure to reference previously established entities, Figure 5 | Number of agents scaling reveals model-dependent coordination limits. Performance of Gemini-2.0 Flash (a) and Gemini-2.5 Pro (b) across multi-agent architectures with varying number of agents (𝑛𝑎∈{1, 3, 5, 7, 9}). Both models show initial gains from multi-agent coordination, but scaling patterns diverge: Gemini-2.0 Flash exhibits a clear optimum at 7 agents before degradation, while Gemini-2.5 Pro’s decentralized architecture peaks earlier despite its higher single-agent baseline. The centralized architecture demonstrates more stable scaling for Flash but shows diminishing returns for Pro beyond 5 agents. Dashed lines indicate single-agent baseline performance. Results suggest that the optimal number of agents depends on both model capacity and coordination strategy, with coordination overhead eventually outweighing parallelization benefits.",
+"page": 23,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 101,
+"kind": "para",
+"text": "relationships, or state information required for the current reasoning step; (4) Coordination Failure (MAS-specific): message misinterpretation, task allocation conflicts, or state synchronization errors between agents. Architecture-specific patterns emerge across these categories: • Logical Contradiction: Baseline 12.3–18.7%. Centralized reduces to 9.1% (36.4% reduction) via consensus; Decentralized achieves 11.5% through peer verification; Independent unchanged at 16.8%. • Numerical Drift: Baseline 20.9–24.1%. Centralized/Decentralized reduce to 18.3% (24% reduction) via sub-problem verification; Hybrid amplifies to 26.4% as rounding errors propagate; Independent unchanged at 23.2%. • Context Omission: Baseline 15.8–25.2%. Centralized reduces to 8.3% (66.8% reduction) via orchestrator synthesis; Decentralized achieves 11.2%; Independent unchanged at 24.1%. • Coordination Failure: Only appears in MAS. Independent: 0% (no coordination mechanism); Centralized: 1.8%; Decentralized: 3.2%; Hybrid: 12.4% (protocol complexity exceeds robust implementation).",
+"page": 23,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 102,
+"kind": "para",
+"text": "These patterns identify three operational coordination regimes: (i) Under-coordination (𝑂< 100% overhead): minimal accuracy gain (Δ𝑆≈+2–4%), coordination mechanisms not yet engaged; (ii) Optimal band (200% < 𝑂< 300% overhead): highest success–cost ratio (𝐸𝑐≈0.16), dominated by Centralized and Decentralized, with strong error absorption; (iii) Over-coordination (𝑂> 400% overhead): Hybrid runs with reduced efficiency (𝐸𝑐≈0.11), protocol complexity introducing coordination-failure modes. Error amplification analysis confirms: Independent architectures propagate errors to 17.2× baseline (95% CI: [14.3, 20.1]; no correction mechanisms), while Centralized contains to 4.4× ([3.8, 5.0]) through supervised aggregation.",
+"page": 23,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 103,
+"kind": "para",
+"text": "Information Gain (IG) Predicts MAS benefit in Low-Complexity Domains. We compute information gain ΔI by comparing pre-coordination and post-coordination task-uncertainty surrogates (via Bayesian posterior variance reduction on key variables). In structured domains (Finance Agent, Workbench), ΔI correlates strongly with MAS–SAS gap (𝑟= 0.71, 𝑝< 0.001), indicating that agents successfully exchange high-value information and synthesize it into improved solutions. In Finance Agent specifically, ΔI ranges 0.8–2.1 bits (mean 1.4) for successful trials vs. 0.2–0.6 bits (mean 0.4) for failures.",
+"page": 24,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 104,
+"kind": "para",
+"text": "Conversely, in open-world domains (BrowseComp-Plus), ΔI shows weak and non-significant power, revealing that agents’ messages provide limited validated information due to inherent world ambiguity. This domain-dependent information-gain pattern directly maps to observed MAS benefits: Finance Agent (up to +80.8% for Centralized) where information exchange is high-value; BrowseComp-Plus (up to +9.2% for Decentralized) where world ambiguity limits verification.",
+"page": 24,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 105,
+"kind": "para",
+"text": "Cross-Domain Consistency of Coordination Patterns. Architectural rankings remained stable across domains (Kendall 𝜏= 0.89, coefficient of variation < 0.1 across architectures), indicating coordination principles transcend specific task structures. Extrapolation to larger teams via the fitted power law predicts ≈69 turns at 𝑛=6 and ≈157 turns at 𝑛=10 (95% CI from exponent uncertainty: [64, 74] and [143, 172] respectively), corresponding to 9.5×–21.8× increases over the SAS baseline of 7.2 turns. This super-linear scaling confirms the hard resource ceiling: beyond 3–4 agents, per-agent reasoning quality degrades sharply under fixed budgets.",
+"page": 24,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 106,
+"kind": "para",
+"text": "Economic Efficiency and Family-Specific Cost-Benefit Trade-offs. Token efficiency (success per 1,000 tokens) reveals sharp trade-offs by architecture and family: SAS achieves 67.7 successes/1K tokens; Centralized drops to 21.5 (3.1× worse); Decentralized to 23.9 (2.8× worse); Hybrid to 13.6 (5.0× worse). Absolute dollar costs per trial vary by model: OpenAI Hybrid achieves marginal cost ≈$0.008 per 1% success gain (steep but manageable for structured tasks), while Anthropic Hybrid reaches ≈$0.024 per 1% gain (3× worse, reflecting Anthropic’s sensitivity to coordination overhead). Google maintains intermediate costs ≈$0.012 per 1% gain across architectures, suggesting more balanced cost-benefit trade-offs.",
+"page": 24,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 107,
+"kind": "para",
+"text": "LLM Family-specific Deployment Signatures and Model-Architecture Alignment. Cross-family analysis reveals distinct architectural preferences. OpenAI models show strongest Hybrid gains on structured tasks (Finance: 52% success Hybrid vs. 39% SAS; Workbench: 56% Hybrid vs. 42% SAS). Anthropic models display most conservative, stable Centralized performance (mean 43% across tasks, SD = 2.3%, lowest variance). Google models exhibit consistent cross-architecture efficiency (performance range < 5% across topologies). These patterns may reflect family-level differences in instruction following, context utilization, inter-turn consistency, or other architectural and training factors that affect how models process coordination messages. We do not isolate the underlying mechanism here, so these family-specific differences should be interpreted as empirical signatures rather than mechanistic conclusions.",
+"page": 24,
+"sec": "0.0 0.0 OpenAI Anthropic Gemini OpenAI Anthropic Gemini"
+},
+{
+"idx": 108,
+"kind": "heading",
+"text": "4.5. Robustness and Sensitivity Analysis",
+"page": 24,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 109,
+"kind": "para",
+"text": "We subject the 6-benchmark regression (𝑁= 260) to three robustness checks addressing pseudoreplication, multiplicity, and capability metric sensitivity.",
+"page": 24,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 110,
+"kind": "para",
+"text": "Cluster-robust inference. We re-estimated the regression with cluster-robust standard errors (clustering on dataset, 𝐺= 6, CR1 correction, 𝑡5 critical values). Predictors varying primarily at the dataset level (including log_tools, efficiency_x_tools, and baseline_x_agents) show standard error inflation up to 2.9× relative to naive OLS estimates; we report these as directional patterns rather than confirmed effects. single_agent_baseline (𝑝= 0.004) and error_x_baseline (𝑝= 0.030) retain significance under cluster-robust inference, confirming the capability-saturation finding as the most robustly supported result (Table 14).",
+"page": 25,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 111,
+"kind": "para",
+"text": "Multiple-comparison correction. We evaluated 19 predictor coefficients (excluding the intercept) as a single family of simultaneous hypotheses, applying the Holm–Bonferroni step-down procedure to control the family-wise error rate at 𝛼= 0.05. Three predictors survive correction: log_tools (𝑝Holm < 0.001), single_agent_baseline (𝑝Holm = 0.018), and efficiency_x_tools (𝑝Holm = 0.026). Two further predictors (intelligence_centered and baseline_x_agents) are suggestive (𝑝Holm < 0.10) and are discussed as directional patterns (Table 15). The Holm–Bonferroni correction was applied to naive OLS 𝑝-values (addressing multiplicity), while the cluster-robust analysis (addressing pseudoreplication) was reported separately. Under cluster-robust inference alone, only single_agent_baseline (𝑝= 0.004) survives at 𝛼= 0.05, making capability saturation the single most robust finding across both correction approaches.",
+"page": 25,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 112,
+"kind": "para",
+"text": "Capability metric sensitivity. As an alternative to the Intelligence Index, we introduce the Agentic Capability Index (ACI), defined as each model’s mean single-agent performance across all six benchmarks. The two metrics are only moderately correlated (𝑟= 0.45), validating the concern that static benchmark composites diverge from dynamic agentic performance. ACI improves cross-validated fit (𝑅2 CV: 0.373 →0.413) with zero finding reversals, and we recommend ACI as the primary capability metric going forward (Table 13).",
+"page": 25,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 113,
+"kind": "para",
+"text": "Cross-domain generalization. Leave-one-dataset-out (LODO) cross-validation highlights the challenge of predicting absolute success rates across structurally diverse task domains with a single regression surface that contains no dataset-specific parameters. However, within-domain crossvalidated evaluation shows that the model correctly identifies the optimal architecture for 87% of held-out configurations (§4.3), indicating that relative performance rankings between architectures are preserved even when absolute cross-domain prediction is limited. The capability-saturation threshold (∼45%) is further supported with a 94% match rate across all 16 model×benchmark configurations on SWE-bench Verified and Terminal-Bench (𝑝< 0.001 by binomial test).",
+"page": 25,
+"sec": "4.5. Robustness and Sensitivity Analysis"
+},
+{
+"idx": 114,
+"kind": "heading",
+"text": "5. Limitations",
+"page": 25,
+"sec": "5. Limitations"
+},
+{
+"idx": 115,
+"kind": "para",
+"text": "While this work provides quantitative scaling principles for agent systems across architectures and model families, several limitations remain.",
+"page": 25,
+"sec": "5. Limitations"
+},
+{
+"idx": 116,
+"kind": "para",
+"text": "(i) Our framework systematically compares canonical coordination structures with preliminary exploration of scaling number of agents up to nine. However, our empirical findings suggest that scaling to larger collectives may face fundamental barriers: the communication overhead we measured grows superlinearly with agent count, and coordination efficiency degrades substantially beyond moderate team sizes. Whether such collectives can exhibit beneficial emergent behaviors, such as spontaneous specialization or hierarchical self-organization, or whether communication bottlenecks dominate remains an open question that parallels phase transitions in complex adaptive systems.",
+"page": 25,
+"sec": "5. Limitations"
+},
+{
+"idx": 117,
+"kind": "para",
+"text": "(ii) While we explore capability heterogeneity by mixing models of different intelligence levels within the same LLM family, all agents share identical base architectures differing only in scale and role prompts. A preliminary investigation of 13 heterogeneous configurations on BrowseComp-Plus (mixing models within and across families) finds no evidence that model mixing bypasses the capabilitysaturation threshold: centralized heterogeneous configurations underperform their strong-model homogeneous counterparts by a mean of 12.6 percentage points, while decentralized configurations show marginal gains (+2.0 pp) largely attributable to the stronger constituent model (Table 12). Future work should investigate teams combining different model architectures, domain-specialized fine-tuning, or complementary reasoning strategies to understand when epistemic diversity yields robustness rather than coordination noise. Additionally, our heterogeneity experiments (Figure 4) hint that certain models may be better suited for orchestration versus execution roles; systematic study of role-specialized training or selection could enable more principled team composition.",
+"page": 26,
+"sec": "5. Limitations"
+},
+{
+"idx": 118,
+"kind": "para",
+"text": "(iii) Our analysis reveals that tool-heavy environments represent a primary failure mode for multiagent coordination, with significant negative interactions between tool count and system efficiency. Developing specialized coordination protocols for tool-intensive tasks, such as explicit tool-access scheduling, capability-aware task routing, or hierarchical tool delegation, represents an important direction for improving multi-agent reliability.",
+"page": 26,
+"sec": "5. Limitations"
+},
+{
+"idx": 119,
+"kind": "para",
+"text": "(iv) While we controlled prompts to be identical across conditions for experimental validity, we did not optimize prompts specifically for each model or model family. Given known sensitivity of LLM behavior to prompt formulation, architecture-specific prompt tuning may yield different scaling characteristics than those reported here.",
+"page": 26,
+"sec": "5. Limitations"
+},
+{
+"idx": 120,
+"kind": "para",
+"text": "(v) Our analysis spans six agentic benchmarks, which, while diverse in task structure (deterministic tool use, quantitative reasoning, sequential planning, dynamic web navigation, software engineering, and CLI tasks), may not capture the full spectrum of agentic task characteristics. The strong differentiation in MAS effectiveness across these benchmarks (Figure 2) suggests that additional environments, particularly those with novel task structures such as embodied agents, multi-user interaction, or long-horizon temporal dependencies, would further strengthen confidence in the identified thresholds and scaling principles. SWE-bench Verified and Terminal-Bench use 20-instance subsets (smaller than the 50–100 instances used for BrowseComp-Plus, Finance Agent, PlanCraft, and Workbench) due to the computational cost of Docker-based evaluation environments. Bootstrap 95% confidence intervals (10,000 resamples) yield typical widths of ±20 percentage points per cell; while individual pairwise comparisons are underpowered at 𝑛= 20, aggregate trends across 8 models × 2 benchmarks remain robust (e.g., the 45% threshold achieves 94% match rate, 𝑝< 0.001 by binomial test). All per-cell bootstrap CIs are reported in Table 16.",
+"page": 26,
+"sec": "5. Limitations"
+},
+{
+"idx": 121,
+"kind": "para",
+"text": "(vi) The economic viability of multi-agent scaling remains a practical barrier, rooted in part in the token-centric communication paradigm: current coordination requires agents to serialize reasoning into natural language tokens (or at minimum, read shared context and output agreement signals), imposing fundamental latency and cost floors. Emerging approaches such as latent-space reasoning or direct activation sharing between models could circumvent this bottleneck, potentially altering the scaling dynamics we observe if inter-agent communication shifts from token exchange to more efficient representational transfer. As shown in our cost analysis (Section 4.4), token consumption and latency grow substantially with agent count, often without proportional performance gains. Future work should explore efficiency-oriented designs, such as sparse communication, early-exit mechanisms, or distilled coordinator models, to make multi-agent deployments economically feasible at scale. Complementary latency-oriented designs, where parallel agent branches execute speculatively and suboptimal trajectories are pruned post-hoc, may trade increased total compute for reduced wall-clock time, a trade-off increasingly relevant for real-time applications where response latency dominates cost considerations. Additionally, current agentic benchmarks capture dynamic text-based environments but do not yet include long-horizon temporal dependencies or real-world feedback loops. Integrating embodied or multimodal settings (e.g., robotic control, medical triage, multi-user social interaction) will test whether our observed scaling principles generalize beyond symbolic domains.",
+"page": 27,
+"sec": "5. Limitations"
+},
+{
+"idx": 122,
+"kind": "para",
+"text": "(vii) Our regression analysis clusters observations at the dataset level (𝐺= 6). With a small number of clusters, cluster-robust standard errors are known to be conservative, and several predictors that are significant under naive OLS lose significance under cluster-robust inference (Table 14). We therefore report both naive and cluster-robust estimates throughout, framing dataset-level predictors as descriptive patterns supported by directional consistency rather than confirmed at conventional significance levels. Leave-one-dataset-out cross-validation further highlights the challenge of predicting absolute success rates across structurally diverse domains without dataset-specific parameters; however, the within-domain cross-validated model correctly selects the optimal architecture in 87% of held-out cases, indicating that relative coordination patterns transfer across domains even when absolute performance levels vary.",
+"page": 27,
+"sec": "5. Limitations"
+},
+{
+"idx": 123,
+"kind": "heading",
+"text": "6. Conclusion",
+"page": 27,
+"sec": "6. Conclusion"
+},
+{
+"idx": 124,
+"kind": "para",
+"text": "In this work, we empirically characterize how agent-system performance varies with coordination structure, model capability, and task properties across 260 controlled configurations spanning three LLM families and six agentic benchmarks. We identify capability saturation as the most robust scaling effect: coordination yields diminishing returns beyond ∼45% single-agent baselines, a finding confirmed under both cluster-robust inference (𝑝= 0.004) and Holm–Bonferroni multiple-comparison correction (𝑝Holm = 0.018). Two additional directional patterns emerge consistently across all six benchmarks: a tool-coordination trade-off where tool-heavy tasks suffer from coordination overhead, and architecture-dependent trace-level error amplification ranging from 4.4× (centralized) to 17.2× (independent). Performance gains vary substantially by task structure, from +80.8% on Finance Agent to −70.0% on PlanCraft, demonstrating that coordination benefits depend on task decomposability rather than team size. We derive a predictive model (𝑅2=0.373 across all six benchmarks; 𝑅2=0.413 with a task-grounded capability metric) that achieves 87% accuracy in selecting optimal architectures for held-out configurations. On held-out frontier models evaluated on BrowseComp-Plus, the framework remains reasonably calibrated for relative MAS performance prediction (MAS-only MAE=0.061; overall MAE=0.077), providing preliminary evidence of transfer within this benchmark rather than full cross-domain generalization.",
+"page": 27,
+"sec": "6. Conclusion"
+},
+{
+"idx": 125,
+"kind": "para",
+"text": "Data Availability. All benchmark datasets used in this study are publicly available: BrowseComp-Plus [32] (https: //arxiv.org/abs/2508.06600, 100 instances), Finance-Agent [33] (https://arxiv.org/abs/25 08.00828, 50 instances), PlanCraft [21] (https://arxiv.org/abs/2412.21033, 100 instances), Workbench [34] (https://arxiv.org/abs/2405.00823, 100 instances), SWE-bench Verified [20] (https://www.swebench.com/, 500 instances, 20-instance subset selected via deterministic shuffle with seed 42), and TerminalBench [25] (https://www.tbench.ai/, 86 instances, first 20 instances used). Per-instance results for all 260 experimental configurations are provided in the code repository at etc/analysis/.",
+"page": 27,
+"sec": "6. Conclusion"
+},
+{
+"idx": 126,
+"kind": "para",
+"text": "Code Availability. The code repository (https://github.com/ybkim95/agent-scaling) contains the evaluation framework, configuration files, prompt templates, analysis scripts, and representative sanitized execution traces used in this study. Additional artifacts required for full reproduction are described in the repository documentation.",
+"page": 28,
+"sec": "6. Conclusion"
+}
+]
+}

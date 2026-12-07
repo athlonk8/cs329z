@@ -148,18 +148,18 @@ Since vignettes are extended from privacy-sensitive seeds, direct generations fr
 
 ::: en
 Algorithm 1: Surgery Kit Module
-Input: Original output x, model M, unit tests U = {u1, ··· , uk}, corresponding refining instructions I = {i1, ··· , ik}, maximum iterations n
-Output: Refined output x̂, success flag s
+Input: Original output $x$, model $M$, unit tests $U = \{u_1, \cdots, u_k\}$, corresponding refining instructions $I = \{i_1, \cdots, i_k\}$, maximum iterations $n$
+Output: Refined output $\hat{x}$, success flag $s$
 1 for i = 1 to n do
 2   p ← true
 3   for j = 1 to k do
-4     if not uj(x) then
+4     if not $u_j(x)$ then
 5       p ← false
-6       x ← refine(M, x, ij)
+6       x ← $\mathrm{refine}(M, x, i_j)$
 7   if p then
 8     return x, true
 9 for j = 1 to k do
-10  if not uj(x) then
+10  if not $u_j(x)$ then
 11    return x, false
 12 return x, true
 :::

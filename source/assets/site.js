@@ -186,4 +186,24 @@ window.renderMarkedMath = function () {
     }
     el.setAttribute("data-rendered", "1");
   });
+  fitDisplayMath();
 };
+
+// 只比版心宽一点的显示公式:略微缩小字号塞进去(最多缩到 80%),免得为了几个像素去横向滚动;
+// 再宽的保持横向滚动。窗口尺寸变了(手机竖屏 ↔ 横屏)重新量一遍。
+function fitDisplayMath() {
+  document.querySelectorAll(".math-display[data-rendered]").forEach(function (el) {
+    el.style.fontSize = "";
+    var k = el.querySelector(".katex-display");
+    if (k && k.scrollWidth > k.clientWidth + 1) {
+      el.style.fontSize = Math.max(80, Math.floor(100 * (k.clientWidth - 2) / k.scrollWidth)) + "%";
+    }
+  });
+}
+// 量宽度要等 KaTeX 的字体加载完(字体没到位时量出来的宽度偏小,缩得不够)
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitDisplayMath);
+var fitTimer;
+window.addEventListener("resize", function () {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(fitDisplayMath, 200);
+});

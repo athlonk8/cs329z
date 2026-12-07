@@ -24,6 +24,8 @@ Original English paragraph...
 
 修改时**只改中文段落,不要动 `::: en` 块**(它是对照的原文)。
 
+其中 12 篇(`source/extracted/batch2/` 里有对应 `.zh.json` 的)是由译文源文件**生成**出来的:`make_bilingual.py` 读 `<slug>.zh.json`(逐段中文)+ `<slug>.meta.json`(导读 / 译注 / 要点)拼成 md。这几篇要改译文,最省事的是直接改 `.zh.json` / `.meta.json`,再运行 `python3 make_bilingual.py <slug 关键词>` 重新生成。直接改 md 也可以,但生成工具会发现「md 在上次生成之后被改过」并拒绝覆盖(免得把改动冲掉)——这时先把改动写回源文件,确实要覆盖再加 `--force`。
+
 ### 翻译守则
 
 - **术语对照**(常见约定,保持一致):
@@ -32,6 +34,7 @@ Original English paragraph...
   - 首次出现的专有名词、系统名、数据集名保留英文(如 ReAct、SWE-bench、DSPy)
 - **数字、模型名、引用标记**(如 [12]、Figure 3)**与原文严格一致**
 - **公式不翻译**,保持 LaTeX 原样:一律写成 `$…$` / `$$…$$`,不要用 Unicode 数学斜体字符(𝑅、𝛽 这类从 PDF 复制出来的往往是坏的,上下标和空格都丢了)。`::: en` 块里也一样——英文栏是纯文本 + LaTeX,不能写 Markdown / HTML;需要逐行排列的示例块用 `⏎` 表示换行。美元金额(`$1.33`)照常写,不会被当成公式
+- **显示公式(`$$…$$`)的排法由构建决定,不用手工对齐**:英文块里带显示公式时,`build.py` 会把它和后面的中文内容按「文字段 / 显示公式」逐项合并——文字对文字仍排成左右对照,公式对公式居中独占一行(两栏完全相同的共用一条;只差 `\text{…}` 里译文的上下排成「中英公式对照」)。所以写的时候让两栏的公式出现在对应位置、TeX 写得一致即可。公式后面紧接的那段文字不要以句号开头(显示公式后不加标点)。一行放不下的长公式按论文的多行排版写成 `\begin{aligned}…\\…\end{aligned}`,断行位置照原文;只比版心宽一点的公式页面会自动略微缩小,不用管
 - 长句优先拆分,不为通顺牺牲准确性,也不为准确牺牲可读性
 
 ### 构建与验证
@@ -56,7 +59,7 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 1. `python3 source/sync_official.py` 对账,确认官网新增了哪篇;`--write` 把官网数据写入快照 `source/data/upstream.json`,并在 `source/new_readings.json` 补上该条的标题与简介
 2. 原 PDF 放入 `originals/`(路径与 `new_readings.json` 的 `file` 一致);在 `source/split_paragraphs.py` 的 `BATCH2` 列表加上文件名(不含 `.pdf`),运行 `python3 source/split_paragraphs.py <slug 关键词>` 按版式切成段落(`source/extracted/batch2/<slug>.paras.json`)
 3. 逐段翻译,写成 `<slug>.zh.json`(每个段落一条中文;提取噪声用 `en` 给出核对过的原文、`skip` 跳过非正文碎片)和 `<slug>.meta.json`(标签 / 导读 / 译注 / 要点速览 / 简介)
-4. `python3 source/make_bilingual.py <slug 关键词>`:每一段都有着落才会写出 `source/content/bilingual/<slug>.md` 并登记 manifest;`python3 source/extract_figures.py <slug 关键词>` 与 `python3 source/arxiv_figures.py <slug 关键词>` 提取插图
+4. `python3 source/make_bilingual.py <slug 关键词>`:每一段都有着落才会写出 `source/content/bilingual/<slug>.md` 并登记 manifest(md 在上次生成后被直接改过时会拒绝覆盖,见上文);插图用 `python3 source/render_figures.py <slug 关键词>`——按课程 PDF 整图渲染到 `figures/<slug>/figNN.png` 并带图注,先 `--out <目录>` 试渲染、逐张目检后再正式输出;网页 / arXiv HTML 版的材料用 `extract_figures.py`、`arxiv_figures.py`
 5. 博客 / 文档类全文中译不逐段对照:直接写 `source/content/<slug>.md`(含「导读 / 全文中译 / 要点速览」),再 `python3 source/make_bilingual.py --blog <slug 关键词>` 校验并登记
 
 ### 给某一讲写中文讲义 / 配套实验

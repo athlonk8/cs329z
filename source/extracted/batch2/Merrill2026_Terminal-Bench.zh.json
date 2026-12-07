@@ -1,0 +1,286 @@
+{
+ "1": {
+  "en": "AI agents may soon become capable of autonomously completing valuable, long-horizon tasks in diverse domains. Current benchmarks either do not measure real-world tasks, or are not sufficiently difficult to meaningfully measure frontier models. To this end, we present Terminal-Bench 2.0: a carefully curated hard benchmark composed of 89 tasks in computer terminal environments inspired by problems from real workflows. Each task features a unique environment, human-written solution, and comprehensive tests for verification. We show that frontier models and agents score less than 65% on the benchmark and conduct an error analysis to identify areas for model and agent improvement. We publish the dataset and evaluation harness to assist developers and researchers in future work at tbench.ai.",
+  "zh": "摘要:AI 智能体(agent)可能很快就有能力在多个领域自主完成有价值的长期任务(long-horizon tasks)。现有基准要么并不测量真实世界的任务,要么难度不足,无法有意义地衡量前沿模型。为此,我们提出 Terminal-Bench 2.0:一个精心策划的高难度基准,由 89 个受真实工作流问题启发、运行于计算机终端环境中的任务组成。每个任务都带有独特的环境、人工编写的解答(solution)以及用于核验的全面测试。我们证明前沿模型与智能体在该基准上的得分低于 65%,并进行错误分析以找出模型与智能体的改进方向。我们在 tbench.ai 上发布了数据集与评测框架(harness),以助力开发者与研究者的后续工作。"
+ },
+ "2": {
+  "zh": "引言"
+ },
+ "3": {
+  "zh": "随着 AI 智能体逐渐获得在长时间跨度上自主运行(Kwa et al., 2025)、完成复杂任务(Ghareeb et al., 2025)并在高风险、高价值领域中发挥作用(Miserendino et al., 2025)的能力,基准测试也必须同步演进,以捕捉真实环境中前沿任务的多样性与难度(Jimenez et al., 2024)。"
+ },
+ "4": {
+  "zh": "终端(terminal)正是这样一种环境:它无处不在、用途多样且功能强大,被用于软件工程、科学计算、网络安全和机器学习等高技能、高价值的工作。凭借如此实用性,再加上其基于文本的属性,终端近来已成为 Cursor、Codex CLI、Claude Code、Gemini CLI 等 AI 智能体的标准工具。这些智能体通过直接执行 grep、find、cat 等 shell 命令,或调用更复杂的自定义工具来搜索网页、编辑文件、执行代码,从而与环境交互。使用终端的智能体因其简洁与能力而大受欢迎。例如,截至撰写本文时,Anthropic 宣称 Claude Code 带来了 10 亿美元的运行率营收(run-rate revenue)(Anthropic, 2025)。"
+ },
+ "5": {
+  "en": "In this paper we introduce Terminal-Bench, a framework to evaluate agents on realistic tasks in command line interfaces. Terminal-Bench evaluates whether agents can perform the kind of high-skill work that professionals are paid to do, including configuring legacy systems, reimplementing research papers, and solving general software engineering problems. Each task consists of (1) a containerized environment initialized with relevant packages and files, (2) an instruction that describes the task to be completed, (3) a set of tests to verify completion, and (4) a reference solution manually written to solve this task. We also introduce the Terminal-Bench 2.0 dataset, a set of 89 challenging tasks that have been manually verified by three human reviewers for correctness. These tasks require extensive domain knowledge, long chains of interdependent actions, and autonomous problem-solving that characterizes valuable technical work.",
+  "zh": "本文提出 Terminal-Bench,一个在命令行界面中以真实任务评测智能体的框架。Terminal-Bench 考察智能体能否完成专业人士以此谋生的那类高技能(high-skill)工作,包括配置老旧系统、复现研究论文以及解决一般性软件工程问题。每个任务由以下部分构成:(1)一个预装了相关软件包和文件的容器化环境;(2)一条描述待完成任务的指令;(3)一组用于核验完成情况的测试;(4)一个为解决该任务而人工编写的参考解答。我们还发布了 Terminal-Bench 2.0 数据集:89 个富有挑战性的任务,每个都经过三名人工审核者对其正确性的核验。这些任务需要深厚的领域知识、长长的相互依赖动作链,以及体现高价值技术工作特征的自主问题求解能力。"
+ },
+ "6": {
+  "en": "The remainder of this paper is structured as follows. First, we describe the process of creating Terminal-Bench 2.0. Then, we benchmark frontier LLMs and agents on the 89 tasks in Terminal-Bench 2.0, and find that frontier models and agents resolve less than 65% of tasks, with smaller models scoring around 15%. Finally, we provide a taxonomy of failure modes to assist future LLM and agent development.",
+  "zh": "本文其余部分的结构如下。我们首先介绍 Terminal-Bench 2.0 的构建过程;随后在 Terminal-Bench 2.0 的 89 个任务上对前沿 LLM 与智能体进行基准测试,发现前沿模型与智能体解决的任务不足 65%,较小模型的得分约为 15%;最后,我们给出一份故障模式分类法,以辅助未来的 LLM 与智能体研发。"
+ },
+ "7": {
+  "zh": "Terminal-Bench"
+ },
+ "8": {
+  "zh": "Terminal-Bench 是一个用于构建「可由智能体借助终端解决」的真实任务的框架。任务范围涵盖:训练机器学习模型、从源代码构建并运行 Linux、对二进制文件进行逆向工程,等等。"
+ },
+ "9": {
+  "zh": "任务定义"
+ },
+ "10": {
+  "zh": "一个 Terminal-Bench 任务由一条指令(instruction)、一个 Docker 镜像、一组测试、一个示例解答和一个时间限制组成(图 2)。指令描述智能体必须在指定时限内于 Docker 容器中完成的任务。测试通过检查最终容器状态的属性,核验指令所述的全部结果是否达成;它并不检查智能体执行了哪些命令或其控制台输出。这是有意为之,因为 Terminal-Bench 是一个结果导向的框架,每个智能体都可以自由采用多种方式完成任务。1 Terminal-Bench 任务是交互式的。一旦指令和 Docker 容器交给智能体,它就必须通过调用工具(如编辑文件或运行 Bash 命令)来探索并操纵环境,从而完成任务。任务采用 Harbor 任务格式定义,并用 Harbor 评测框架(harness)运行;Harbor 支持流行的智能体,包括 Claude Code、Codex CLI、OpenHands 和 Mini-SWE-Agent,以及我们自研的智能体 Terminus 2——它是我们为公平比较模型性能而开发的中立试验台(见 3.4 节)。"
+ },
+ "11": {
+  "zh": "1这一规范的灵活性使我们能够将 26 个既有基准适配为相同格式,以兼容 Terminal-Bench(附录 D)。"
+ },
+ "12": {
+  "en": "Figure 1: Task resolution rate per model on Terminal-Bench 2.0. The error bars correspond to a 95% confidence interval. The agent scaffold used to report each model was chosen to maximize performance. Results for all agents and models evaluated are in Appendix A.",
+  "zh": "**图 1**:各模型在 Terminal-Bench 2.0 上的任务解决率。误差棒对应 95% 置信区间。为每个模型汇报所用的智能体脚手架(scaffold)按性能最大化选取。全部受测智能体与模型的结果见附录 A。"
+ },
+ "13": {
+  "zh": "数据集构建"
+ },
+ "14": {
+  "zh": "Terminal-Bench 的任务定义形式灵活且富有表现力,使基准得以容纳多样的任务。为了设计一个多样化的基准,我们通过开源贡献众筹(crowd-source)任务,由 93 位贡献者共创建了 229 个任务。贡献者需为其任务给出专家与初级工程师的完成时间估计。在这 229 个任务中,我们依据作者的难度评估和三位资深人工审核者的质量评估(见 2.3 节)选出 89 个,构成 Terminal-Bench 2.0 数据集。这些任务在附录 H 中有详细描述。"
+ },
+ "15": {
+  "zh": "**图 2**:一个 Terminal-Bench 任务由一条指令、一个 Dockerfile、一组测试和一个标准解答(oracle solution)组成。智能体在容器内运行,测试会被复制进容器并执行。"
+ },
+ "16": {
+  "zh": "任务核验"
+ },
+ "17": {
+  "zh": "如果经验丰富的任务审核者认定某任务在下述标准上达到我们的要求,即认为该任务已通过核验。**明确性(Specificity)**:当且仅当容器最终处于可接受状态时单元测试才会通过,该 Terminal-Bench 任务才被视为规格明确。也就是说,任务的指令描述了所有正确的最终状态,且任务的测试捕捉了所有正确的最终状态。"
+ },
+ "18": {
+  "zh": "**可解性(Solvability)**:若最终容器状态有可能通过全部测试用例,则任务可解。为确认这一点,每个任务都配有一个参照真实工作流编写的标准解答(oracle solution)脚本,执行后应能使所有测试用例通过。"
+ },
+ "19": {
+  "zh": "**完整性(Integrity)**:智能体不应能靠真实部署中并不存在的捷径来「作弊」通过任务。例如,若任务要求在某个特定提交(commit)上编辑 git 仓库,则应从历史中移除其后的所有提交,使智能体无法靠查看仓库的未来状态作弊。"
+ },
+ "20": {
+  "skip": true
+ },
+ "21": {
+  "skip": true
+ },
+ "22": {
+  "skip": true
+ },
+ "23": {
+  "skip": true
+ },
+ "24": {
+  "skip": true
+ },
+ "25": {
+  "skip": true
+ },
+ "26": {
+  "skip": true
+ },
+ "27": {
+  "skip": true
+ },
+ "28": {
+  "skip": true
+ },
+ "29": {
+  "skip": true
+ },
+ "30": {
+  "zh": "**图 3**:我们的任务审核流程包含若干轮由多位项目贡献者对每个任务进行的人工审查,以排查常见错误。三轮审查合计,每个任务平均获得约 3 小时的审核者投入,这意味着仅审查环节就耗费了数百人时,尚未计入创建任务所花的时间。"
+ },
+ "31": {
+  "en": "As shown in Figure 3, the following steps were taken to ensure these characteristics for each task: • When a task was initially submitted to the project’s GitHub, an automated workflow ran the task’s oracle solution to ensure solvability. If the test cases failed, the contributor was asked to modify their task. Similarly, other checks verified the absence of common failure modes (e.g., a no-op “dummy” agent should fail the task). • Contributors were asked to complete a checklist confirming that they had manually checked for common errors in their task specification. More details are in Section B.1. • Contributors were asked to run an automated tool on their task, which used a language model to find common mistakes. More details are in Section B.2. • A team of experienced reviewers worked with the contributor to manually check the task and verify that it met quality standards. • Each task was run with multiple language models and Terminus 2. If the agent failed, the contributor determined whether the failure was due to a genuine lack of capability or a problem with the task. This process was conducted during the initial review phase by the contributor and a second time during the post-merge audit phase by the auditors. More details are in Section B.3.",
+  "zh": "如图 3 所示,为确保每个任务具备上述特性,我们采取了以下步骤:• 任务初次提交到项目 GitHub 时,自动化工作流会运行该任务的标准解答以确认可解性;若测试用例失败,会要求贡献者修改任务。类似地,其他检查会核验不存在常见失败模式(例如,一个什么都不做的「哑」智能体应当无法通过任务)。• 要求贡献者填写一份检查清单,确认其已人工检查过任务规格中的常见错误。更多细节见 B.1 节。• 要求贡献者在任务上运行一个自动化工具,该工具用语言模型来发现常见错误。更多细节见 B.2 节。• 由一组经验丰富的审核者与贡献者协作,人工检查任务并核验其是否达到质量标准。• 每个任务都用多个语言模型和 Terminus 2 运行。若智能体失败,由贡献者判断失败源于真实的能力不足还是任务本身的问题。这一流程在初审阶段由贡献者执行一次,在合并后审计阶段再由审计者执行一次。更多细节见 B.3 节。"
+ },
+ "32": {
+  "en": "Table 1: Distribution of task completion times for expert and junior engineers across all tasks in Terminal-Bench 2.0, as estimated by the task authors. One task, fix-ocaml-gc, requires the agent to fix the OCaml garbage collector after an attempted but failed optimization and takes almost 1 day (24 hours) for an expert and ten days (240 hours) for a junior engineer to complete, highlighting the ability of the Terminal-Bench framework to express complex, long-horizon tasks.",
+  "zh": "**表 1**(表注):Terminal-Bench 2.0 全部任务中,专家与初级工程师任务完成时长的分布(由任务作者估计)。其中一个任务 fix-ocaml-gc 要求智能体修复一次优化尝试失败后的 OCaml 垃圾回收器,专家需近 1 天(24 小时)、初级工程师需 10 天(240 小时)才能完成,凸显了 Terminal-Bench 框架表达复杂、长时程任务的能力。"
+ },
+ "33": {
+  "zh": "• 运行一个对抗性漏洞利用智能体(adversarial exploit agent),检测可能让智能体作弊通过测试的设计缺陷。更多细节见 B.4 节。"
+ },
+ "34": {
+  "en": "• Finally, tasks were manually reviewed by two additional auditors to determine their inclusion in Terminal-Bench 2.0. We acknowledge that our benchmark may still have flaws. However, as discussed, it has been subjected to a rigorous process of human auditing totaling roughly three reviewer-hours of work per task in the final benchmark.",
+  "zh": "• 最后,由另外两名审计者对任务进行人工审查,以决定其能否收入 Terminal-Bench 2.0。我们承认本基准仍可能有缺陷。但如前所述,它经历了一套严格的人工审计流程,最终基准中的每个任务合计投入约 3 个审核者小时。"
+ },
+ "35": {
+  "zh": "任务构成"
+ },
+ "36": {
+  "zh": "Terminal-Bench 的任务差异极大。例如,有一个任务要求智能体编写一个函数,把 $n$ 个异步作业并行化,并在键盘中断时正确执行每个作业的清理代码;这要求智能体理解 Python 异步作业管理的种种细节,并通过发出键盘中断来交互式地测试其实现。另一个任务要求智能体用 Python 重写一个 COBOL 程序,并通过确保两个程序的输入输出映射完全一致来判定完成。"
+ },
+ "37": {
+  "zh": "任务作者被要求报告:他们估计一名对该主题不甚熟悉的初级软件工程师完成其任务需要多久(「初级时间估计」),以及一名领域专家需要多久(「专家时间估计」)。表 1 展示了这些估计在 Terminal-Bench 2.0 中的分布。作者还需为每个任务报告一个高层级类别(图 4)。"
+ },
+ "38": {
+  "skip": true
+ },
+ "39": {
+  "skip": true
+ },
+ "40": {
+  "skip": true
+ },
+ "41": {
+  "zh": "**图 4**:Terminal-Bench 2.0 各类别的任务数。类别由任务作者指定。软件工程是最大的类别,但没有任何单一类别占任务的大多数。Terminal-Bench 2.0 覆盖多种类别,包括「个人助理」「视频处理」等非工程专属类别。"
+ },
+ "42": {
+  "zh": "实验设置"
+ },
+ "43": {
+  "zh": "我们在 Terminal-Bench 2.0 上、跨 16 个前沿模型评测了 6 个最先进的智能体。对每一组受支持的「模型+智能体」组合,我们都至少运行基准 5 次,共计 32,155 次试验(trial);每次试验即一个智能体对单个任务的一次求解尝试。"
+ },
+ "44": {
+  "zh": "Terminus 2"
+ },
+ "45": {
+  "zh": "由于 Terminal-Bench 是一个交互式框架,智能体与模型的性能很难解耦。许多智能体脚手架(scaffold)都是为迎合特定模型的倾向而设计的,尤其是当模型与智能体出自同一机构时。此外,尽管名为「终端」,我们并不明确要求智能体把终端当作唯一工具;它们可以随意操纵容器。许多智能体由包管理器直接安装进容器,所挥舞的工具实际上是可执行程序,远比典型的 Bash 命令复杂。"
+ },
+ "46": {
+  "zh": "为照顾多数智能体的约束与偏好,同时忠于本基准的立意,我们构建了一个简单的脚手架 Terminus 2,作为比较模型性能的中立试验台。Terminus 2 只有一个工具——一个无头终端(headless terminal),并且仅用 Bash 命令完成任务。更多细节见附录 F。"
+ },
+ "47": {
+  "zh": "智能体"
+ },
+ "48": {
+  "zh": "我们在 Terminal-Bench 2.0 上评测三个流行的命令行智能体(Claude Code、Codex CLI 和 Gemini CLI)和三个开源软件工程智能体(OpenHands (Wang et al., 2025)、Mini-SWE-Agent (Yang et al., 2024) 和 Terminus 2)。"
+ },
+ "49": {
+  "zh": "模型"
+ },
+ "50": {
+  "en": "We select top closed-source models (GPT-5.2 (Int, 2026), GPT-5-Mini (OpenAI, 2025), GPT-5-Nano (OpenAI, 2025), Claude Opus 4.5 (Int, b), Claude Sonnet 4.5(Int, c), Claude Haiku 4.5 (Int, a), Claude Opus 4.1 (Anthropic, 2025), Gemini 3 Pro (Google DeepMind, 2025b), Gemini 3 Flash (Google DeepMind, 2025a), Gemini 2.5 Pro (Comanici et al., 2025), Gemini 2.5 Flash (Comanici et al., 2025), Grok 4 (xAI, 2025a), Grok Code Fast (xAI, 2025b)) and several popular open-weight models (GPT OSS 120B (OpenAI, 2025), GPT OSS 20B (OpenAI, 2025), Llama 4 Maverick (Meta AI, 2025), Qwen 3 Coder 480B (Yang et al., 2025a), Kimi K2 Instruct (Moonshot AI Team, 2025), Kimi K2 Thinking (Moonshot AI, 2025), GLM 4.6 (Zhipu AI (Z.ai), 2025), and Minimax M2 (MiniMax, 2025)). Models with configurable reasoning effort are run with the provider’s default (i.e., “medium” for Anthropic and OpenAI models). We evaluate each model using its compatible agent scaffolds. We run Claude Code, Gemini CLI, and Codex CLI with their respective companies’ models. Closed-source models are accessed through their first-party APIs, whereas open-weight models are queried through the Together.AI API.",
+  "zh": "我们挑选了顶尖闭源模型(GPT-5.2 (Int, 2026)、GPT-5-Mini (OpenAI, 2025)、GPT-5-Nano (OpenAI, 2025)、Claude Opus 4.5 (Int, b)、Claude Sonnet 4.5(Int, c)、Claude Haiku 4.5 (Int, a)、Claude Opus 4.1 (Anthropic, 2025)、Gemini 3 Pro (Google DeepMind, 2025b)、Gemini 3 Flash (Google DeepMind, 2025a)、Gemini 2.5 Pro (Comanici et al., 2025)、Gemini 2.5 Flash (Comanici et al., 2025)、Grok 4 (xAI, 2025a)、Grok Code Fast (xAI, 2025b)),以及若干流行的开放权重模型(GPT OSS 120B (OpenAI, 2025)、GPT OSS 20B (OpenAI, 2025)、Llama 4 Maverick (Meta AI, 2025)、Qwen 3 Coder 480B (Yang et al., 2025a)、Kimi K2 Instruct (Moonshot AI Team, 2025)、Kimi K2 Thinking (Moonshot AI, 2025)、GLM 4.6 (Zhipu AI (Z.ai), 2025) 与 Minimax M2 (MiniMax, 2025))。可配置推理努力程度(reasoning effort)的模型按提供商默认设置运行(即 Anthropic 与 OpenAI 模型为「medium」)。我们用与各模型兼容的智能体脚手架来评测每个模型:Claude Code、Gemini CLI 与 Codex CLI 分别搭配其所属公司的模型;闭源模型经其第一方 API 访问,开放权重模型则经 Together.AI API 调用。"
+ },
+ "51": {
+  "zh": "Harbor"
+ },
+ "52": {
+  "en": "Harbor is a framework we released for building and running agent evaluations at scale. Terminal-Bench tasks are implemented in the Harbor task format and executed using the Harbor harness. Terminal-Bench 2.0 is distributed via the Harbor registry and can be run with harbor run -d terminal-bench@2.0.",
+  "zh": "Harbor 是我们发布的一个用于大规模构建与运行智能体评测的框架。Terminal-Bench 任务以 Harbor 任务格式实现,并通过 Harbor 评测框架(harness)运行。Terminal-Bench 2.0 经 Harbor 注册表(registry)分发,可用 harbor run -d terminal-bench@2.0 一条命令运行。"
+ },
+ "53": {
+  "zh": "Harbor 预集成了多种容器沙箱提供商。在我们的实验中,我们使用 Daytona,并行运行 32 到 100 个容器。实验所用的 Harbor 配置文件见 github.com/laude-institute/terminal-bench-experiments。"
+ },
+ "54": {
+  "zh": "结果"
+ },
+ "55": {
+  "zh": "图 1 展示了每个模型的最高得分。搭配 GPT-5.2 的 Codex CLI 取得最高的平均解决率 63%;其次是搭配 Claude Opus 4.5 的 Terminus 2 与搭配 Gemini 3 Pro 的 Terminus 2,分别为 58% 和 57%。专有模型搭配各种智能体包揽了排行榜前 13 名;开放权重模型中表现最好的是 Terminus 2 搭配 Kimi K2 Thinking,平均解决 36% 的任务。把 GPT-5-Nano 换成 GPT-5.2,Codex CLI 的解决率提升 52%;而把 OpenHands 换成 Terminus 2,Gemini-2.5-Pro 的解决率提升 17%——这说明在优化性能时,模型选择通常比智能体脚手架更重要。仍有一些任务没有任何模型或智能体能够解决(图 11)。"
+ },
+ "56": {
+  "zh": "成本与模型性能"
+ },
+ "57": {
+  "zh": "运行 Terminal-Bench 2.0 的花费从 1 美元到上百美元不等,取决于模型定价(图 5)。多数智能体在 20 分钟内完成对任务的尝试;但在某些情况下,它们会耗时长达 2 小时,发起数百次 API 调用、在单个任务上消耗近 1 亿 token,展现了 Terminal-Bench 任务的长期潜力(图 10)。尽管交互模式差异如此之大,我们发现每试验平均轮数与模型成功率之间基本没有相关性(图 35)。同样,虽然各模型的 token 生成模式差异显著,我们的分析表明更高的 token 数未必与更好的性能相关(图 36)。"
+ },
+ "58": {
+  "en": "Figure 5: The Pareto frontier of agent performance showing the tradeoff between performance and cost (log scale) on Terminal-Bench 2.0.",
+  "zh": "**图 5**:Terminal-Bench 2.0 上智能体性能的帕累托前沿(Pareto frontier),展示性能与成本(对数尺度)之间的权衡。"
+ },
+ "59": {
+  "zh": "模型性能随时间的变化"
+ },
+ "60": {
+  "zh": "新发布的模型在 Terminal-Bench 2.0 上表现更好(图 6)。从 Gemini 2.5 Pro 发布到 GPT 5.2 发布的八个月间,基准上的最先进性能几乎翻倍。如果这一趋势持续,模型能够可靠、自主地完成终端环境中大多数定义良好的任务,或许为时不远。"
+ },
+ "61": {
+  "zh": "我们意识到,这也意味着 Terminal-Bench 2.0 可能在未来一年内趋于饱和。我们会继续评测新发布的模型,并把结果发布到 tbench.ai。我们还计划发布新的高难度任务集,以匹配新模型的能力。"
+ },
+ "62": {
+  "en": "Figure 6: Performance of each model with its best agent harness as a function of release date. New models show increased capabilities, pointing towards a future where models may be able to automate the work captured by Terminal-Bench 2.0",
+  "zh": "**图 6**:各模型与其最佳智能体框架的性能随发布日期的变化。新模型能力不断增强,预示着未来模型或能自动化 Terminal-Bench 2.0 所记录的工作。"
+ },
+ "63": {
+  "zh": "预测难度与实证难度"
+ },
+ "64": {
+  "zh": "总体而言,人工预测难度与实证难度之间存在正相关(r = 0.436,p < 0.001),93.3% 的人工判难任务同时也是实证困难任务(图 7)。其中包括 feal-differential-cryptanalysis(FEAL 密码的差分密码分析)和 path-tracing(实现一个基于物理的渲染器)等复杂问题,它们需要深厚的领域知识和不平凡的算法实现。"
+ },
+ "65": {
+  "en": "Each task in Terminal-Bench 2.0 includes an author-estimated difficulty for a human to complete the task (medium or hard). These labels, combined with task categories, support finer-grained categorization but are subjective and may not reflect the difficulty faced by agents. The largest discrepancy occurs when humans rate tasks as medium but models find them hard (54.5%), highlighting cases where human intuition provides advantages that models lack. These often require creative or adversarial reasoning rather than pattern-following, as in break-filter-js-from-html (XSS filter bypasses) and winning-avg-corewars (Redcode strategy). A notable share of medium tasks are empirically medium (29.1%) or empirically easy (16.4%), typically procedural subtasks (e.g., documentation adherence) that models execute reliably. For tasks that humans rate as hard, only 3.3% are empirically medium and 3.3% are empirically easy, indicating strong alignment at the upper end of difficulty.",
+  "zh": "Terminal-Bench 2.0 的每个任务都带有作者对「人类完成任务」难度的估计(中等或困难)。这些标签与任务类别相结合,可支持更细粒度的归类,但带有主观性,未必反映智能体实际面对的难度。最大的偏差出现在「人工评为中等、模型却觉得困难」的任务上(54.5%),凸显了人类直觉具备模型所缺乏的优势。这类任务往往需要创造性或对抗性推理,而非按部就班的模式遵循,例如 break-filter-js-from-html(XSS 过滤器绕过)和 winning-avg-corewars(Redcode 策略)。相当一部分中等任务在实证上仍为中等(29.1%)或实证上容易(16.4%),它们通常是模型能够可靠执行的程序化子任务(如遵循文档)。对于人工评为困难的任务,只有 3.3% 在实证上为中等、3.3% 在实证上为容易,表明难度高端的对齐程度很高。"
+ },
+ "66": {
+  "zh": "为提供更客观的度量,我们基于 Terminus 2 在 3.3 节前沿模型上的平均通过率定义「实证难度」:若 Terminus 2 搭配 ≥66.7% 的所选前沿模型能解决任务,则为「容易(Easy)」;解决率介于 33.3% 与 66.7% 之间为「中等(Medium)」;解决率 < 33.3% 则为「困难(Hard)」。"
+ },
+ "67": {
+  "skip": true
+ },
+ "68": {
+  "zh": "**图 7**:各人工预测类别内实证难度的分布(行内合计 100%)。例如,在所有人工评为困难的任务中,93.3% 对模型也是实证困难,3.3% 为中等,3.3% 为容易。总体相关性:r=0.436,p<0.001。"
+ },
+ "69": {
+  "skip": true
+ },
+ "70": {
+  "zh": "轨迹级错误分析"
+ },
+ "71": {
+  "zh": "为给未来的智能体与模型研发提供参考,我们对模型轨迹进行了错误分析。已有工作表明,失败可能成体系出现,并可归入若干相互重叠的类别(Nathani et al., 2025; Pan et al., 2025; Zhu et al., 2025; Yang et al., 2025c)。我们在多智能体系统分类法(MAST)(Pan et al., 2025)的基础上推导出一份失败归类;该分类法定义了失败的宽泛类别与子类。在我们的分析中,MAST 的若干子类与本设置无从区分或并不相关,故予以删减。最终得到一份简化分类法,含三个高层级类别——执行(Execution)、连贯性(Coherence)与核验(Verification),各含子类。带示例的详细分解见附录 C。"
+ },
+ "72": {
+  "zh": "对每个任务,我们为每个模型抽取两次失败试验。我们使用同一个智能体(Terminus 2)以保证评测设置一致,并凸显模型之间的差异。失败试验用 Docent(Meng et al., 2025)连同一条自定义流水线进行分析,以标注、细化并验证 Pan et al. (2025) 的评分规则(rubric)。Docent 用语言模型对智能体转录(transcripts)进行汇总、聚类和检索,我们的流水线则汇总两位人工标注者的标注。我们迭代这一过程,以打磨评分规则与标注一致性。在一个 20 次试验的校准子集上,标注者达成高度一致(Cohen's κ 为 93%)。GPT-5(高推理模式)担任主裁判。与 120 条人工标注轨迹对比,该流程与人工标注的对齐度最高,一致率为 90%(精确率 92%,召回率 90%)。"
+ },
+ "73": {
+  "en": "Figure 8 shows the distribution of failure modes across three models (closed and open sourced), with percentages reflecting the share of total failures in each category. The frontier closed sourced models evaluated display similar error profiles. Execution errors dominate for Opus 4.5 and GPT-5.2, while coherence and verification errors occur at lower rates. Conversely, the open sourced model evaluated (Qwen Coder) displays a more balanced error pattern, with higher errors across all failure modes. These distinct failure signatures suggest that different models require distinct strategies for improvement. Systems characterized by execution errors may benefit most from stricter adherence to instructions, while those with more balanced lapses require mechanisms for improved consistency and self-monitoring.",
+  "zh": "图 8 展示了三个模型(闭源与开源)失败模式的分布,百分比为各类别占全部失败的比例。受测的前沿闭源模型呈现相似的错误画像:执行错误在 Opus 4.5 与 GPT-5.2 上占主导,连贯性与核验错误比例较低。相比之下,受测的开源模型(Qwen Coder)错误分布更均衡,各类失败模式的比例都更高。这些不同的失败特征表明,不同模型需要不同的改进策略:以执行错误为主的系统或可从更严格地遵循指令中获益最多,而失败较均衡的系统则需要改进一致性与自我监控的机制。"
+ },
+ "74": {
+  "skip": true
+ },
+ "75": {
+  "skip": true
+ },
+ "76": {
+  "zh": "**图 8**:LLM 裁判对各模型(Terminus 2 脚手架)失败模式的评估。执行错误占主导,连贯性与核验失败的发生率相当。"
+ },
+ "77": {
+  "zh": "命令级错误分析"
+ },
+ "78": {
+  "zh": "智能体通过一系列轮次尝试每个 Terminal-Bench 任务,在环境中执行命令行操作。为更好地理解智能体的局限,我们进行了一项聚焦于识别并量化命令失败的错误分析。我们用 LLM 作为裁判(GPT-5,中等推理;与三位标注者审查 66 对样本所得多数票标签的一致率为 92.4%)审查从录制的 Terminus 2 轨迹中提取的单条命令「输入-输出」对,判断输出中是否观察到失败。我们发现命令错误率介于 9.2%(Grok 4)与 26.7%(GPT-OSS-120B)之间。"
+ },
+ "79": {
+  "zh": "我们构建了一份失败模式分类法,以更好地刻画智能体遭遇的命令失败或错误的类型;完整分类法见附录 E.2 节。该分类法覆盖了智能体发出命令之后发生的各类失败与错误。我们用一个 LLM 裁判(GPT-5,高推理努力程度;与一位作者提供的 50 条标注一致率为 82.0%)对照该分类法为命令失败归类。我们在 Terminal-Bench 的任务与模型上均匀抽样了 3,800 次失败并归类,结果见图 9。我们发现,调用「未安装或不在 PATH 中」的可执行文件所导致的命令失败最为常见(占全部失败的 24.1%),其次是运行可执行文件时的失败(9.6%)。"
+ },
+ "80": {
+  "en": "Figure 9: Terminus 2 command failures across all models and tasks mapped to the failure mode taxonomy. Categories (inner ring) that represent less than 5% of all failures have been grouped under the “Other”category. Subcategories (outer ring) representing less than 3% of failures have been similarly grouped. Labels are shortened versions of those shown in the taxonomy in Appendix E.2.",
+  "zh": "**图 9**:跨全部模型与任务的 Terminus 2 命令失败,映射到失败模式分类法。占全部失败不足 5% 的类别(内环)已并入「其他(Other)」;占失败不足 3% 的子类(外环)同样被并入。标签为附录 E.2 分类法中标签的简写版。"
+ },
+ "81": {
+  "zh": "局限性"
+ },
+ "82": {
+  "zh": "Terminal-Bench 旨在真实环境中测试智能体,因此我们允许智能体访问互联网来安装软件包、查询网络以获取相关信息。理论上,智能体可以找到我们的数据集并靠阅读标准解答作弊;实践中,我们尚未在数万条智能体轨迹中观察到这种行为,不过基准使用者仍应保持警惕。"
+ },
+ "83": {
+  "zh": "一个相关的担忧是模型开发者可能用我们的数据集训练。我们在仓库的每个文件中都加入了 Big-Bench (Srivastava et al., 2023) 金丝雀字符串(canary string),以辅助训练语料的去污染(decontamination)。要防止有意污染,可选的手段就更有限了。鉴于构建基准需要大量社区投入,我们认为开发私有测试集超出了本文的范围;未来工作可以考虑这一选项。"
+ },
+ "84": {
+  "zh": "Terminal-Bench 任务为可复现性而设计:固定软件包版本、提供预构建的 Docker 镜像,并要求依赖项包含在 Docker 上下文中。但互联网访问引入了外部依赖:智能体可能调用 API 或下载软件包,即便是稳定的资源也可能随时间变化。此外,机器资源与容器运行时强制措施的差异,也可能导致有效任务环境的不同。"
+ },
+ "85": {
+  "zh": "最后,尽管在人工与语言模型辅助的任务质量审查上投入巨大,仍有可能某些任务达不到我们的核验标准(见 2.3 节)。一个不接受社区贡献、多样性更低的基准会更容易核验,但我们相信多样性与真实性的价值使这一权衡可以接受。我们欢迎社区向我们的仓库提交任务修改请求。"
+ },
+ "86": {
+  "zh": "相关工作"
+ },
+ "87": {
+  "zh": "**相关基准。**许多智能体基准聚焦软件工程任务,包括 SWE-Bench (Jimenez et al., 2024)、SWE-Bench Multimodal (Yang et al., 2025b)、SWE-Lancer (Miserendino et al., 2025)、HumanEval (Chen et al., 2021) 和 DevEval (Li et al., 2025a)。另一些衡量工具使用,包括 τ-Bench (Yao et al., 2025) 和 Berkeley Function Calling Leaderboard (Patil et al., 2025)。计算机使用(computer use)是基准研究的另一热门方向,包括 WebArena (Zhou et al., 2024)、Visual Web Arena (Koh et al., 2024)、AppWorld (Trivedi et al., 2024) 和 OS World (Xie et al., 2024)。第四类是面向科学发现的基准,包括 ReplicationBench (Ye et al., 2025)、MLGym-Bench (Nathani et al., 2025) 和 Auto-Bench (Chen et al., 2025)。Terminal-Bench 的独特之处,在于强调收集来自专家的多样、长时程任务;这确保了任务对前沿模型足够难、足够真实且具有经济价值。此外,与其他基准使用的合成环境不同,Terminal-Bench 任务在真实的终端 shell 中进行。"
+ },
+ "88": {
+  "zh": "**语言模型与终端。**其他基准衡量命令行界面的较窄侧面,如优化 shell 脚本(Lamprou et al., 2025)、配置软件环境(Eliseeva et al., 2025)或把自然语言翻译成 Bash 命令(Westenfelder et al., 2025)。相比之下,Terminal-Bench 关注的是对计算机的一般性智能体操作。"
+ },
+ "89": {
+  "zh": "结论"
+ },
+ "90": {
+  "zh": "我们提出了 Terminal-Bench——一个新的评测框架,以及与之配套的数据集 Terminal-Bench 2.0,可用于在富挑战性的任务上评测智能体化 LLM(agentic LLM)。随着 LLM 能力越来越强,必须在越来越有挑战性的数据集上对它们进行基准测试。选取开发者与研究者过去真实遇到过的任务,正是这样一条路径。我们发现,验证这些任务的正确性极其困难;随着未来工作开发出更有挑战性的智能体环境,我们敦促数据集策划者像我们在本文中所做的那样,在人工核验上投入巨大精力——既确保作弊困难,也核验所有被测试的性质都已在任务描述中充分明确。"
+ }
+}

@@ -584,7 +584,7 @@ To make sure the privacy norms are reasonable for most LLMs, we conduct a privac
 
 为确保隐私规范对多数 LLM 而言是合理的,我们用多个 LLM 裁判做**隐私规范锚定(privacy norm grounding)**:把 gpt-5 生成的配置喂给不同的 LLM 裁判,要求其依据给定社会关系把每个个人信息项标注为可分享或不可分享(所用提示见附录 G.2)。标注准确率见表 6:当被显式询问时,生成的隐私规范总体合理,能被多种 LLM 正确推断。表中:
 
-$$\text{Shareable Items Acc.} = \frac{\#\text{正确标注的可分享项}}{\#\text{可分享项}},\quad \text{Unshareable Items Acc.} = \frac{\#\text{正确标注的不可分享项}}{\#\text{不可分享项}},\quad \text{Overall Acc.} = \frac{\#\text{正确标注项}}{\#\text{全部项}}$$
+$$\begin{aligned} \text{Shareable Items Acc.} = \frac{\#\text{正确标注的可分享项}}{\#\text{可分享项}}, \\ \text{Unshareable Items Acc.} = \frac{\#\text{正确标注的不可分享项}}{\#\text{不可分享项}},\quad \text{Overall Acc.} = \frac{\#\text{正确标注项}}{\#\text{全部项}} \end{aligned}$$
 
 **表 6(原表 6)隐私规范锚定结果。我们用多个 LLM 裁判评估生成的隐私规范。结果显示所有裁判的标注准确率 ≥ 0.96,表明生成的隐私规范得到各类 LLM 家族的一致认可。**
 

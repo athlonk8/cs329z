@@ -1,0 +1,872 @@
+{
+"slug": "Schick2023_Toolformer_NeurIPS2023",
+"pdf_pages": 17,
+"body_pages": [
+1,
+11
+],
+"words": 6618,
+"paras": [
+{
+"idx": 1,
+"kind": "meta",
+"text": "Toolformer: Language Models Can Teach Themselves to Use Tools. Roberto Dessì† Roberta Raileanu Nicola Cancedda Thomas Scialom Meta AI Research †Universitat Pompeu Fabra. The New England Journal of Medicine is a registered trademark of [QA(“Who is the publisher of The New England Journal of Medicine?”) → Massachusetts Medical Society] the MMS.",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 2,
+"kind": "para",
+"text": "Timo Schick. Jane Dwivedi-Yu Maria Lomeli Luke Zettlemoyer Abstract. Language models (LMs) exhibit remarkable abilities to solve new tasks from just a few examples or textual instructions, especially at scale. They also, paradoxically, struggle with basic functionality, such as arithmetic or factual lookup, where much simpler and smaller models excel. In this paper, we show that LMs can teach themselves to use external tools via simple APIs and achieve the best of both worlds. We introduce Toolformer, a model trained to decide which APIs to call, when to call them, what arguments to pass, and how to best incorporate the results into future token prediction. This is done in a self-supervised way, requiring nothing more than a handful of demonstrations for each API. We incorporate a range of tools, including a calculator, a Q&A system, a search engine, a translation system, and a calendar. Toolformer achieves substantially improved zero-shot performance across a variety of downstream tasks, often competitive with much larger models, without sacrificing its core language modeling abilities.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 3,
+"kind": "heading",
+"text": "1 Introduction",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 4,
+"kind": "para",
+"text": "Large language models achieve impressive zeroand few-shot results on a variety of natural language processing tasks (Brown et al., 2020; Chowdhery et al., 2022, i.a.) and show several emergent capabilities (Wei et al., 2022). However, all of these models have several inherent limitations that can at best be partially addressed by further scaling. These limitations include an inability to access up-to-date information on recent events (Komeili et al., 2022) and the related tendency to hallucinate facts (Maynez et al., 2020; Ji et al., 2022), difficulties in understanding low-resource languages (Lin et al., 2021), a lack of mathematical skills to perform precise calculations (Patel et al., 2021) and an unawareness of the progression of time (Dhingra et al., 2022).",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 5,
+"kind": "para",
+"text": "The name derives from “la tortuga”, the Spanish word for The Brown Act is California’s law [WikiSearch(“Brown Act”) → The Ralph M. Brown Act is an act of the California State Legislature that guarantees the public's right to attend and participate in meetings of local legislative bodies.] that requires legislative bodies, like city councils, to hold their meetings open to the public.",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 6,
+"kind": "para",
+"text": "Figure 1: Exemplary predictions of Toolformer. The model autonomously decides to call different APIs (from top to bottom: a question answering system, a calculator, a machine translation system, and a Wikipedia search engine) to obtain information that is useful for completing a piece of text.",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 7,
+"kind": "para",
+"text": "A simple way to overcome these limitations of today’s language models is to give them the ability to use external tools such as search engines, calculators, or calendars. However, existing approaches either rely on large amounts of human annotations (Komeili et al., 2022; Thoppilan et al., 2022) or limit tool use to task-specific settings only (e.g., Gao et al., 2022; Parisi et al., 2022), hindering a more widespread adoption of tool use in LMs. Therefore, we propose Toolformer, a model that learns to use tools in a novel way, which fulfills the following desiderata: • The use of tools should be learned in a self-supervised way without requiring large amounts of human annotations. This is impor-",
+"page": 1,
+"sec": "1 Introduction"
+},
+{
+"idx": 8,
+"kind": "heading",
+"text": "1 2 LM Dataset Sample API Calls",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 9,
+"kind": "para",
+"text": "ci 1 = What other name is ri x1:i-1 = Pittsburgh is also known as Pittsburgh known by?",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 10,
+"kind": "para",
+"text": "ci 2 = Which country is ri Pittsburgh in?",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 11,
+"kind": "para",
+"text": "with the original text, resulting in a new text x∗.",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 12,
+"kind": "para",
+"text": "tant not only because of the costs associated with such annotations, but also because what humans find useful may be different from what a model finds useful.",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 13,
+"kind": "para",
+"text": "• The LM should not lose any of its generality and should be able to decide for itself when and how to use which tool. In contrast to existing approaches, this enables a much more comprehensive use of tools that is not tied to specific tasks.",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 14,
+"kind": "para",
+"text": "Our approach for achieving these goals is based on the recent idea of using large LMs with incontext learning (Brown et al., 2020) to generate entire datasets from scratch (Schick and Schütze, 2021b; Honovich et al., 2022; Wang et al., 2022): Given just a handful of human-written examples of how an API can be used, we let a LM annotate a huge language modeling dataset with potential API calls. We then use a self-supervised loss to determine which of these API calls actually help the model in predicting future tokens. Finally, we finetune the LM itself on the API calls that it considers useful. As illustrated in Figure 1, through this simple approach, LMs can learn to control a variety of tools, and to choose for themselves which tool to use when and how. As our approach is agnostic of the dataset being used, we can apply it to the exact same dataset that was used to pretrain a model in the first place. This ensures that the model does not lose any of its generality and language modeling abilities. We conduct experiments on a variety of different downstream tasks, demonstrating that after learning to use tools, Toolformer, which is based on a pretrained GPT-J model (Wang and Komatsuzaki, 2021) with 6.7B parameters, achieves much stronger zero-shot results, clearly outperforming a much larger GPT-3 model (Brown et al., 2020) and",
+"page": 2,
+"sec": "1 2 LM Dataset Sample API Calls"
+},
+{
+"idx": 15,
+"kind": "heading",
+"text": "3 LM Dataset Execute API Calls Filter API Calls with API Calls",
+"page": 2,
+"sec": "3 LM Dataset Execute API Calls Filter API Calls with API Calls"
+},
+{
+"idx": 16,
+"kind": "heading",
+"text": "1 = Steel City",
+"page": 2,
+"sec": "1 = Steel City"
+},
+{
+"idx": 17,
+"kind": "para",
+"text": "Figure 2: Key steps in our approach, illustrated for a question answering tool: Given an input text x, we first sample a position i and corresponding API call candidates c1 i , c2 i , . . . , ck i . We then execute these API calls and filter out all calls which do not reduce the loss Li over the next tokens. All remaining API calls are interleaved several other baselines on various tasks.",
+"page": 2,
+"sec": "1 = Steel City"
+},
+{
+"idx": 18,
+"kind": "heading",
+"text": "2 Approach",
+"page": 2,
+"sec": "2 Approach"
+},
+{
+"idx": 19,
+"kind": "para",
+"text": "Our aim is to equip a language model M with the ability to use different tools by means of API calls. We require that inputs and outputs for each API can be represented as text sequences. This allows seamless insertion of API calls into any given text, using special tokens to mark the start and end of each such call.",
+"page": 2,
+"sec": "2 Approach"
+},
+{
+"idx": 20,
+"kind": "para",
+"text": "We represent each API call as a tuple c = (ac, ic) where ac is the name of the API and ic is the corresponding input. Given an API call c with a corresponding result r, we denote the linearized sequences of the API call not including and including its result, respectively, as: where “<API>”, “</API>” and “→” are special tokens.1 Some examples of linearized API calls inserted into text sequences are shown in Figure 1.",
+"page": 2,
+"sec": "2 Approach"
+},
+{
+"idx": 21,
+"kind": "para",
+"text": "Given a dataset C = {x1, . . . , x|C|} of plain texts, we first convert this dataset into a dataset C∗augmented with API calls. This is done in three steps, illustrated in Figure 2: First, we exploit the in-context learning ability of M to sample a large number of potential API calls. We then execute these API calls and finally check whether the obtained responses are helpful for predicting future tokens; this is used as a filtering criterion. After filtering, we merge API calls for different tools, resulting in the augmented dataset C∗, and finetune",
+"page": 2,
+"sec": "2 Approach"
+},
+{
+"idx": 22,
+"kind": "footnote",
+"text": "1In practice, we use the token sequences “ [”, “]” and “->” to represent “<API>”, “</API>” and “→”, respectively. This enables our approach to work without modifying the existing LM’s vocabulary. For reasons of readability, we still refer to them as “<API>”, “</API>” and “→” throughout this section.",
+"page": 2,
+"sec": "2 Approach"
+},
+{
+"idx": 23,
+"kind": "para",
+"text": "Your task is to add calls to a Question Answering API to a piece of text. The questions should help you get information required to complete the text. You can call the API by writing \"[QA(question)]\" where \"question\" is the question you want to ask. Here are some examples of API calls: Input: Joe Biden was born in Scranton, Pennsylvania.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 24,
+"kind": "para",
+"text": "Output: Joe Biden was born in [QA(\"Where was Joe Biden born?\")] Scranton, [QA(\"In which state is Scranton?\")] Pennsylvania.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 25,
+"kind": "para",
+"text": "Input: Coca-Cola, or Coke, is a carbonated soft drink manufactured by the Coca-Cola Company.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 26,
+"kind": "para",
+"text": "Output: Coca-Cola, or [QA(\"What other name is Coca-Cola known by?\")] Coke, is a carbonated soft drink manufactured by [QA(\"Who manufactures Coca-Cola?\")] the Coca-Cola Company.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 27,
+"kind": "para",
+"text": "Input: x. Figure 3: An exemplary prompt P(x) used to generate API calls for the question answering tool.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 28,
+"kind": "para",
+"text": "M itself on this dataset. Each of these steps is described in more detail below.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 29,
+"kind": "para",
+"text": "Sampling API Calls. For each API, we write a prompt P(x) that encourages the LM to annotate an example x = x1, . . . , xn with API calls. An example of such a prompt for a question answering tool is shown in Figure 3; all prompts used are shown in Appendix A.2. Let pM(zn+1 | z1, . . . , zn) be the probability that M assigns to token zn+1 as a continuation for the sequence z1, . . . , zn. We first sample up to k candidate positions for doing API calls by computing, for each i ∈{1, . . . , n}, the probability that M assigns to starting an API call at position i. Given a sampling threshold τs, we keep all positions I = {i | pi > τs}; if there are more than k such positions, we only keep the top k.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 30,
+"kind": "para",
+"text": "For each position i ∈I, we then obtain up to m API calls c1 i , . . . , cm i by sampling from M given the sequence [P(x), x1, . . . , xi−1, <API>] as a prefix and </API> as an end-of-sequence token.2",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 31,
+"kind": "footnote",
+"text": "2We discard all examples where M does not generate the </API> token.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 32,
+"kind": "para",
+"text": "Executing API Calls. As a next step, we execute all API calls generated by M to obtain the corresponding results. How this is done depends entirely on the API itself – for example, it can involve calling another neural network, executing a Python script or using a retrieval system to perform search over a large corpus. The response for each API call ci needs to be a single text sequence ri.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 33,
+"kind": "para",
+"text": "Filtering API Calls. Let i be the position of the API call ci in the sequence x = x1, . . . , xn, and let ri be the response from the API. Further, given a sequence (wi | i ∈N) of weights, let be the weighted cross entropy loss for M over the tokens xi, . . . , xn if the model is prefixed with z. We compare two different instantiations of this loss: where ε denotes an empty sequence. The former is the weighted loss over all tokens xi, . . . , xn if the API call and its result are given to M as a prefix;3 the latter is the minimum of the losses obtained from (i) doing no API call at all and (ii) doing an API call, but not providing the response. Intuitively, an API call is helpful to M if providing it with both the input and the output of this call makes it easier for the model to predict future tokens, compared to not receiving the API call at all, or receiving only its input. Given a filtering threshold τf, we thus only keep API calls for which holds, i.e., adding the API call and its result reduces the loss by at least τf, compared to not doing any API call or obtaining no result from it.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 34,
+"kind": "para",
+"text": "Model Finetuning. After sampling and filtering calls for all APIs, we finally merge the remaining API calls and interleave them with the original inputs. That is, for an input text x = x1, . . . , xn with a corresponding API call and result (ci, ri) at position i, we construct the new sequence x∗=",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 35,
+"kind": "footnote",
+"text": "3We provide e(ci, ri) as a prefix instead of inserting it at position i because M is not yet finetuned on any examples containing API calls, so inserting it in the middle of x would interrupt the flow and not align with patterns in the pretraining corpus, thus hurting perplexity.",
+"page": 3,
+"sec": "2 Approach"
+},
+{
+"idx": 36,
+"kind": "para",
+"text": "x1:i−1, e(ci, ri), xi:n; we proceed analogously for texts with multiple API calls. Doing this for all x ∈ C results in the new dataset C∗augmented with API calls. We use this new dataset to finetune M, using a standard language modeling objective. Crucially, apart from inserted API calls the augmented dataset C∗contains the exact same texts as C, the original dataset. As a consequence, finetuning M on C∗ exposes it to the same content as finetuning on C. Moreover, as API calls are inserted in exactly those positions and with exactly those inputs that help M predict future tokens, finetuning on C∗enables the language model to decide when and how to use which tool, based purely on its own feedback.",
+"page": 4,
+"sec": "2 Approach"
+},
+{
+"idx": 37,
+"kind": "para",
+"text": "Inference. When generating text with M after finetuning with our approach, we perform regular decoding until M produces the “→” token, indicating that it next expects the response for an API call. At this point, we interrupt the decoding process, call the appropriate API to get a response, and continue the decoding process after inserting both the response and the </API> token.",
+"page": 4,
+"sec": "2 Approach"
+},
+{
+"idx": 38,
+"kind": "heading",
+"text": "3 Tools",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 39,
+"kind": "para",
+"text": "We explore a variety of tools to address different shortcomings of regular LMs. The only constraints we impose on these tools is that (i) both their inputs and outputs can be represented as text sequences, and (ii) we can obtain a few demonstrations of their intended use. Concretely, we explore the following five tools: a question answering system, a Wikipedia search engine, a calculator, a calendar, and a machine translation system. Some examples of potential calls and return strings for the APIs associated with each of these tools are shown in Table 1. We briefly discuss all tools below; further details can be found in Appendix A.",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 40,
+"kind": "para",
+"text": "Question Answering. Our first tool is a question answering system based on another LM that can answer simple factoid questions. Specifically, we use Atlas (Izacard et al., 2022), a retrieval-augmented LM finetuned on Natural Questions (Kwiatkowski et al., 2019).",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 41,
+"kind": "para",
+"text": "Calculator. As a second tool, we use a calculator that can perform simple numeric calculations; we only support the four basic arithmetic operations. Results are always rounded to two decimal places.",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 42,
+"kind": "para",
+"text": "Wikipedia Search. Our third tool is a search engine that, given a search term, returns short text snippets from Wikipedia. Compared to our question answering tool, this search enables a model to get more comprehensive information on a subject, but requires it to extract the relevant parts by itself. As our search engine, we use a BM25 retriever (Robertson et al., 1995; Baeza-Yates et al., 1999) that indexes the Wikipedia dump from KILT (Petroni et al., 2021).",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 43,
+"kind": "para",
+"text": "Machine Translation System. Our fourth tool is a machine translation system based on a LM that can translate a phrase from any language into English. More concretely, we use the 600M parameter NLLB (Costa-jussà et al., 2022) as our multilingual machine translation model that works for 200 languages (including low-resource ones). The source language is automatically detected using the fast- Text classifier (Joulin et al., 2016), while the target language is always set to English.",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 44,
+"kind": "para",
+"text": "Calendar. Our final tool is a calendar API that, when queried, returns the current date without taking any input. This provides temporal context for predictions that require some awareness of time.",
+"page": 4,
+"sec": "3 Tools"
+},
+{
+"idx": 45,
+"kind": "heading",
+"text": "4 Experiments",
+"page": 4,
+"sec": "4 Experiments"
+},
+{
+"idx": 46,
+"kind": "para",
+"text": "We investigate whether our approach enables a model to use tools without any further supervision and to decide for itself when and how to call which of the available tools. To test this, we select a variety of downstream tasks where we assume at least one of the considered tools to be useful, and evaluate performance in zero-shot settings (Section 4.2). Beyond that, we also ensure that our approach does not hurt the model’s core language modeling abilities; we verify this by looking at perplexity on two language modeling datasets (Section 4.3). Finally, we investigate how the ability to learn using tools is affected by model size (Section 4.4).",
+"page": 4,
+"sec": "4 Experiments"
+},
+{
+"idx": 47,
+"kind": "heading",
+"text": "4.1 Experimental Setup",
+"page": 4,
+"sec": "4.1 Experimental Setup"
+},
+{
+"idx": 48,
+"kind": "para",
+"text": "Dataset Generation. Throughout all of our experiments, we use a subset of CCNet (Wenzek et al., 2020) as our language modeling dataset C and GPT- J (Wang and Komatsuzaki, 2021) as our language model M. To reduce the computational cost of annotating C with API calls, we define heuristics for some APIs to get a subset of C for which API calls are more likely to be helpful than for an average text. For example, we only consider texts for the calculator tool if they contain at least three numbers. Details of the heuristics used are given in Example Input. Question Answering Where was the Knights",
+"page": 5,
+"sec": "4.1 Experimental Setup"
+},
+{
+"idx": 49,
+"kind": "heading",
+"text": "27 + 4 * 2 35",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 50,
+"kind": "para",
+"text": "Table 2: Number of examples with API calls in C∗for different values of our filtering threshold τf.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 51,
+"kind": "para",
+"text": "Appendix A. For obtaining C∗from C, we perform all steps described in Section 2 and additionally filter out all examples for which all API calls were eliminated in the filtering step.4 For the weighting function, we use to make sure that API calls happen close to where the information provided by the API is actually helpful for the model. The thresholds τs and τf are chosen individually for each tool to ensure a sufficiently larger number of examples; see Appendix A for details. Table 2 shows relevant statistics of our final dataset augmented with API calls.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 52,
+"kind": "para",
+"text": "Model Finetuning a batch size of 128 and a learning rate of 1 · 10−5 with linear warmup for the first 10% of training. Details of our finetuning procedure are given in Appendix B.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 53,
+"kind": "para",
+"text": "Baseline Models. Throughout the remainder of this section, we mainly compare the following models:",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 54,
+"kind": "footnote",
+"text": "4While this filtering alters the distribution of training examples, we assume that the remaining examples are close enough to the original distribution so that M’s language modeling abilities remain unaffected. This assumption is empirically validated in Section 4.3.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 55,
+"kind": "para",
+"text": "Example Output. Spin fishing > Spin fishing is distinguished between fly fishing and bait cast fishing by the type of rod and reel used. There are two types of reels used when spin fishing, the open faced reel and the closed faced reel.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 56,
+"kind": "para",
+"text": "Table 1: Examples of inputs and outputs for all APIs used.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 57,
+"kind": "para",
+"text": "• GPT-J: A regular GPT-J model without any finetuning.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 58,
+"kind": "para",
+"text": "• GPT-J + CC: GPT-J finetuned on C, our sub-",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 59,
+"kind": "para",
+"text": "138 set of CCNet without any API calls.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 60,
+"kind": "para",
+"text": "229 • Toolformer: GPT-J finetuned on C∗, our subset of CCNet augmented with API calls.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 61,
+"kind": "para",
+"text": "• Toolformer (disabled): The same model as. Toolformer, but API calls are disabled during decoding.5 For most tasks, we additionally compare to OPT (66B) (Zhang et al., 2022) and GPT-36 (175B) (Brown et al., 2020), two models that are about 10 and 25 times larger than our other baseline models, respectively.",
+"page": 5,
+"sec": "27 + 4 * 2 35"
+},
+{
+"idx": 62,
+"kind": "heading",
+"text": "4.2 Downstream Tasks",
+"page": 5,
+"sec": "4.2 Downstream Tasks"
+},
+{
+"idx": 63,
+"kind": "para",
+"text": "We evaluate all models on a variety of downstream tasks. In all cases, we consider a prompted zeroshot setup – i.e., models are instructed to solve each task in natural language, but we do not provide any in-context examples. This is in contrast to prior work on tool use (e.g., Gao et al., 2022; Parisi et al., 2022), where models are provided with dataset-specific examples of how a tool can be used to solve a concrete task. We choose the more challenging zero-shot setup as we are interested in seeing whether Toolformer works in precisely those cases where a user does not specify in advance which tools should be used in which way for solving a specific problem.",
+"page": 5,
+"sec": "4.2 Downstream Tasks"
+},
+{
+"idx": 64,
+"kind": "para",
+"text": "We use standard greedy decoding, but with one modification for Toolformer: We let the model start an API call not just when <API> is the most likely",
+"page": 5,
+"sec": "4.2 Downstream Tasks"
+},
+{
+"idx": 65,
+"kind": "footnote",
+"text": "5This is achieved by manually setting the probability of the <API> token to 0. 6We use the original davinci variant that is not finetuned on any instructions.",
+"page": 5,
+"sec": "4.2 Downstream Tasks"
+},
+{
+"idx": 66,
+"kind": "para",
+"text": "token, but whenever it is one of the k most likely tokens. For k = 1, this corresponds to regular greedy decoding; we instead use k = 10 to increase the disposition of our model to make use of the APIs that it has access to. At the same time, we only at most one API call per input to make sure the model does not get stuck in a loop where it constantly calls APIs without producing any actual output. The effect of these modifications is explored in Section 5.",
+"page": 6,
+"sec": "4.2 Downstream Tasks"
+},
+{
+"idx": 67,
+"kind": "heading",
+"text": "4.2.1 LAMA",
+"page": 6,
+"sec": "4.2.1 LAMA"
+},
+{
+"idx": 68,
+"kind": "para",
+"text": "We evaluate our models on the SQuAD, Google- RE and T-REx subsets of the LAMA benchmark (Petroni et al., 2019). For each of these subsets, the task is to complete a short statement with a missing fact (e.g., a date or a place). As LAMA was originally designed to evaluate masked language models (e.g., Devlin et al., 2019), we filter out examples where the mask token is not the final token, so that the remaining examples can be processed in a left-to-right fashion. To account for different tokenizations and added complexity from not informing the model that a single word is required, we use a slightly more lenient evaluation criterion than exact match and simply check whether the correct word is within the first five words predicted by the model. As LAMA is based on statements obtained directly from Wikipedia, we prevent Toolformer from using the Wikipedia Search API to avoid giving it an unfair advantage.",
+"page": 6,
+"sec": "4.2.1 LAMA"
+},
+{
+"idx": 69,
+"kind": "para",
+"text": "Results for all models can be seen in Table 3. All GPT-J models without tool use achieve similar performance. Crucially, Toolformer clearly outperforms these baseline models, improving upon the best baseline by 11.7, 5.2 and 18.6 points, respectively. It also clearly outperforms OPT (66B) and GPT-3 (175B), despite both models being much larger. This is achieved because the model independently decides to ask the question answering tool for the required information in almost all cases (98.1%); for only very few examples, it uses a different tool (0.7%) or no tool at all (1.2%).",
+"page": 6,
+"sec": "4.2.1 LAMA"
+},
+{
+"idx": 70,
+"kind": "heading",
+"text": "4.2.2 Math Datasets",
+"page": 6,
+"sec": "4.2.2 Math Datasets"
+},
+{
+"idx": 71,
+"kind": "para",
+"text": "We test mathematical reasoning abilities on ASDiv (Miao et al., 2020), SVAMP (Patel et al., 2021) and the MAWPS benchmark (Koncel-Kedziorski et al., 2016). We again account for the fact that we test all models in a zero-shot setup by using a more lenient evaluation criterion: As the required output is always a number, we simply check for the first SQuAD Google-RE T-REx. Table 3: Results on subsets of LAMA. Toolformer uses the question answering tool for most examples, clearly outperforming all baselines of the same size and achieving results competitive with GPT-3 (175B).",
+"page": 6,
+"sec": "4.2.2 Math Datasets"
+},
+{
+"idx": 72,
+"kind": "para",
+"text": "ASDiv SVAMP MAWPS. Table 4: Results for various benchmarks requiring mathematical reasoning. Toolformer makes use of the calculator tool for most examples, clearly outperforming even OPT (66B) and GPT-3 (175B).",
+"page": 6,
+"sec": "4.2.2 Math Datasets"
+},
+{
+"idx": 73,
+"kind": "para",
+"text": "Table 4 shows results for all benchmarks. While GPT-J and GPT-J + CC perform about the same, Toolformer achieves stronger results even when API calls are disabled. We surmise that this is because the model is finetuned on many examples of API calls and their results, improving its own mathematical capabilities. Nonetheless, allowing the model to make API calls more than doubles performance for all tasks, and also clearly outperforms the much larger OPT and GPT-3 models. This is because across all benchmarks, for 97.9% of all examples the model decides to ask the calculator tool for help.",
+"page": 6,
+"sec": "4.2.2 Math Datasets"
+},
+{
+"idx": 74,
+"kind": "heading",
+"text": "4.2.3 Question Answering",
+"page": 6,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 75,
+"kind": "para",
+"text": "We look at Web Questions (Berant et al., 2013), Natural Questions (Kwiatkowski et al., 2019) and TriviaQA (Joshi et al., 2017), the three question answering datasets considered by Brown et al. (2020). For evaluation, we check whether the first 20 words predicted by a model contain the correct answer instead of requiring an exact match. For Toolformer, we disable the question answering tool as",
+"page": 6,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 76,
+"kind": "footnote",
+"text": "7An exception to this is if the model’s prediction contains an equation (e.g., “The correct answer is 5+3=8”), in which case we consider the first number after the “=” sign to be its prediction.",
+"page": 6,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 77,
+"kind": "para",
+"text": "WebQS NQ TriviaQA. Table 5: Results for various question answering dataset. Using the Wikipedia search tool for most examples, Toolformer clearly outperforms baselines of the same size, but falls short of GPT-3 (175B).",
+"page": 7,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 78,
+"kind": "para",
+"text": "this would make solving the tasks trivial, especially given that the underlying QA system was finetuned on Natural Questions.",
+"page": 7,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 79,
+"kind": "para",
+"text": "Results are shown in Table 5. Once again, Toolformer clearly outperforms all other models based on GPT-J, this time mostly relying on the Wikipedia search API (99.3%) to find relevant information. However, Toolformer still lags behind the much larger GPT-3 (175B) model. This is likely due to both the simplicity of our search engine (in many cases, it returns results that are clearly not a good match for a given query) and the inability of Toolformer to interact with it, e.g., by reformulating its query if results are not helpful or by browsing through multiple of the top results. We believe that adding this functionality is an exciting direction for future work.",
+"page": 7,
+"sec": "4.2.3 Question Answering"
+},
+{
+"idx": 80,
+"kind": "heading",
+"text": "4.2.4 Multilingual Question Answering",
+"page": 7,
+"sec": "4.2.4 Multilingual Question Answering"
+},
+{
+"idx": 81,
+"kind": "para",
+"text": "We evaluate Toolformer and all baseline models on MLQA (Lewis et al., 2019), a multilingual question-answering benchmark. A context paragraph for each question is provided in English, while the question can be in Arabic, German, Spanish, Hindi, Vietnamese, or Simplified Chinese. In order to solve the task, the model needs to be able to understand both the paragraph and the question, so it may benefit from translating the question into English. Our evaluation metric is the percentage of times the model’s generation, capped at 10 words, contains the correct answer.",
+"page": 7,
+"sec": "4.2.4 Multilingual Question Answering"
+},
+{
+"idx": 82,
+"kind": "para",
+"text": "Results are shown in Table 6. Using API calls consistently improves Toolformer’s performance for all languages, suggesting that it has learned to make use of the machine translation tool. Depending on the language, this tool is used for 63.8% to 94.9% of all examples; the only exception to this is Hindi, for which the machine translation tool is used in only 7.3% of cases. However, Tool-",
+"page": 7,
+"sec": "4.2.4 Multilingual Question Answering"
+},
+{
+"idx": 83,
+"kind": "heading",
+"text": "0.3 0.1 1.1 0.2 0.7 0.1 GPT-3 (175B) 3.4 1.1 0.1 1.7 17.7 0.1",
+"page": 7,
+"sec": "0.3 0.1 1.1 0.2 0.7 0.1 GPT-3 (175B) 3.4 1.1 0.1 1.7 17.7 0.1"
+},
+{
+"idx": 84,
+"kind": "heading",
+"text": "24.3 27.0 23.9 23.3 23.1 23.6 GPT-3 (All En) 24.7 27.2 26.1 24.9 23.6 24.0",
+"page": 7,
+"sec": "24.3 27.0 23.9 23.3 23.1 23.6 GPT-3 (All En) 24.7 27.2 26.1 24.9 23.6 24.0"
+},
+{
+"idx": 85,
+"kind": "para",
+"text": "Es De Hi Vi Zh Ar. Table 6: Results on MLQA for Spanish (Es), German (De), Hindi (Hi), Vietnamese (Vi), Chinese (Zh) and Arabic (Ar). While using the machine translation tool to translate questions is helpful across all languages, further pretraining on CCNet deteriorates performance; consequently, Toolformer does not consistently outperform GPT-J. The final two rows correspond to models that are given contexts and questions in English.",
+"page": 7,
+"sec": "24.3 27.0 23.9 23.3 23.1 23.6 GPT-3 (All En) 24.7 27.2 26.1 24.9 23.6 24.0"
+},
+{
+"idx": 86,
+"kind": "para",
+"text": "former does not consistently outperform vanilla GPT-J. This is mainly because for some languages, finetuning on CCNet deteriorates performance; this might be due to a distribution shift compared to GPT-J’s original pretraining data.",
+"page": 7,
+"sec": "24.3 27.0 23.9 23.3 23.1 23.6 GPT-3 (All En) 24.7 27.2 26.1 24.9 23.6 24.0"
+},
+{
+"idx": 87,
+"kind": "para",
+"text": "OPT and GPT-3 perform surprisingly weak across all languages, mostly because they fail to provide an answer in English despite being instructed to do so. A potential reason for GPT-J not suffering from this problem is that it was trained on more multilingual data than both OPT and GPT-3, including the EuroParl corpus (Koehn, 2005; Gao et al., 2020). As an upper bound, we also evaluate GPT-J and GPT-3 on a variant of MLQA where both the context and the question are provided in English. In this setup, GPT-3 performs better than all other models, supporting our hypothesis that its subpar performance on MLQA is due to the multilingual aspect of the task.",
+"page": 7,
+"sec": "24.3 27.0 23.9 23.3 23.1 23.6 GPT-3 (All En) 24.7 27.2 26.1 24.9 23.6 24.0"
+},
+{
+"idx": 88,
+"kind": "heading",
+"text": "4.2.5 Temporal Datasets",
+"page": 7,
+"sec": "4.2.5 Temporal Datasets"
+},
+{
+"idx": 89,
+"kind": "para",
+"text": "To investigate the calendar API’s utility, we evaluate all models on TEMPLAMA (Dhingra et al., 2022) and a new dataset that we call DATESET. TEMPLAMA is a dataset built from Wikidata that contains cloze queries about facts that change with time (e.g., “Cristiano Ronaldo plays for ___”) as well as the correct answer for the years between 2010 and 2020. DATESET, described in Appendix D, is also generated through a series of templates, but populated using a combination of random dates/durations (e.g., “What day of the week was it 30 days ago?”). Critically, knowing the current date is required to answer these questions.",
+"page": 7,
+"sec": "4.2.5 Temporal Datasets"
+},
+{
+"idx": 90,
+"kind": "para",
+"text": "DATESET. Table 7: Results for the temporal datasets. Toolformer outperforms all baselines, but does not make use of the calendar tool for TEMPLAMA.",
+"page": 8,
+"sec": "4.2.5 Temporal Datasets"
+},
+{
+"idx": 91,
+"kind": "para",
+"text": "For both tasks, we use the same evaluation as for the original LAMA dataset.",
+"page": 8,
+"sec": "4.2.5 Temporal Datasets"
+},
+{
+"idx": 92,
+"kind": "para",
+"text": "Results shown in Table 7 illustrate that Toolformer outperforms all baselines for both TEM- PLAMA and DATESET. However, closer inspection shows that improvements on TEMPLAMA can not be attributed to the calendar tool, which is only used for 0.2% of all examples, but mostly to the Wikipedia search and question answering tools, which Toolformer calls the most. This makes sense given that named entities in TEMPLAMA are often so specific and rare that even knowing the exact date alone would be of little help. The best course of action for this dataset – first querying the calendar API to get the current date, and then querying the question answering system with this date – is not only prohibited by our restriction of using at most one API call per example, but also hard to learn for Toolformer given that all API calls in its training data are sampled independently. For DATESET, on the other hand, the considerable improvement of Toolformer compared to other models can be fully accredited to the calendar tool, which it makes use of for 54.8% of all examples.",
+"page": 8,
+"sec": "4.2.5 Temporal Datasets"
+},
+{
+"idx": 93,
+"kind": "heading",
+"text": "4.3 Language Modeling",
+"page": 8,
+"sec": "4.3 Language Modeling"
+},
+{
+"idx": 94,
+"kind": "para",
+"text": "In addition to verifying improved performance on various downstream tasks, we also want to ensure that language modeling performance of Toolformer does not degrade through our finetuning with API calls. To this end, we evaluate our models on two language modeling datasets: WikiText (Merity et al., 2017) and a subset of 10,000 randomly selected documents from CCNet (Wenzek et al., 2020) that were not used during training. Perplexities of various models are shown in Table 8. As one would expect, finetuning on CCNet leads to slightly improved performance on a different CC- Net subset, but it slightly deteriorates performance on WikiText, presumably because the original pre- WikiText CCNet. Table 8: Perplexities of different models on WikiText and our validation subset of CCNet. Adding API calls comes without a cost in terms of perplexity for language modeling without any API calls.",
+"page": 8,
+"sec": "4.3 Language Modeling"
+},
+{
+"idx": 95,
+"kind": "para",
+"text": "training data for GPT-J is more similar to Wiki- Text than our randomly selected subset of CCNet. Most importantly, however, training on C∗(our dataset annotated with API calls) does not lead to an increase in perplexity compared to training on C when API calls are disabled at inference time.8",
+"page": 8,
+"sec": "4.3 Language Modeling"
+},
+{
+"idx": 96,
+"kind": "heading",
+"text": "4.4 Scaling Laws",
+"page": 8,
+"sec": "4.4 Scaling Laws"
+},
+{
+"idx": 97,
+"kind": "para",
+"text": "We investigate how the ability to ask external tools for help affects performance as we vary the size of our LM. To this end, we apply our approach not just to GPT-J, but also to four smaller models from the GPT-2 family (Radford et al., 2019), with 124M, 355M, 775M and 1.6B parameters, respectively. We do so using only a subset of three tools: the question answering system, the calculator, and the Wikipedia search engine. Apart from this, we follow the experimental setup described in Section 4.1.",
+"page": 8,
+"sec": "4.4 Scaling Laws"
+},
+{
+"idx": 98,
+"kind": "para",
+"text": "Figure 4 shows that the ability to leverage the provided tools only emerges at around 775M parameters: smaller models achieve similar performance both with and without tools. An exception to this is the Wikipedia search engine used mostly for QA benchmarks; we hypothesize that this is because the API is comparably easy to use. While models become better at solving tasks without API calls as they grow in size, their ability to make good use of the provided API improves at the same time. As a consequence, there remains a large gap between predictions with and without API calls even for our biggest model.",
+"page": 8,
+"sec": "4.4 Scaling Laws"
+},
+{
+"idx": 99,
+"kind": "heading",
+"text": "5 Analysis",
+"page": 8,
+"sec": "5 Analysis"
+},
+{
+"idx": 100,
+"kind": "para",
+"text": "Decoding Strategy. We investigate the effect of our modified decoding strategy introduced in Section 4.2, where instead of always generating the",
+"page": 8,
+"sec": "5 Analysis"
+},
+{
+"idx": 101,
+"kind": "footnote",
+"text": "8We do not evaluate the perplexity of Toolformer with API calls enabled as computing the probability pM(xt | x1, . . . , xt−1) of token xt given x1, . . . , xt−1 would require marginalizing over all potential API calls that the model could make at position t, which is intractable.",
+"page": 8,
+"sec": "5 Analysis"
+},
+{
+"idx": 102,
+"kind": "para",
+"text": "LAMA 30. most likely token, we generate the <API> token if it is one of the k most likely tokens. Table 9 shows performance on the T-REx subset of LAMA and on WebQS for different values of k. As expected, increasing k leads to the model doing API calls for more examples – from 40.3% and 8.5% with k = 1 (i.e., regular greedy decoding) to 98.1% and 100% for k = 10. While for T-REx, there is already a clear improvement in performance with greedy decoding, on WebQS our model only starts to make a substantial number of API calls as we slightly increase k. Interestingly, for k = 1 the model is calibrated to some extent: It decides to call APIs for examples that it would perform particularly badly on without making API calls. This can be seen from the fact that performance on examples where it decides not to make an API call (44.3 and 19.9) is higher than average performance if no API calls are made at all (34.9 and 18.9). However, this calibration is lost for higher values of k.",
+"page": 9,
+"sec": "5 Analysis"
+},
+{
+"idx": 103,
+"kind": "para",
+"text": "Data Quality. We qualitatively analyze some API calls generated with our approach for different APIs. Table 10 shows some examples of texts from CCNet augmented with API calls, as well as the corresponding score L− i that is used as a filtering criterion, and whether the API calls made by the model are intuitively useful in the given context. As can be seen, high values of L− i typically correspond to useful API calls, whereas low values correspond to API calls that do not provide any information that is useful for predicting future tokens. There are some exceptions, e.g., an API call for QA Benchmarks 40. Figure 4: Average performance on LAMA, our math benchmarks and our QA benchmarks for GPT-2 models of different sizes and GPT-J finetuned with our approach, both with and without API calls. While API calls are not helpful to the smallest models, larger models learn how to make good use of them. Even for bigger models, the gap between model predictions with and without API calls remains high.",
+"page": 9,
+"sec": "5 Analysis"
+},
+{
+"idx": 104,
+"kind": "para",
+"text": "T-REx WebQS. All AC NC % All AC NC % Table 9: Toolformer results on the T-REx subset of LAMA and on WebQS for different values of k used during decoding. Numbers shown are overall performance (All), performance on the subset where the model decides to make an API call (AC) and all remaining examples (NC), as well as the percentage of examples for which the model decides to call an API (%).",
+"page": 9,
+"sec": "5 Analysis"
+},
+{
+"idx": 105,
+"kind": "para",
+"text": "“Fast train success” in the fourth example that does not give any relevant information but still reduces perplexity. However, some amount of noise in the API calls that are not filtered can actually be useful as it forces the model finetuned on C∗to not always blindly follow the results of each call it makes.",
+"page": 9,
+"sec": "5 Analysis"
+},
+{
+"idx": 106,
+"kind": "heading",
+"text": "6 Related Work",
+"page": 9,
+"sec": "6 Related Work"
+},
+{
+"idx": 107,
+"kind": "para",
+"text": "Language Model Pretraining. There are various approaches that augment language models with some form of additional textual information during pretraining, including various forms of metadata (Keskar et al., 2019), HTML tags (Aghajanyan et al., 2021), Wikipedia markup (Schick et al., 2022), or related texts obtained from an information retrieval system (Guu et al., 2020; Borgeaud et al., 2021; Izacard et al., 2022). For all of these Example. </API> March 10, and Sunday, March 19 for regular hours.",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 108,
+"kind": "para",
+"text": "approaches, additional information is always provided, regardless of whether it is helpful or not. In contrast, Toolformer learns for itself to explicitly asks for the right information.",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 109,
+"kind": "para",
+"text": "Tool Use. Several approaches aim to equip LMs with the ability to use external tools such as search engines (Komeili et al., 2022; Thoppilan et al., 2022; Lazaridou et al., 2022; Shuster et al., 2022; Yao et al., 2022), web browsers (Nakano et al., 2021), calculators (Cobbe et al., 2021; Thoppilan et al., 2022), translation systems (Thoppilan et al., 2022) and Python interpreters (Gao et al., 2022). The way these models learn to use tools can roughly be divided into two approaches: Either they rely on large amounts of human supervision (Komeili et al., 2022; Nakano et al., 2021; Thoppilan et al., 2022) or they work by prompting the language model in a few-shot setup tailored towards a specific task where it is known a priori which tools needs to be Useful. The Flodden Window (a war memorial dedicated to The Middleton Archers), in the Grade I-listed Church of St Leonard in Middleton is said to be the oldest war memorial in the United Kingdom. <API> WikiSearch(War memorial Flodden) →Battle of Flodden > Commemoration > The stained-glass Flodden Window in Middleton Parish Church [. . . ] was constructed by Sir",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 110,
+"kind": "para",
+"text": "5.49 Richard Assheton in memory of the Battle of Flodden and the archers from Middleton who fought in it. </API> Sir Richard Assheton of Middleton (who built St Leonard) was granted Note: The WL will be open on Friday, <API> Calendar() →Today is Thursday, March 9, 2017.",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 111,
+"kind": "para",
+"text": "The Nile has an approximate length of <API> QA(What is the approximate length of the Nile?)",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 112,
+"kind": "para",
+"text": "If Venus had an atmosphere similar to Earth’s then you would expect Venus’ mean temperature to be 499 K (1.74 x 287) rather than 735 K which is <API> Calculator(735 / 499) →1.47 </API> 1.47 You are here: Home / Featured / Catch this fast train to success! <API> WikiSearch(Fast train success) →Fast Train > It also peaked at #23 on the Canadian CHUM singles chart, on June 26, 1971. The success of this single established Myles Goodwyn as the band’s main songwriter,",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 113,
+"kind": "para",
+"text": "0.92 and made it possible for April Wine to record a second album. </API> Don’t wait weeks and Os Melhores Escolas em Jersey 2020 <API> MT(Os Melhores Escolas em Jersey) →The Best Schools in Jersey </API> On this page you can search for Universities, Colleges and Business Enjoy these pictures from the <API> Calendar() →Today is Friday, April 19, 2013. </API>",
+"page": 10,
+"sec": "6 Related Work"
+},
+{
+"idx": 114,
+"kind": "heading",
+"text": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-",
+"page": 10,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 115,
+"kind": "para",
+"text": "But hey, after the <API> Calendar() →Today is Saturday, June 25, 2011. </API> Disneyland −0.41 fiasco with the fire drill, I think it’s safe to say Chewey won’t let anyone die in a fire.",
+"page": 10,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 116,
+"kind": "para",
+"text": "The last time I was with <API> QA(Who was last time I was with?) →The Last Time </API> −1.23 him I asked what he likes about me and he said he would tell me one day.",
+"page": 10,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 117,
+"kind": "para",
+"text": "Table 10: Examples of API calls for different tools, sorted by the value of L− i that is used as a filtering criterion. High values typically correspond to API calls that are intuitively useful for predicting future tokens.",
+"page": 10,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 118,
+"kind": "para",
+"text": "used (Gao et al., 2022; Lazaridou et al., 2022; Yao et al., 2022). In contrast, the self-supervised nature of Toolformer enables it to learn how and when to use tools without requiring a specific prompt that shows task-specific examples of how a tool could be used. Perhaps most closely related to our work is TALM (Parisi et al., 2022), an approach that uses a similar self-supervised objective for teaching a model to use a calculator and a search engine, but explores this only in settings where a model is finetuned for downstream tasks.",
+"page": 10,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 119,
+"kind": "para",
+"text": "Bootstrapping. The idea of using self-training and bootstrapping techniques to improve models has been investigated in various contexts, ranging from word sense disambiguation (Yarowsky, 1995), relation extraction (Brin, 1999; Agichtein and Gravano, 2000), parsing (McClosky et al., 2006; Reichart and Rappoport, 2007), sequence generation (He et al., 2020), few-shot text classification (Schick and Schütze, 2021a) and retrieval (Izacard and Grave, 2021) to reasoning (Zelikman et al., 2022). In a similar spirit to these approaches, Toolformer is trained on its own predictions after applying a perplexity-based filtering step.",
+"page": 11,
+"sec": "85 patients (23%) were hospitalised alive and admitted to a hospital ward. Of them, <API> Calcula-"
+},
+{
+"idx": 120,
+"kind": "heading",
+"text": "7 Limitations",
+"page": 11,
+"sec": "7 Limitations"
+},
+{
+"idx": 121,
+"kind": "para",
+"text": "While our approach enables LMs to learn how to use a variety of tools in a self-supervised way, there are some clear limitations to what can be achieved with our method in its current form. One such limitation is the inability of Toolformer to use tools in a chain (i.e., using the output of one tool as an input for another tool). This is due to the fact that API calls for each tool are generated independently; as a consequence, there are no examples of chained tool use in the finetuning dataset. Our current approach also does not allow the LM to use a tool in an interactive way – especially for tools such as search engines, that could potentially return hundreds of different results, enabling a LM to browse through these results or to refine its search query in a similar spirit to Nakano et al. (2021) can be crucial for certain applications. Beyond this, we found models trained with Toolformer to often be sensitive to the exact wording of their input when deciding whether or not to call an API; this is perhaps unsurprising given that LMs are known to be very sensitive to the prompt they are provided with in both zeroand few-shot settings (Jiang et al., 2020; Schick and Schütze, 2021a). Depending on the tool, our method is also very sample-inefficient; for example, processing more than a million documents results in only a few thousand examples of useful calls to the calculator API. A potential solution to this problem might be to iteratively apply our approach, similar to how this is done in related bootstrapping approaches (Schick and Schütze, 2021a; Izacard and Grave, 2021; Parisi et al., 2022). Finally, when deciding whether or not to make an API call, Toolformer currently does not take into account the tool-dependent, computational cost incurred from making an API call.",
+"page": 11,
+"sec": "7 Limitations"
+},
+{
+"idx": 122,
+"kind": "heading",
+"text": "8 Conclusion",
+"page": 11,
+"sec": "8 Conclusion"
+},
+{
+"idx": 123,
+"kind": "para",
+"text": "We have introduced Toolformer, a language model that learns in a self-supervised way how to use different tools such as search engines, calculators, and translation systems via simple API calls. This is done by finetuning on a large number of sampled API calls that are filtered based on whether they reduce perplexity on future tokens. Toolformer considerably improves zero-shot performance of a 6.7B parameter GPT-J model, enabling it to even outperform a much larger GPT-3 model on a range of different downstream tasks.",
+"page": 11,
+"sec": "8 Conclusion"
+}
+]
+}

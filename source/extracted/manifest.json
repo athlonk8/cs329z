@@ -547,7 +547,8 @@
     "kind": "pdf",
     "pages": 15,
     "chars": 3763,
-    "extracted": "extracted/batch2/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.paras.json"
+    "extracted": "extracted/batch2/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.paras.json",
+    "gen_md5": "bfc93c77b7c7813810345be873ed0425"
   },
   {
     "week": "week02a_llms_for_builders",
@@ -558,7 +559,8 @@
     "kind": "pdf",
     "pages": 17,
     "chars": 5116,
-    "extracted": "extracted/batch2/Katharopoulos2020_Transformers_are_RNNs_ICML2020.paras.json"
+    "extracted": "extracted/batch2/Katharopoulos2020_Transformers_are_RNNs_ICML2020.paras.json",
+    "gen_md5": "864196c534bfd6a41ab99d893b0331e0"
   },
   {
     "week": "week01_introduction",
@@ -569,7 +571,8 @@
     "kind": "pdf",
     "pages": 33,
     "chars": 7187,
-    "extracted": "extracted/batch2/Kapoor2024_AI_Agents_That_Matter_TMLR2025.paras.json"
+    "extracted": "extracted/batch2/Kapoor2024_AI_Agents_That_Matter_TMLR2025.paras.json",
+    "gen_md5": "528d935160c7220a3a7e6fb5fd0509c4"
   },
   {
     "week": "week03a_tool_use_mcp",
@@ -580,7 +583,8 @@
     "kind": "pdf",
     "pages": 17,
     "chars": 6618,
-    "extracted": "extracted/batch2/Schick2023_Toolformer_NeurIPS2023.paras.json"
+    "extracted": "extracted/batch2/Schick2023_Toolformer_NeurIPS2023.paras.json",
+    "gen_md5": "cf7e16a815302f6a904587e1047b1e39"
   },
   {
     "week": "week03a_tool_use_mcp",
@@ -591,7 +595,8 @@
     "kind": "pdf",
     "pages": 18,
     "chars": 4932,
-    "extracted": "extracted/batch2/Patil2023_Gorilla_NeurIPS2023.paras.json"
+    "extracted": "extracted/batch2/Patil2023_Gorilla_NeurIPS2023.paras.json",
+    "gen_md5": "30cdf06d27f5b0fa7d018f346acf9f3f"
   },
   {
     "week": "week02b_rag",
@@ -602,7 +607,8 @@
     "kind": "pdf",
     "pages": 13,
     "chars": 5561,
-    "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json"
+    "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json",
+    "gen_md5": "726891ae5f54e39d76989b17adbf4332"
   },
   {
     "week": "week04a_agent_patterns",
@@ -613,7 +619,8 @@
     "kind": "pdf",
     "pages": 19,
     "chars": 4776,
-    "extracted": "extracted/batch2/Shinn2023_Reflexion_NeurIPS2023.paras.json"
+    "extracted": "extracted/batch2/Shinn2023_Reflexion_NeurIPS2023.paras.json",
+    "gen_md5": "4e7f5586769e97cef59912b38a26ea2d"
   },
   {
     "week": "week04b_memory",
@@ -624,7 +631,8 @@
     "kind": "pdf",
     "pages": 32,
     "chars": 10966,
-    "extracted": "extracted/batch2/Sumers2024_CoALA_TMLR2024.paras.json"
+    "extracted": "extracted/batch2/Sumers2024_CoALA_TMLR2024.paras.json",
+    "gen_md5": "e4be52f0af61230e5091e77e0a003b53"
   },
   {
     "week": "week04a_agent_patterns",
@@ -635,7 +643,8 @@
     "kind": "pdf",
     "pages": 25,
     "chars": 5804,
-    "extracted": "extracted/batch2/Wang2024_CodeAct_ICML2024.paras.json"
+    "extracted": "extracted/batch2/Wang2024_CodeAct_ICML2024.paras.json",
+    "gen_md5": "34d69d597b194223b7a8832035104e20"
   },
   {
     "week": "week05b_optimization",
@@ -646,7 +655,8 @@
     "kind": "pdf",
     "pages": 30,
     "chars": 7933,
-    "extracted": "extracted/batch2/Shao2024_DeepSeekMath_ICLR2024.paras.json"
+    "extracted": "extracted/batch2/Shao2024_DeepSeekMath_ICLR2024.paras.json",
+    "gen_md5": "c75dfd3431eb83934e662c61f27ce158"
   },
   {
     "week": "week10_terminal_bench",
@@ -657,7 +667,8 @@
     "kind": "pdf",
     "pages": 84,
     "chars": 4535,
-    "extracted": "extracted/batch2/Merrill2026_Terminal-Bench.paras.json"
+    "extracted": "extracted/batch2/Merrill2026_Terminal-Bench.paras.json",
+    "gen_md5": "004ac10882b8a9b5aab03bf7717f6a17"
   },
   {
     "week": "week03b_frameworks",
@@ -702,5 +713,17 @@
     "pages": null,
     "chars": 9422,
     "extracted": "extracted/Arena2026_HarnessTax.txt"
+  },
+  {
+    "week": "week05a_multi_agent",
+    "week_label": "L8 · 10/19",
+    "week_topic": "多智能体系统",
+    "file": "week05a_multi_agent/Kim2025_Towards_a_Science_of_Scaling_Agent_Systems.pdf",
+    "slug": "Kim2025_Towards_a_Science_of_Scaling_Agent_Systems",
+    "kind": "pdf",
+    "pages": 44,
+    "chars": 11599,
+    "extracted": "extracted/batch2/Kim2025_Towards_a_Science_of_Scaling_Agent_Systems.paras.json",
+    "gen_md5": "4f2b1219d04c52c5655c7b96f9aa3758"
   }
 ]

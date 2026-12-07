@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-04",
+ "synced": "2026-12-07",
  "source": {
   "schedule": "https://github.com/cs329z/cs329z.github.io/blob/main/data/schedule.json",
   "deadlines": "https://github.com/cs329z/cs329z.github.io/blob/main/data/deadlines.json"
@@ -774,7 +774,7 @@
    "description": "From reactive to proactive, personal agents: General User Models (GUM), Next Action Prediction, open-source proactive personal agents, privacy and trust implications, and when agents should initiate vs. wait (mixed initiative).",
    "slides": "lecture19.pdf",
    "slides_url": "https://web.stanford.edu/class/cs329z/slides/lecture19.pdf",
-   "video": null,
+   "video": "https://youtu.be/qGPH0rxoBwE",
    "code": null,
    "speakers": [],
    "holiday": false,

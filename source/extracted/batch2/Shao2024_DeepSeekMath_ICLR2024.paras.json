@@ -1,0 +1,872 @@
+{
+"slug": "Shao2024_DeepSeekMath_ICLR2024",
+"pdf_pages": 30,
+"body_pages": [
+1,
+23
+],
+"words": 7933,
+"paras": [
+{
+"idx": 1,
+"kind": "para",
+"text": "Reasoning in Open Language Models. Zhihong Shao1,2∗†, Peiyi Wang1,3∗†, Qihao Zhu1,3∗†, Runxin Xu1, Junxiao Song1 Xiao Bi1, Haowei Zhang1, Mingchuan Zhang1, Y.K. Li1, Y. Wu1, Daya Guo1∗ Abstract. Mathematical reasoning poses a significant challenge for language models due to its complex and structured nature. In this paper, we introduce DeepSeekMath 7B, which continues pretraining DeepSeek-Coder-Base-v1.5 7B with 120B math-related tokens sourced from Common Crawl, together with natural language and code data. DeepSeekMath 7B has achieved an impressive score of 51.7% on the competition-level MATH benchmark without relying on external toolkits and voting techniques, approaching the performance level of Gemini-Ultra and GPT-4. Self-consistency over 64 samples from DeepSeekMath 7B achieves 60.9% on MATH. The mathematical reasoning capability of DeepSeekMath is attributed to two key factors: First, we harness the significant potential of publicly available web data through a meticulously engineered data selection pipeline. Second, we introduce Group Relative Policy Optimization (GRPO), a variant of Proximal Policy Optimization (PPO), that enhances mathematical reasoning abilities while concurrently optimizing the memory usage of PPO.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 2,
+"kind": "para",
+"text": "Figure 1 | Top1 accuracy of open-source models on the competition-level MATH benchmark (Hendrycks et al., 2021) without the use of external toolkits and voting techniques.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 3,
+"kind": "para",
+"text": "∗Core contributors. † Work done during internship at DeepSeek-AI.",
+"page": 1,
+"sec": ""
+},
+{
+"idx": 4,
+"kind": "heading",
+"text": "1. Introduction",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 5,
+"kind": "para",
+"text": "Large language models (LLM) have revolutionized the approach to mathematical reasoning in artificial intelligence, spurring significant advancements in both the quantitative reasoning benchmark (Hendrycks et al., 2021) and the geometry reasoning benchmark (Trinh et al., 2024). Moreover, these models have proven instrumental in assisting humans in solving complex mathematical problems (Tao, 2023). However, cutting-edge models such as GPT-4 (OpenAI, 2023) and Gemini-Ultra (Anil et al., 2023) are not publicly available, and the currently accessible open-source models considerably trail behind in performance.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 6,
+"kind": "para",
+"text": "In this study, we introduce DeepSeekMath, a domain-specific language model that significantly outperforms the mathematical capabilities of open-source models and approaches the performance level of GPT-4 on academic benchmarks. To achieve this, we create the DeepSeek- Math Corpus, a large-scale high-quality pre-training corpus comprising 120B math tokens. This dataset is extracted from the Common Crawl (CC) using a fastText-based classifier (Joulin et al., 2016). In the initial iteration, the classifier is trained using instances from OpenWebMath (Paster et al., 2023) as positive examples, while incorporating a diverse selection of other web pages to serve as negative examples. Subsequently, we employ the classifier to mine additional positive instances from the CC, which are further refined through human annotation. The classifier is then updated with this enhanced dataset to improve its performance. The evaluation results indicate that the large-scale corpus is of high quality, as our base model DeepSeekMath-Base 7B achieves 64.2% on GSM8K (Cobbe et al., 2021) and 36.2% on the competition-level MATH dataset (Hendrycks et al., 2021), outperforming Minerva 540B (Lewkowycz et al., 2022a). In addition, the DeepSeekMath Corpus is multilingual, so we notice an improvement in Chinese mathematical benchmarks (Wei et al., 2023; Zhong et al., 2023). We believe that our experience in mathematical data processing is a starting point for the research community, and there is significant room for improvement in the future.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 7,
+"kind": "para",
+"text": "DeepSeekMath-Base is initialized with DeepSeek-Coder-Base-v1.5 7B (Guo et al., 2024), as we notice that starting from a code training model is a better choice compared to a general LLM. Furthermore, we observe the math training also improves model capability on MMLU (Hendrycks et al., 2020) and BBH benchmarks (Suzgun et al., 2022), indicating it does not only enhance the model’s mathematical abilities but also amplifies general reasoning capabilities.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 8,
+"kind": "para",
+"text": "After pre-training, we apply mathematical instruction tuning to DeepSeekMath-Base with chain-of-thought (Wei et al., 2022), program-of-thought (Chen et al., 2022; Gao et al., 2023), and tool-integrated reasoning (Gou et al., 2023) data. The resulting model DeepSeekMath-Instruct 7B beats all 7B counterparts and is comparable with 70B open-source instruction-tuned models.",
+"page": 2,
+"sec": "1. Introduction"
+},
+{
+"idx": 9,
+"kind": "para",
+"text": "Furthermore, we introduce the Group Relative Policy Optimization (GRPO), a variant reinforcement learning (RL) algorithm of Proximal Policy Optimization (PPO) (Schulman et al., 2017). GRPO foregoes the critic model, instead estimating the baseline from group scores, significantly reducing training resources. By solely using a subset of English instruction tuning data, GRPO obtains a substantial improvement over the strong DeepSeekMath-Instruct, including both in-domain (GSM8K: 82.9% →88.2%, MATH: 46.8% →51.7%) and out-of-domain mathematical tasks (e.g., CMATH: 84.6% →88.8%) during the reinforcement learning phase. We also provide a unified paradigm to understand different methods, such as Rejection Sampling Fine-Tuning (RFT) (Yuan et al., 2023a), Direct Preference Optimization (DPO) (Rafailov et al., 2023), PPO and GRPO. Based on such a unified paradigm, we find that all these methods are conceptualized as either direct or simplified RL techniques. We also conduct extensive experiments, e.g., online v.s. offline training, outcome v.s. process supervision, single-turn v.s. iterative RL and so on, to deeply investigate the essential elements of this paradigm. At last, we explain why our RL boosts the performance of instruction-tuned models, and further summarize potential directions to achieve more effective RL based on this unified paradigm.",
+"page": 3,
+"sec": "1. Introduction"
+},
+{
+"idx": 10,
+"kind": "heading",
+"text": "1.1. Contributions",
+"page": 3,
+"sec": "1.1. Contributions"
+},
+{
+"idx": 11,
+"kind": "para",
+"text": "Our contribution includes scalable math pre-training, along with the exploration and analysis of reinforcement learning.",
+"page": 3,
+"sec": "1.1. Contributions"
+},
+{
+"idx": 12,
+"kind": "para",
+"text": "Math Pre-Training at Scale. • Our research provides compelling evidence that the publicly accessible Common Crawl data contains valuable information for mathematical purposes. By implementing a meticulously designed data selection pipeline, we successfully construct the DeepSeekMath Corpus, a high-quality dataset of 120B tokens from web pages filtered for mathematical content, which is almost 7 times the size of the math web pages used by Minerva (Lewkowycz et al., 2022a) and 9 times the size of the recently released OpenWebMath (Paster et al., 2023). • Our pre-trained base model DeepSeekMath-Base 7B achieves comparable performance with Minerva 540B (Lewkowycz et al., 2022a), indicating the number of parameters is not the only key factor in mathematical reasoning capability. A smaller model pre-trained on high-quality data could achieve strong performance as well. • We share our findings from math training experiments. Code training prior to math training improves models’ ability to solve mathematical problems both with and without tool use. This offers a partial answer to the long-standing question: does code training improve reasoning abilities? We believe it does, at least for mathematical reasoning. • Although training on arXiv papers is common, especially in many math-related papers, it brings no notable improvements on all mathematical benchmarks adopted in this paper.",
+"page": 3,
+"sec": "1.1. Contributions"
+},
+{
+"idx": 13,
+"kind": "para",
+"text": "Exploration and Analysis of Reinforcement Learning. • We introduce Group Relative Policy Optimization (GRPO), an efficient and effective reinforcement learning algorithm. GRPO foregoes the critic model, instead estimating the baseline from group scores, significantly reducing training resources compared to Proximal Policy Optimization (PPO). • We demonstrate that GRPO significantly enhances the performance of our instructiontuned model DeepSeekMath-Instruct, by solely using the instruction-tuning data. Furthermore, we observe enhancements in the out-of-domain performance during the reinforcement learning process. • We provide a unified paradigm to understand different methods, such as RFT, DPO, PPO, and GRPO. We also conduct extensive experiments, e.g., online v.s. offline training, outcome v.s. process supervision, single-turn v.s. iterative reinforcement learning, and so on to deeply investigate the essential elements of this paradigm. • Based on our unified paradigm, we explore the reasons behind the effectiveness of reinforcement learning, and summarize several potential directions to achieve more effective reinforcement learning of LLMs.",
+"page": 3,
+"sec": "1.1. Contributions"
+},
+{
+"idx": 14,
+"kind": "heading",
+"text": "1.2. Summary of Evaluations and Metrics",
+"page": 3,
+"sec": "1.2. Summary of Evaluations and Metrics"
+},
+{
+"idx": 15,
+"kind": "para",
+"text": "• English and Chinese Mathematical Reasoning: We conduct comprehensive assessments of our models on English and Chinese benchmarks, covering mathematical problems from grade-school level to college level. English benchmarks include GSM8K (Cobbe et al., 2021), MATH (Hendrycks et al., 2021), SAT (Azerbayev et al., 2023), OCW Courses (Lewkowycz et al., 2022a), MMLU-STEM (Hendrycks et al., 2020). Chinese benchmarks include MGSM-zh (Shi et al., 2023), CMATH (Wei et al., 2023), Gaokao-MathCloze (Zhong et al., 2023), and Gaokao-MathQA (Zhong et al., 2023). We evaluate models’ ability to generate self-contained text solutions without tool use, and also the ability to solve problems using Python. On English benchmarks, DeepSeekMath-Base is competitive with the closed-source Minerva 540B (Lewkowycz et al., 2022a), and surpasses all open-source base models (e.g., Mistral 7B (Jiang et al., 2023) and Llemma-34B (Azerbayev et al., 2023)), regardless of whether they’ve undergone math pre-training or not, often by a significant margin. Notably, DeepSeekMath-Base is superior on Chinese benchmarks, likely because we don’t follow previous works (Azerbayev et al., 2023; Lewkowycz et al., 2022a) to collect English-only math pre-training data, and also include high-quality non-English ones. With mathematical instruction tuning and reinforcement learning, the resulting DeepSeekMath-Instruct and DeepSeekMath-RL demonstrate strong performance, obtaining an accuracy of over 50% on the competition-level MATH dataset for the first time within the open-source community. • Formal Mathematics: We evaluate DeepSeekMath-Base using the informal-to-formal theorem proving task from (Jiang et al., 2022) on miniF2F (Zheng et al., 2021) with Isabelle (Wenzel et al., 2008) chosen to be the proof assistant. DeepSeekMath-Base demonstrates strong few-shot autoformalization performance.",
+"page": 4,
+"sec": "1.2. Summary of Evaluations and Metrics"
+},
+{
+"idx": 16,
+"kind": "para",
+"text": "• Natural Language Understanding, Reasoning, and Code: To build a comprehensive profile of models’ general understanding, reasoning, and coding capabilities, we evaluate DeepSeekMath-Base on the Massive Multitask Language Understanding (MMLU) benchmark (Hendrycks et al., 2020) which encompasses 57 multiple-choice tasks covering diverse subjects, BIG-Bench Hard (BBH) (Suzgun et al., 2022) which consists of 23 challenging tasks that mostly require multi-step reasoning to solve, as well as HumanEval (Chen et al., 2021) and MBPP (Austin et al., 2021) which are widely used to evaluate code language models. Math pre-training benefits both language understanding and reasoning performance.",
+"page": 4,
+"sec": "1.2. Summary of Evaluations and Metrics"
+},
+{
+"idx": 17,
+"kind": "heading",
+"text": "2. Math Pre-Training",
+"page": 4,
+"sec": "2. Math Pre-Training"
+},
+{
+"idx": 18,
+"kind": "heading",
+"text": "2.1. Data Collection and Decontamination",
+"page": 4,
+"sec": "2.1. Data Collection and Decontamination"
+},
+{
+"idx": 19,
+"kind": "para",
+"text": "In this section, we will outline the process of constructing the DeepSeekMath Corpus from Common Crawl. As depicted in Figure 2, we present an iterative pipeline that demonstrates how to systematically gather a large-scale mathematical corpus from Common Crawl, starting with a seed corpus (e.g., a small but high-quality collection of math-related dataset). It’s worth noting that this approach is also applicable to other domains, such as coding.",
+"page": 4,
+"sec": "2.1. Data Collection and Decontamination"
+},
+{
+"idx": 20,
+"kind": "para",
+"text": "First, we choose OpenWebMath (Paster et al., 2023), a collection of high-quality mathematical web texts, as our initial seed corpus. Using this corpus, we train a fastText model (Joulin et al., 2016) to recall more OpenWebMath-like mathematical web pages. Specifically, we randomly select 500,000 data points from the seed corpus as positive training examples and another 500,000 web pages from Common Crawl as negative ones. We employ an open-source library1 for training, configuring the vector dimension to 256, learning rate to 0.1, the maximum length",
+"page": 4,
+"sec": "2.1. Data Collection and Decontamination"
+},
+{
+"idx": 21,
+"kind": "heading",
+"text": "2. Recall Math-Related Webpages 1. Train a FastText Model",
+"page": 5,
+"sec": "2. Recall Math-Related Webpages 1. Train a FastText Model"
+},
+{
+"idx": 22,
+"kind": "heading",
+"text": "4. Annotate Math-Related",
+"page": 5,
+"sec": "4. Annotate Math-Related"
+},
+{
+"idx": 23,
+"kind": "heading",
+"text": "3. Discover Math-Related Domains URL Path From Labelers",
+"page": 5,
+"sec": "3. Discover Math-Related Domains URL Path From Labelers"
+},
+{
+"idx": 24,
+"kind": "para",
+"text": "40B HTML pages. Figure 2 | An iterative pipeline that collects mathematical web pages from Common Crawl.",
+"page": 5,
+"sec": "3. Discover Math-Related Domains URL Path From Labelers"
+},
+{
+"idx": 25,
+"kind": "para",
+"text": "of word n-gram to 3, the minimum number of word occurrences to 3, and the number of training epochs to 3. To reduce the size of the original Common Crawl, we employ URL-based deduplication and near-deduplication techniques, resulting in 40B HTML web pages. We then recall mathematical web pages from deduplicated Common Crawl with the fastText model. To filter out low-quality mathematical content, we rank the collected pages according to their scores predicted by the fastText model, and only preserve the top-ranking ones. The volume of data preserved is assessed through pre-training experiments on the top 40B, 80B, 120B, and 160B tokens. In the first iteration, we choose to keep the top 40B tokens.",
+"page": 5,
+"sec": "3. Discover Math-Related Domains URL Path From Labelers"
+},
+{
+"idx": 26,
+"kind": "para",
+"text": "After the first iteration of data collection, numerous mathematical web pages remain uncollected, mainly because the fastText model is trained on a set of positive examples that lacks sufficient diversity. We therefore identify additional mathematical web sources to enrich the seed corpus, so that we can optimize the fastText model. Specifically, we first organize the entire Common Crawl into disjoint domains; a domain is defined as web pages sharing the same base URL. For each domain, we calculate the percentage of web pages that are collected in the first iteration. Domains where over 10% of the web pages have been collected are classified as math-related (e.g., mathoverflow.net). Subsequently, we manually annotate the URLs associated with mathematical content within these identified domains (e.g., mathoverflow.net/questions). Web pages linked to these URLs, yet uncollected, will be added to the seed corpus. This approach enables us to gather more positive examples, thereby training an improved fastText model capable of recalling more mathematical data in the subsequent iteration. After four iterations of data collection, we end up with 35.5M mathematical web pages, totaling 120B tokens. In the fourth iteration, we notice that nearly 98% of the data has already been collected in the third iteration, so we decide to cease data collection.",
+"page": 5,
+"sec": "3. Discover Math-Related Domains URL Path From Labelers"
+},
+{
+"idx": 27,
+"kind": "para",
+"text": "To avoid benchmark contamination, we follow Guo et al. (2024) to filter out web pages containing questions or answers from English mathematical benchmarks such as GSM8K (Cobbe et al., 2021) and MATH (Hendrycks et al., 2021) and Chinese benchmarks such as CMATH (Wei et al., 2023) and AGIEval (Zhong et al., 2023). The filtering criteria are as follows: any text segment containing a 10-gram string that matches exactly with any sub-string from the evaluation benchmarks is removed from our math training corpus. For benchmark texts that are shorter than 10 grams but have at least 3 grams, we employ exact matching to filter out contaminated web pages.",
+"page": 5,
+"sec": "3. Discover Math-Related Domains URL Path From Labelers"
+},
+{
+"idx": 28,
+"kind": "heading",
+"text": "2.2. Validating the Quality of the DeepSeekMath Corpus",
+"page": 6,
+"sec": "2.2. Validating the Quality of the DeepSeekMath Corpus"
+},
+{
+"idx": 29,
+"kind": "para",
+"text": "We run pre-training experiments to investigate how the DeepSeekMath Corpus is compared with the recently released math-training corpora: • MathPile (Wang et al., 2023c): a multi-source corpus (8.9B tokens) aggregated from textbooks, Wikipedia, ProofWiki, CommonCrawl, StackExchange, and arXiv, with the majority (over 85%) sourced from arXiv; • OpenWebMath (Paster et al., 2023): CommonCrawl data filtered for mathematical content, totaling 13.6B tokens; • Proof-Pile-2 (Azerbayev et al., 2023): a mathematical corpus consisting of OpenWeb- Math, AlgebraicStack (10.3B tokens of mathematical code), and arXiv papers (28.0B tokens). When experimenting on Proof-Pile-2, we follow Azerbayev et al. (2023) to use an arXiv:Web:Code ratio of 2:4:1.",
+"page": 6,
+"sec": "2.2. Validating the Quality of the DeepSeekMath Corpus"
+},
+{
+"idx": 30,
+"kind": "heading",
+"text": "2.2.1. Training Setting",
+"page": 6,
+"sec": "2.2.1. Training Setting"
+},
+{
+"idx": 31,
+"kind": "para",
+"text": "We apply math training to a general pre-trained language model with 1.3B parameters, which shares the same framework as the DeepSeek LLMs (DeepSeek-AI, 2024), denoted as DeepSeek- LLM 1.3B. We separately train a model on each mathematical corpus for 150B tokens. All experiments are conducted using the efficient and light-weight HAI-LLM (High-flyer, 2023) training framework. Following the training practice of DeepSeek LLMs, we use the AdamW optimizer (Loshchilov and Hutter, 2017) with 𝛽1 = 0.9, 𝛽2 = 0.95, and weight_decay = 0.1, along with a multi-step learning rate schedule where the learning rate reaches the peak after 2,000 warmup steps, decreases to its 31.6% after 80% of the training process, and further decreases to 10.0% of the peak after 90% of the training process. We set the maximum value of learning rate to 5.3e-4, and use a batch size of 4M tokens with a 4K context length.",
+"page": 6,
+"sec": "2.2.1. Training Setting"
+},
+{
+"idx": 32,
+"kind": "footnote",
+"text": "8.9B 2.7% 3.3% 2.2% 12.5% 15.7% 1.2% 0.0% 2.8% OpenWebMath 13.6B 11.5% 8.9% 3.7% 31.3% 29.6% 16.8% 0.0% 14.2% Proof-Pile-2 51.9B 14.3% 11.2% 3.7% 43.8% 29.2% 19.9% 5.1% 11.7%",
+"page": 6,
+"sec": "2.2.1. Training Setting"
+},
+{
+"idx": 33,
+"kind": "para",
+"text": "Table 1 | Performance of DeepSeek-LLM 1.3B trained on different mathematical corpora, evaluated using few-shot chain-of-thought prompting. Corpus sizes are calculated using our tokenizer with a vocabulary size of 100K.",
+"page": 6,
+"sec": "2.2.1. Training Setting"
+},
+{
+"idx": 34,
+"kind": "heading",
+"text": "2.2.2. Evaluation Results",
+"page": 6,
+"sec": "2.2.2. Evaluation Results"
+},
+{
+"idx": 35,
+"kind": "para",
+"text": "The DeepSeekMath Corpus is of high quality, covers multilingual mathematical content, and is the largest in size.",
+"page": 6,
+"sec": "2.2.2. Evaluation Results"
+},
+{
+"idx": 36,
+"kind": "para",
+"text": "• High-quality: We evaluate downstream performance on 8 mathematical benchmarks using few-shot chain-of-thought prompting Wei et al. (2022). As shown in Table 1, there is a clear performance lead of the model trained on the DeepSeekMath Corpus. Figure 3 shows that the model trained on the DeepSeekMath Corpus demonstrates better performance than Figure 3 | Benchmark curves of DeepSeek-LLM 1.3B trained on different mathematical corpora.",
+"page": 7,
+"sec": "2.2.2. Evaluation Results"
+},
+{
+"idx": 37,
+"kind": "para",
+"text": "Proof-Pile-2 at 50B tokens (1 full epoch of Proof-Pile-2), indicating the average quality of DeepSeekMath Corpus is higher. • Multilingual: The DeepSeekMath Corpus encompasses data in multiple languages, predominantly featuring English and Chinese as the two most represented languages. As shown in Table 1, training on the DeepSeekMath Corpus enhances mathematical reasoning performance in both English and Chinese. In contrast, existing mathematical corpora, which are primarily English-centric, show limited improvement and may even hinder performance in Chinese mathematical reasoning. • Large-scale: The DeepSeekMath Corpus is several times larger than existing mathematical corpora. As depicted in Figure 3, DeepSeek-LLM 1.3B, when trained on the DeepSeek- Math Corpus, shows a steeper learning curve along with more lasting improvements. In contrast, the baseline corpora are much smaller, and have already been repeated multiple rounds during training, with the resulting model performance quickly reaching a plateau.",
+"page": 7,
+"sec": "2.2.2. Evaluation Results"
+},
+{
+"idx": 38,
+"kind": "heading",
+"text": "2.3. Training and Evaluating DeepSeekMath-Base 7B",
+"page": 7,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 39,
+"kind": "para",
+"text": "In this section, we introduce DeepSeekMath-Base 7B, a base model with strong reasoning abilities, especially in mathematics. Our model is initialized with DeepSeek-Coder-Base-v1.5 7B (Guo et al., 2024) and trained for 500B tokens. The distribution of the data is as follows: 56% is from the DeepSeekMath Corpus, 4% from AlgebraicStack, 10% from arXiv, 20% is Github code, and the remaining 10% is natural language data from Common Crawl in both English and Chinese. We mainly adopt the training setting specified in Section 2.2.1, except that we set the maximum value of the learning rate to 4.2e-4 and use a batch size of 10M tokens.",
+"page": 8,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 40,
+"kind": "para",
+"text": "We conduct a comprehensive assessment of the mathematical capabilities of DeepSeekMath- Base 7B, focusing on its ability to produce self-contained mathematical solutions without relying on external tools, solve mathematical problems using tools, and conduct formal theorem proving. Beyond mathematics, we also provide a more general profile of the base model, including its performance of natural language understanding, reasoning, and programming skills.",
+"page": 8,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 41,
+"kind": "para",
+"text": "Mathematical Problem Solving with Step-by-Step Reasoning We evaluate DeepSeekMath- Base’s performance of solving mathematical problems using few-shot chain-of-thought prompting (Wei et al., 2022), across eight benchmarks in English and Chinese. These benchmarks encompass quantitative reasoning (e.g., GSM8K (Cobbe et al., 2021), MATH (Hendrycks et al., 2021), and CMATH (Wei et al., 2023)) and multiple-choice problems (e.g., MMLU-STEM (Hendrycks et al., 2020) and Gaokao-MathQA (Zhong et al., 2023)), covering diverse fields of mathematics from elementary to college-level complexity.",
+"page": 8,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 42,
+"kind": "para",
+"text": "As shown in Table 2, DeepSeekMath-Base 7B leads in performance across all eight benchmarks among the open-source base models (including the widely-used general model Mistral 7B (Jiang et al., 2023) and the recently released Llemma 34B (Azerbayev et al., 2023) which underwent math training on Proof-Pile-2 (Azerbayev et al., 2023)). Notably, on the competitionlevel MATH dataset, DeepSeekMath-Base surpasses existing open-source base models by over 10% absolute, and outperforms Minerva 540B (Lewkowycz et al., 2022a), a closed-source base model 77 times larger which builds on PaLM (Lewkowycz et al., 2022b) and is further trained on mathematical texts.",
+"page": 8,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 43,
+"kind": "para",
+"text": "English Benchmarks Chinese Benchmarks Model Size MMLU Gaokao Gaokao GSM8K MATH OCW SAT CMATH STEM MathCloze MathQA Table 2 | Comparisons between DeepSeekMath-Base 7B and strong base models on English and Chinese mathematical benchmarks. Models are evaluated with chain-of-thought prompting. Minerva results are quoted from Lewkowycz et al. (2022a).",
+"page": 8,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 44,
+"kind": "para",
+"text": "Mathematical Problem Solving with Tool Use We evaluate program-aided mathematical reasoning on GSM8K and MATH using few-shot program-of-thought prompting (Chen et al., 2022; Gao et al., 2023). Models are prompted to solve each problem by writing a Python program where libraries such as math and sympy can be utilized for intricate computations. The execution result of the program is evaluated as the answer. As shown in Table 3, DeepSeekMath-Base 7B outperforms the prior state-of-the-art Llemma 34B.",
+"page": 9,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 45,
+"kind": "para",
+"text": "Problem Solving w/ Tools Informal-to-Formal Proving Model Size GSM8K+Python MATH+Python miniF2F-valid miniF2F-test Table 3 | Few-shot evaluation of base models’ ability to solve mathematical problems using tools and the ability to conduct informal-to-formal theorem proving in Isabelle.",
+"page": 9,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 46,
+"kind": "para",
+"text": "Formal Mathematics Formal proof automation is beneficial to ensure the accuracy and reliability of mathematical proofs and enhance efficiency, with increasing attention in recent years. We evaluate DeepSeekMath-Base 7B on the task of informal-to-formal proving from (Jiang et al., 2022) which is to generate a formal proof based on an informal statement, a formal counterpart of the statement, and an informal proof. We evaluate on miniF2F (Zheng et al., 2021), a benchmark for formal Olympiad-level mathematics, and generate a formal proof in Isabelle for each problem with few-shot prompting. Following Jiang et al. (2022), we leverage models to generate proof sketches, and execute the off-the-shelf automated prover Sledgehammer (Paulson, 2010) to fill in the missing details. As shown in Table 3, DeepSeekMath-Base 7B demonstrates strong performance in proof autoformalization.",
+"page": 9,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 47,
+"kind": "para",
+"text": "Model Size MMLU BBH HumanEval (Pass@1) MBPP (Pass@1) Table 4 | Evaluation on natural language understanding, reasoning, and code benchmarks. DeepSeek-Coder-Base-v1.5† is the checkpoint right before learning rate decay, which is used to train DeepSeekMath-Base. On MMLU and BBH, we use few-shot chain-of-thought prompting. On HumanEval and MBPP, we evaluate model performance under the zero-shot setting and a few-shot setting, respectively.",
+"page": 9,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 48,
+"kind": "para",
+"text": "Natural Language Understanding, Reasoning, and Code We evaluate model performance of natural language understanding on MMLU (Hendrycks et al., 2020), reasoning on BBH (Suzgun et al., 2022), and coding capabilities on HumanEval (Chen et al., 2021) and MBPP (Austin et al., 2021). As shown in Table 4, DeepSeekMath-Base 7B exhibits significant enhancements in performance on MMLU and BBH over its precursor, DeepSeek-Coder-Base-v1.5 (Guo et al., 2024), illustrating the positive impact of math training on language understanding and reasoning. Additionally, by including code tokens for continual training, DeepSeekMath-Base 7B effectively maintains the performance of DeepSeek-Coder-Base-v1.5 on the two coding benchmarks. Overall, DeepSeekMath-Base 7B significantly outperforms the general model Mistral 7B (Jiang et al., 2023) on the three reasoning and coding benchmarks.",
+"page": 10,
+"sec": "2.3. Training and Evaluating DeepSeekMath-Base 7B"
+},
+{
+"idx": 49,
+"kind": "heading",
+"text": "3. Supervised Fine-Tuning",
+"page": 10,
+"sec": "3. Supervised Fine-Tuning"
+},
+{
+"idx": 50,
+"kind": "heading",
+"text": "3.1. SFT Data Curation",
+"page": 10,
+"sec": "3.1. SFT Data Curation"
+},
+{
+"idx": 51,
+"kind": "para",
+"text": "We construct a mathematical instruction-tuning dataset covering English and Chinese problems from different mathematical fields and of varying complexity levels: problems are paired with solutions in chain-of-thought (CoT) (Wei et al., 2022), program-of-thought (PoT) (Chen et al., 2022; Gao et al., 2023), and tool-integrated reasoning format (Gou et al., 2023). The total number of training examples is 776K.",
+"page": 10,
+"sec": "3.1. SFT Data Curation"
+},
+{
+"idx": 52,
+"kind": "para",
+"text": "• English mathematical datasets: We annotate GSM8K and MATH problems with toolintegrated solutions, and adopt a subset of MathInstruct (Yue et al., 2023) along with the training set of Lila-OOD (Mishra et al., 2022) where problems are solved with CoT or PoT. Our English collection covers diverse fields of mathematics, e.g., algebra, probability, number theory, calculus, and geometry. • Chinese mathematical datasets: We collect Chinese K-12 mathematical problems spanning 76 sub-topics such as linear equations, with solutions annotated in both CoT and toolintegrated reasoning format.",
+"page": 10,
+"sec": "3.1. SFT Data Curation"
+},
+{
+"idx": 53,
+"kind": "heading",
+"text": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B",
+"page": 10,
+"sec": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B"
+},
+{
+"idx": 54,
+"kind": "para",
+"text": "In this section, we introduce DeepSeekMath-Instruct 7B which undergoes mathematical instruction tuning based on DeepSeekMath-Base. Training examples are randomly concatenated until reaching a maximum context length of 4K tokens. We train the model for 500 steps with a batch size of 256 and a constant learning rate of 5e-5.",
+"page": 10,
+"sec": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B"
+},
+{
+"idx": 55,
+"kind": "para",
+"text": "We evaluate models’ mathematical performance both without and with tool use, on 4 quantitative reasoning benchmarks in English and Chinese. We benchmark our model against the leading models of the time: • Closed-source models include: (1) the GPT family among which GPT-4 (OpenAI, 2023) and GPT-4 Code Interpreter 2 are the most capable ones, (2) Gemini Ultra and Pro (Anil et al., 2023), (3) Inflection-2 (Inflection AI, 2023), (4) Grok-1 3, as well as models recently released by Chinese companies including (5) Baichuan-3 4, (6) the latest GLM-4 5 from the GLM family (Du et al., 2022). These models are for general purposes, most of which have undergone a series of alignment procedures. • Open-source models include: general models like (1) DeepSeek-LLM-Chat 67B (DeepSeek- AI, 2024), (2) Qwen 72B (Bai et al., 2023), (3) SeaLLM-v2 7B (Nguyen et al., 2023), and (4) ChatGLM3 6B (ChatGLM3 Team, 2023), as well as models with enhancements in mathematics including (5) InternLM2-Math 20B 6 which builds on InternLM2 and underwent math training followed by instruction tuning, (6) Math-Shepherd-Mistral 7B which applys PPO training (Schulman et al., 2017) to Mistral 7B (Jiang et al., 2023) with a process-supervised reward model, (7) the WizardMath series (Luo et al., 2023) which improves mathematical reasoning in Mistral 7B and Llama-2 70B (Touvron et al., 2023) using evolve-instruct (i.e., a version of instruction tuning that uses AI-evolved instructions) and PPO training with training problems primarily sourced from GSM8K and MATH, (8) MetaMath 70B (Yu et al., 2023) which is Llama-2 70B fine-tuned on an augmented version of GSM8K and MATH, (9) ToRA 34B Gou et al. (2023) which is CodeLlama 34B fine-tuned to do tool-integrated mathematical reasoning, (10) MAmmoTH 70B (Yue et al., 2023) which is Llama-2 70B instruction-tuned on MathInstruct.",
+"page": 11,
+"sec": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B"
+},
+{
+"idx": 56,
+"kind": "para",
+"text": "As shown in Table 5, under the evaluation setting where tool use is disallowed, DeepSeekMath- Instruct 7B demonstrates strong performance of step-by-step reasoning. Notably, on the competition-level MATH dataset, our model surpasses all open-source models and the majority of proprietary models (e.g., Inflection-2 and Gemini Pro) by at least 9% absolute. This is true even for models that are substantially larger (e.g., Qwen 72B) or have been specifically enhanced through math-focused reinforcement learning (e.g., WizardMath-v1.1 7B). While DeepSeekMath-Instruct rivals the Chinese proprietary models GLM-4 and Baichuan-3 on MATH, it still underperforms GPT-4 and Gemini Ultra.",
+"page": 11,
+"sec": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B"
+},
+{
+"idx": 57,
+"kind": "para",
+"text": "Under the evaluation setting where models are allowed to integrate natural language reasoning and program-based tool use for problem solving, DeepSeekMath-Instruct 7B approaches an accuracy of 60% on MATH, surpassing all existing open-source models. On the other benchmarks, our model is competitive with DeepSeek-LLM-Chat 67B, the prior state-of-the-art that is 10 times larger.",
+"page": 11,
+"sec": "3.2. Training and Evaluating DeepSeekMath-Instruct 7B"
+},
+{
+"idx": 58,
+"kind": "heading",
+"text": "4. Reinforcement Learning",
+"page": 11,
+"sec": "4. Reinforcement Learning"
+},
+{
+"idx": 59,
+"kind": "heading",
+"text": "4.1. Group Relative Policy Optimization",
+"page": 11,
+"sec": "4.1. Group Relative Policy Optimization"
+},
+{
+"idx": 60,
+"kind": "para",
+"text": "Reinforcement learning (RL) has been proven to be effective in further improving the mathematical reasoning ability of LLMs after the Supervised Fine-Tuning (SFT) stage (Luo et al., 2023; Wang et al., 2023b). In this section, we introduce our efficient and effective RL algorithm, Group Relative Policy Optimization (GRPO).",
+"page": 11,
+"sec": "4.1. Group Relative Policy Optimization"
+},
+{
+"idx": 61,
+"kind": "heading",
+"text": "4.1.1. From PPO to GRPO",
+"page": 11,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 62,
+"kind": "para",
+"text": "Proximal Policy Optimization (PPO) (Schulman et al., 2017) is an actor-critic RL algorithm that is widely used in the RL fine-tuning stage of LLMs (Ouyang et al., 2022). In particular, it optimizes LLMs by maximizing the following surrogate objective: where 𝜋𝜃and 𝜋𝜃𝑜𝑙𝑑are the current and old policy models, and 𝑞, 𝑜are questions and outputs sampled from the question dataset and the old policy 𝜋𝜃𝑜𝑙𝑑, respectively. 𝜀is a clipping-related hyper-parameter introduced in PPO for stabilizing training. 𝐴𝑡is the advantage, which is computed by applying Generalized Advantage Estimation (GAE) (Schulman et al., 2015), based Size English Benchmarks Chinese Benchmarks Model DeepSeekMath-RL. Table 5 | Performance of Open- and Closed-Source models with both Chain-of-Thought and Tool-Integrated Reasoning on English and Chinese Benchmarks. Scores in gray denote majority votes with 32 candidates; The others are Top1 scores. DeepSeekMath-RL 7B beats all opensource models from 7B to 70B, as well as the majority of closed-source models. Although DeepSeekMath-RL 7B is only further trained on chain-of-thought-format instruction tuning data of GSM8K and MATH, it improves over DeepSeekMath-Instruct 7B on all benchmarks.",
+"page": 12,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 63,
+"kind": "para",
+"text": "GRPO. Figure 4 | Demonstration of PPO and our GRPO. GRPO foregoes the value model, instead estimating the baseline from group scores, significantly reducing training resources.",
+"page": 13,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 64,
+"kind": "para",
+"text": "on the rewards {𝑟≥𝑡} and a learned value function 𝑉𝜓. Thus, in PPO, a value function needs to be trained alongside the policy model and to mitigate over-optimization of the reward model, the standard approach is to add a per-token KL penalty from a reference model in the reward at each token (Ouyang et al., 2022), i.e., where 𝑟𝜑is the reward model, 𝜋𝑟𝑒𝑓is the reference model, which is usually the initial SFT model, and 𝛽is the coefficient of the KL penalty.",
+"page": 13,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 65,
+"kind": "para",
+"text": "As the value function employed in PPO is typically another model of comparable size as the policy model, it brings a substantial memory and computational burden. Additionally, during RL training, the value function is treated as a baseline in the calculation of the advantage for variance reduction. While in the LLM context, usually only the last token is assigned a reward score by the reward model, which may complicate the training of a value function that is accurate at each token. To address this, as shown in Figure 4, we propose Group Relative Policy Optimization (GRPO), which obviates the need for additional value function approximation as in PPO, and instead uses the average reward of multiple sampled outputs, produced in response to the same question, as the baseline. More specifically, for each question 𝑞, GRPO samples a group of outputs {𝑜1, 𝑜2, · · · , 𝑜𝐺} from the old policy 𝜋𝜃𝑜𝑙𝑑and then optimizes the policy model by maximizing the following objective: where 𝜀and 𝛽are hyper-parameters, and ˆ𝐴𝑖,𝑡is the advantage calculated based on relative rewards of the outputs inside each group only, which will be detailed in the following subsections. The group relative way that GRPO leverages to calculate the advantages, aligns well with the comparative nature of rewards models, as reward models are typically trained on datasets of comparisons between outputs on the same question. Also note that, instead of adding KL penalty in the reward, GRPO regularizes by directly adding the KL divergence between the trained policy and the reference policy to the loss, avoiding complicating the calculation of ˆ𝐴𝑖,𝑡.",
+"page": 13,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 66,
+"kind": "para",
+"text": "Algorithm 1 Iterative Group Relative Policy Optimization Input initial policy model 𝜋𝜃init; reward models 𝑟𝜑; task prompts D; hyperparameters 𝜀, 𝛽, 𝜇 1: policy model 𝜋𝜃←𝜋𝜃init 2: for iteration = 1, ..., I do Update the old policy model 𝜋𝜃𝑜𝑙𝑑←𝜋𝜃 Sample 𝐺outputs {𝑜𝑖}𝐺 𝑖=1 ∼𝜋𝜃𝑜𝑙𝑑(· | 𝑞) for each question 𝑞∈D𝑏 Compute rewards {𝑟𝑖}𝐺 𝑖=1 for each sampled output 𝑜𝑖by running 𝑟𝜑 Compute ˆ𝐴𝑖,𝑡for the 𝑡-th token of 𝑜𝑖through group relative advantage estimation.",
+"page": 14,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 67,
+"kind": "para",
+"text": "Update the policy model 𝜋𝜃by maximizing the GRPO objective (Equation 21) Update 𝑟𝜑through continuous training using a replay mechanism.",
+"page": 14,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 68,
+"kind": "para",
+"text": "Output 𝜋𝜃. And different from the KL penalty term used in (2), we estimate the KL divergence with the following unbiased estimator (Schulman, 2020): which is guaranteed to be positive.",
+"page": 14,
+"sec": "4.1.1. From PPO to GRPO"
+},
+{
+"idx": 69,
+"kind": "heading",
+"text": "4.1.2. Outcome Supervision RL with GRPO",
+"page": 14,
+"sec": "4.1.2. Outcome Supervision RL with GRPO"
+},
+{
+"idx": 70,
+"kind": "para",
+"text": "Formally, for each question 𝑞, a group of outputs {𝑜1, 𝑜2, · · · , 𝑜𝐺} are sampled from the old policy model 𝜋𝜃𝑜𝑙𝑑. A reward model is then used to score the outputs, yielding 𝐺rewards r = {𝑟1, 𝑟2, · · · , 𝑟𝐺} correspondingly. Subsequently, these rewards are normalized by subtracting the group average and dividing by the group standard deviation. Outcome supervision provides the normalized reward at the end of each output 𝑜𝑖and sets the advantages ˆ𝐴𝑖,𝑡of all tokens in the output as the normalized reward, i.e., ˆ𝐴𝑖,𝑡= e𝑟𝑖= 𝑟𝑖−mean(r) , and then optimizes the policy by maximizing the objective defined in equation (3).",
+"page": 14,
+"sec": "4.1.2. Outcome Supervision RL with GRPO"
+},
+{
+"idx": 71,
+"kind": "heading",
+"text": "4.1.3. Process Supervision RL with GRPO",
+"page": 14,
+"sec": "4.1.3. Process Supervision RL with GRPO"
+},
+{
+"idx": 72,
+"kind": "para",
+"text": "Outcome supervision only provides a reward at the end of each output, which may not be sufficient and efficient to supervise the policy in complex mathematical tasks. Following Wang et al. (2023b), we also explore process supervision, which provides a reward at the end of each reasoning step. Formally, given the question 𝑞and 𝐺sampled outputs {𝑜1, 𝑜2, · · · , 𝑜𝐺}, a process reward model is used to score each step of the outputs, yielding corresponding rewards:",
+"page": 14,
+"sec": "4.1.3. Process Supervision RL with GRPO"
+},
+{
+"idx": 73,
+"kind": "footnote",
+"text": "1 of the 𝑗-th step, and 𝐾𝑖is the total number of steps in the 𝑖-th output. We also normalize these",
+"page": 14,
+"sec": "4.1.3. Process Supervision RL with GRPO"
+},
+{
+"idx": 74,
+"kind": "para",
+"text": "rewards with the average and the standard deviation, i.e.,e𝑟𝑖𝑛𝑑𝑒𝑥( 𝑗) the process supervision calculates the advantage of each token as the sum of the normalized rewards from the following steps, i.e., ˆ𝐴𝑖,𝑡= Í",
+"page": 14,
+"sec": "4.1.3. Process Supervision RL with GRPO"
+},
+{
+"idx": 75,
+"kind": "heading",
+"text": "4.1.4. Iterative RL with GRPO",
+"page": 15,
+"sec": "4.1.4. Iterative RL with GRPO"
+},
+{
+"idx": 76,
+"kind": "para",
+"text": "As the reinforcement learning training process progresses, the old reward model may not be sufficient to supervise the current policy model. Therefore, we also explore the iterative RL with GRPO. As shown in Algorithm 1, in iterative GRPO, we generate new training sets for the reward model based on the sampling results from the policy model and continually train the old reward model using a replay mechanism that incorporates 10% of historical data. Then, we set the reference model as the policy model, and continually train the policy model with the new reward model.",
+"page": 15,
+"sec": "4.1.4. Iterative RL with GRPO"
+},
+{
+"idx": 77,
+"kind": "heading",
+"text": "4.2. Training and Evaluating DeepSeekMath-RL",
+"page": 15,
+"sec": "4.2. Training and Evaluating DeepSeekMath-RL"
+},
+{
+"idx": 78,
+"kind": "para",
+"text": "We conduct RL based on DeepSeekMath-Instruct 7B. The training data of RL are chain-ofthought-format questions related to GSM8K and MATH from the SFT data, which consists of around 144K questions. We exclude other SFT questions to investigate the impact of RL on benchmarks that lack data throughout the RL phase. We construct the training set of reward models following (Wang et al., 2023b). We train our initial reward model based on the DeepSeekMath-Base 7B with a learning rate of 2e-5. For GRPO, we set the learning rate of the policy model as 1e-6. The KL coefficient is 0.04. For each question, we sample 64 outputs. The max length is set to 1024, and the training batch size is 1024. The policy model only has a single update following each exploration stage. We evaluate DeepSeekMath-RL 7B on benchmarks following DeepSeekMath-Instruct 7B. For DeepSeekMath-RL 7B, GSM8K and MATH with chain-of-thought reasoning can be regarded as in-domain tasks and all the other benchmarks can be regarded as out-of-domain tasks.",
+"page": 15,
+"sec": "4.2. Training and Evaluating DeepSeekMath-RL"
+},
+{
+"idx": 79,
+"kind": "para",
+"text": "Table 5 demonstrates the performance of open- and closed-source models with both chainof-thought and tool-integrated reasoning on English and Chinese benchmarks. We find that: 1) DeepSeekMath-RL 7B attains accuracies of 88.2% and 51.7% on GSM8K and MATH, respectively, utilizing chain-of-thought reasoning. This performance surpasses that of all open-source models in the 7B to 70B range, as well as the majority of closed-source models. 2) Crucially, DeepSeekMath-RL 7B is only trained on chain-of-thought-format instruction tuning data of GSM8K and MATH, starting from DeepSeekMath-Instruct 7B. Despite the constrained scope of its training data, it outperforms DeepSeekMath-Instruct 7B across all evaluation metrics, showcasing the effectiveness of reinforcement learning.",
+"page": 15,
+"sec": "4.2. Training and Evaluating DeepSeekMath-RL"
+},
+{
+"idx": 80,
+"kind": "heading",
+"text": "5. Discussion",
+"page": 15,
+"sec": "5. Discussion"
+},
+{
+"idx": 81,
+"kind": "para",
+"text": "In this section, we will share our findings in pre-training and RL experiments.",
+"page": 15,
+"sec": "5. Discussion"
+},
+{
+"idx": 82,
+"kind": "heading",
+"text": "5.1. Lessons Learnt in Pre-Training",
+"page": 15,
+"sec": "5.1. Lessons Learnt in Pre-Training"
+},
+{
+"idx": 83,
+"kind": "para",
+"text": "We first share our experience in pre-training. Unless otherwise specified, we will adhere to the training settings outlined in Section 2.2.1. It is worth noting that, when referring to the DeepSeekMath Corpus in this section, we use an 89B-token dataset from the second iteration of the data collection process.",
+"page": 15,
+"sec": "5.1. Lessons Learnt in Pre-Training"
+},
+{
+"idx": 84,
+"kind": "heading",
+"text": "5.1.1. Code Training Benefits Mathematical Reasoning",
+"page": 15,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 85,
+"kind": "para",
+"text": "A popular yet unverified hypothesis suggests that code training improves reasoning. We attempt to offer a partial response to this, particularly within the mathematical domain: code training w/o Tool Use w/ Tool Use Training Setting General Code Math GSM8K MATH CMATH GSM8K+Python MATH+Python Code & Math Mixed Training – 19.7% 13.5%. Table 6 | Investigation of how code affects mathematical reasoning under different training settings. We experiment with DeepSeek-LLM 1.3B, and evaluate its mathematical reasoning performance without and with tool use via few-shot chain-of-thought prompting and few-shot program-of-thought prompting, respectively.",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 86,
+"kind": "para",
+"text": "improves models’ ability to do mathematical reasoning both with and without tool use.",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 87,
+"kind": "para",
+"text": "To study how code training affects mathematical reasoning, we experimented with the following two-stage training and one-stage training settings: Two-Stage Training. • Code Training for 400B Tokens →Math Training for 150B Tokens: We train DeepSeek- LLM 1.3B for 400B code tokens followed by 150B math tokens; • General Training for 400B Tokens →Math Training for 150B Tokens: As a control experiment, we also experiment with general tokens (sampled from a large-scale general corpus created by DeepSeek-AI) instead of code tokens in the first stage of training, in an attempt to investigate the advantages of code tokens over general tokens in improving mathematical reasoning.",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 88,
+"kind": "para",
+"text": "One-Stage Training. • Math Training for 150B Tokens: We train DeepSeek-LLM 1.3B for 150B math tokens; • Training on a mixture of 400B Code Tokens and 150B Math Tokens: Math training following code training degrades coding performance. We investigate whether code tokens, when mixed with math tokens for one-stage training, would still improve mathematical reasoning and also alleviate the problem of catastrophic forgetting.",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 89,
+"kind": "para",
+"text": "Results Table 6 and Table 7 demonstrate the downstream performance under different training settings.",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 90,
+"kind": "para",
+"text": "Code training benefits program-aided mathematical reasoning, both under the two-stage training and one-stage training settings. As shown in Table 6, under the two-stage training setting, code training alone already significantly enhances the ability to solve GSM8K and MATH problems using Python. Math training in the second stage yields further improvements. Interestingly, under the one-stage training setting, mixing code tokens and math tokens effectively mitigates the issue of catastrophic forgetting that arises from two-stage training, and also synergizes coding (Table 7) and program-aided mathematical reasoning (Table 6).",
+"page": 16,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 91,
+"kind": "para",
+"text": "MMLU BBH HumanEval (Pass@1) MBPP (Pass@1) General Code Math 29.3% 39.4%. Table 7 | Investigation of how different settings of code and math training affect model performance of language understanding, reasoning, and coding. We experiment with DeepSeek-LLM 1.3B. We evaluate the models on MMLU and BBH using few-shot chain-of-thought prompting. On HumanEval and MBPP, we conduct zero-shot and few-shot evaluations, respectively.",
+"page": 17,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 92,
+"kind": "para",
+"text": "English Benchmarks Chinese Benchmarks Model Size ArXiv Corpus MMLU Gaokao Gaokao GSM8K MATH OCW SAT CMATH STEM MathCloze MathQA Table 8 | Effect of math training on different arXiv datasets. Model performance is evaluated with few-shot chain-of-thought prompting.",
+"page": 17,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 93,
+"kind": "para",
+"text": "Table 9 | Effect of math training on different arXiv corpora, the base model being DeepSeek- Coder-Base-v1.5 7B. We evaluate informal-to-formal proving in Isabelle.",
+"page": 17,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 94,
+"kind": "para",
+"text": "Code training also improves mathematical reasoning without tool use. Under the two-stage training setting, the initial stage of code training already results in moderate enhancements. It also boosts the efficiency of the subsequent math training, eventually leading to the best performance. However, combining code tokens and math tokens for one-stage training compromises mathematical reasoning without tool use. One conjecture is that DeepSeek-LLM 1.3B, due to its limited scale, lacks the capacity to fully assimilate both code and mathematical data simultaneously.",
+"page": 17,
+"sec": "5.1.1. Code Training Benefits Mathematical Reasoning"
+},
+{
+"idx": 95,
+"kind": "heading",
+"text": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning",
+"page": 17,
+"sec": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning"
+},
+{
+"idx": 96,
+"kind": "para",
+"text": "ArXiv papers are commonly included as a component of math pre-training data (Azerbayev et al., 2023; Lewkowycz et al., 2022a; Polu and Sutskever, 2020; Wang et al., 2023c). However, detailed analysis regarding their impact on mathematical reasoning has not been extensively conducted. Perhaps counter-intuitively, according to our experiments, arXiv papers seem ineffective in improving mathematical reasoning. We experiment with models of different sizes, including DeepSeek-LLM 1.3B and DeepSeek-Coder-Base-v1.5 7B (Guo et al., 2024), using arXiv corpora that underwent varied processing pipelines: • MathPile (Wang et al., 2023c): an 8.9B-token corpus developed with cleaning and filtering heuristic rules, over 85% of which are scientific arXiv papers; • ArXiv-RedPajama (Computer, 2023): the entirety of arXiv LaTeX files with preambles, comments, macros, and bibliographies removed, totaling 28.0B tokens.",
+"page": 18,
+"sec": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning"
+},
+{
+"idx": 97,
+"kind": "para",
+"text": "In our experiments, we separately train DeepSeek-LLM 1.3B for 150B tokens and DeepSeek- Coder-Base-v1.5 7B for 40B tokens on each arXiv corpus. It seems that arXiv papers are ineffective in improving mathematical reasoning. When trained on a arXiv-only corpus, both models display no notable improvements or even deterioration across various mathematical benchmarks of different complexities employed in this study. These benchmarks include quantitative reasoning datasets like GSM8K and MATH (Table 8), multiple-choice challenges like MMLU-STEM (Table 8), and formal mathematics like miniF2F (Table 9).",
+"page": 18,
+"sec": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning"
+},
+{
+"idx": 98,
+"kind": "para",
+"text": "However, this conclusion has its limitations and should be taken with a grain of salt. We have not yet studied: • The impact of arXiv tokens on specific math-related tasks not included in this research, such as informalization of theorems which is to convert formal statements or proofs to their informal versions; • The effect of arXiv tokens when combined with other types of data; • Whether the benefits of arXiv papers would manifest themselves at a larger model scale.",
+"page": 18,
+"sec": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning"
+},
+{
+"idx": 99,
+"kind": "para",
+"text": "Thus, further exploration is required, which we leave for future studies.",
+"page": 18,
+"sec": "5.1.2. ArXiv Papers Seem Ineffective in Improving Mathematical Reasoning"
+},
+{
+"idx": 100,
+"kind": "heading",
+"text": "5.2. Insights of Reinforcement Learning",
+"page": 18,
+"sec": "5.2. Insights of Reinforcement Learning"
+},
+{
+"idx": 101,
+"kind": "heading",
+"text": "5.2.1. Towards to a Unified Paradigm",
+"page": 18,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 102,
+"kind": "para",
+"text": "In this section, we provide a unified paradigm to analyze different training methods, such as SFT, RFT, DPO, PPO, GRPO, and further conduct experiments to explore the factors of the unified paradigm. Generally, the gradient with respect to the parameter 𝜃of a training method can be written as: ∇𝜃JA(𝜃) = E[(𝑞, 𝑜) ∼D. ¬ There exist three key components: 1) Data Source D, which determines the training data; 2) Reward Function 𝜋𝑟𝑓, which is the source of the training reward signal; 3) Algorithm A: which processes the training data and the reward signal to the gradient coefficient 𝐺𝐶that determines the magnitude of the penalty or reinforcement for the data. We analyze several representative methods based on such a unified paradigm: • Supervised Fine-tuning (SFT): SFT fine-tunes pretrained model on human selected SFT data.",
+"page": 18,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 103,
+"kind": "para",
+"text": "Data Source Reward Function Gradient Coefficient. Table 10 | The data source and gradient coefficient of different methods. 𝑃𝑠𝑓𝑡denotes the data distribution of supervised fine-tuning datasets. 𝜋𝜃𝑠𝑓𝑡and 𝜋𝜃denote the supervised fine-tuned model and the real-time policy model during the online training process, respectively.",
+"page": 19,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 104,
+"kind": "para",
+"text": "Figure 5 | Performance of the DeepSeekMath-Instruct 1.3B model, which was further trained using various methods, on two benchmarks.",
+"page": 19,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 105,
+"kind": "para",
+"text": "• Rejection Sampling Fine-tuning (RFT): RFT further fine-tunes the SFT model on the filtered outputs sampled from the SFT model based on SFT questions. RFT filters the outputs based on the correctness of their answers. • Direct Preference Optimization (DPO): DPO further refines the SFT model by fine-tuning it on augmented outputs sampled from the SFT model, using pair-wise DPO loss. • Online Rejection Sampling Fine-tuning (Online RFT): Different from RFT, Online RFT initiates the policy model using the SFT model and refines it by fine-tuning with the augmented outputs sampled from the real-time policy model. • PPO/GRPO: PPO/GRPO initializes the policy model using the SFT model and reinforces it with the outputs sampled from the real-time policy model.",
+"page": 19,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 106,
+"kind": "para",
+"text": "We summarize the components of these methods in Table 10. Please refer to Appendix A.1 for a more detailed derivation process.",
+"page": 19,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 107,
+"kind": "para",
+"text": "Observation about Data Source We divide the data source into two categories, online sampling, and offline sampling. Online sampling denotes that the training data is from the exploration results of the real-time training policy model, while offline sampling denotes that the Figure 6 | Performance of iterative reinforcement learning with DeepSeekMath-Instruct 7B on two benchmarks.",
+"page": 20,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 108,
+"kind": "para",
+"text": "training data is from the sampling results of the initial SFT model. RFT and DPO follow the offline style, while Online RFT and GRPO follow the online style.",
+"page": 20,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 109,
+"kind": "para",
+"text": "As shown in Figure 5, we find that the Online RFT significantly outperforms RFT on two benchmarks. Specifically, Online RFT is comparable to RFT in the early stage of training but gains an absolute advantage in the later stage, demonstrating the superiority of online training. This is intuitive, as in the initial stage, the actor and the SFT model exhibit close resemblance, with the sampled data revealing only minor differences. In the later stage, however, the data sampled from the actor will exhibit more significant differences, and real-time data sampling will offer greater advantages.",
+"page": 20,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 110,
+"kind": "para",
+"text": "Observation about Gradient Coefficient The algorithm processes the reward signal to the gradient coefficient to update the model parameter. We divide the reward function as ‘Rule’ and ‘Model’ in our experiments. Rule refers to judging the quality of a response based on the correctness of the answer, and Model denotes that we train a reward model to score each response. The training data of the reward model is based on the rule judgment. Equations 10 and 21 highlight a key difference between GRPO and Online RFT: GRPO uniquely adjusts its gradient coefficient based on the reward value provided by the reward model. This allows for differential reinforcement and penalization of responses according to their varying magnitudes. In contrast, Online RFT lacks this feature; it does not penalize incorrect responses and uniformly reinforces all responses with correct answers at the same level of intensity.",
+"page": 20,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 111,
+"kind": "para",
+"text": "As demonstrated in Figure 5, GRPO surpasses online RFT, thereby highlighting the efficiency of altering positive and negative gradient coefficients. In addition, GRPO+PS shows superior performance compared to GRPO+OS, indicating the benefits of using fine-grained, step-aware gradient coefficients. Furthermore, we explore the iterative RL, in our experiments, we conduct two rounds of iteration. As shown in Figure 6, we notice that the iterative RL significantly improves the performance, especially at the first iteration.",
+"page": 20,
+"sec": "5.2.1. Towards to a Unified Paradigm"
+},
+{
+"idx": 112,
+"kind": "heading",
+"text": "92 Acc (%)",
+"page": 21,
+"sec": "92 Acc (%)"
+},
+{
+"idx": 113,
+"kind": "para",
+"text": "K: The number of candidates. Figure 7 | The Maj@K and Pass@K of SFT and RL DeepSeekMath 7B on GSM8K and MATH (temperature 0.7). It was noted that RL enhances Maj@K but not Pass@K.",
+"page": 21,
+"sec": "92 Acc (%)"
+},
+{
+"idx": 114,
+"kind": "heading",
+"text": "5.2.2. Why RL Works?",
+"page": 21,
+"sec": "5.2.2. Why RL Works?"
+},
+{
+"idx": 115,
+"kind": "para",
+"text": "In this paper, we conduct reinforcement learning based on a subset of instruction tuning data, and it achieves significant performance enhancement upon the instruction tuning model. To further explain why reinforcement learning works. We evaluate the Pass@K and Maj@K accuracy of the Instruct and RL models on two benchmarks. As shown in Figure 7, RL enhances Maj@K’s performance but not Pass@K. These findings indicate that RL enhances the model’s overall performance by rendering the output distribution more robust, in other words, it seems that the improvement is attributed to boosting the correct response from TopK rather than the enhancement of fundamental capabilities. Similarly, (Wang et al., 2023a) identified a misalignment problem in reasoning tasks within the SFT model, showing that the reasoning performance of SFT models can be improved through a series of preference alignment strategies (Song et al., 2023; Wang et al., 2023a; Yuan et al., 2023b).",
+"page": 21,
+"sec": "5.2.2. Why RL Works?"
+},
+{
+"idx": 116,
+"kind": "heading",
+"text": "5.2.3. How to Achieve More Effective RL?",
+"page": 21,
+"sec": "5.2.3. How to Achieve More Effective RL?"
+},
+{
+"idx": 117,
+"kind": "para",
+"text": "We demonstrate RL works pretty well in mathematical reasoning tasks. We also provide a unified paradigm to understand different representative training methods. Within this paradigm, all methods are conceptualized as either direct or simplified RL techniques. As summarized in Equation 5, there exist three key components: Data Source, Algorithm, and Reward Function. We provide some potential future directions about the three components.",
+"page": 21,
+"sec": "5.2.3. How to Achieve More Effective RL?"
+},
+{
+"idx": 118,
+"kind": "para",
+"text": "Data Source Data source is the raw material of all training methods. In the context of RL, we specifically refer to the data source as the unlabeled questions with the outputs sampled from the policy model. In this paper, we only use the questions from the instruction tuning stage and a naive nucleus sampling to sample outputs. We think this is a potential reason that our RL pipeline only improves the Maj@K performance. In the future, we will explore our RL pipeline on out-of-distribution question prompts, in conjunction with advanced sampling (decoding) strategies, like those based on tree-search methods (Yao et al., 2023). Also, the efficient inference techniques (Kwon et al., 2023; Leviathan et al., 2023; Xia et al., 2023, 2024), which determines the exploration efficiency of policy models, also play an exceedingly important role.",
+"page": 22,
+"sec": "5.2.3. How to Achieve More Effective RL?"
+},
+{
+"idx": 119,
+"kind": "para",
+"text": "Algorithms Algorithms process the data and reward signal to the gradient coefficient to update the model parameter. Based on Equation 5, to some extent, all methods now fully TRUST the signal of the reward function to increase or decrease the conditional probability of a certain token. However, it is impossible to ensure the reward signal is always reliable, especially in extremely complex tasks. For example, even the PRM800K datasets (Lightman et al., 2023), which have been carefully annotated by well-trained annotators, still contain approximately 20% of incorrectly annotations7. To this end, we will explore the reinforcement learning algorithm that is robust against noisy reward signals. We believe such WEAK-TO-STRONG (Burns et al., 2023) alignment methods will bring a fundamental change to the learning algorithms.",
+"page": 22,
+"sec": "5.2.3. How to Achieve More Effective RL?"
+},
+{
+"idx": 120,
+"kind": "para",
+"text": "Reward Function Reward function is the source of the training signal. In RL, the reward function is usually the neural reward model. We think there exist three important directions for reward models: 1) How to enhance the generalization ability of the reward model. The reward model must be effectively generalized to handle out-of-distribution questions and advanced decoding outputs; otherwise, reinforcement learning may merely stabilize the distribution of LLMs rather than improve their fundamental capabilities; 2) How to reflect the uncertainty of reward model. The uncertainty could potentially act as a linking bridge between the weak reward model and the weak-to-strong learning algorithms; 3) How to efficiently build highquality process reward models that can provide fine-grained training signals for the reasoning process (Lightman et al., 2023; Wang et al., 2023b).",
+"page": 22,
+"sec": "5.2.3. How to Achieve More Effective RL?"
+},
+{
+"idx": 121,
+"kind": "heading",
+"text": "6. Conclusion, Limitation, and Future Work",
+"page": 22,
+"sec": "6. Conclusion, Limitation, and Future Work"
+},
+{
+"idx": 122,
+"kind": "para",
+"text": "We present DeepSeekMath, which outperforms all open-source models on the competitionlevel MATH benchmark and approaches the performance of closed models. DeepSeekMath is initialized with DeepSeek-Coder-v1.5 7B and undergoes continual training for 500B tokens, with a significant component of the training data being 120B math tokens sourced from Common Crawl. Our extensive ablation study shows web pages offer significant potential for high-quality mathematical data, while arXiv may not as beneficial as we expected. We introduce Group Relative Policy Optimization (GRPO), a variant of Proximal Policy Optimization (PPO), which can notably improve mathematical reasoning capabilities with less memory consumption. The experiment results show that GRPO is effective even if DeepSeekMath-Instruct 7B has reached a high score on benchmarks. We also provide a unified paradigm to understand a series of methods and summarize several potential directions for more effective reinforcement learning.",
+"page": 22,
+"sec": "6. Conclusion, Limitation, and Future Work"
+},
+{
+"idx": 123,
+"kind": "para",
+"text": "Although DeepSeekMath achieves impressive scores on quantitative reasoning benchmarks, its capability on geometry and theorem-proof are relatively weaker than closed models. For instance, in our dry run, the model cannot handle problems related to triangles and ellipses, which may indicate data selection bias in pre-training and fine-tuning. In addition, restricted by the model scale, DeepSeekMath is worse than GPT-4 on few-shot capability. GPT-4 could improve its performance with few-shot inputs, while DeepSeekMath shows similar performance in zero-shot and few-shot evaluation. In the future, we will further improve our engineered data selection pipeline to construct more high-quality pre-trained corpus. In addition, we will explore the potential directions (Section 5.2.3) for more effective reinforcement learning of LLMs.",
+"page": 22,
+"sec": "6. Conclusion, Limitation, and Future Work"
+}
+]
+}
