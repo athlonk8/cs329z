@@ -596,7 +596,7 @@
     "pages": 18,
     "chars": 4932,
     "extracted": "extracted/batch2/Patil2023_Gorilla_NeurIPS2023.paras.json",
-    "gen_md5": "30cdf06d27f5b0fa7d018f346acf9f3f"
+    "gen_md5": "5031867320e3ed6abddad33046ad6d82"
   },
   {
     "week": "week02b_rag",
@@ -620,7 +620,7 @@
     "pages": 19,
     "chars": 4776,
     "extracted": "extracted/batch2/Shinn2023_Reflexion_NeurIPS2023.paras.json",
-    "gen_md5": "4e7f5586769e97cef59912b38a26ea2d"
+    "gen_md5": "34bdf378772feedfdd48d0a1b203345d"
   },
   {
     "week": "week04b_memory",
@@ -632,7 +632,7 @@
     "pages": 32,
     "chars": 10966,
     "extracted": "extracted/batch2/Sumers2024_CoALA_TMLR2024.paras.json",
-    "gen_md5": "33c7037a2d126f8a3f34dfcc9f57901f"
+    "gen_md5": "4eba66a01c4b3c937ddf414789cb272c"
   },
   {
     "week": "week04a_agent_patterns",

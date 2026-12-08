@@ -13,7 +13,7 @@ summary: 首个多智能体失败分类法 MAST:14 种失败模式归入 3 大�
 
 本文是「多智能体系统」的核心论文,回答一个此前几乎无人系统研究过的问题:多智能体 LLM 系统(Multi-Agent LLM Systems, MAS)到底为什么失败?课程前面几周讲的都是"怎么把单个 Agent 做强"(ReAct、SWE-agent、记忆系统等),而工业界和开源社区却在大量堆叠多智能体框架(ChatDev、MetaGPT、AutoGen 等)。本文作者实测 7 个主流开源 MAS,发现失败率高达 41%–86.7%,于是自下而上地构建了第一个实证驱动的失败分类法 MAST(Multi-Agent System Failure Taxonomy):14 种失败模式、3 大类别(系统设计问题、智能体间失调、任务验证),并用 1642 条标注轨迹的 MAST-Data 数据集量化了各模式的分布。
 
-对课程而言,本文的价值有三:其一,它给了我们一套诊断多智能体系统的"词汇表",后面读 AutoGen、DyLAN 时可以对照检视它们各自解决了哪类失败;其二,它示范了 LLM-as-a-Judge 在大规模标注中的校准方法(o1 标注器与人类一致率 κ=0.77);其三,它最重要的结论是反直觉的——多数失败源于系统设计而非底层模型能力,简单修提示词只能带来有限提升(最高 +15.6%),可靠 MAS 需要结构性重设计。
+对课程而言,本文的价值有三:其一,它给了我们一套诊断多智能体系统的"词汇表",后面读 AutoGen、DyLAN 时可以对照检视它们各自解决了哪类失败;其二,它示范了 LLM-as-a-Judge 在大规模标注中的校准方法(o1 标注器与人类一致率 $\kappa = 0.77$);其三,它最重要的结论是反直觉的——多数失败源于系统设计而非底层模型能力,简单修提示词只能带来有限提升(最高 +15.6%),可靠 MAS 需要结构性重设计。
 
 ## 全文对照翻译
 
@@ -42,10 +42,10 @@ Mert Cemri¹∗ Melissa Z. Pan¹∗ Shuyi Yang²∗ Lakshya A Agrawal¹ Bhavya C
 ### 摘要(Abstract)
 
 ::: en
-Despite enthusiasm for Multi-Agent LLM Systems (MAS), their performance gains on popular benchmarks are often minimal. This gap highlights a critical need for a principled understanding of why MAS fail. Addressing this question requires systematic identification and analysis of failure patterns. We introduce MAST-Data, a comprehensive dataset of 1600+ annotated traces collected across 7 popular MAS frameworks. MAST-Data is the first multi-agent system dataset to outline the failure dynamics in MAS for guiding the development of better future systems. To enable systematic classification of failures for MAST-Data, we build the first Multi-Agent System Failure Taxonomy (MAST). We develop MAST through rigorous analysis of 150 traces, guided closely by expert human annotators and validated by high inter-annotator agreement (κ = 0.88). This process identifies 14 unique modes, clustered into 3 categories: (i) system design issues, (ii) inter-agent misalignment, and (iii) task verification. To enable scalable annotation, we develop an LLM-as-a-Judge pipeline with high agreement with human annotations. We leverage MAST and MAST-Data to analyze failure patterns across models (GPT4, Claude 3, Qwen2.5, CodeLlama) and tasks (coding, math, general agent), demonstrating opportunities for improvement through better MAS design. Our analysis provides insights revealing that identified failures require more sophisticated solutions, highlighting a clear roadmap for future research. We publicly release our comprehensive dataset (MAST-Data), the MAST, and our LLM annotator to facilitate widespread research and development in MAS.¹ ²
+Despite enthusiasm for Multi-Agent LLM Systems (MAS), their performance gains on popular benchmarks are often minimal. This gap highlights a critical need for a principled understanding of why MAS fail. Addressing this question requires systematic identification and analysis of failure patterns. We introduce MAST-Data, a comprehensive dataset of 1600+ annotated traces collected across 7 popular MAS frameworks. MAST-Data is the first multi-agent system dataset to outline the failure dynamics in MAS for guiding the development of better future systems. To enable systematic classification of failures for MAST-Data, we build the first Multi-Agent System Failure Taxonomy (MAST). We develop MAST through rigorous analysis of 150 traces, guided closely by expert human annotators and validated by high inter-annotator agreement ($\kappa = 0.88$). This process identifies 14 unique modes, clustered into 3 categories: (i) system design issues, (ii) inter-agent misalignment, and (iii) task verification. To enable scalable annotation, we develop an LLM-as-a-Judge pipeline with high agreement with human annotations. We leverage MAST and MAST-Data to analyze failure patterns across models (GPT4, Claude 3, Qwen2.5, CodeLlama) and tasks (coding, math, general agent), demonstrating opportunities for improvement through better MAS design. Our analysis provides insights revealing that identified failures require more sophisticated solutions, highlighting a clear roadmap for future research. We publicly release our comprehensive dataset (MAST-Data), the MAST, and our LLM annotator to facilitate widespread research and development in MAS.¹ ²
 :::
 
-尽管业界对多智能体 LLM 系统(Multi-Agent LLM Systems, MAS)热情高涨,它们在流行基准上的性能提升往往微乎其微。这一差距凸显了对"MAS 为什么失败"进行有原则理解的迫切需求。回答这个问题需要系统性地识别与分析失败模式。我们提出 MAST-Data:一个包含 1600 余条标注轨迹的综合数据集,采集自 7 个流行 MAS 框架。MAST-Data 是第一个勾勒 MAS 失败动态的多智能体系统数据集,可用于指导未来更好的系统开发。为了对 MAST-Data 中的失败进行系统化分类,我们构建了第一个多智能体系统失败分类法 MAST(Multi-Agent System Failure Taxonomy)。我们在 150 条轨迹的严格分析之上开发 MAST,全程由专家人工标注者指导,并通过高标注者间一致性(inter-annotator agreement,κ = 0.88)验证。这一过程识别出 14 种独特的失败模式,聚为 3 大类:(i) 系统设计问题;(ii) 智能体间失调(inter-agent misalignment);(iii) 任务验证。为实现可扩展标注,我们开发了一个与人类标注高度一致的 LLM-as-a-Judge 管线。我们借助 MAST 与 MAST-Data 分析了不同模型(GPT-4、Claude 3、Qwen2.5、CodeLlama)与任务(编码、数学、通用智能体)上的失败模式,展示了通过更好的 MAS 设计获得的改进空间。我们的分析揭示:已识别的失败需要更复杂的解决方案,为未来研究勾勒出清晰的路线图。我们公开发布综合数据集 MAST-Data、MAST 分类法与 LLM 标注器,以促进 MAS 领域广泛的研究与开发。¹ ²
+尽管业界对多智能体 LLM 系统(Multi-Agent LLM Systems, MAS)热情高涨,它们在流行基准上的性能提升往往微乎其微。这一差距凸显了对"MAS 为什么失败"进行有原则理解的迫切需求。回答这个问题需要系统性地识别与分析失败模式。我们提出 MAST-Data:一个包含 1600 余条标注轨迹的综合数据集,采集自 7 个流行 MAS 框架。MAST-Data 是第一个勾勒 MAS 失败动态的多智能体系统数据集,可用于指导未来更好的系统开发。为了对 MAST-Data 中的失败进行系统化分类,我们构建了第一个多智能体系统失败分类法 MAST(Multi-Agent System Failure Taxonomy)。我们在 150 条轨迹的严格分析之上开发 MAST,全程由专家人工标注者指导,并通过高标注者间一致性(inter-annotator agreement,$\kappa = 0.88$)验证。这一过程识别出 14 种独特的失败模式,聚为 3 大类:(i) 系统设计问题;(ii) 智能体间失调(inter-agent misalignment);(iii) 任务验证。为实现可扩展标注,我们开发了一个与人类标注高度一致的 LLM-as-a-Judge 管线。我们借助 MAST 与 MAST-Data 分析了不同模型(GPT-4、Claude 3、Qwen2.5、CodeLlama)与任务(编码、数学、通用智能体)上的失败模式,展示了通过更好的 MAS 设计获得的改进空间。我们的分析揭示:已识别的失败需要更复杂的解决方案,为未来研究勾勒出清晰的路线图。我们公开发布综合数据集 MAST-Data、MAST 分类法与 LLM 标注器,以促进 MAS 领域广泛的研究与开发。¹ ²
 
 (注 1:代码仓库 https://github.com/multi-agent-systems-failure-taxonomy/MAST ;注 2:数据集 https://huggingface.co/datasets/mcemri/MAST-Data )
 
@@ -84,10 +84,10 @@ To address this question and systematically understand MAS failures, we introduc
 为回答这一问题并系统地理解 MAS 失败,我们提出 MAST-Data——一个由 1642 条标注执行轨迹组成的综合性高质量数据集。我们将失败定义为 MAS 未能达成其既定任务目标的情形。如表 1 所示,我们从 7 个流行 MAS 框架收集轨迹,分别使用两大模型家族(GPT-4 系列与 Claude 系列)运行,覆盖编码、数学问题求解与通用智能体功能等任务。除 MAST-Data 之外,我们还发布 MAST-Data-human——一个较小的数据集,包含 21 条轨迹,每条均由三位人类专家在我们的标注者间一致性研究中标注。我们创建 MAST-Data 的目的是勾勒 MAS 的失败动态,并指导未来更好系统的开发。
 
 ::: en
-Systematically annotating failures in diverse MAS for a large-scale dataset like MAST-Data presents challenges unique to MAS: the difficulty in verifying ground truth for root cause detection and the absence of standardized failure definitions. To mitigate these challenges in creating MAST-Data, we first develop the Multi-Agent System Failure Taxonomy (MAST), illustrated in Figure 1. We build MAST using Grounded Theory [20] from a close analysis of over 150 MAS execution traces (each averaging over 15,000 lines of text). This analysis spans a subset of five open-source MAS frameworks and involves six expert human annotators. To ensure generalizable definitions in MAST for labeling MAST-Data, three annotators independently and iteratively labeled a total of 15 traces until achieving high inter-annotator agreement (κ = 0.88). This comprehensive analysis results in 14 distinct failure modes, clustered into 3 categories. While MAST serves as a foundational first step towards unifying the understanding of MAS failures, we do not claim it covers every potential failure pattern. To enable scalable annotation for the full MAST-Data, we then develop an LLM-as-a-judge pipeline (which we term the LLM annotator) [21] using OpenAI’s o1 model. We calibrate the LLM annotator to achieve high agreement with human expert annotations (κ = 0.77), and additionally validated applicability on two additional unseen MAS and benchmarks (κ = 0.79).
+Systematically annotating failures in diverse MAS for a large-scale dataset like MAST-Data presents challenges unique to MAS: the difficulty in verifying ground truth for root cause detection and the absence of standardized failure definitions. To mitigate these challenges in creating MAST-Data, we first develop the Multi-Agent System Failure Taxonomy (MAST), illustrated in Figure 1. We build MAST using Grounded Theory [20] from a close analysis of over 150 MAS execution traces (each averaging over 15,000 lines of text). This analysis spans a subset of five open-source MAS frameworks and involves six expert human annotators. To ensure generalizable definitions in MAST for labeling MAST-Data, three annotators independently and iteratively labeled a total of 15 traces until achieving high inter-annotator agreement ($\kappa = 0.88$). This comprehensive analysis results in 14 distinct failure modes, clustered into 3 categories. While MAST serves as a foundational first step towards unifying the understanding of MAS failures, we do not claim it covers every potential failure pattern. To enable scalable annotation for the full MAST-Data, we then develop an LLM-as-a-judge pipeline (which we term the LLM annotator) [21] using OpenAI’s o1 model. We calibrate the LLM annotator to achieve high agreement with human expert annotations ($\kappa = 0.77$), and additionally validated applicability on two additional unseen MAS and benchmarks ($\kappa = 0.79$).
 :::
 
-为像 MAST-Data 这样的大规模数据集系统性地标注多样化 MAS 中的失败,会遇到 MAS 特有的挑战:失败根因检测的真值(ground truth)难以验证,以及缺乏标准化的失败定义。为缓解构建 MAST-Data 时的这些挑战,我们首先构建了多智能体系统失败分类法(Multi-Agent System Failure Taxonomy, MAST),见图 1。我们基于扎根理论(Grounded Theory)[20],对 150 余条 MAS 执行轨迹(平均每条超过 15,000 行文本)进行细致分析来构建 MAST。该分析覆盖五个开源 MAS 框架的子集,并涉及六位专家人工标注者。为确保 MAST 中的定义可用于 MAST-Data 标注且具备可泛化性,三位标注者独立地、迭代地共标注 15 条轨迹,直至达到较高的标注者间一致性(κ = 0.88)。这一全面分析得到 14 种独立失败模式,聚为 3 大类。虽然 MAST 是朝统一理解 MAS 失败迈出的奠基性第一步,但我们并不声称它覆盖了所有可能的失败模式。为了对完整 MAST-Data 实现可扩展标注,我们又基于 OpenAI 的 o1 模型开发了 LLM-as-a-Judge 管线(我们称之为 LLM 标注器)[21]。我们将 LLM 标注器校准到与人类专家标注高度一致(κ = 0.77),并在另外两个未见的 MAS 与基准上额外验证了适用性(κ = 0.79)。
+为像 MAST-Data 这样的大规模数据集系统性地标注多样化 MAS 中的失败,会遇到 MAS 特有的挑战:失败根因检测的真值(ground truth)难以验证,以及缺乏标准化的失败定义。为缓解构建 MAST-Data 时的这些挑战,我们首先构建了多智能体系统失败分类法(Multi-Agent System Failure Taxonomy, MAST),见图 1。我们基于扎根理论(Grounded Theory)[20],对 150 余条 MAS 执行轨迹(平均每条超过 15,000 行文本)进行细致分析来构建 MAST。该分析覆盖五个开源 MAS 框架的子集,并涉及六位专家人工标注者。为确保 MAST 中的定义可用于 MAST-Data 标注且具备可泛化性,三位标注者独立地、迭代地共标注 15 条轨迹,直至达到较高的标注者间一致性($\kappa = 0.88$)。这一全面分析得到 14 种独立失败模式,聚为 3 大类。虽然 MAST 是朝统一理解 MAS 失败迈出的奠基性第一步,但我们并不声称它覆盖了所有可能的失败模式。为了对完整 MAST-Data 实现可扩展标注,我们又基于 OpenAI 的 o1 模型开发了 LLM-as-a-Judge 管线(我们称之为 LLM 标注器)[21]。我们将 LLM 标注器校准到与人类专家标注高度一致($\kappa = 0.77$),并在另外两个未见的 MAS 与基准上额外验证了适用性($\kappa = 0.79$)。
 
 ::: en
 To demonstrate MAST’s practical usage, our case studies (Appendix H) highlight its role in guiding MAS development, and in Section C we describe how to use the MAST easily as a python library using pip install agentdash. For example, the CPO agent in ChatDev can exhibit ‘Failure Mode 1.2 - Disobey Role Specification’ by terminating conversation without the CEO agent’s consensus. We demonstrate that a straightforward system workflow adjustment ensuring the CEO had the final say contributed to a +9.4% increase in overall task success rate. While such MAST-guided interventions demonstrate improvements, achieving robust MAS reliability often requires more than isolated fixes, pointing towards the need for more complex solutions and fundamental MAS redesigns.
@@ -205,9 +205,9 @@ To address these challenges, we develop a rigorous, principled methodology to co
 
 为应对这些挑战,我们开发了严谨、有原则的方法论来构建 MAST-Data。本节详述我们的方法,其核心是构建第一个实证的 MAS 失败分类法 MAST,以及一条用于系统化、全面数据收集的可扩展标注管线。图 2 概括了我们的方法学工作流。
 
-[图 2: Methodological workflow for constructing the MAST-Data dataset, involving the empirical identification of failure modes, the development of MAST, iterative refinement through inter-annotator agreement studies (κ = 0.88), and the creation of a scalable LLM annotation pipeline. This figure highlights our systematic approach to creating a comprehensive dataset for studying MAS failures.]
+[图 2: Methodological workflow for constructing the MAST-Data dataset, involving the empirical identification of failure modes, the development of MAST, iterative refinement through inter-annotator agreement studies ($\kappa = 0.88$), and the creation of a scalable LLM annotation pipeline. This figure highlights our systematic approach to creating a comprehensive dataset for studying MAS failures.]
 
-中文说明:图 2 描述构建 MAST-Data 的方法学工作流:MAS 轨迹收集 → 以扎根理论分析实证识别失败模式 → 开发失败分类法 MAST(3 大类别:规范不良/系统设计 Poor Specification (System Design)、智能体间失调/智能体协调 Inter-Agent Misalignment (Agent Coordination)、任务验证/质量控制 Task Verification (Quality Control),共含 14 种细粒度模式,即图 1 所列)→ 通过标注者间一致性研究迭代精炼(κ = 0.88)→ 校准 LLM 标注器 → 大规模 MAST 失败标注,最终形成多智能体数据集。图中标注的类别占比(37.17% / 31.41% / 31.41%)与各模式发生率(如 1.1 不服从任务规范 11.5%、1.3 步骤重复 15.2%、1.5 不知终止条件 6.02% 等)为分类法开发阶段数据上的分布,与图 1 基于 1642 条全量轨迹的分布略有不同。
+中文说明:图 2 描述构建 MAST-Data 的方法学工作流:MAS 轨迹收集 → 以扎根理论分析实证识别失败模式 → 开发失败分类法 MAST(3 大类别:规范不良/系统设计 Poor Specification (System Design)、智能体间失调/智能体协调 Inter-Agent Misalignment (Agent Coordination)、任务验证/质量控制 Task Verification (Quality Control),共含 14 种细粒度模式,即图 1 所列)→ 通过标注者间一致性研究迭代精炼($\kappa = 0.88$)→ 校准 LLM 标注器 → 大规模 MAST 失败标注,最终形成多智能体数据集。图中标注的类别占比(37.17% / 31.41% / 31.41%)与各模式发生率(如 1.1 不服从任务规范 11.5%、1.3 步骤重复 15.2%、1.5 不知终止条件 6.02% 等)为分类法开发阶段数据上的分布,与图 1 基于 1642 条全量轨迹的分布略有不同。
 
 #### 3.1 以扎根理论分析进行数据收集(Data Collection with Grounded Theory Analysis)
 
@@ -232,10 +232,10 @@ To make the failure observations from our GT analysis useful for creating consis
 为让 GT 分析得到的失败观察对在 MAST-Data 中创建一致的标签真正有用,我们认识到,关键在于需要可跨不同 MAS 统一适用的标准化定义。为此,我们开发了失败分类法 MAST。MAST 通过提供清晰、实证落地的失败观察标签,朝向对 MAS 失败的共同理解迈出奠基性的第一步。我们在第 4 节给出 MAST 的详细描述与分析。
 
 ::: en
-To develop a taxonomy that is unambiguous and consistently applicable by different annotators, we rigorously validate and refine MAST definitions through Inter-Annotator Agreement (IAA) studies. This iterative process begins with a preliminary version of MAST derived from our GT findings. In each round of IAA, three expert annotators independently label a subset of five randomly selected traces from our initial 150+ trace collection using MAST. We then facilitate discussions to collectively resolve any disagreements. Based on these discussions, we iteratively refine MAST by adjusting failure mode definitions, adding new modes, or removing and merging existing ones until we achieve high consensus. We conduct three such rounds of IAA, requiring about 10 hours in total solely for resolving disagreements, not including the annotation time itself. We measure agreement using Cohen’s Kappa score, achieving a strong average of κ = 0.88 in the final rounds. This high IAA score signifies that MAST provides a clear and shared understanding of failure modes, crucial for the consistent annotation of MAST-Data. Figure 3 illustrates an example of a trace snippet with a MAST label.
+To develop a taxonomy that is unambiguous and consistently applicable by different annotators, we rigorously validate and refine MAST definitions through Inter-Annotator Agreement (IAA) studies. This iterative process begins with a preliminary version of MAST derived from our GT findings. In each round of IAA, three expert annotators independently label a subset of five randomly selected traces from our initial 150+ trace collection using MAST. We then facilitate discussions to collectively resolve any disagreements. Based on these discussions, we iteratively refine MAST by adjusting failure mode definitions, adding new modes, or removing and merging existing ones until we achieve high consensus. We conduct three such rounds of IAA, requiring about 10 hours in total solely for resolving disagreements, not including the annotation time itself. We measure agreement using Cohen’s Kappa score, achieving a strong average of $\kappa = 0.88$ in the final rounds. This high IAA score signifies that MAST provides a clear and shared understanding of failure modes, crucial for the consistent annotation of MAST-Data. Figure 3 illustrates an example of a trace snippet with a MAST label.
 :::
 
-为了开发一个无歧义、不同标注者都能一致适用的分类法,我们通过标注者间一致性(Inter-Annotator Agreement, IAA)研究严格验证并精炼 MAST 定义。这一迭代过程从 GT 发现导出的 MAST 初步版本开始。在每一轮 IAA 中,三位专家标注者使用 MAST 独立标注从初始 150+ 条轨迹集合中随机抽取的 5 条轨迹;随后我们组织讨论以集体消解分歧。基于这些讨论,我们迭代精炼 MAST:调整失败模式定义、增加新模式,或删除与合并既有模式,直至达成高度共识。我们共进行了三轮这样的 IAA,仅消解分歧一项就耗时约 10 小时(不含标注本身的时间)。我们用 Cohen's Kappa 分数度量一致性,最终轮次达到平均 κ = 0.88 的强一致性。这一高 IAA 分数表明,MAST 提供了对失败模式清晰且共享的理解,这对 MAST-Data 的一致标注至关重要。图 3 展示了一条带 MAST 标签的轨迹片段示例。
+为了开发一个无歧义、不同标注者都能一致适用的分类法,我们通过标注者间一致性(Inter-Annotator Agreement, IAA)研究严格验证并精炼 MAST 定义。这一迭代过程从 GT 发现导出的 MAST 初步版本开始。在每一轮 IAA 中,三位专家标注者使用 MAST 独立标注从初始 150+ 条轨迹集合中随机抽取的 5 条轨迹;随后我们组织讨论以集体消解分歧。基于这些讨论,我们迭代精炼 MAST:调整失败模式定义、增加新模式,或删除与合并既有模式,直至达成高度共识。我们共进行了三轮这样的 IAA,仅消解分歧一项就耗时约 10 小时(不含标注本身的时间)。我们用 Cohen's Kappa 分数度量一致性,最终轮次达到平均 $\kappa = 0.88$ 的强一致性。这一高 IAA 分数表明,MAST 提供了对失败模式清晰且共享的理解,这对 MAST-Data 的一致标注至关重要。图 3 展示了一条带 MAST 标签的轨迹片段示例。
 
 [图 3: Visualization of a trace segment in MAST-Data. This illustrates an agent-to-agent conversation exhibiting Failure Mode 2.4: Information Withholding. The Phone Agent fails to communicate API requirements (username format) to the Supervisor Agent, who also fails to seek clarification, leading to repeated failed logins and task failure.]
 
@@ -252,14 +252,14 @@ Manually annotating over 1600 MAS traces with fine-grained failure modes is time
 ::: en
 Table 2: Performance of LLM-as-a-judge pipeline
 
-Model Accuracy Recall Precision F1 Cohen’s κ
+Model Accuracy Recall Precision F1 Cohen’s $\kappa$
 o1 0.89 0.62 0.68 0.64 0.58
 o1 (few shot) 0.94 0.77 0.833 0.80 0.77
 :::
 
 表 2:LLM-as-a-Judge 管线的性能
 
-| 模型 | 准确率(Accuracy) | 召回率(Recall) | 精确率(Precision) | F1 | Cohen's κ |
+| 模型 | 准确率(Accuracy) | 召回率(Recall) | 精确率(Precision) | F1 | Cohen's $\kappa$ |
 |---|---|---|---|---|---|
 | o1 | 0.89 | 0.62 | 0.68 | 0.64 | 0.58 |
 | o1(少样本 few-shot) | 0.94 | 0.77 | 0.833 | 0.80 | 0.77 |
@@ -812,18 +812,18 @@ Table 5: Case Studies Accuracy Comparison. This table presents the performance a
 
 Configuration AG2 ChatDev
 GSM-Plus (w/ GPT-4) GSM-Plus (w/ GPT-4o) ProgramDev-v0 HumanEval
-Baseline 84.75±1.94 84.25±1.86 25.0 89.6
-Improved prompt 89.75±1.44 89.00±1.38 34.4 90.3
-New topology 85.50±1.18 88.83±1.51 40.6 91.5
+Baseline $84.75 \pm 1.94$ $84.25 \pm 1.86$ 25.0 89.6
+Improved prompt $89.75 \pm 1.44$ $89.00 \pm 1.38$ 34.4 90.3
+New topology $85.50 \pm 1.18$ $88.83 \pm 1.51$ 40.6 91.5
 :::
 
 表 5:案例研究准确率对比。该表呈现案例研究中各场景的性能准确率(百分比)。表头按策略分组:AG2 与 ChatDev。AG2 之下报告使用 GPT-4 与 GPT-4o 的 GSM-Plus 结果;ChatDev 之下报告 ProgramDev 与 HumanEval 的结果。每行代表一种配置:基线实现、改进提示词、重设计的智能体拓扑。
 
 | 配置 | AG2 GSM-Plus(GPT-4) | AG2 GSM-Plus(GPT-4o) | ChatDev ProgramDev-v0 | ChatDev HumanEval |
 |---|---|---|---|---|
-| 基线(Baseline) | 84.75±1.94 | 84.25±1.86 | 25.0 | 89.6 |
-| 改进提示词(Improved prompt) | 89.75±1.44 | 89.00±1.38 | 34.4 | 90.3 |
-| 新拓扑(New topology) | 85.50±1.18 | 88.83±1.51 | 40.6 | 91.5 |
+| 基线(Baseline) | $84.75 \pm 1.94$ | $84.25 \pm 1.86$ | 25.0 | 89.6 |
+| 改进提示词(Improved prompt) | $89.75 \pm 1.44$ | $89.00 \pm 1.38$ | 34.4 | 90.3 |
+| 新拓扑(New topology) | $85.50 \pm 1.18$ | $88.83 \pm 1.51$ | 40.6 | 91.5 |
 
 #### H.3 干预对 MAST(失败分布)的影响(Effect of the interventions on MAST)
 
@@ -970,10 +970,10 @@ AG2 / GPT-4o Olympiad 1.19 1.21 0.67
 ### 附录 K LLM 标注器成本(LLM Annotator Cost)
 
 ::: en
-We have analyzed the API costs for our LLM-as-a-Judge pipeline across all traces in our study. The average cost across all MAS frameworks is $1.8, and the average cost per MAS highly depends on the length of the traces. The cost breakdown by MAS framework (normalized by the number of traces collected) is shown in Table 9.
+We have analyzed the API costs for our LLM-as-a-Judge pipeline across all traces in our study. The average cost across all MAS frameworks is \$1.8, and the average cost per MAS highly depends on the length of the traces. The cost breakdown by MAS framework (normalized by the number of traces collected) is shown in Table 9.
 :::
 
-我们分析了本研究中 LLM-as-a-Judge 管线在所有轨迹上的 API 成本。所有 MAS 框架的平均成本为每条轨迹 1.8 美元(原文:The average cost across all MAS frameworks is $1.8),且每个 MAS 的平均成本高度依赖轨迹长度。按 MAS 框架的(按收集轨迹数归一化的)成本明细见表 9。
+我们分析了本研究中 LLM-as-a-Judge 管线在所有轨迹上的 API 成本。所有 MAS 框架的平均成本为每条轨迹 1.8 美元(原文:The average cost across all MAS frameworks is \$1.8),且每个 MAS 的平均成本高度依赖轨迹长度。按 MAS 框架的(按收集轨迹数归一化的)成本明细见表 9。
 
 ::: en
 Table 9: Average failure cost by MAS framework.
@@ -2118,8 +2118,8 @@ has been updated correctly before running the test script again.
 - 7 个 SOTA 开源 MAS 的任务失败率在 41%–86.7% 之间,多智能体并未自动带来收益。
 - MAST 是首个实证落地的 MAS 失败分类法:14 种失败模式,归为系统设计问题(FC1, 44.2%)、智能体间失调(FC2, 32.3%)、任务验证(FC3, 23.5%)三大类。
 - 发生率最高的失败模式是步骤重复(FM-1.3, 15.7%),其次是推理-行动失配(FM-2.6, 13.2%)与不知终止条件(FM-1.5, 12.4%)。
-- 方法论采用扎根理论:6 位专家分析 150 条轨迹(每条均超 1.5 万行),人均投入 20+ 小时,迭代三轮 IAA 达 κ = 0.88。
-- LLM-as-a-Judge 标注器(o1 少样本)与人类专家一致率:准确率 94%、Cohen's κ 0.77;在未见的 MAS 与基准上泛化验证 κ = 0.79。
+- 方法论采用扎根理论:6 位专家分析 150 条轨迹(每条均超 1.5 万行),人均投入 20+ 小时,迭代三轮 IAA 达 $\kappa = 0.88$。
+- LLM-as-a-Judge 标注器(o1 少样本)与人类专家一致率:准确率 94%、Cohen's $\kappa$ 0.77;在未见的 MAS 与基准上泛化验证 $\kappa = 0.79$。
 - MAST-Data 共 1642 条标注轨迹,覆盖 ChatDev、MetaGPT、HyperAgent、AppWorld、AG2、Magentic-One、OpenManus 与 GPT-4/Claude/Qwen2.5/CodeLlama 四个模型家族。
 - 同一模型下仅改进系统设计即可提升成功率:ChatDev 角色规范修复 +9.4%,增加高层目标验证步骤 +15.6%。
 - 换模型改变失败结构:MetaGPT 中 GPT-4o 的系统设计类失败比 Claude 3.7 Sonnet 少 39%,但两者的验证类失败都居高不下。

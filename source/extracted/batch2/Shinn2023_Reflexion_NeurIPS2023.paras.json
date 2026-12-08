@@ -1,424 +1,424 @@
 {
-"slug": "Shinn2023_Reflexion_NeurIPS2023",
-"pdf_pages": 19,
-"body_pages": [
-1,
-10
-],
-"words": 4776,
-"paras": [
-{
-"idx": 1,
-"kind": "heading",
-"text": "1 Introduction",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 2,
-"kind": "para",
-"text": "Reflexion: Language Agents with Verbal Reinforcement Learning. Ashwin Gopinath Massachusetts Institute of Technology agopi@mit.edu Abstract. Large language models (LLMs) have been increasingly used to interact with external environments (e.g., games, compilers, APIs) as goal-driven agents. However, it remains challenging for these language agents to quickly and efficiently learn from trial-and-error as traditional reinforcement learning methods require extensive training samples and expensive model fine-tuning. We propose Reflexion, a novel framework to reinforce language agents not by updating weights, but instead through linguistic feedback. Concretely, Reflexion agents verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer to induce better decision-making in subsequent trials. Reflexion is flexible enough to incorporate various types (scalar values or free-form language) and sources (external or internally simulated) of feedback signals, and obtains significant improvements over a baseline agent across diverse tasks (sequential decision-making, coding, language reasoning). For example, Reflexion achieves a 91% pass@1 accuracy on the HumanEval coding benchmark, surpassing the previous state-of-the-art GPT-4 that achieves 80%. We also conduct ablation and analysis studies using different feedback signals, feedback incorporation methods, and agent types, and provide insights into how they affect performance. We release all code, demos, and datasets at https://github.com/noahshinn024/reflexion.",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 3,
-"kind": "para",
-"text": "Recent works such as ReAct [30], SayCan [1], Toolformer [22], HuggingGPT [23], generative agents [19], and WebGPT [17] have demonstrated the feasibility of autonomous decision-making agents that are built on top of a large language model (LLM) core. These methods use LLMs to generate text and ‘actions‘ that can be used in API calls and executed in an environment. Since they rely on massive models with an enormous number of parameters, such approaches have been so far limited to using in-context examples as a way of teaching the agents, since more traditional optimization schemes like reinforcement learning with gradient descent require substantial amounts In this paper, we propose an alternative approach called Reflexion that uses verbal reinforcement to help agents learn from prior failings. Reflexion converts binary or scalar feedback from the environment into verbal feedback in the form of a textual summary, which is then added as additional context for the LLM agent in the next episode. This self-reflective feedback acts as a ‘semantic’ gradient signal by providing the agent with a concrete direction to improve upon, helping it learn from prior mistakes to perform better on the task. This is akin to how humans iteratively learn to accomplish complex tasks in a few-shot manner – by reflecting on their previous failures in order to form an improved plan of attack for the next attempt. For example, in figure 1, a Reflexion agent learns to optimize its own behavior to solve decision-making, programming, and reasoning tasks through trial, error, and self-reflection.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 4,
-"kind": "para",
-"text": "Generating useful reflective feedback is challenging since it requires a good understanding of where the model made mistakes (i.e. the credit assignment problem [25]) as well as the ability to generate a summary containing actionable insights for improvement. We explore three ways for doing this – simple binary environment feedback, pre-defined heuristics for common failure cases, and self-evaluation such as binary classification using LLMs (decision-making) or self-written unit tests (programming). In all implementations, the evaluation signal is amplified to natural language experience summaries which can be stored in long-term memory.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 5,
-"kind": "para",
-"text": "Reflexion has several advantages compared to more traditional RL approaches like policy or valuebased learning: 1) it is lightweight and doesn’t require finetuning the LLM, 2) it allows for more nuanced forms of feedback (e.g. targeted changes in actions), compared to scalar or vector rewards that are challenging to perform accurate credit assignment with, 3) it allows for a more explicit and interpretable form of episodic memory over prior experiences, and 4) it provides more explicit hints for actions in future episodes. At the same time, it does have the disadvantages of relying on the power of the LLM’s self-evaluation capabilities (or heuristics) and not having a formal guarantee for success. However, as LLM capabilities improve, we only expect this paradigm to get better over time.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 6,
-"kind": "para",
-"text": "We perform experiments on (1) decision-making tasks to test sequential action choices over long trajectories, (2) reasoning tasks to test knowledge-intensive, single-step generation improvement, and (3) programming tasks to teach the agent to effectively use external tools such as compilers and interpreters. Across all three types of tasks, we observe Reflexion agents are better decisionmakers, reasoners, and programmers. More concretely, Reflexion agents improve on decision-making AlfWorld [24] tasks over strong baseline approaches by an absolute 22% in 12 iterative learning steps, and on reasoning questions in HotPotQA [28] by 20%, and Python programming tasks on HumanEval [6] by as much as 11%.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 7,
-"kind": "para",
-"text": "To summarize, our contributions are the following: • We propose Reflexion, a new paradigm for ‘verbal‘ reinforcement that parameterizes a policy as an agent’s memory encoding paired with a choice of LLM parameters. • We explore this emergent property of self-reflection in LLMs and empirically show that self-reflection is extremely useful to learn complex tasks over a handful of trials.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 8,
-"kind": "para",
-"text": "• We introduce LeetcodeHardGym, a code-generation RL gym environment consisting of 40 challenging Leetcode questions (‘hard-level‘) in 19 programming languages.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 9,
-"kind": "para",
-"text": "• We show that Reflexion achieves improvements over strong baselines across several tasks, and achieves state-of-the-art results on various code generation benchmarks.",
-"page": 2,
-"sec": "1 Introduction"
-},
-{
-"idx": 10,
-"kind": "heading",
-"text": "2 Related work",
-"page": 2,
-"sec": "2 Related work"
-},
-{
-"idx": 11,
-"kind": "para",
-"text": "Reasoning and decision-making Self-Refine [15] employs an iterative framework for selfrefinement to autonomously improve generation through self-evaluation. These self-evaluation and self-improvement steps are conditioned on given task constraints, such as \"How can this generation be written in a more positive way\". Self-Refine is effective but is limited to single-generation reasoning tasks. Pryzant et al. [21] performs a similar semantic prompt-writing optimization, but is also limited to single-generation tasks. Paul et al. [20] fine-tune critic models to provide intermediate feedback within trajectories to improve reasoning responses. Xie et al. [27] use stochastic beam search over actions to perform a more efficient decision-making search strategy which allows the agent to use foresight advantage due to its self-evaluation component. Yoran et al. [31] and Nair et al.",
-"page": 2,
-"sec": "2 Related work"
-},
-{
-"idx": 12,
-"kind": "para",
-"text": "3URJUDPPLQJ 5HDVRQLQJ <RXDUHLQWKHPLGGOHRIDURRP 7DVN<RXDUHJLYHQDOLVWRIWZR 7DVN:KDWSURIHVVLRQGRHV-RKQ D7DVN >@7DVNFOHDQVRPHSDQDQGSXW VWULQJV>@RIRSHQ RUFORVH /DQFKHVWHUDQG$ODQ'HDQ)RVWHU LWLQFRXQWHUWRS SDUHQWKHVHVRQO\\>@ KDYHLQFRPPRQ\" GHIPDWFKBSDUHQVOVW 7KLQN>@QRYHOLVWMRXUQDOLVW E $FWLRQWDNHSDQIURPVWRYHEXUQHU LIVFRXQW FULWLF>@QRYHOLVW 7UDMHFWRU\\ 2EV1RWKLQJKDSSHQV>@ VFRXQW VFRXQW VFUHHQZULWHU>@FRPPRQLV $FWLRQFOHDQSDQZLWKVLQNEDVLQ VFRXQW >@ QRYHOLVWDQGVFUHHQZULWHU 2EV1RWKLQJKDSSHQV>@ UHWXUQ 1R $FWLRQ²QRYHOLVWVFUHHQZULWHU³ F 5XOH/0+HXULVWLF 6HOIJHQHUDWHGXQLWWHVWVIDLO (QYLURQPHQW%LQDU\\5HZDUG (YDOXDWLRQ +DOOXFLQDWLRQ DVVHUWPDWFKBSDUHQV >@IDLOHGEHFDXVH,LQFRUUHFWO\\ >@ZURQJEHFDXVHLWRQO\\FKHFNV >@WULHGWRSLFNXSWKHSDQLQ DVVXPHGWKDWWKH\\ERWKKDGWKH G LIWKHWRWDOFRXQWRIRSHQDQG VWRYHEXUQHU>@EXWWKHSDQ VDPHPXOWLSOHSURIHVVLRQV>@ FORVHSDUHQWKHVHVLVHTXDO>@ 5HIOHFWLRQ ZDVQRWLQVWRYHEXUQHU>@ DFFXUDWHO\\LGHQWLI\\LQJWKHLU RUGHURIWKHSDUHQWKHVHV>@ SURIHVVLRQV 7KLQN>@6RWKHSURIHVVLRQ >@ H1H[W VWRYHEXUQHU -RKQ/DQFKHVWHUDQG$ODQ'HDQ UHWXUQ <HV LIFKHFN6RU 7UDMHFWRU\\ >@2EV<RXSXWWKHSDQLQ )RVWHUKDYHLQFRPPRQLVQRYHOLVW FKHFN6HOVH 1R FRXQWHUWRS $FWLRQ²QRYHOLVW³ Figure 1: Reflexion works on decision-making 4.1, programming 4.3, and reasoning 4.2 tasks.",
-"page": 3,
-"sec": "2 Related work"
-},
-{
-"idx": 13,
-"kind": "para",
-"text": "Related work on reasoning and decision-making Approach. Self Hidden Decision Binary Memory refine constraints making reward ✓ ✗ ✗ ✗ ✗ Self-refine [15] ✓ ✓ ✓ ✓ ✗ Beam search [27] ✓ ✓ ✓ ✓ ✓ Reflexion (ours) Approach. [16] use decider models to reason over several generations. Kim et al. [10] use a retry pattern over a fixed number of steps without an evaluation step. Goodman [9] perform a qualitative evaluation step that proposes optimizations to the previous generation. In this paper, we show that several of these concepts can be enhanced with self-reflection to build a persisting memory of self-reflective experiences which allows an agent to identify its own errors and self-suggest lessons to learn from its mistakes over time.",
-"page": 3,
-"sec": "2 Related work"
-},
-{
-"idx": 14,
-"kind": "para",
-"text": "Programming Several past and recent works employ variations of test-driven development or code debugging practices. AlphaCode [14] evaluates a set of generations on hidden test cases. CodeT [5] uses self-generated unit tests that are used to score generated function implementations. Self-Debugging [7] employs a debugging component that is used to improve existing implementations given feedback from a code execution environment. CodeRL [12] sets the problem in an RL framework using an actor-critic setup to debug programs given feedback from an execution environment. AlphaCode, Self-Debugging and CodeRL are effective in fixing less-complex program bugs, but they rely upon ground truth test cases that invalidate pass@1 eligibility, and do not use self-reflection to bridge the gap between error identification and implementation improvement. CodeT does not access hidden test cases but does not implement a self-learning step to improve code writing.",
-"page": 3,
-"sec": "2 Related work"
-},
-{
-"idx": 15,
-"kind": "heading",
-"text": "3 Reflexion: reinforcement via verbal reflection",
-"page": 3,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 16,
-"kind": "para",
-"text": "We develop a modular formulation for Reflexion, utilizing three distinct models: an Actor, denoted as Ma, which generates text and actions; an Evaluator model, represented by Me, that scores the outputs produced by Ma; and a Self-Reflection model, denoted as Msr, which generates verbal reinforcement cues to assist the Actor in self-improvement. We provide a detailed description of each of these models and subsequently elucidate their collaborative functioning within the Reflexion framework.",
-"page": 3,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 17,
-"kind": "para",
-"text": "Agent. Initialize Actor, Evaluator, Self-Reflection: Ma, Me, Msr Initialize policy πθ(ai|si), θ = {Ma, mem} Generate initial self-reflection sr0 using Msr while Me not pass or t < max trials do Generate τt = [a0, o0, . . . ai, oi] using πθ Evaluate τt using Me Generate self-reflection srt using Msr Append srt to mem end while return. Figure 2: (a) Diagram of Reflexion. (b) Reflexion reinforcement algorithm Actor The Actor is built upon a large language model (LLM) that is specifically prompted to generate the necessary text and actions conditioned on the state observations. Analogous to traditional policy-based RL setups, we sample an action or generation, at, from the current policy πθ at time t, receive an observation from the environment ot. We explore various Actor models, including Chain of Thought [26] and ReAct [30]. These diverse generation models allow us to explore different aspects of text and action generation within the Reflexion framework, providing valuable insights into their performance and effectiveness. In addition, we also add a memory component mem that provides additional context to this agent. This adaption was inspired by Brooks et al. [3], who suggest a policy iteration approach using in-context learning. Details on how this is populated are provided below.",
-"page": 4,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 18,
-"kind": "para",
-"text": "Evaluator The Evaluator component of the Reflexion framework plays a crucial role in assessing the quality of the generated outputs produced by the Actor. It takes as input a generated trajectory and computes a reward score that reflects its performance within the given task context. Defining effective value and reward functions that apply to semantic spaces is difficult, so we investigate several variants of the Evaluator model. For reasoning tasks, we explore reward functions based on exact match (EM) grading, ensuring that the generated output aligns closely with the expected solution. In decision-making tasks, we employ pre-defined heuristic functions that are tailored to specific evaluation criteria. Additionally, we experiment with using a different instantiation of an LLM itself as an Evaluator, generating rewards for decision-making and programming tasks. This multi-faceted approach to Evaluator design allows us to examine different strategies for scoring generated outputs, offering insights into their effectiveness and suitability across a range of tasks.",
-"page": 4,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 19,
-"kind": "para",
-"text": "Self-reflection The Self-Reflection model instantiated as an LLM, plays a crucial role in the Reflexion framework by generating verbal self-reflections to provide valuable feedback for future trials. Given a sparse reward signal, such as a binary success status (success/fail), the current trajectory, and its persistent memory mem, the self-reflection model generates nuanced and specific feedback. This feedback, which is more informative than scalar rewards, is then stored in the agent’s memory (mem). For instance, in a multi-step decision-making task, when the agent receives a failure signal, it can infer that a specific action ai led to subsequent incorrect actions ai+1 and ai+2. The agent can then verbally state that it should have taken a different action, a′ i, which would have resulted in a′ i+2, and store this experience in its memory. In subsequent trials, the agent can leverage its past experiences to adapt its decision-making approach at time t by choosing action a′ i. This iterative process of trial, error, self-reflection, and persisting memory enables the agent to rapidly improve its decision-making ability in various environments by utilizing informative feedback signals.",
-"page": 4,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 20,
-"kind": "para",
-"text": "Memory Core components of the Reflexion process are the notion of short-term and long-term memory. At inference time, the Actor conditions its decisions on short and long-term memory, similar to the way that humans remember fine-grain recent details while also recalling distilled important experiences from long-term memory. In the RL setup, the trajectory history serves as the short-term memory while outputs from the Self-Reflection model are stored in long-term memory. These two memory components work together to provide context that is specific but also influenced by lessons learned over several trials, which is a key advantage of Reflexion agents over other LLM action choice works.",
-"page": 5,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 21,
-"kind": "para",
-"text": "The Reflexion process Reflexion is formalized as an iterative optimization process in 1. In the first trial, the Actor produces a trajectory τ0 by interacting with the environment. The Evaluator then produces a score r0 which is computed as rt = Me(τ0). rt is only a scalar reward for trial t that improves as task-specific performance increases. After the first trial, to amplify r0 to a feedback form that can be used for improvement by an LLM, the Self-Reflection model analyzes the set of {τ0, r0} to produce a summary sr0 which is stored in the memory mem. srt is a verbal experience feedback for trial t. The Actor, Evaluator, and Self-Reflection models work together through trials in a loop until the Evaluator deems τt to be correct. As mentioned in 3, the memory component of Reflexion is crucial to its effectiveness. After each trial t, srt, is appended mem. In practice, we bound mem by a maximum number of stored experiences, Ω(usually set to 1-3) to adhere to max context LLM limitations.",
-"page": 5,
-"sec": "3 Reflexion: reinforcement via verbal reflection"
-},
-{
-"idx": 22,
-"kind": "heading",
-"text": "4 Experiments",
-"page": 5,
-"sec": "4 Experiments"
-},
-{
-"idx": 23,
-"kind": "para",
-"text": "We evaluate various natural language RL setups on decision-making, reasoning, and code generation tasks. Specifically, we challenge an agent to perform search-based question answering on HotPotQA [28], multi-step tasks in common household environments in AlfWorld [24], and code writing tasks in competition-like environments with interpreters and compilers in HumanEval [6], MBPP [2], and LeetcodeHard, a new benchmark. Most notably, Reflexion improves performance over strong baselines by 22% in AlfWorld, 20% in HotPotQA, and 11% on HumanEval.",
-"page": 5,
-"sec": "4 Experiments"
-},
-{
-"idx": 24,
-"kind": "heading",
-"text": "4.1 Sequential decision making: ALFWorld",
-"page": 5,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 25,
-"kind": "para",
-"text": "AlfWorld is a suite of text-based environments that challenge an agent to solve multi-step tasks in a variety of interactive environments based on TextWorld [8]. Following Yao et al. [30], we run the agent in 134 AlfWorld environments across six different tasks, including finding hidden objects (e.g., finding a spatula in a drawer), moving objects (e.g., moving a knife to the cutting board), and manipulating objects with other objects (e.g., chilling a tomato in the fridge). We use ReAct [30] as the action generator as Yao et al. [30] has shown success in long trajectory decisionmaking using explicit intermediate thoughts. AlfWorld tasks naturally require a self-evaluation step as the environment can only signal if a task is complete. To achieve fully autonomous behavior, we implement two self-evaluation techniques: natural language classification using an LLM and a hand-written heuristic. The heuristic is simple: if the agent executes the same action and receives the same response for more than 3 cycles, or if the number of actions taken in the current environment exceeds 30 (inefficient planning), we self-reflect. In the baseline runs, if self-reflection is suggested, we skip the self-reflection process, reset the environment, and start a new trial. In the Reflexion runs, the agent uses self-reflection to find its mistake, update its memory, reset the environment, and start a new trial. To avoid very long prompt windows that may exceed the maximum limit, we truncate the agent’s memory to the last 3 self-reflections (experiences).",
-"page": 5,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 26,
-"kind": "para",
-"text": "To avoid syntactic errors, we provide two domain-specific few-shot trajectories to the agent. We use the same few-shot trajectory examples as Yao et al. [30] with GPT-3 for the LLM. AlfWorld tasks, ReAct few-shot prompts, and Reflexion examples are included in the appendix.",
-"page": 5,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 27,
-"kind": "para",
-"text": "Results ReAct + Reflexion significantly outperforms ReAct by completing 130 out of 134 tasks using the simple heuristic to detect hallucinations and inefficient planning. Further, ReAct + Reflexion learns to solve additional tasks by learning in 12 consecutive trials. In the ReAct-only approach, we see that performance increase halts between trials 6 and 7.",
-"page": 5,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 28,
-"kind": "para",
-"text": "Analysis A common error in baseline failed AlfWorld trajectories is when an agent thinks that it has possession of an item but does not actually have the item. The agent proceeds to execute several actions in a long trajectory and is not able to backtrack its actions to find the mistake. Reflexion (a) ALFWorld Success Rate. (a) ALFWorld Success Rate 1.0 0.5 Proportion of Solved Environments. ReAct + Reflexion (Heuristic) ReAct only - inefficient planning ReAct + Reflexion (GPT) ReAct + Reflexion - hallucination ReAct + Reflexion - inefficient planning. Figure 3: (a) AlfWorld performance across 134 tasks showing cumulative proportions of solved tasks using self-evaluation techniques of (Heuristic) and (GPT) for binary classification. (b) Classification of AlfWorld trajectories by reason of failure.",
-"page": 6,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 29,
-"kind": "para",
-"text": "eliminates almost all of these cases by using self-reflection to distill long, failed trajectories into relevant experiences that can are used as \"self-hints\" in the future. There are two main cases in which long-term memory helps an agent in AlfWorld: 1) An early mistake in a long trajectory can be easily identified. The agent can suggest a new action choice or even a new long-term plan. 2) There are too many surfaces/containers to check for an item. The agent can exploit its experience memory over several trials to thoroughly search a room. In 3, the learning curve suggests that the learning process occurs over several experiences, meaning that the agent is successfully balancing cases 1 and 2 shown in the immediate spike in the improvement between the first two trials, then a steady increase over the next 11 trials to a near-perfect performance. On the other hand, 3 shows a ReAct-only agent converging at a hallucination rate of 22% with no signs of long-term recovery.",
-"page": 6,
-"sec": "4.1 Sequential decision making: ALFWorld"
-},
-{
-"idx": 30,
-"kind": "heading",
-"text": "4.2 Reasoning: HotpotQA",
-"page": 6,
-"sec": "4.2 Reasoning: HotpotQA"
-},
-{
-"idx": 31,
-"kind": "para",
-"text": "HotPotQA [28] is a Wikipedia-based dataset with 113k question-and-answer pairs that challenge agents to parse content and reason over several supporting documents. To test improvement in reasoning only ability, we implement Reflexion + Chain-of-Thought (CoT) [26] for step-by-step Q →A and Q, Cgt →A implementations, where Q is the question, Cgt is the ground truth context from the dataset, and A is the final answer. Since CoT is not a multi-step decision-making technique, we give Cgt to the agent so that we can isolate the reasoning behavior over large sections of the provided text. To test holistic question and answering ability, which requires reasoning and action choice, we implement a Reflexion + ReAct [30] agent that can retrieve relevant context using a Wikipedia API and infer answers using step-by-step explicit thinking. For CoT implementations, we use 6-shot prompting; for ReAct, we use 2-shot prompting, and for self-reflection, we use 2-shot prompting. All examples can be found in the appendix.",
-"page": 6,
-"sec": "4.2 Reasoning: HotpotQA"
-},
-{
-"idx": 32,
-"kind": "para",
-"text": "Robustly evaluating natural language answers is a long-standing problem in NLP. Therefore, between trials, we use exact match answer grading using the environment to give a binary success signal to the agent. After each trial, the self-reflection loop is employed to amplify the binary signal, similar to the decision-making setup 4.1 in AlfWorld with a memory size of 3 experiences.",
-"page": 6,
-"sec": "4.2 Reasoning: HotpotQA"
-},
-{
-"idx": 33,
-"kind": "para",
-"text": "Results Reflexion outperforms all baseline approaches by significant margins over several learning steps. Furthermore, ReAct-only, CoT-only, and CoT (GT)-only implementations fail to probabilistically improve on any tasks, meaning that no failed tasks from the first trial from any of the baseline approaches were able to be solved in subsequent trials using a temperature of 0.7 In the Reflexion runs, we allowed the agent to gather experience and retry on failed tasks until it produced 3 consecutive failed attempts on the particular task. Naturally, the CoT (GT) achieved higher accuracy scores as it was given access to the ground truth context of the question. Still, the CoT (GT) agent is unable to correctly infer the correct answer for 39% of the questions, but Reflexion helps the agent to correct its mistakes without access to the ground truth answer to improve its accuracy by 14%.",
-"page": 6,
-"sec": "4.2 Reasoning: HotpotQA"
-},
-{
-"idx": 34,
-"kind": "heading",
-"text": "0.8 Proportion of Solved Tasks 1.0",
-"page": 7,
-"sec": "0.8 Proportion of Solved Tasks 1.0"
-},
-{
-"idx": 35,
-"kind": "heading",
-"text": "1.0 CoT only",
-"page": 7,
-"sec": "1.0 CoT only"
-},
-{
-"idx": 36,
-"kind": "para",
-"text": "CoT (GT) only Proportion of Solved Tasks. CoT (GT) only ReAct only CoT (GT) + Reflexion",
-"page": 7,
-"sec": "1.0 CoT only"
-},
-{
-"idx": 37,
-"kind": "heading",
-"text": "0.9 CoT (GT) EPM",
-"page": 7,
-"sec": "0.9 CoT (GT) EPM"
-},
-{
-"idx": 38,
-"kind": "heading",
-"text": "0.6 CoT + Reflexion",
-"page": 7,
-"sec": "0.6 CoT + Reflexion"
-},
-{
-"idx": 39,
-"kind": "para",
-"text": "CoT (GT) EPM + Reflexion ReAct + Reflexion. 0 1 2 3 4 Trial Number Trial Number Trial Number Figure 4: Chain-of-Thought (CoT) and ReAct. Reflexion improves search, information retrieval, and reasoning capabilities on 100 HotPotQA questions. (a) Reflexion ReAct vs Reflexion CoT (b) Reflexion CoT (GT) for reasoning only (c) Reflexion vs episodic memory ablation.",
-"page": 7,
-"sec": "0.6 CoT + Reflexion"
-},
-{
-"idx": 40,
-"kind": "para",
-"text": "Analysis We perform an ablation experiment to isolate the advantage of the self-reflective step for reasoning using CoT (GT) as the baseline approach 4. Recall that CoT (GT) uses Chain-of-Thought reasoning with provided ground truth context, which tests reasoning ability over long contexts. Next, we add an element of episodic memory (EPM) by including the most recent trajectory. For the Reflexion agent, we implement the standard self-reflection step as a final pass. Intuitively, we test if the agent is iteratively learning more effectively by using verbal explanation using language written in the first person. 4 shows that self-reflection improves learning by an 8% absolute boost over the episodic memory learning advantage. This result supports the argument that refinement-only approaches are not as effective as self-reflection-guided refinement approaches.",
-"page": 7,
-"sec": "0.6 CoT + Reflexion"
-},
-{
-"idx": 41,
-"kind": "heading",
-"text": "4.3 Programming",
-"page": 7,
-"sec": "4.3 Programming"
-},
-{
-"idx": 42,
-"kind": "para",
-"text": "We evaluate the baseline and Reflexion approaches on Python and Rust code writing on MBPP [2], HumanEval [6], and LeetcodeHardGym, our new dataset. MBPP and HumanEval measure function body generation accuracy given natural language descriptions. We use a benchmark language compiler, MultiPL-E [4], to translate subsets of HumanEval and MBPP to the Rust language. MultiPL- E is a collection of small compilers that can be used to translate Python benchmark questions to 18 other languages. We include experiments for Rust code generation to demonstrate that Reflexion implementations for code generation are language-agnostic and can be used for interpreted and compiled languages. Lastly, we introduce a new benchmark, LeetcodeHardGym, which is an interactive programming gym that contains 40 Leetcode hard-rated questions that have been released after October 8, 2022, which is the pre-training cutoff date of GPT-4 [18].",
-"page": 7,
-"sec": "4.3 Programming"
-},
-{
-"idx": 43,
-"kind": "para",
-"text": "The task of programming presents a unique opportunity to use more grounded self-evaluation practices such as self-generated unit test suites. Thus, our Reflexion-based programming task implementation is eligible for pass@1 accuracy reporting. To generate a test suite, we use Chain-of-Thought prompting [26] to produce diverse, extensive tests with corresponding natural language descriptions. Then, we filter for syntactically valid test statements by attempting to construct a valid abstract syntax tree (AST) for each proposed test. Finally, we sample n tests from the collection of generated unit tests to produce a test suite T, denoted as {t0, t1, . . . , tn}. We set n to a maximum of 6 unit tests. Aside from the unit test suite component, the setup for the learning loop for a Reflexion programming agent is identical to the reasoning and decision-making agents with a max memory limit of 1 experience.",
-"page": 7,
-"sec": "4.3 Programming"
-},
-{
-"idx": 44,
-"kind": "heading",
-"text": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)",
-"page": 7,
-"sec": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)"
-},
-{
-"idx": 45,
-"kind": "para",
-"text": "SOTA Pass@1 Reflexion Pass@1. 91.0 HumanEval (RS) – 60.0 (GPT-4) 68.0 MBPP (PY) 67.7 (CodeT [5] + Codex [6]) 80.1 (GPT-4) 77.1 MBPP (RS) – 70.9 (GPT-4) 75.4 Leetcode Hard (PY) – 7.5 (GPT-4) 15.0 Table 1: Pass@1 accuracy for various model-strategy-language combinations. The base strategy is a single code generation sample. All instruction-based models follow zero-shot code generation.",
-"page": 7,
-"sec": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)"
-},
-{
-"idx": 46,
-"kind": "heading",
-"text": "0.80 HumanEval (PY)",
-"page": 8,
-"sec": "0.80 HumanEval (PY)"
-},
-{
-"idx": 47,
-"kind": "para",
-"text": "Benchmark + Language Base Reflexion TP. Results Reflexion outperforms all baseline accuracies and sets new state-of-the-art standards on all benchmarks for Python and Rust except for MBPP Python 1. We further investigate the inferior performance of Reflexion on MBPP Python.",
-"page": 8,
-"sec": "0.80 HumanEval (PY)"
-},
-{
-"idx": 48,
-"kind": "para",
-"text": "Analysis We acknowledge that self-reflecting code-generation agents are bound to their ability to write diverse, comprehensive tests. Therefore, in the case in which the model generates a flaky test suite, it is possible that all tests pass on an incorrect solution and lead to a false positive label on a code completion [11]. On the other hand, if the model produces an incorrectly written test suite, it is possible for some of the tests to fail on a correct solution, leading to a self-reflection generation that is conditioned on a false negative code completion. Given the implementation of Reflexion, false negatives are preferred over false positives as the agent may be able to use self-reflection to identify the incorrect test(s) and prompt itself to keep the original code completion intact. On the other hand, if an invalid test suite returns a false positive completion (all internal test cases pass but the implementation is incorrect), the agent will prematurely report an invalid submission. In 2, various conditions are measured to analyze performance beyond pass@1 accuracy. Previously, we displayed the inferior performance of Reflexion to the baseline GPT-4 on MBPP Python. In 2, we observe a notable discrepancy between the false positive labels produced by internal test execution, P(not pass@1 generation correct | tests pass). That is, the probability that a submission will fail given that it passes all unit tests. For HumanEval and MBPP Python, the baseline pass@1 accuracies are relatively similar, 82% and 80%, respectively. However, the false positive test execution rate for MBPP Python is 16.3% while the rate for HumanEval Python is a mere 1.4%, leading to 91% overall accuracy 1.",
-"page": 8,
-"sec": "0.80 HumanEval (PY)"
-},
-{
-"idx": 49,
-"kind": "para",
-"text": "Approach Test Generation Self-reflection Pass@1 (Acc). False False 0.60 Test generation omission False True 0.52 Self-reflection omission True False 0.60 Reflexion. 0.68 Table 3: Pass@1 accuracy for various compromised approaches on the Reflexion approach using GPT-4 as the base model on HumanEval Rust - 50 hardest problems Ablation study We test the composite approach of Reflexion for test generation and self-reflection cooperation on a subset of the 50 hardest HumanEval Rust problems. Our Rust compiler environment provides verbose error logs and helpful debugging hints, therefore serving as a good playground for compromised approaches. First, we omit internal test generation and execution steps, which test the agent to self-reflect without guidance from current implementations. 3 shows an inferior 52% vs 60% (baseline) accuracy, which suggests that the agent is unable to determine if the current implementation is correct without unit tests. Therefore, the agent must participate in all iterations of the run without the option to return early, performing harmful edits to the implementation.",
-"page": 8,
-"sec": "0.80 HumanEval (PY)"
-},
-{
-"idx": 50,
-"kind": "para",
-"text": "Next, we test self-reflection contribution by omitting the natural language explanation step following failed unit test suite evaluations. Intuitively, this challenges the agent to combine the tasks of error identification and implementation improvement across all failed unit tests. Interestingly, the compromised agent does not improve performance over the baseline run. We observe that the test generation and code compilation steps are able to catch syntax and logic errors, but the implementation fixes do not reflect these indications. These empirical results suggest that several recent works that propose blind trial and error debugging techniques without self-reflection are ineffective on harder tasks such as writing complex programs in Rust.",
-"page": 9,
-"sec": "0.80 HumanEval (PY)"
-},
-{
-"idx": 51,
-"kind": "heading",
-"text": "5 Limitations",
-"page": 9,
-"sec": "5 Limitations"
-},
-{
-"idx": 52,
-"kind": "para",
-"text": "At its core, Reflexion is an optimization technique that uses natural language to do policy optimization. Policy optimization is a powerful approach to improve action choice through experience, but it may still succumb to non-optimal local minima solutions. In this study, we limit long-term memory to a sliding window with maximum capacity, but we encourage future work to extend the memory component of Reflexion with more advanced structures such as vector embedding databases or traditional SQL databases. Specific to code generation, there are many practical limitations to testdriven development in specifying accurate input-output mappings such as non-deterministic generator functions, impure functions that interact with APIs, functions that vary output according to hardware specifications, or functions that invoke parallel or concurrent behavior that may be difficult to predict.",
-"page": 9,
-"sec": "5 Limitations"
-},
-{
-"idx": 53,
-"kind": "heading",
-"text": "6 Broader impact",
-"page": 9,
-"sec": "6 Broader impact"
-},
-{
-"idx": 54,
-"kind": "para",
-"text": "Large language models are increasingly used to interact with external environments (e.g. the Internet, software, robotics, etc.) and humans. Our work has the potential of reinforcing and empowering these agents toward greater automation and work efficiency, but it also amplifies the risks when these agents were put into misuse. We believe that this direction of research will need more effort in safety and ethical considerations.",
-"page": 9,
-"sec": "6 Broader impact"
-},
-{
-"idx": 55,
-"kind": "para",
-"text": "On the other hand, reinforcement learning has suffered from its black-box policy and optimization setups in which interpretability and alignment have been challenging. Our proposed “verbal” reinforcement learning might address some of the issues and turn autonomous agents more interpretable and diagnosable. For example, in the case of tool-usage that may be too hard for humans to understand, self-reflections could be monitored to ensure proper intent before using the tool.",
-"page": 9,
-"sec": "6 Broader impact"
-},
-{
-"idx": 56,
-"kind": "heading",
-"text": "7 Conclusion",
-"page": 9,
-"sec": "7 Conclusion"
-},
-{
-"idx": 57,
-"kind": "para",
-"text": "In this work, we present Reflexion, an approach that leverages verbal reinforcement to teach agents to learn from past mistakes. We empirically show that Reflexion agents significantly outperform currently widely-used decision-making approaches by utilizing self-reflection. In future work, Reflexion could be used to employ more advanced techniques that have been thoroughly studied in traditional RL settings, such as value learning in natural language or off-policy exploration techniques.",
-"page": 9,
-"sec": "7 Conclusion"
-},
-{
-"idx": 58,
-"kind": "heading",
-"text": "8 Reproducibility",
-"page": 9,
-"sec": "8 Reproducibility"
-},
-{
-"idx": 59,
-"kind": "para",
-"text": "We highly advise others to use isolated execution environments when running autonomous code writing experiments as the generated code is not validated before execution.",
-"page": 9,
-"sec": "8 Reproducibility"
-}
-]
+ "slug": "Shinn2023_Reflexion_NeurIPS2023",
+ "pdf_pages": 19,
+ "body_pages": [
+  1,
+  10
+ ],
+ "words": 4776,
+ "paras": [
+  {
+   "idx": 1,
+   "kind": "heading",
+   "text": "1 Introduction",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 2,
+   "kind": "para",
+   "text": "Reflexion: Language Agents with Verbal Reinforcement Learning. Ashwin Gopinath Massachusetts Institute of Technology agopi@mit.edu Abstract. Large language models (LLMs) have been increasingly used to interact with external environments (e.g., games, compilers, APIs) as goal-driven agents. However, it remains challenging for these language agents to quickly and efficiently learn from trial-and-error as traditional reinforcement learning methods require extensive training samples and expensive model fine-tuning. We propose Reflexion, a novel framework to reinforce language agents not by updating weights, but instead through linguistic feedback. Concretely, Reflexion agents verbally reflect on task feedback signals, then maintain their own reflective text in an episodic memory buffer to induce better decision-making in subsequent trials. Reflexion is flexible enough to incorporate various types (scalar values or free-form language) and sources (external or internally simulated) of feedback signals, and obtains significant improvements over a baseline agent across diverse tasks (sequential decision-making, coding, language reasoning). For example, Reflexion achieves a 91% pass@1 accuracy on the HumanEval coding benchmark, surpassing the previous state-of-the-art GPT-4 that achieves 80%. We also conduct ablation and analysis studies using different feedback signals, feedback incorporation methods, and agent types, and provide insights into how they affect performance. We release all code, demos, and datasets at https://github.com/noahshinn024/reflexion.",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 3,
+   "kind": "para",
+   "text": "Recent works such as ReAct [30], SayCan [1], Toolformer [22], HuggingGPT [23], generative agents [19], and WebGPT [17] have demonstrated the feasibility of autonomous decision-making agents that are built on top of a large language model (LLM) core. These methods use LLMs to generate text and ‘actions‘ that can be used in API calls and executed in an environment. Since they rely on massive models with an enormous number of parameters, such approaches have been so far limited to using in-context examples as a way of teaching the agents, since more traditional optimization schemes like reinforcement learning with gradient descent require substantial amounts In this paper, we propose an alternative approach called Reflexion that uses verbal reinforcement to help agents learn from prior failings. Reflexion converts binary or scalar feedback from the environment into verbal feedback in the form of a textual summary, which is then added as additional context for the LLM agent in the next episode. This self-reflective feedback acts as a ‘semantic’ gradient signal by providing the agent with a concrete direction to improve upon, helping it learn from prior mistakes to perform better on the task. This is akin to how humans iteratively learn to accomplish complex tasks in a few-shot manner – by reflecting on their previous failures in order to form an improved plan of attack for the next attempt. For example, in figure 1, a Reflexion agent learns to optimize its own behavior to solve decision-making, programming, and reasoning tasks through trial, error, and self-reflection.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 4,
+   "kind": "para",
+   "text": "Generating useful reflective feedback is challenging since it requires a good understanding of where the model made mistakes (i.e. the credit assignment problem [25]) as well as the ability to generate a summary containing actionable insights for improvement. We explore three ways for doing this – simple binary environment feedback, pre-defined heuristics for common failure cases, and self-evaluation such as binary classification using LLMs (decision-making) or self-written unit tests (programming). In all implementations, the evaluation signal is amplified to natural language experience summaries which can be stored in long-term memory.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 5,
+   "kind": "para",
+   "text": "Reflexion has several advantages compared to more traditional RL approaches like policy or valuebased learning: 1) it is lightweight and doesn’t require finetuning the LLM, 2) it allows for more nuanced forms of feedback (e.g. targeted changes in actions), compared to scalar or vector rewards that are challenging to perform accurate credit assignment with, 3) it allows for a more explicit and interpretable form of episodic memory over prior experiences, and 4) it provides more explicit hints for actions in future episodes. At the same time, it does have the disadvantages of relying on the power of the LLM’s self-evaluation capabilities (or heuristics) and not having a formal guarantee for success. However, as LLM capabilities improve, we only expect this paradigm to get better over time.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 6,
+   "kind": "para",
+   "text": "We perform experiments on (1) decision-making tasks to test sequential action choices over long trajectories, (2) reasoning tasks to test knowledge-intensive, single-step generation improvement, and (3) programming tasks to teach the agent to effectively use external tools such as compilers and interpreters. Across all three types of tasks, we observe Reflexion agents are better decisionmakers, reasoners, and programmers. More concretely, Reflexion agents improve on decision-making AlfWorld [24] tasks over strong baseline approaches by an absolute 22% in 12 iterative learning steps, and on reasoning questions in HotPotQA [28] by 20%, and Python programming tasks on HumanEval [6] by as much as 11%.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 7,
+   "kind": "para",
+   "text": "To summarize, our contributions are the following: • We propose Reflexion, a new paradigm for ‘verbal‘ reinforcement that parameterizes a policy as an agent’s memory encoding paired with a choice of LLM parameters. • We explore this emergent property of self-reflection in LLMs and empirically show that self-reflection is extremely useful to learn complex tasks over a handful of trials.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 8,
+   "kind": "para",
+   "text": "• We introduce LeetcodeHardGym, a code-generation RL gym environment consisting of 40 challenging Leetcode questions (‘hard-level‘) in 19 programming languages.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 9,
+   "kind": "para",
+   "text": "• We show that Reflexion achieves improvements over strong baselines across several tasks, and achieves state-of-the-art results on various code generation benchmarks.",
+   "page": 2,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 10,
+   "kind": "heading",
+   "text": "2 Related work",
+   "page": 2,
+   "sec": "2 Related work"
+  },
+  {
+   "idx": 11,
+   "kind": "para",
+   "text": "Reasoning and decision-making Self-Refine [15] employs an iterative framework for selfrefinement to autonomously improve generation through self-evaluation. These self-evaluation and self-improvement steps are conditioned on given task constraints, such as \"How can this generation be written in a more positive way\". Self-Refine is effective but is limited to single-generation reasoning tasks. Pryzant et al. [21] performs a similar semantic prompt-writing optimization, but is also limited to single-generation tasks. Paul et al. [20] fine-tune critic models to provide intermediate feedback within trajectories to improve reasoning responses. Xie et al. [27] use stochastic beam search over actions to perform a more efficient decision-making search strategy which allows the agent to use foresight advantage due to its self-evaluation component. Yoran et al. [31] and Nair et al.",
+   "page": 2,
+   "sec": "2 Related work"
+  },
+  {
+   "idx": 12,
+   "kind": "para",
+   "text": "3URJUDPPLQJ 5HDVRQLQJ <RXDUHLQWKHPLGGOHRIDURRP 7DVN<RXDUHJLYHQDOLVWRIWZR 7DVN:KDWSURIHVVLRQGRHV-RKQ D7DVN >@7DVNFOHDQVRPHSDQDQGSXW VWULQJV>@RIRSHQ RUFORVH /DQFKHVWHUDQG\$ODQ'HDQ)RVWHU LWLQFRXQWHUWRS SDUHQWKHVHVRQO\\>@ KDYHLQFRPPRQ\" GHIPDWFKBSDUHQVOVW 7KLQN>@QRYHOLVWMRXUQDOLVW E \$FWLRQWDNHSDQIURPVWRYHEXUQHU LIVFRXQW FULWLF>@QRYHOLVW 7UDMHFWRU\\ 2EV1RWKLQJKDSSHQV>@ VFRXQW VFRXQW VFUHHQZULWHU>@FRPPRQLV \$FWLRQFOHDQSDQZLWKVLQNEDVLQ VFRXQW >@ QRYHOLVWDQGVFUHHQZULWHU 2EV1RWKLQJKDSSHQV>@ UHWXUQ 1R \$FWLRQ²QRYHOLVWVFUHHQZULWHU³ F 5XOH/0+HXULVWLF 6HOIJHQHUDWHGXQLWWHVWVIDLO (QYLURQPHQW%LQDU\\5HZDUG (YDOXDWLRQ +DOOXFLQDWLRQ DVVHUWPDWFKBSDUHQV >@IDLOHGEHFDXVH,LQFRUUHFWO\\ >@ZURQJEHFDXVHLWRQO\\FKHFNV >@WULHGWRSLFNXSWKHSDQLQ DVVXPHGWKDWWKH\\ERWKKDGWKH G LIWKHWRWDOFRXQWRIRSHQDQG VWRYHEXUQHU>@EXWWKHSDQ VDPHPXOWLSOHSURIHVVLRQV>@ FORVHSDUHQWKHVHVLVHTXDO>@ 5HIOHFWLRQ ZDVQRWLQVWRYHEXUQHU>@ DFFXUDWHO\\LGHQWLI\\LQJWKHLU RUGHURIWKHSDUHQWKHVHV>@ SURIHVVLRQV 7KLQN>@6RWKHSURIHVVLRQ >@ H1H[W VWRYHEXUQHU -RKQ/DQFKHVWHUDQG\$ODQ'HDQ UHWXUQ <HV LIFKHFN6RU 7UDMHFWRU\\ >@2EV<RXSXWWKHSDQLQ )RVWHUKDYHLQFRPPRQLVQRYHOLVW FKHFN6HOVH 1R FRXQWHUWRS \$FWLRQ²QRYHOLVW³ Figure 1: Reflexion works on decision-making 4.1, programming 4.3, and reasoning 4.2 tasks.",
+   "page": 3,
+   "sec": "2 Related work"
+  },
+  {
+   "idx": 13,
+   "kind": "para",
+   "text": "Related work on reasoning and decision-making Approach. Self Hidden Decision Binary Memory refine constraints making reward ✓ ✗ ✗ ✗ ✗ Self-refine [15] ✓ ✓ ✓ ✓ ✗ Beam search [27] ✓ ✓ ✓ ✓ ✓ Reflexion (ours) Approach. [16] use decider models to reason over several generations. Kim et al. [10] use a retry pattern over a fixed number of steps without an evaluation step. Goodman [9] perform a qualitative evaluation step that proposes optimizations to the previous generation. In this paper, we show that several of these concepts can be enhanced with self-reflection to build a persisting memory of self-reflective experiences which allows an agent to identify its own errors and self-suggest lessons to learn from its mistakes over time.",
+   "page": 3,
+   "sec": "2 Related work"
+  },
+  {
+   "idx": 14,
+   "kind": "para",
+   "text": "Programming Several past and recent works employ variations of test-driven development or code debugging practices. AlphaCode [14] evaluates a set of generations on hidden test cases. CodeT [5] uses self-generated unit tests that are used to score generated function implementations. Self-Debugging [7] employs a debugging component that is used to improve existing implementations given feedback from a code execution environment. CodeRL [12] sets the problem in an RL framework using an actor-critic setup to debug programs given feedback from an execution environment. AlphaCode, Self-Debugging and CodeRL are effective in fixing less-complex program bugs, but they rely upon ground truth test cases that invalidate pass@1 eligibility, and do not use self-reflection to bridge the gap between error identification and implementation improvement. CodeT does not access hidden test cases but does not implement a self-learning step to improve code writing.",
+   "page": 3,
+   "sec": "2 Related work"
+  },
+  {
+   "idx": 15,
+   "kind": "heading",
+   "text": "3 Reflexion: reinforcement via verbal reflection",
+   "page": 3,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 16,
+   "kind": "para",
+   "text": "We develop a modular formulation for Reflexion, utilizing three distinct models: an Actor, denoted as Ma, which generates text and actions; an Evaluator model, represented by Me, that scores the outputs produced by Ma; and a Self-Reflection model, denoted as Msr, which generates verbal reinforcement cues to assist the Actor in self-improvement. We provide a detailed description of each of these models and subsequently elucidate their collaborative functioning within the Reflexion framework.",
+   "page": 3,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 17,
+   "kind": "para",
+   "text": "Agent. Initialize Actor, Evaluator, Self-Reflection: Ma, Me, Msr Initialize policy πθ(ai|si), θ = {Ma, mem} Generate initial self-reflection sr0 using Msr while Me not pass or t < max trials do Generate τt = [a0, o0, . . . ai, oi] using πθ Evaluate τt using Me Generate self-reflection srt using Msr Append srt to mem end while return. Figure 2: (a) Diagram of Reflexion. (b) Reflexion reinforcement algorithm Actor The Actor is built upon a large language model (LLM) that is specifically prompted to generate the necessary text and actions conditioned on the state observations. Analogous to traditional policy-based RL setups, we sample an action or generation, at, from the current policy πθ at time t, receive an observation from the environment ot. We explore various Actor models, including Chain of Thought [26] and ReAct [30]. These diverse generation models allow us to explore different aspects of text and action generation within the Reflexion framework, providing valuable insights into their performance and effectiveness. In addition, we also add a memory component mem that provides additional context to this agent. This adaption was inspired by Brooks et al. [3], who suggest a policy iteration approach using in-context learning. Details on how this is populated are provided below.",
+   "page": 4,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 18,
+   "kind": "para",
+   "text": "Evaluator The Evaluator component of the Reflexion framework plays a crucial role in assessing the quality of the generated outputs produced by the Actor. It takes as input a generated trajectory and computes a reward score that reflects its performance within the given task context. Defining effective value and reward functions that apply to semantic spaces is difficult, so we investigate several variants of the Evaluator model. For reasoning tasks, we explore reward functions based on exact match (EM) grading, ensuring that the generated output aligns closely with the expected solution. In decision-making tasks, we employ pre-defined heuristic functions that are tailored to specific evaluation criteria. Additionally, we experiment with using a different instantiation of an LLM itself as an Evaluator, generating rewards for decision-making and programming tasks. This multi-faceted approach to Evaluator design allows us to examine different strategies for scoring generated outputs, offering insights into their effectiveness and suitability across a range of tasks.",
+   "page": 4,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 19,
+   "kind": "para",
+   "text": "Self-reflection The Self-Reflection model instantiated as an LLM, plays a crucial role in the Reflexion framework by generating verbal self-reflections to provide valuable feedback for future trials. Given a sparse reward signal, such as a binary success status (success/fail), the current trajectory, and its persistent memory mem, the self-reflection model generates nuanced and specific feedback. This feedback, which is more informative than scalar rewards, is then stored in the agent’s memory (mem). For instance, in a multi-step decision-making task, when the agent receives a failure signal, it can infer that a specific action ai led to subsequent incorrect actions ai+1 and ai+2. The agent can then verbally state that it should have taken a different action, a′ i, which would have resulted in a′ i+2, and store this experience in its memory. In subsequent trials, the agent can leverage its past experiences to adapt its decision-making approach at time t by choosing action a′ i. This iterative process of trial, error, self-reflection, and persisting memory enables the agent to rapidly improve its decision-making ability in various environments by utilizing informative feedback signals.",
+   "page": 4,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 20,
+   "kind": "para",
+   "text": "Memory Core components of the Reflexion process are the notion of short-term and long-term memory. At inference time, the Actor conditions its decisions on short and long-term memory, similar to the way that humans remember fine-grain recent details while also recalling distilled important experiences from long-term memory. In the RL setup, the trajectory history serves as the short-term memory while outputs from the Self-Reflection model are stored in long-term memory. These two memory components work together to provide context that is specific but also influenced by lessons learned over several trials, which is a key advantage of Reflexion agents over other LLM action choice works.",
+   "page": 5,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 21,
+   "kind": "para",
+   "text": "The Reflexion process Reflexion is formalized as an iterative optimization process in 1. In the first trial, the Actor produces a trajectory τ0 by interacting with the environment. The Evaluator then produces a score r0 which is computed as rt = Me(τ0). rt is only a scalar reward for trial t that improves as task-specific performance increases. After the first trial, to amplify r0 to a feedback form that can be used for improvement by an LLM, the Self-Reflection model analyzes the set of {τ0, r0} to produce a summary sr0 which is stored in the memory mem. srt is a verbal experience feedback for trial t. The Actor, Evaluator, and Self-Reflection models work together through trials in a loop until the Evaluator deems τt to be correct. As mentioned in 3, the memory component of Reflexion is crucial to its effectiveness. After each trial t, srt, is appended mem. In practice, we bound mem by a maximum number of stored experiences, Ω(usually set to 1-3) to adhere to max context LLM limitations.",
+   "page": 5,
+   "sec": "3 Reflexion: reinforcement via verbal reflection"
+  },
+  {
+   "idx": 22,
+   "kind": "heading",
+   "text": "4 Experiments",
+   "page": 5,
+   "sec": "4 Experiments"
+  },
+  {
+   "idx": 23,
+   "kind": "para",
+   "text": "We evaluate various natural language RL setups on decision-making, reasoning, and code generation tasks. Specifically, we challenge an agent to perform search-based question answering on HotPotQA [28], multi-step tasks in common household environments in AlfWorld [24], and code writing tasks in competition-like environments with interpreters and compilers in HumanEval [6], MBPP [2], and LeetcodeHard, a new benchmark. Most notably, Reflexion improves performance over strong baselines by 22% in AlfWorld, 20% in HotPotQA, and 11% on HumanEval.",
+   "page": 5,
+   "sec": "4 Experiments"
+  },
+  {
+   "idx": 24,
+   "kind": "heading",
+   "text": "4.1 Sequential decision making: ALFWorld",
+   "page": 5,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 25,
+   "kind": "para",
+   "text": "AlfWorld is a suite of text-based environments that challenge an agent to solve multi-step tasks in a variety of interactive environments based on TextWorld [8]. Following Yao et al. [30], we run the agent in 134 AlfWorld environments across six different tasks, including finding hidden objects (e.g., finding a spatula in a drawer), moving objects (e.g., moving a knife to the cutting board), and manipulating objects with other objects (e.g., chilling a tomato in the fridge). We use ReAct [30] as the action generator as Yao et al. [30] has shown success in long trajectory decisionmaking using explicit intermediate thoughts. AlfWorld tasks naturally require a self-evaluation step as the environment can only signal if a task is complete. To achieve fully autonomous behavior, we implement two self-evaluation techniques: natural language classification using an LLM and a hand-written heuristic. The heuristic is simple: if the agent executes the same action and receives the same response for more than 3 cycles, or if the number of actions taken in the current environment exceeds 30 (inefficient planning), we self-reflect. In the baseline runs, if self-reflection is suggested, we skip the self-reflection process, reset the environment, and start a new trial. In the Reflexion runs, the agent uses self-reflection to find its mistake, update its memory, reset the environment, and start a new trial. To avoid very long prompt windows that may exceed the maximum limit, we truncate the agent’s memory to the last 3 self-reflections (experiences).",
+   "page": 5,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 26,
+   "kind": "para",
+   "text": "To avoid syntactic errors, we provide two domain-specific few-shot trajectories to the agent. We use the same few-shot trajectory examples as Yao et al. [30] with GPT-3 for the LLM. AlfWorld tasks, ReAct few-shot prompts, and Reflexion examples are included in the appendix.",
+   "page": 5,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 27,
+   "kind": "para",
+   "text": "Results ReAct + Reflexion significantly outperforms ReAct by completing 130 out of 134 tasks using the simple heuristic to detect hallucinations and inefficient planning. Further, ReAct + Reflexion learns to solve additional tasks by learning in 12 consecutive trials. In the ReAct-only approach, we see that performance increase halts between trials 6 and 7.",
+   "page": 5,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 28,
+   "kind": "para",
+   "text": "Analysis A common error in baseline failed AlfWorld trajectories is when an agent thinks that it has possession of an item but does not actually have the item. The agent proceeds to execute several actions in a long trajectory and is not able to backtrack its actions to find the mistake. Reflexion (a) ALFWorld Success Rate. (a) ALFWorld Success Rate 1.0 0.5 Proportion of Solved Environments. ReAct + Reflexion (Heuristic) ReAct only - inefficient planning ReAct + Reflexion (GPT) ReAct + Reflexion - hallucination ReAct + Reflexion - inefficient planning. Figure 3: (a) AlfWorld performance across 134 tasks showing cumulative proportions of solved tasks using self-evaluation techniques of (Heuristic) and (GPT) for binary classification. (b) Classification of AlfWorld trajectories by reason of failure.",
+   "page": 6,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 29,
+   "kind": "para",
+   "text": "eliminates almost all of these cases by using self-reflection to distill long, failed trajectories into relevant experiences that can are used as \"self-hints\" in the future. There are two main cases in which long-term memory helps an agent in AlfWorld: 1) An early mistake in a long trajectory can be easily identified. The agent can suggest a new action choice or even a new long-term plan. 2) There are too many surfaces/containers to check for an item. The agent can exploit its experience memory over several trials to thoroughly search a room. In 3, the learning curve suggests that the learning process occurs over several experiences, meaning that the agent is successfully balancing cases 1 and 2 shown in the immediate spike in the improvement between the first two trials, then a steady increase over the next 11 trials to a near-perfect performance. On the other hand, 3 shows a ReAct-only agent converging at a hallucination rate of 22% with no signs of long-term recovery.",
+   "page": 6,
+   "sec": "4.1 Sequential decision making: ALFWorld"
+  },
+  {
+   "idx": 30,
+   "kind": "heading",
+   "text": "4.2 Reasoning: HotpotQA",
+   "page": 6,
+   "sec": "4.2 Reasoning: HotpotQA"
+  },
+  {
+   "idx": 31,
+   "kind": "para",
+   "text": "HotPotQA [28] is a Wikipedia-based dataset with 113k question-and-answer pairs that challenge agents to parse content and reason over several supporting documents. To test improvement in reasoning only ability, we implement Reflexion + Chain-of-Thought (CoT) [26] for step-by-step Q →A and Q, Cgt →A implementations, where Q is the question, Cgt is the ground truth context from the dataset, and A is the final answer. Since CoT is not a multi-step decision-making technique, we give Cgt to the agent so that we can isolate the reasoning behavior over large sections of the provided text. To test holistic question and answering ability, which requires reasoning and action choice, we implement a Reflexion + ReAct [30] agent that can retrieve relevant context using a Wikipedia API and infer answers using step-by-step explicit thinking. For CoT implementations, we use 6-shot prompting; for ReAct, we use 2-shot prompting, and for self-reflection, we use 2-shot prompting. All examples can be found in the appendix.",
+   "page": 6,
+   "sec": "4.2 Reasoning: HotpotQA"
+  },
+  {
+   "idx": 32,
+   "kind": "para",
+   "text": "Robustly evaluating natural language answers is a long-standing problem in NLP. Therefore, between trials, we use exact match answer grading using the environment to give a binary success signal to the agent. After each trial, the self-reflection loop is employed to amplify the binary signal, similar to the decision-making setup 4.1 in AlfWorld with a memory size of 3 experiences.",
+   "page": 6,
+   "sec": "4.2 Reasoning: HotpotQA"
+  },
+  {
+   "idx": 33,
+   "kind": "para",
+   "text": "Results Reflexion outperforms all baseline approaches by significant margins over several learning steps. Furthermore, ReAct-only, CoT-only, and CoT (GT)-only implementations fail to probabilistically improve on any tasks, meaning that no failed tasks from the first trial from any of the baseline approaches were able to be solved in subsequent trials using a temperature of 0.7 In the Reflexion runs, we allowed the agent to gather experience and retry on failed tasks until it produced 3 consecutive failed attempts on the particular task. Naturally, the CoT (GT) achieved higher accuracy scores as it was given access to the ground truth context of the question. Still, the CoT (GT) agent is unable to correctly infer the correct answer for 39% of the questions, but Reflexion helps the agent to correct its mistakes without access to the ground truth answer to improve its accuracy by 14%.",
+   "page": 6,
+   "sec": "4.2 Reasoning: HotpotQA"
+  },
+  {
+   "idx": 34,
+   "kind": "heading",
+   "text": "0.8 Proportion of Solved Tasks 1.0",
+   "page": 7,
+   "sec": "0.8 Proportion of Solved Tasks 1.0"
+  },
+  {
+   "idx": 35,
+   "kind": "heading",
+   "text": "1.0 CoT only",
+   "page": 7,
+   "sec": "1.0 CoT only"
+  },
+  {
+   "idx": 36,
+   "kind": "para",
+   "text": "CoT (GT) only Proportion of Solved Tasks. CoT (GT) only ReAct only CoT (GT) + Reflexion",
+   "page": 7,
+   "sec": "1.0 CoT only"
+  },
+  {
+   "idx": 37,
+   "kind": "heading",
+   "text": "0.9 CoT (GT) EPM",
+   "page": 7,
+   "sec": "0.9 CoT (GT) EPM"
+  },
+  {
+   "idx": 38,
+   "kind": "heading",
+   "text": "0.6 CoT + Reflexion",
+   "page": 7,
+   "sec": "0.6 CoT + Reflexion"
+  },
+  {
+   "idx": 39,
+   "kind": "para",
+   "text": "CoT (GT) EPM + Reflexion ReAct + Reflexion. 0 1 2 3 4 Trial Number Trial Number Trial Number Figure 4: Chain-of-Thought (CoT) and ReAct. Reflexion improves search, information retrieval, and reasoning capabilities on 100 HotPotQA questions. (a) Reflexion ReAct vs Reflexion CoT (b) Reflexion CoT (GT) for reasoning only (c) Reflexion vs episodic memory ablation.",
+   "page": 7,
+   "sec": "0.6 CoT + Reflexion"
+  },
+  {
+   "idx": 40,
+   "kind": "para",
+   "text": "Analysis We perform an ablation experiment to isolate the advantage of the self-reflective step for reasoning using CoT (GT) as the baseline approach 4. Recall that CoT (GT) uses Chain-of-Thought reasoning with provided ground truth context, which tests reasoning ability over long contexts. Next, we add an element of episodic memory (EPM) by including the most recent trajectory. For the Reflexion agent, we implement the standard self-reflection step as a final pass. Intuitively, we test if the agent is iteratively learning more effectively by using verbal explanation using language written in the first person. 4 shows that self-reflection improves learning by an 8% absolute boost over the episodic memory learning advantage. This result supports the argument that refinement-only approaches are not as effective as self-reflection-guided refinement approaches.",
+   "page": 7,
+   "sec": "0.6 CoT + Reflexion"
+  },
+  {
+   "idx": 41,
+   "kind": "heading",
+   "text": "4.3 Programming",
+   "page": 7,
+   "sec": "4.3 Programming"
+  },
+  {
+   "idx": 42,
+   "kind": "para",
+   "text": "We evaluate the baseline and Reflexion approaches on Python and Rust code writing on MBPP [2], HumanEval [6], and LeetcodeHardGym, our new dataset. MBPP and HumanEval measure function body generation accuracy given natural language descriptions. We use a benchmark language compiler, MultiPL-E [4], to translate subsets of HumanEval and MBPP to the Rust language. MultiPL- E is a collection of small compilers that can be used to translate Python benchmark questions to 18 other languages. We include experiments for Rust code generation to demonstrate that Reflexion implementations for code generation are language-agnostic and can be used for interpreted and compiled languages. Lastly, we introduce a new benchmark, LeetcodeHardGym, which is an interactive programming gym that contains 40 Leetcode hard-rated questions that have been released after October 8, 2022, which is the pre-training cutoff date of GPT-4 [18].",
+   "page": 7,
+   "sec": "4.3 Programming"
+  },
+  {
+   "idx": 43,
+   "kind": "para",
+   "text": "The task of programming presents a unique opportunity to use more grounded self-evaluation practices such as self-generated unit test suites. Thus, our Reflexion-based programming task implementation is eligible for pass@1 accuracy reporting. To generate a test suite, we use Chain-of-Thought prompting [26] to produce diverse, extensive tests with corresponding natural language descriptions. Then, we filter for syntactically valid test statements by attempting to construct a valid abstract syntax tree (AST) for each proposed test. Finally, we sample n tests from the collection of generated unit tests to produce a test suite T, denoted as {t0, t1, . . . , tn}. We set n to a maximum of 6 unit tests. Aside from the unit test suite component, the setup for the learning loop for a Reflexion programming agent is identical to the reasoning and decision-making agents with a max memory limit of 1 experience.",
+   "page": 7,
+   "sec": "4.3 Programming"
+  },
+  {
+   "idx": 44,
+   "kind": "heading",
+   "text": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)",
+   "page": 7,
+   "sec": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)"
+  },
+  {
+   "idx": 45,
+   "kind": "para",
+   "text": "SOTA Pass@1 Reflexion Pass@1. 91.0 HumanEval (RS) – 60.0 (GPT-4) 68.0 MBPP (PY) 67.7 (CodeT [5] + Codex [6]) 80.1 (GPT-4) 77.1 MBPP (RS) – 70.9 (GPT-4) 75.4 Leetcode Hard (PY) – 7.5 (GPT-4) 15.0 Table 1: Pass@1 accuracy for various model-strategy-language combinations. The base strategy is a single code generation sample. All instruction-based models follow zero-shot code generation.",
+   "page": 7,
+   "sec": "65.8 (CodeT [5] + GPT-3.5) 80.1 (GPT-4)"
+  },
+  {
+   "idx": 46,
+   "kind": "heading",
+   "text": "0.80 HumanEval (PY)",
+   "page": 8,
+   "sec": "0.80 HumanEval (PY)"
+  },
+  {
+   "idx": 47,
+   "kind": "para",
+   "text": "Benchmark + Language Base Reflexion TP. Results Reflexion outperforms all baseline accuracies and sets new state-of-the-art standards on all benchmarks for Python and Rust except for MBPP Python 1. We further investigate the inferior performance of Reflexion on MBPP Python.",
+   "page": 8,
+   "sec": "0.80 HumanEval (PY)"
+  },
+  {
+   "idx": 48,
+   "kind": "para",
+   "text": "Analysis We acknowledge that self-reflecting code-generation agents are bound to their ability to write diverse, comprehensive tests. Therefore, in the case in which the model generates a flaky test suite, it is possible that all tests pass on an incorrect solution and lead to a false positive label on a code completion [11]. On the other hand, if the model produces an incorrectly written test suite, it is possible for some of the tests to fail on a correct solution, leading to a self-reflection generation that is conditioned on a false negative code completion. Given the implementation of Reflexion, false negatives are preferred over false positives as the agent may be able to use self-reflection to identify the incorrect test(s) and prompt itself to keep the original code completion intact. On the other hand, if an invalid test suite returns a false positive completion (all internal test cases pass but the implementation is incorrect), the agent will prematurely report an invalid submission. In 2, various conditions are measured to analyze performance beyond pass@1 accuracy. Previously, we displayed the inferior performance of Reflexion to the baseline GPT-4 on MBPP Python. In 2, we observe a notable discrepancy between the false positive labels produced by internal test execution, P(not pass@1 generation correct | tests pass). That is, the probability that a submission will fail given that it passes all unit tests. For HumanEval and MBPP Python, the baseline pass@1 accuracies are relatively similar, 82% and 80%, respectively. However, the false positive test execution rate for MBPP Python is 16.3% while the rate for HumanEval Python is a mere 1.4%, leading to 91% overall accuracy 1.",
+   "page": 8,
+   "sec": "0.80 HumanEval (PY)"
+  },
+  {
+   "idx": 49,
+   "kind": "para",
+   "text": "Approach Test Generation Self-reflection Pass@1 (Acc). False False 0.60 Test generation omission False True 0.52 Self-reflection omission True False 0.60 Reflexion. 0.68 Table 3: Pass@1 accuracy for various compromised approaches on the Reflexion approach using GPT-4 as the base model on HumanEval Rust - 50 hardest problems Ablation study We test the composite approach of Reflexion for test generation and self-reflection cooperation on a subset of the 50 hardest HumanEval Rust problems. Our Rust compiler environment provides verbose error logs and helpful debugging hints, therefore serving as a good playground for compromised approaches. First, we omit internal test generation and execution steps, which test the agent to self-reflect without guidance from current implementations. 3 shows an inferior 52% vs 60% (baseline) accuracy, which suggests that the agent is unable to determine if the current implementation is correct without unit tests. Therefore, the agent must participate in all iterations of the run without the option to return early, performing harmful edits to the implementation.",
+   "page": 8,
+   "sec": "0.80 HumanEval (PY)"
+  },
+  {
+   "idx": 50,
+   "kind": "para",
+   "text": "Next, we test self-reflection contribution by omitting the natural language explanation step following failed unit test suite evaluations. Intuitively, this challenges the agent to combine the tasks of error identification and implementation improvement across all failed unit tests. Interestingly, the compromised agent does not improve performance over the baseline run. We observe that the test generation and code compilation steps are able to catch syntax and logic errors, but the implementation fixes do not reflect these indications. These empirical results suggest that several recent works that propose blind trial and error debugging techniques without self-reflection are ineffective on harder tasks such as writing complex programs in Rust.",
+   "page": 9,
+   "sec": "0.80 HumanEval (PY)"
+  },
+  {
+   "idx": 51,
+   "kind": "heading",
+   "text": "5 Limitations",
+   "page": 9,
+   "sec": "5 Limitations"
+  },
+  {
+   "idx": 52,
+   "kind": "para",
+   "text": "At its core, Reflexion is an optimization technique that uses natural language to do policy optimization. Policy optimization is a powerful approach to improve action choice through experience, but it may still succumb to non-optimal local minima solutions. In this study, we limit long-term memory to a sliding window with maximum capacity, but we encourage future work to extend the memory component of Reflexion with more advanced structures such as vector embedding databases or traditional SQL databases. Specific to code generation, there are many practical limitations to testdriven development in specifying accurate input-output mappings such as non-deterministic generator functions, impure functions that interact with APIs, functions that vary output according to hardware specifications, or functions that invoke parallel or concurrent behavior that may be difficult to predict.",
+   "page": 9,
+   "sec": "5 Limitations"
+  },
+  {
+   "idx": 53,
+   "kind": "heading",
+   "text": "6 Broader impact",
+   "page": 9,
+   "sec": "6 Broader impact"
+  },
+  {
+   "idx": 54,
+   "kind": "para",
+   "text": "Large language models are increasingly used to interact with external environments (e.g. the Internet, software, robotics, etc.) and humans. Our work has the potential of reinforcing and empowering these agents toward greater automation and work efficiency, but it also amplifies the risks when these agents were put into misuse. We believe that this direction of research will need more effort in safety and ethical considerations.",
+   "page": 9,
+   "sec": "6 Broader impact"
+  },
+  {
+   "idx": 55,
+   "kind": "para",
+   "text": "On the other hand, reinforcement learning has suffered from its black-box policy and optimization setups in which interpretability and alignment have been challenging. Our proposed “verbal” reinforcement learning might address some of the issues and turn autonomous agents more interpretable and diagnosable. For example, in the case of tool-usage that may be too hard for humans to understand, self-reflections could be monitored to ensure proper intent before using the tool.",
+   "page": 9,
+   "sec": "6 Broader impact"
+  },
+  {
+   "idx": 56,
+   "kind": "heading",
+   "text": "7 Conclusion",
+   "page": 9,
+   "sec": "7 Conclusion"
+  },
+  {
+   "idx": 57,
+   "kind": "para",
+   "text": "In this work, we present Reflexion, an approach that leverages verbal reinforcement to teach agents to learn from past mistakes. We empirically show that Reflexion agents significantly outperform currently widely-used decision-making approaches by utilizing self-reflection. In future work, Reflexion could be used to employ more advanced techniques that have been thoroughly studied in traditional RL settings, such as value learning in natural language or off-policy exploration techniques.",
+   "page": 9,
+   "sec": "7 Conclusion"
+  },
+  {
+   "idx": 58,
+   "kind": "heading",
+   "text": "8 Reproducibility",
+   "page": 9,
+   "sec": "8 Reproducibility"
+  },
+  {
+   "idx": 59,
+   "kind": "para",
+   "text": "We highly advise others to use isolated execution environments when running autonomous code writing experiments as the generated code is not validated before execution.",
+   "page": 9,
+   "sec": "8 Reproducibility"
+  }
+ ]
 }

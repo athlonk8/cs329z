@@ -1,25 +1,25 @@
 {
-  "tags": [
-    "Reflexion",
-    "语言智能体",
-    "言语强化学习",
-    "自我反思",
-    "情景记忆",
-    "Agent 设计模式"
-  ],
-  "summary": "Reflexion 把任务反馈转成言语自我反思、存入情景记忆,权重不动;Actor、Evaluator、Self-Reflection 迭代,AlfWorld +22%、HotPotQA +20%,HumanEval pass@1 91%。",
-  "intro": "让 LLM 智能体从试错中学习是 agent 设计的核心难题:传统强化学习需要海量样本与昂贵微调,巨模型 agent 只能靠上下文示例「教学」。Reflexion 给出第三条路:权重一概不动,把环境反馈放大成自然语言的自我反思、存入情景记忆——不改参数的「语义」梯度信号。\n\n机制上,Reflexion 由三模块构成:Actor(Ma,LLM 充当,实例化为 CoT 或 ReAct)生成文本与动作;Evaluator(Me)为轨迹打分,可取精确匹配、启发式或另一个 LLM;Self-Reflection(Msr)消化 {τt, rt},以第一人称写出教训——「动作 ai 导致了错误的 ai+1,本应选 a′i」。轨迹历史是短期记忆,反思文本是长期记忆,滑动窗口限最近 1–3 条,循环到 Evaluator 判定正确(算法 1)。\n\n结果:AlfWorld 的 134 个环境中,ReAct + Reflexion 以启发式检测幻觉与低效规划,12 轮内完成 130/134,较基线绝对提升 22%;HotPotQA 提升 20%,自我反思比情景记忆(EPM)多 8% 绝对增益;HumanEval Python pass@1 91%,超此前最先进 GPT-4(80%),Rust 版 68.0 对 60.0;消融去测试生成 52%、去自我反思 60%,完整 68%。\n\n放进「Agent 设计模式」一讲,Reflexion 奠定「反思模式」:以同讲的 ReAct 为 Actor,组成「行动 + 反思」;「经验以语言写入记忆」是同讲《Context Engineering》《Building Effective Agents》的先声;《CodeAct》展示同一循环在代码环境中的形态。",
-  "note": "覆盖 arXiv v4 版 PDF(2023-10-10,共 19 页)第 1–9 页:摘要、第 1–8 节全部正文、图 1–4 图注、算法 1 与表 1–3 表注;参考文献(第 10–11 页)与附录 A–D(第 12–19 页:多模型评估、决策/编程/推理任务的提示词与完整示例)未收录。图 1 内嵌的三个示例轨迹与反思文字、图 3/图 4 的坐标轴与图例、两张「相关工作」对比表(推理与决策、编程)及表 1–3 的表体均不收录,仅译出图表注;表中数字请对照原 PDF。提取噪声已逐条对照 PDF 修正:第 1 页标题/作者块串入摘要段(作者为 Noah Shinn、Federico Cassano、Edward Berman、Ashwin Gopinath、Karthik Narasimhan、Shunyu Yao 六人),已剔除;引言首段跨页漏句「of compute and time」已补回;跨行连字 value-based、decision-makers、MultiPL-E 已复原;算法 1 在提取中漏掉「生成初始轨迹/评估 τ0/置 mem←[sr0]/置 t=0/t 加一」诸行,已按 PDF 补全;自我反思段漏掉的 a′(i+1) 已补;相关工作段被对比表切成两半(「Nair et al.」与「[16] use decider models…」)已合并为一段;ALFWorld 分析段被图 3 切成两半,已合并;编程「结果」段前的表 2 表头碎片已剔除;图 1/图 4/表 1/表 3 的图内文字与表体碎片以 skip 跳过,仅保留图注/表注。数学符号(Ma、Me、Msr、τt、srt、πθ、Ω、Q→A、Cgt、{t0,…,tn}、P(·|·))在提取中被压扁,已按 PDF 排为 LaTeX。特别注意:本 arXiv 版的交叉引用编号本身残缺,正文出现「in 1」「in 3」「3 shows」「4 shows」「In 2」「MBPP Python 1」「accuracy 1」等裸数字(缺 Figure/Table/Section 前缀),英文侧一律按 PDF 原样保留,译文按上下文补全为算法 1/图 3/图 4/表 1/表 2/表 3/第 3 节/4.1 节。原文笔误按原样保留:that can are used as、is appended mem、temperature of 0.7 之后无句点、This adaption、which test the agent、these agents were put into misuse,以及小写的 in figure 1 与图 1 图注中以裸数字指代节号(4.1/4.3/4.2)。",
-  "takeaways": [
-    "一句话机制:权重一概不动,把环境的二值/标量反馈放大为言语自我反思并存入情景记忆;反思充当「语义」梯度信号,给出具体改进方向(如「本应选 a′i 而非 ai」),供下一轮尝试参考。",
-    "三模块循环(算法 1):Actor(Ma,LLM 充当,实例化为 CoT 或 ReAct)生成文本与动作,Evaluator(Me)用精确匹配/预定义启发式/另一个 LLM 给轨迹打分,Self-Reflection(Msr)把 {τt, rt} 写成言语教训;循环直到 Evaluator 判定正确。",
-    "记忆分两层:轨迹历史是短期记忆,反思文本是长期记忆;mem 以滑动窗口限制为最近 **1–3** 条经验(Ω),以适应 LLM 最大上下文限制。",
-    "ALFWorld:**134** 个环境、六类任务;用「同一动作同响应超 **3** 轮或动作数超 **30**」的启发式触发反思,ReAct + Reflexion 在 **12** 轮内完成 **130/134**,较 ReAct 基线绝对提升 **22%**;仅 ReAct 收敛于 **22%** 幻觉率且无恢复迹象。",
-    "HotPotQA(**113k** 问答对):提升 **20%**;CoT (GT) 消融中自我反思在情景记忆(EPM)优势之上再增 **8%** 绝对提升;CoT (GT) 仍有 **39%** 问题答错,Reflexion 不看真值答案再提升 **14%**;三种基线在温度 0.7 下对首试失败任务零改进。",
-    "编程:自生成单元测试套件(思维链出题、AST 过滤、最多 **6** 个测试)使 pass@1 合规;HumanEval Python **91%**,超过此前最先进 GPT-4 的 **80%**;HumanEval Rust **68.0** 对 GPT-4 **60.0**,MBPP Rust **75.4** 对 **70.9**,Leetcode Hard **15.0** 对 **7.5**;唯 MBPP Python **77.1** 低于 GPT-4 **80.1**。",
-    "MBPP Python 落后归因于测试质量:假阳性测试执行率 **16.3%**(HumanEval Python 仅 **1.4%**),即 P(提交未过 pass@1 | 测试全过);基线 pass@1 相近(**82%** 与 **80%**)时,HumanEval 靠低假阳性率达 **91%** 总体准确率;实现上假阴性优于假阳性,因为反思可识别坏测试并保留原实现。",
-    "消融(HumanEval Rust 50 最难题,GPT-4):去掉测试生成 **52%**、去掉自我反思 **60%**、完整 Reflexion **68%**(基线 **60%**)——没有单元测试就无法判断实现正误,没有反思则修复不落实;无反思的盲目试错调试在难任务上无效。",
-    "优势与局限:轻量免微调、反馈可细粒度、情景记忆显式可解释、对未来动作提示更明确;但依赖 LLM 自我评估能力、无成功的形式化保证;策略优化可能陷入局部最优,长期记忆可扩展为向量嵌入库或 SQL 数据库,测试驱动开发对非确定性/带副作用函数亦有局限。",
-    "讲次定位与防数据污染:反思模式的奠基工作,直接以同讲的 ReAct 为 Actor;LeetcodeHardGym 收录 **40** 道 2022-10-08(GPT-4 预训练截止)之后发布的 hard 题、覆盖 **19** 种编程语言,以避开训练数据污染。"
-  ]
+ "tags": [
+  "Reflexion",
+  "语言智能体",
+  "言语强化学习",
+  "自我反思",
+  "情景记忆",
+  "Agent 设计模式"
+ ],
+ "summary": "Reflexion 把任务反馈转成言语自我反思、存入情景记忆,权重不动;Actor、Evaluator、Self-Reflection 迭代,AlfWorld +22%、HotPotQA +20%,HumanEval pass@1 91%。",
+ "intro": "让 LLM 智能体从试错中学习是 agent 设计的核心难题:传统强化学习需要海量样本与昂贵微调,巨模型 agent 只能靠上下文示例「教学」。Reflexion 给出第三条路:权重一概不动,把环境反馈放大成自然语言的自我反思、存入情景记忆——不改参数的「语义」梯度信号。\n\n机制上,Reflexion 由三模块构成:Actor($M_a$,LLM 充当,实例化为 CoT 或 ReAct)生成文本与动作;Evaluator($M_e$)为轨迹打分,可取精确匹配、启发式或另一个 LLM;Self-Reflection($M_{sr}$)消化 $\\{\\tau_t, r_t\\}$,以第一人称写出教训——「动作 $a_i$ 导致了错误的 $a_{i+1}$,本应选 $a'_i$」。轨迹历史是短期记忆,反思文本是长期记忆,滑动窗口限最近 1–3 条,循环到 Evaluator 判定正确(算法 1)。\n\n结果:AlfWorld 的 134 个环境中,ReAct + Reflexion 以启发式检测幻觉与低效规划,12 轮内完成 130/134,较基线绝对提升 22%;HotPotQA 提升 20%,自我反思比情景记忆(EPM)多 8% 绝对增益;HumanEval Python pass@1 91%,超此前最先进 GPT-4(80%),Rust 版 68.0 对 60.0;消融去测试生成 52%、去自我反思 60%,完整 68%。\n\n放进「Agent 设计模式」一讲,Reflexion 奠定「反思模式」:以同讲的 ReAct 为 Actor,组成「行动 + 反思」;「经验以语言写入记忆」是同讲《Context Engineering》《Building Effective Agents》的先声;《CodeAct》展示同一循环在代码环境中的形态。",
+ "note": "覆盖 arXiv v4 版 PDF(2023-10-10,共 19 页)第 1–9 页:摘要、第 1–8 节全部正文、图 1–4 图注、算法 1 与表 1–3 表注;参考文献(第 10–11 页)与附录 A–D(第 12–19 页:多模型评估、决策/编程/推理任务的提示词与完整示例)未收录。图 1 内嵌的三个示例轨迹与反思文字、图 3/图 4 的坐标轴与图例、两张「相关工作」对比表(推理与决策、编程)及表 1–3 的表体均不收录,仅译出图表注;表中数字请对照原 PDF。提取噪声已逐条对照 PDF 修正:第 1 页标题/作者块串入摘要段(作者为 Noah Shinn、Federico Cassano、Edward Berman、Ashwin Gopinath、Karthik Narasimhan、Shunyu Yao 六人),已剔除;引言首段跨页漏句「of compute and time」已补回;跨行连字 value-based、decision-makers、MultiPL-E 已复原;算法 1 在提取中漏掉「生成初始轨迹/评估 τ0/置 mem←[sr0]/置 t=0/t 加一」诸行,已按 PDF 补全;自我反思段漏掉的 a′(i+1) 已补;相关工作段被对比表切成两半(「Nair et al.」与「[16] use decider models…」)已合并为一段;ALFWorld 分析段被图 3 切成两半,已合并;编程「结果」段前的表 2 表头碎片已剔除;图 1/图 4/表 1/表 3 的图内文字与表体碎片以 skip 跳过,仅保留图注/表注。数学符号(Ma、Me、Msr、τt、srt、πθ、$\\Omega$、Q→A、Cgt、{t0,…,tn}、P(·|·))在提取中被压扁,已按 PDF 排为 LaTeX。特别注意:本 arXiv 版的交叉引用编号本身残缺,正文出现「in 1」「in 3」「3 shows」「4 shows」「In 2」「MBPP Python 1」「accuracy 1」等裸数字(缺 Figure/Table/Section 前缀),英文侧一律按 PDF 原样保留,译文按上下文补全为算法 1/图 3/图 4/表 1/表 2/表 3/第 3 节/4.1 节。原文笔误按原样保留:that can are used as、is appended mem、temperature of 0.7 之后无句点、This adaption、which test the agent、these agents were put into misuse,以及小写的 in figure 1 与图 1 图注中以裸数字指代节号(4.1/4.3/4.2)。",
+ "takeaways": [
+  "一句话机制:权重一概不动,把环境的二值/标量反馈放大为言语自我反思并存入情景记忆;反思充当「语义」梯度信号,给出具体改进方向(如「本应选 $a'_i$ 而非 $a_i$」),供下一轮尝试参考。",
+  "三模块循环(算法 1):Actor($M_a$,LLM 充当,实例化为 CoT 或 ReAct)生成文本与动作,Evaluator($M_e$)用精确匹配/预定义启发式/另一个 LLM 给轨迹打分,Self-Reflection($M_{sr}$)把 $\\{\\tau_t, r_t\\}$ 写成言语教训;循环直到 Evaluator 判定正确。",
+  "记忆分两层:轨迹历史是短期记忆,反思文本是长期记忆;$mem$ 以滑动窗口限制为最近 **1–3** 条经验($\\Omega$),以适应 LLM 最大上下文限制。",
+  "ALFWorld:**134** 个环境、六类任务;用「同一动作同响应超 **3** 轮或动作数超 **30**」的启发式触发反思,ReAct + Reflexion 在 **12** 轮内完成 **130/134**,较 ReAct 基线绝对提升 **22%**;仅 ReAct 收敛于 **22%** 幻觉率且无恢复迹象。",
+  "HotPotQA(**113k** 问答对):提升 **20%**;CoT (GT) 消融中自我反思在情景记忆(EPM)优势之上再增 **8%** 绝对提升;CoT (GT) 仍有 **39%** 问题答错,Reflexion 不看真值答案再提升 **14%**;三种基线在温度 0.7 下对首试失败任务零改进。",
+  "编程:自生成单元测试套件(思维链出题、AST 过滤、最多 **6** 个测试)使 pass@1 合规;HumanEval Python **91%**,超过此前最先进 GPT-4 的 **80%**;HumanEval Rust **68.0** 对 GPT-4 **60.0**,MBPP Rust **75.4** 对 **70.9**,Leetcode Hard **15.0** 对 **7.5**;唯 MBPP Python **77.1** 低于 GPT-4 **80.1**。",
+  "MBPP Python 落后归因于测试质量:假阳性测试执行率 **16.3%**(HumanEval Python 仅 **1.4%**),即 P(提交未过 pass@1 | 测试全过);基线 pass@1 相近(**82%** 与 **80%**)时,HumanEval 靠低假阳性率达 **91%** 总体准确率;实现上假阴性优于假阳性,因为反思可识别坏测试并保留原实现。",
+  "消融(HumanEval Rust 50 最难题,GPT-4):去掉测试生成 **52%**、去掉自我反思 **60%**、完整 Reflexion **68%**(基线 **60%**)——没有单元测试就无法判断实现正误,没有反思则修复不落实;无反思的盲目试错调试在难任务上无效。",
+  "优势与局限:轻量免微调、反馈可细粒度、情景记忆显式可解释、对未来动作提示更明确;但依赖 LLM 自我评估能力、无成功的形式化保证;策略优化可能陷入局部最优,长期记忆可扩展为向量嵌入库或 SQL 数据库,测试驱动开发对非确定性/带副作用函数亦有局限。",
+  "讲次定位与防数据污染:反思模式的奠基工作,直接以同讲的 ReAct 为 Actor;LeetcodeHardGym 收录 **40** 道 2022-10-08(GPT-4 预训练截止)之后发布的 hard 题、覆盖 **19** 种编程语言,以避开训练数据污染。"
+ ]
 }

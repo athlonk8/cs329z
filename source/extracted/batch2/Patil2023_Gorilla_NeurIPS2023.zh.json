@@ -162,7 +162,7 @@
   "zh": "带约束的 API 调用"
  },
  "52": {
-  "zh": "我们现在关注大语言模型理解约束的能力。对任何给定任务,调用哪个 API 通常是多种因素之间的权衡。对 RESTful API 来说,可能是每次调用的费用($)与响应延迟(ms)等;类似地,在 ML API 的范围内,希望 Gorilla 尊重准确率、模型可学习参数量、磁盘占用、峰值内存消耗、FLOPS 等约束。我们给出相应的消融研究,评估不同模型在零样本与带检索器设定下遵守给定准确率约束的能力。这一设定用例子最容易理解:如果用户要求一个在 Imagenet 数据集上 top-1 准确率至少 80% 的图像分类模型,那么虽然两者都是 Torch Hub 托管的分类模型,应该调用 top-1 准确率为 84.2% 的 ResNeXt-101 32x16d 的 API,而不是比如说 top-1 准确率只有 71.88% 的 MobileNetV2。"
+  "zh": "我们现在关注大语言模型理解约束的能力。对任何给定任务,调用哪个 API 通常是多种因素之间的权衡。对 RESTful API 来说,可能是每次调用的费用(\\$)与响应延迟(ms)等;类似地,在 ML API 的范围内,希望 Gorilla 尊重准确率、模型可学习参数量、磁盘占用、峰值内存消耗、FLOPS 等约束。我们给出相应的消融研究,评估不同模型在零样本与带检索器设定下遵守给定准确率约束的能力。这一设定用例子最容易理解:如果用户要求一个在 Imagenet 数据集上 top-1 准确率至少 80% 的图像分类模型,那么虽然两者都是 Torch Hub 托管的分类模型,应该调用 top-1 准确率为 84.2% 的 ResNeXt-101 32x16d 的 API,而不是比如说 top-1 准确率只有 71.88% 的 MobileNetV2。"
  },
  "53": {
   "en": "Table 3: Evaluating LLMs on constraint-aware API invocations. For Table 3, we filtered a subset of the Torch Hub dataset that had accuracy defined for at least one-dataset in its model card (65.26% of TorchHub dataset in Table 1). We notice that with constraints, understandably, the accuracy drops across all models, with and without a retriever. Gorilla is able to match performance with the best-performing model GPT-3.5 when using retrievals (BM25, GPT-Index) and has the highest accuracy in the Zero-shot case. This highlights Gorilla’s ability to navigate APIs while considering the trade-offs between different constraints.",

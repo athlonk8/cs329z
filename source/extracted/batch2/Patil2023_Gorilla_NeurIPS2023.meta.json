@@ -1,18 +1,25 @@
 {
-  "tags": ["工具调用", "API 调用", "指令微调", "检索增强", "幻觉", "APIBench"],
-  "intro": "GPT-4 写 API 调用也不可靠:参数不准、幻觉出不存在的用法。论文(NeurIPS 2023)指出:LLM 受制于固定权重与有限上下文,而现实世界的 API 海量、重叠且频繁更新,塞不进单个上下文——准确调用外部工具是 LLM 接入真实计算设施的关键与难点。\n\n论文分两步作答。其一,构建 APIBench:抓取三个 hub 的模型卡(TorchHub 94 个全量、TensorFlow Hub v2 过滤后 626 个、HuggingFace 每类前 20 共 925 个),统一为 10 字段 json;再用 GPT-4 做 self-instruct 生成不带名称提示的指令- API 对。评测用 AST 子树匹配:按预定义参数匹配子树,不匹配任何 API 即记为幻觉。其二,Gorilla:对 LLaMA-7B 检索感知微调,训练时在提示后拼接检索到的 API 文档。\n\n结果:零样本 Gorilla 比 GPT-4 高 20.43%、比 ChatGPT 高 10.75%、比开源 LLaMA 高 83%;测试时外接 BM25/GPT-Index 反而大跌(21.50%/47.57%),带 oracle 文档微调比不带高 12.37%/23.46%,现有检索器距 oracle 仍差 29.20%/52.27%。幻觉上 GPT-3.5 反而少于 GPT-4,推测与 RLHF 有关。\n\n放进「工具调用与 MCP」一讲,是因为它与同讲的 Toolformer 互补:Toolformer 自监督学会插入少数固定工具调用,Gorilla 面向海量变化的 API 给出「数据集 + 检索感知微调 + AST 评测」的系统管线;「文档随时在变,模型如何跟上」正是 MCP 要回答的问题。",
-  "note": "译文覆盖原文第 1–10 页全部正文:摘要、第 1–7 节与致谢;第 10–18 页参考文献与附录未收录。图 1–6 的图注随所在段译出;图内文字(图 1 的三段示例代码、图 3/4 的节点与流程标签、图 5 柱状图数值、图 6 的示例对话)、表 1–3 的表体均未收录,表中数字请对照原 PDF。提取噪声已对照 PDF 逐条修正:idx 2 中摘要与引言前两段粘连、且 “reasoning capabilities.” 半句在提取中丢失,已补全;idx 3 段尾 “considered a small well documented set of APIs...” 被图 1 内容切断、后半句丢失,已按 PDF 补全并剔除图 1 代码文字;idx 20/22、idx 40/41 各被图 3、图 5 切断,两半合并为一段(后半 skip);idx 21、34 为图 3/4 图注,剔除图内文字;idx 42 补回连字 state-of-the-art(原文 “his suggests” 缺首字母,照原样保留);idx 44 为表 1 注 + 被图 6 切断的正文段 + 图 6 注合并,idx 45 为表 2 注 + 正文合并(Auto-Model、golden-truth 连字补回),idx 53 为表 3 注 + 正文合并。原文笔误按原样保留并照义翻译:hosts and servers、mode cards、were chose、includin、It is not longer possible、a new novel pipeline、UC Berkley、at least one-dataset、图 6 注 demonstrate(应为 demonstrates)等。原文数字两处自相矛盾,均照原文译出、未强行统一:引言称 TensorHub 收录 696 个 API 调用,3.1 节称 v2 共 801 个、过滤后 626 个;引言称 TorchHub 94 个 API 调用,3.1 节称 Torch Hub 得 95 个模型。图 3 内标注的 16,450 {instruction,API} 对与第 6 节「发布逾 11,000 对」亦为原文各自表述。",
-  "takeaways": [
-    "动机:GPT-4 写 API 调用也不可靠——输入参数生成不准、幻觉出错误的 API 用法(图 1 中 GPT-4 报出不存在的模型、Claude 选错库);海量、重叠、频繁更新的 API 无法在单个上下文中描述完整,需要新基准与新训练方法。",
-    "APIBench:抓取模型卡构建——TorchHub **94** 个 API 调用(全量)、TensorFlow Hub v2 共 **801** 个、过滤后 **626** 个(全量)、HuggingFace 每个任务类别下载量前 **20**、共 **925** 个,合计 **1,645** 个 API;每个 API 用 Self-Instruct 生成 **10** 条指令- API 对,人工仅构建 **18** 个示例。",
-    "评测用 AST 子树匹配:把生成代码解析为 AST,只匹配预定义参数(torch.hub.load 的 repo_or_dir 与 model);幻觉 = 调用不是库中任何 API 的子树(凭空想象工具),错用 API 则记为 error。",
-    "零样本主结果:轻量微调的 Gorilla 比 GPT-4 高 **20.43%**、比 ChatGPT 高 **10.75%**、比开源 LLAMA 高达 **83%**。",
-    "检索不总是帮忙:不带检索器微调后,测试时加真值检索器几乎无益(TensorHub 差 **0.88%**、HuggingFace 好 **0.97%**);换 BM25/GPT-Index 则准确率大跌 **21.50%**(Torch Hub)/**47.57%**(HuggingFace)——非最优检索器会误导模型。",
-    "检索器感知训练:用户提示后拼接「Use this API documentation for reference: <文档>」一起微调;带 oracle 文档微调比不带提升 **12.37%**(Torch Hub)/**23.46%**(HuggingFace),但测试时 GPT-Index 仍降 **29.20%**、BM25 降 **52.27%**——检索器质量是瓶颈。",
-    "幻觉:零样本提示 GPT-4/GPT-3.5 调 API 幻觉严重(如以任意 GitHub 仓库名调用 Auto-Model.from_pretrained);意外的是三个数据集上 GPT-3.5 幻觉都少于 GPT-4,各检索设置(0-shot、BM25、GPT-Index、oracle)下一致——作者推测 RLHF 对模型「诚实」起核心作用。",
-    "测试时文档变更:Gorilla 能跟上 API 文档更新——FCN 主干从 ResNet-50 升级到 ResNet-101、模型注册表从 pytorch/vision 迁到 NVIDIA/DeepLearningExamples:torchhub,均能给出正确的新调用(图 6)。",
-    "约束推理:要求 ImageNet top-1 至少 **80%** 时,应选 ResNeXt-101 32x16d(**84.2%**)而非 MobileNetV2(**71.88%**);在准确率有定义的子集(占 TorchHub 集 **65.26%**)上,加约束后各模型准确率普遍下降,Gorilla 零样本最高、带检索时与最佳模型 GPT-3.5 持平。",
-    "与同讲材料的衔接:Toolformer 靠自监督学会插入少数工具调用,Gorilla 则针对海量变化的 API 给出「数据集构建 + 检索感知微调 + AST 评测」的系统管线,并以检索器跟进文档版本变化——这正是 MCP 这类标准化工具接入协议落地时要解决的「文档与版本漂移」问题。"
-  ],
-  "summary": "LLM 写 API 调用易幻觉。构建含 1,645 个 API 的 APIBench,以 AST 子树匹配评测;对 LLaMA-7B 检索感知微调得 Gorilla,零样本准确率超 GPT-4 20.43%,适应测试时文档变更、减少幻觉。"
+ "tags": [
+  "工具调用",
+  "API 调用",
+  "指令微调",
+  "检索增强",
+  "幻觉",
+  "APIBench"
+ ],
+ "intro": "GPT-4 写 API 调用也不可靠:参数不准、幻觉出不存在的用法。论文(NeurIPS 2023)指出:LLM 受制于固定权重与有限上下文,而现实世界的 API 海量、重叠且频繁更新,塞不进单个上下文——准确调用外部工具是 LLM 接入真实计算设施的关键与难点。\n\n论文分两步作答。其一,构建 APIBench:抓取三个 hub 的模型卡(TorchHub 94 个全量、TensorFlow Hub v2 过滤后 626 个、HuggingFace 每类前 20 共 925 个),统一为 10 字段 json;再用 GPT-4 做 self-instruct 生成不带名称提示的指令- API 对。评测用 AST 子树匹配:按预定义参数匹配子树,不匹配任何 API 即记为幻觉。其二,Gorilla:对 LLaMA-7B 检索感知微调,训练时在提示后拼接检索到的 API 文档。\n\n结果:零样本 Gorilla 比 GPT-4 高 20.43%、比 ChatGPT 高 10.75%、比开源 LLaMA 高 83%;测试时外接 BM25/GPT-Index 反而大跌(21.50%/47.57%),带 oracle 文档微调比不带高 12.37%/23.46%,现有检索器距 oracle 仍差 29.20%/52.27%。幻觉上 GPT-3.5 反而少于 GPT-4,推测与 RLHF 有关。\n\n放进「工具调用与 MCP」一讲,是因为它与同讲的 Toolformer 互补:Toolformer 自监督学会插入少数固定工具调用,Gorilla 面向海量变化的 API 给出「数据集 + 检索感知微调 + AST 评测」的系统管线;「文档随时在变,模型如何跟上」正是 MCP 要回答的问题。",
+ "note": "译文覆盖原文第 1–10 页全部正文:摘要、第 1–7 节与致谢;第 10–18 页参考文献与附录未收录。图 1–6 的图注随所在段译出;图内文字(图 1 的三段示例代码、图 3/4 的节点与流程标签、图 5 柱状图数值、图 6 的示例对话)、表 1–3 的表体均未收录,表中数字请对照原 PDF。提取噪声已对照 PDF 逐条修正:idx 2 中摘要与引言前两段粘连、且 “reasoning capabilities.” 半句在提取中丢失,已补全;idx 3 段尾 “considered a small well documented set of APIs...” 被图 1 内容切断、后半句丢失,已按 PDF 补全并剔除图 1 代码文字;idx 20/22、idx 40/41 各被图 3、图 5 切断,两半合并为一段(后半 skip);idx 21、34 为图 3/4 图注,剔除图内文字;idx 42 补回连字 state-of-the-art(原文 “his suggests” 缺首字母,照原样保留);idx 44 为表 1 注 + 被图 6 切断的正文段 + 图 6 注合并,idx 45 为表 2 注 + 正文合并(Auto-Model、golden-truth 连字补回),idx 53 为表 3 注 + 正文合并。原文笔误按原样保留并照义翻译:hosts and servers、mode cards、were chose、includin、It is not longer possible、a new novel pipeline、UC Berkley、at least one-dataset、图 6 注 demonstrate(应为 demonstrates)等。原文数字两处自相矛盾,均照原文译出、未强行统一:引言称 TensorHub 收录 696 个 API 调用,3.1 节称 v2 共 801 个、过滤后 626 个;引言称 TorchHub 94 个 API 调用,3.1 节称 Torch Hub 得 95 个模型。图 3 内标注的 16,450 {instruction,API} 对与第 6 节「发布逾 11,000 对」亦为原文各自表述。",
+ "takeaways": [
+  "动机:GPT-4 写 API 调用也不可靠——输入参数生成不准、幻觉出错误的 API 用法(图 1 中 GPT-4 报出不存在的模型、Claude 选错库);海量、重叠、频繁更新的 API 无法在单个上下文中描述完整,需要新基准与新训练方法。",
+  "APIBench:抓取模型卡构建——TorchHub **94** 个 API 调用(全量)、TensorFlow Hub v2 共 **801** 个、过滤后 **626** 个(全量)、HuggingFace 每个任务类别下载量前 **20**、共 **925** 个,合计 **1,645** 个 API;每个 API 用 Self-Instruct 生成 **10** 条指令- API 对,人工仅构建 **18** 个示例。",
+  "评测用 AST 子树匹配:把生成代码解析为 AST,只匹配预定义参数(torch.hub.load 的 repo_or_dir 与 model);幻觉 = 调用不是库中任何 API 的子树(凭空想象工具),错用 API 则记为 error。",
+  "零样本主结果:轻量微调的 Gorilla 比 GPT-4 高 **20.43%**、比 ChatGPT 高 **10.75%**、比开源 LLAMA 高达 **83%**。",
+  "检索不总是帮忙:不带检索器微调后,测试时加真值检索器几乎无益(TensorHub 差 **0.88%**、HuggingFace 好 **0.97%**);换 BM25/GPT-Index 则准确率大跌 **21.50%**(Torch Hub)/**47.57%**(HuggingFace)——非最优检索器会误导模型。",
+  "检索器感知训练:用户提示后拼接「Use this API documentation for reference: <文档>」一起微调;带 oracle 文档微调比不带提升 **12.37%**(Torch Hub)/**23.46%**(HuggingFace),但测试时 GPT-Index 仍降 **29.20%**、BM25 降 **52.27%**——检索器质量是瓶颈。",
+  "幻觉:零样本提示 GPT-4/GPT-3.5 调 API 幻觉严重(如以任意 GitHub 仓库名调用 Auto-Model.from_pretrained);意外的是三个数据集上 GPT-3.5 幻觉都少于 GPT-4,各检索设置(0-shot、BM25、GPT-Index、oracle)下一致——作者推测 RLHF 对模型「诚实」起核心作用。",
+  "测试时文档变更:Gorilla 能跟上 API 文档更新——FCN 主干从 ResNet-50 升级到 ResNet-101、模型注册表从 pytorch/vision 迁到 NVIDIA/DeepLearningExamples:torchhub,均能给出正确的新调用(图 6)。",
+  "约束推理:要求 ImageNet top-1 至少 **80%** 时,应选 ResNeXt-101 32x16d(**84.2%**)而非 MobileNetV2(**71.88%**);在准确率有定义的子集(占 TorchHub 集 **65.26%**)上,加约束后各模型准确率普遍下降,Gorilla 零样本最高、带检索时与最佳模型 GPT-3.5 持平。",
+  "与同讲材料的衔接:Toolformer 靠自监督学会插入少数工具调用,Gorilla 则针对海量变化的 API 给出「数据集构建 + 检索感知微调 + AST 评测」的系统管线,并以检索器跟进文档版本变化——这正是 MCP 这类标准化工具接入协议落地时要解决的「文档与版本漂移」问题。"
+ ],
+ "summary": "LLM 写 API 调用易幻觉。构建含 1,645 个 API 的 APIBench,以 AST 子树匹配评测;对 LLaMA-7B 检索感知微调得 Gorilla,零样本准确率超 GPT-4 20.43%,适应测试时文档变更、减少幻觉。"
 }

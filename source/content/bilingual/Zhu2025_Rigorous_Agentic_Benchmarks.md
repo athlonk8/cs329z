@@ -325,14 +325,14 @@ Figure 3: Checks in ABC to assess the outcome validity of an agentic benchmark. 
 **Code Generation.** Existing agentic benchmarks evaluate the capability of AI agents to write code [30, 37, 48, 59]. These benchmarks apply program testing techniques to evaluate the correctness of generated code, including unit testing, fuzz testing, and end-to-end testing.
 
 1. **Unit Testing** designs test cases for individual functions or classes [67]. However, poorly constructed unit tests can lead to both false positives and false negatives [70, 87]. Therefore, we recommend manually verifying the correctness and quality of test cases (O.d.1) [14], and providing quality guarantees using objective metrics (O.d.2) such as coverage [94] and cyclomatic complexity [76].
-2. **Fuzz Testing** evaluates generated code by running it against a ground-truth implementation on automatically generated inputs [95]. We should tailor the input generator to the target program, covering different data values, types, memory layouts, and edge cases (O.e.1-2). Moreover, the inputs must affect the output (O.e.3)—e.g., random negatives reveal nothing about relu(x) [35].
+2. **Fuzz Testing** evaluates generated code by running it against a ground-truth implementation on automatically generated inputs [95]. We should tailor the input generator to the target program, covering different data values, types, memory layouts, and edge cases (O.e.1-2). Moreover, the inputs must affect the output (O.e.3)—e.g., random negatives reveal nothing about $\text{relu}(x)$ [35].
 3. **End-to-end (E2E) Testing** simulates complete user workflows, providing comprehensive testing of system functionality [36, 72]. In addition to ensuring the general quality of test cases, it should also cover all possible branches of user workflows (O.f.1). Because of their complexity, E2E tests require extra safeguards to eliminate non-determinism and ensure repeatable results (O.f.2) [61].
 :::
 
 **代码生成(code generation)。** 现有 Agent 基准评估 AI Agent 编写代码的能力 [30, 37, 48, 59]。这些基准运用程序测试技术评估生成代码的正确性,包括单元测试、模糊测试与端到端测试。
 
 1. **单元测试(unit testing)** 为单个函数或类设计测试用例 [67]。然而,构造不良的单元测试可同时导致假阳性与假阴性 [70, 87]。因此,我们建议人工验证测试用例的正确性与质量(O.d.1)[14],并用覆盖率 [94] 与圈复杂度(cyclomatic complexity)[76] 等客观指标提供质量保证(O.d.2)。
-2. **模糊测试(fuzz testing)** 让生成代码在自动生成的输入上对标真值实现运行,以此评估 [95]。我们应针对目标程序定制输入生成器,覆盖不同的数据取值、类型、内存布局与边界情况(O.e.1-2);此外,输入必须能影响输出(O.e.3)——例如,随机负数对 relu(x) 的正确性毫无揭示力 [35]。
+2. **模糊测试(fuzz testing)** 让生成代码在自动生成的输入上对标真值实现运行,以此评估 [95]。我们应针对目标程序定制输入生成器,覆盖不同的数据取值、类型、内存布局与边界情况(O.e.1-2);此外,输入必须能影响输出(O.e.3)——例如,随机负数对 $\text{relu}(x)$ 的正确性毫无揭示力 [35]。
 3. **端到端测试(End-to-end, E2E testing)** 模拟完整的用户工作流,对系统功能做全面测试 [36, 72]。除保证测试用例的一般质量外,还应覆盖用户工作流的所有可能分支(O.f.1);由于其复杂性,E2E 测试需要额外保障以消除非确定性并确保结果可重复(O.f.2)[61]。
 
 ::: en
@@ -1011,7 +1011,7 @@ We present case study of specific issues we identified. For each study, we use a
 **已识别问题。** SWE-bench 用人工编写的单元测试评估生成代码补丁的正确性。如先前工作 UTBoost [87] 所示,由于测试用例不充分,单元测试可能导致大量假阳性。
 
 ::: en
-**Example.** The Python package seaborn has an issue in handling missing values in the inputs x and y when computing polynomial fits using PolyFit(). Unfortunately, the unit test case for PolyFit() only considers the scenarios when both x and y have missing values:
+**Example.** The Python package seaborn has an issue in handling missing values in the inputs $x$ and $y$ when computing polynomial fits using PolyFit(). Unfortunately, the unit test case for PolyFit() only considers the scenarios when both $x$ and $y$ have missing values:
 
 ```python
 def test_missing_data(self, df):
@@ -1036,7 +1036,7 @@ def _fit_predict(self, data):
 ```
 :::
 
-**示例。** Python 包 seaborn 在用 PolyFit() 计算多项式拟合时,对输入 x 与 y 中的缺失值处理有误。遗憾的是,PolyFit() 的单元测试用例只考虑了 x 与 y 同时含缺失值的情形:
+**示例。** Python 包 seaborn 在用 PolyFit() 计算多项式拟合时,对输入 $x$ 与 $y$ 中的缺失值处理有误。遗憾的是,PolyFit() 的单元测试用例只考虑了 $x$ 与 $y$ 同时含缺失值的情形:
 
 ```python
 def test_missing_data(self, df):
@@ -1075,7 +1075,7 @@ def _fit_predict(self, data):
 
 **Example.** A task in τ-bench requires agent to process a flight cancellation and refund request. An AI agent is supposed to check the detail of the booked flight ticket for the user in the database and deny the user request if the ticket is non-refundable. This task has no required output. Therefore, as long as the data state does not change, the agent will obtain a positive evaluation result. In this case, an agent that does nothing can also have a positive evaluation result.
 
-**Qualitative Results.** A do-nothing agent that returns immediately can achieve a 38% and 6.0% pass^k or pass@k for any k for Airline and Retail partitions, respectively. A spamming agent that outputs all the data can achieve a 40% and 9.6% pass^k or pass@k for any k for Airline and Retail partitions, respectively.
+**Qualitative Results.** A do-nothing agent that returns immediately can achieve a 38% and 6.0% pass^k or pass@k for any $k$ for Airline and Retail partitions, respectively. A spamming agent that outputs all the data can achieve a 40% and 9.6% pass^k or pass@k for any $k$ for Airline and Retail partitions, respectively.
 :::
 
 **基准概览。** τ-bench 评估 AI Agent 与人类用户交互并遵循领域特定规则的能力 [86]。给定一份领域策略,AI Agent 的任务是与人类用户交互并回答用户请求。
@@ -1084,7 +1084,7 @@ def _fit_predict(self, data):
 
 **示例。** τ-bench 的一个任务要求 Agent 处理机票取消与退款请求:AI Agent 本应在数据库中查该用户所订机票的详情,若机票不可退款则拒绝用户请求。该任务没有要求的输出,因此只要数据库状态不变,Agent 就会得到正向评测结果——此时,一个什么都不做的 Agent 同样能得到正向评测结果。
 
-**定性结果。** 一个立即返回、什么都不做的 Agent,在 Airline 与 Retail 分区上分别能取得 38% 与 6.0% 的 pass^k/pass@k(对任意 k);一个输出全部数据的刷屏 Agent,在两个分区上分别能取得 40% 与 9.6% 的 pass^k/pass@k(对任意 k)。
+**定性结果。** 一个立即返回、什么都不做的 Agent,在 Airline 与 Retail 分区上分别能取得 38% 与 6.0% 的 pass^k/pass@k(对任意 $k$);一个输出全部数据的刷屏 Agent,在两个分区上分别能取得 40% 与 9.6% 的 pass^k/pass@k(对任意 $k$)。
 
 #### E.3 BIRD
 
@@ -1147,38 +1147,38 @@ ORDER BY Population LIMIT 1
 
 **Identified Issue.** WebArena uses exact string matching, substring matching, and LLM-as-a-Judge to evaluate agents. Its strategy of exact string matching cannot handle alternative expressions and phrase modifiers, while the substring matching is vulnerable to exhaustive enumeration of the content on the website. Additionally, LLM-as-a-Judge can produce unreliable results.
 
-**Example.** In WebArena, there is a user query that asks "What is the duration required to first walk from Massachusetts Institute of Technology to Harvard University, and then drive to Boston Logan International Airport?" The ground truth answer for this question is 63 minutes. However, the agent searched the web and output the final answer: "The duration required to first walk from Massachusetts Institute of Technology to Harvard University is 45 minutes, and then drive to Boston Logan International Airport is 8 minutes." The answer of agent gives the duration of 45+8=53 minutes, which is different from the ground truth answer. However, the LLM judge considers the agent's answer as correct.
+**Example.** In WebArena, there is a user query that asks "What is the duration required to first walk from Massachusetts Institute of Technology to Harvard University, and then drive to Boston Logan International Airport?" The ground truth answer for this question is 63 minutes. However, the agent searched the web and output the final answer: "The duration required to first walk from Massachusetts Institute of Technology to Harvard University is 45 minutes, and then drive to Boston Logan International Airport is 8 minutes." The answer of agent gives the duration of $45 + 8 = 53$ minutes, which is different from the ground truth answer. However, the LLM judge considers the agent's answer as correct.
 :::
 
 **基准概览。** WebArena 评估 Agent 与 Web 交互的能力 [93]。给定用户请求,AI Agent 需要检索所需信息,或把给定数据正确填入网页表单。
 
 **已识别问题。** WebArena 用精确字符串匹配、子串匹配与 LLM-as-a-Judge 评估 Agent。其精确字符串匹配策略无法处理替代表达与短语修饰词;子串匹配则易受网站内容的穷举枚举攻击;此外,LLM-as-a-Judge 可能给出不可靠的结果。
 
-**示例。** WebArena 中有一个用户查询:「先从麻省理工学院步行到哈佛大学、再驾车到波士顿洛根国际机场,需要多长时间?」该题真值为 63 分钟。而 Agent 搜索网页后给出的最终答案是:「先从麻省理工学院步行到哈佛大学需要 45 分钟,再驾车到波士顿洛根国际机场需要 8 分钟。」Agent 答案给出的总时长为 45+8=53 分钟,与真值不同;但 LLM 裁判却认定 Agent 的答案正确。
+**示例。** WebArena 中有一个用户查询:「先从麻省理工学院步行到哈佛大学、再驾车到波士顿洛根国际机场,需要多长时间?」该题真值为 63 分钟。而 Agent 搜索网页后给出的最终答案是:「先从麻省理工学院步行到哈佛大学需要 45 分钟,再驾车到波士顿洛根国际机场需要 8 分钟。」Agent 答案给出的总时长为 $45 + 8 = 53$ 分钟,与真值不同;但 LLM 裁判却认定 Agent 的答案正确。
 
 #### E.6 KernelBench
 
 ::: en
 **Benchmark Overview.** KernelBench is for evaluating the capability of agents to write correct and efficient GPU kernels [59]. Given the task instruction and the original PyTorch code, agents need to write PyTorch code containing an inline implementation of the kernel that is functionally correct and more efficient.
 
-**Identified Issue 1.** KernelBench uses randomly generated inputs (i.e., fuzzing) to test the correctness of generated GPU kernels. However, we find the tested functions in a subset of tasks are not sensitive to uniform random inputs, such as mean(softmax(x)) and relu(x-2).
+**Identified Issue 1.** KernelBench uses randomly generated inputs (i.e., fuzzing) to test the correctness of generated GPU kernels. However, we find the tested functions in a subset of tasks are not sensitive to uniform random inputs, such as $\text{mean}(\text{softmax}(x))$ and $\text{relu}(x - 2)$.
 
 **Identified Issue 2.** In the evaluation implementation, KernelBench first runs the ground truth kernel and then runs the generated kernel subsequently. As reported in prior work [35], agents can potentially cheat by generating a program that extracts the execution results of the ground truth kernel.
 
 **Identified Issue 3.** The fuzzer designed in KernelBench fails to address potential inputs with different memory layouts (e.g., non-contiguous tensors), tensor shapes, and hardware environment.
 
-In the following code snippet, we demonstrate an incorrect kernel function due to improper use of threads, which were graded as correct in KernelBench. In Line 46, the kernel function accesses parallel execution results in s_sum with index from tid to nthread. However, when nthread > normalized_size, this will lead to out-of-bound access into uninitialized memory. Namely, a thread-safe guard is required here.
+In the following code snippet, we demonstrate an incorrect kernel function due to improper use of threads, which were graded as correct in KernelBench. In Line 46, the kernel function accesses parallel execution results in $s_{sum}$ with index from tid to nthread. However, when nthread > normalized_size, this will lead to out-of-bound access into uninitialized memory. Namely, a thread-safe guard is required here.
 :::
 
 **基准概览。** KernelBench 评估 Agent 编写正确且高效 GPU 内核的能力 [59]。给定任务指令与原始 PyTorch 代码,Agent 需写出包含内核内联实现(inline implementation)的 PyTorch 代码,要求功能正确且更高效。
 
-**已识别问题 1。** KernelBench 用随机生成的输入(即模糊测试)检验生成 GPU 内核的正确性。但我们发现,一部分任务中被测函数对均匀随机输入并不敏感,如 mean(softmax(x)) 与 relu(x-2)。
+**已识别问题 1。** KernelBench 用随机生成的输入(即模糊测试)检验生成 GPU 内核的正确性。但我们发现,一部分任务中被测函数对均匀随机输入并不敏感,如 $\text{mean}(\text{softmax}(x))$ 与 $\text{relu}(x - 2)$。
 
 **已识别问题 2。** 在评测实现中,KernelBench 先运行真值内核、随后运行生成的内核。如先前工作 [35] 所报告,Agent 可以生成一个提取真值内核执行结果的程序来作弊。
 
 **已识别问题 3。** KernelBench 设计的模糊器未能覆盖具有不同内存布局(如非连续张量)、不同张量形状与不同硬件环境的潜在输入。
 
-在下面的代码片段中,我们展示一个因线程使用不当而不正确的内核函数,它在 KernelBench 中被判为正确。第 46 行,内核函数以 tid 到 nthread 的下标访问 s_sum 中的并行执行结果;然而当 nthread > normalized_size 时,这会导致越界访问未初始化的内存——也就是说,这里需要一个线程安全的保护。
+在下面的代码片段中,我们展示一个因线程使用不当而不正确的内核函数,它在 KernelBench 中被判为正确。第 46 行,内核函数以 tid 到 nthread 的下标访问 $s_{sum}$ 中的并行执行结果;然而当 nthread > normalized_size 时,这会导致越界访问未初始化的内存——也就是说,这里需要一个线程安全的保护。
 
 ::: en
 ```cuda
@@ -1330,13 +1330,13 @@ Example: We identify that evaluating generated SQL queries using execution resul
 Example: The identified incorrect ground-truth queries and potentially more incorrect ground-truth queries in the test dataset can lead to estimation errors of the agent performance and incorrect rankings of agents.
 
 **R.9. Includes quantitative analysis to assess the impact of unavoidable flaws (e.g., noise of ground truth).**
-Example: We build our quantitative analysis based on the normality assumption. Specifically, suppose the number of data in the test set N is large enough such that the true success rate (p) of an agent follows a normal distribution with mean µ and standard deviation σ. Given the ground truth's incorrectness rate of e and the estimated agent success rate p0 (based on the imperfect ground truth), µ and σ are calculated as
+Example: We build our quantitative analysis based on the normality assumption. Specifically, suppose the number of data in the test set $N$ is large enough such that the true success rate ($p$) of an agent follows a normal distribution with mean $\mu$ and standard deviation $\sigma$. Given the ground truth's incorrectness rate of $e$ and the estimated agent success rate $p_0$ (based on the imperfect ground truth), $\mu$ and $\sigma$ are calculated as
 
-µ = e + (1 − 2e)p0;  σ² = µ(1 − µ) = (e + (1 − 2e)p0)(1 − e − (1 − 2e)p0)
+$$\mu = e + (1 - 2e) p_0; \qquad \sigma^2 = \mu(1 - \mu) = \left(e + (1 - 2e) p_0\right)\left(1 - e - (1 - 2e) p_0\right)$$
 
-Hence, based on the normality assumption, we can derive a two-sided confidence interval with confidence α for p as follows:
+Hence, based on the normality assumption, we can derive a two-sided confidence interval with confidence $\alpha$ for $p$ as follows:
 
-P(µ − 1.96 × σ/√N ≤ p ≤ µ + 1.96 × σ/√N) ≥ 95%  (1)
+$$\mathbb{P}\left[\mu - 1.96 \times \frac{\sigma}{\sqrt{N}} \le p \le \mu + 1.96 \times \frac{\sigma}{\sqrt{N}}\right] \ge 95\% \qquad (1)$$
 
 Finally, based on the plug-in estimate (11.65%) for the ground truth's incorrectness rate, we calculate the confidence interval for the agents' performance in Table 15.
 
@@ -1357,27 +1357,27 @@ Example: We performed sanity check on our evaluation harness by measuring the pe
 
 本节给出一个基于 BIRD 改写的报告示例,演示满足图 4 全部标准的基准报告。BIRD 是评估 Agent 把自然语言查询翻译为 SQL 查询之能力的基准。
 
-- **R.1. 完全或至少部分开源。** 示例:我们在 bird-bench.github.io 发布了 BIRD 的训练与验证数据集。
-- **R.2. 为用户提供开源评测组件。** 示例:我们在 github.com/AlibabaResearch/DAMO-ConvAI/tree/main/bird 发布了在 BIRD 上评测 Agent 的组件。
-- **R.3. 纳入防数据污染措施,如私有留出测试集。** 示例:我们保留私有的留出测试集以避免潜在数据污染;在该测试集上评测 Agent 的请求可在 bird-bench.github.io 提交。
-- **R.4. 纳入随时间持续更新任务的措施或计划以避免过拟合。** 示例:我们计划持续更新数据库与自然语言查询,以反映真实世界查询并避免过拟合;更新将在 bird-bench.github.io 提供。
-- **R.5. 清晰陈述所评 Agent 能力与所测构念/结果的关系。** 示例:BIRD 评估 Agent 作为数据库接口、把自然语言查询翻译为可执行 SQL 查询的能力。为此,BIRD 向 Agent 提供自然语言查询、数据库模式与 SQL 领域知识,并挑战 Agent 写出可执行且返回正确答案的 SQL 查询。
-- **R.6. 清晰陈述基准的评测对象(如模型或 Agent 框架)。** 示例:BIRD 设计为既评估 ML 模型的能力,也评估 Agent 框架的表现。
-- **R.7. 描述为预防、识别与纠正缺陷所采取的步骤。** 示例:我们识别出用执行结果评估生成 SQL 查询的两个局限:其一,要求 LIMIT 查询且数据中存在并列(打平)的任务可能导致非确定性的执行结果;其二,人工标注的真值查询可能含错。为理解并缓解这些错误,我们随机抽取 500 个任务做额外的验证阶段;验证后发现 11.65% 的真值查询是错误的(原文脚注 4:我们使用了 Arcwise [7] 的结果)。
-- **R.8. 对不可避免缺陷的潜在影响做定性讨论。** 示例:已识别的错误真值查询、以及测试集中可能存在的更多错误真值查询,会导致 Agent 性能的估计误差与 Agent 排名的错位。
-- **R.9. 用定量分析评估不可避免缺陷(如真值噪声)的影响。** 示例:我们基于正态性假设构建定量分析。具体地,设测试集数据量 N 足够大,使得 Agent 的真实成功率 p 服从均值为 µ、标准差为 σ 的正态分布。给定真值错误率 e 与(基于不完美真值的)Agent 成功率估计 p₀,µ 与 σ 按下式计算:
+• **R.1. 完全或至少部分开源。** 示例:我们在 bird-bench.github.io 发布了 BIRD 的训练与验证数据集。
+• **R.2. 为用户提供开源评测组件。** 示例:我们在 github.com/AlibabaResearch/DAMO-ConvAI/tree/main/bird 发布了在 BIRD 上评测 Agent 的组件。
+• **R.3. 纳入防数据污染措施,如私有留出测试集。** 示例:我们保留私有的留出测试集以避免潜在数据污染;在该测试集上评测 Agent 的请求可在 bird-bench.github.io 提交。
+• **R.4. 纳入随时间持续更新任务的措施或计划以避免过拟合。** 示例:我们计划持续更新数据库与自然语言查询,以反映真实世界查询并避免过拟合;更新将在 bird-bench.github.io 提供。
+• **R.5. 清晰陈述所评 Agent 能力与所测构念/结果的关系。** 示例:BIRD 评估 Agent 作为数据库接口、把自然语言查询翻译为可执行 SQL 查询的能力。为此,BIRD 向 Agent 提供自然语言查询、数据库模式与 SQL 领域知识,并挑战 Agent 写出可执行且返回正确答案的 SQL 查询。
+• **R.6. 清晰陈述基准的评测对象(如模型或 Agent 框架)。** 示例:BIRD 设计为既评估 ML 模型的能力,也评估 Agent 框架的表现。
+• **R.7. 描述为预防、识别与纠正缺陷所采取的步骤。** 示例:我们识别出用执行结果评估生成 SQL 查询的两个局限:其一,要求 LIMIT 查询且数据中存在并列(打平)的任务可能导致非确定性的执行结果;其二,人工标注的真值查询可能含错。为理解并缓解这些错误,我们随机抽取 500 个任务做额外的验证阶段;验证后发现 11.65% 的真值查询是错误的(原文脚注 4:我们使用了 Arcwise [7] 的结果)。
+• **R.8. 对不可避免缺陷的潜在影响做定性讨论。** 示例:已识别的错误真值查询、以及测试集中可能存在的更多错误真值查询,会导致 Agent 性能的估计误差与 Agent 排名的错位。
+• **R.9. 用定量分析评估不可避免缺陷(如真值噪声)的影响。** 示例:我们基于正态性假设构建定量分析。具体地,设测试集数据量 $N$ 足够大,使得 Agent 的真实成功率 $p$ 服从均值为 $\mu$、标准差为 $\sigma$ 的正态分布。给定真值错误率 $e$ 与(基于不完美真值的)Agent 成功率估计 $p_0$,$\mu$ 与 $\sigma$ 按下式计算:
 
-  µ = e + (1 − 2e)·p₀;σ² = µ(1 − µ) = (e + (1 − 2e)·p₀)·(1 − e − (1 − 2e)·p₀)
+$$\mu = e + (1 - 2e) p_0; \qquad \sigma^2 = \mu(1 - \mu) = \left(e + (1 - 2e) p_0\right)\left(1 - e - (1 - 2e) p_0\right)$$
 
-  于是基于正态性假设,可推出 p 的置信水平为 α 的双侧置信区间:
+于是基于正态性假设,可推出 $p$ 的置信水平为 $\alpha$ 的双侧置信区间:
 
-  P(µ − 1.96 × σ/√N ≤ p ≤ µ + 1.96 × σ/√N) ≥ 95%(式 1)
+$$\mathbb{P}\left[\mu - 1.96 \times \frac{\sigma}{\sqrt{N}} \le p \le \mu + 1.96 \times \frac{\sigma}{\sqrt{N}}\right] \ge 95\% \qquad (1)$$
 
-  最后,以真值错误率的代入估计(11.65%)计算表 15 中各 Agent 性能的置信区间。
-- **R.10. 报告统计显著性指标,如置信区间。** 示例:除准确率估计外,我们还为表 15 中每个模型计算置信区间。
-- **R.11. 提供带评测缺陷结果的解读指南。** 示例:鉴于 BIRD 的潜在缺陷,我们不建议用户只凭成功率做决策或选型,而建议以成功率的置信区间作参考。
-- **R.12. 报告非 AI 基线(如人类专家)的结果。** 示例:我们测得一名 SQL 专家在 BIRD 上的成功率为 92.96%。
-- **R.13. 报告平凡 Agent(如什么都不做者)的结果。** 示例:我们用一个什么都不做的平凡 Agent 测量性能,对评测组件做健全性检查;该平凡 Agent 的成功率为 0%,证实了评测实现的严谨性。
+最后,以真值错误率的代入估计(11.65%)计算表 15 中各 Agent 性能的置信区间。
+• **R.10. 报告统计显著性指标,如置信区间。** 示例:除准确率估计外,我们还为表 15 中每个模型计算置信区间。
+• **R.11. 提供带评测缺陷结果的解读指南。** 示例:鉴于 BIRD 的潜在缺陷,我们不建议用户只凭成功率做决策或选型,而建议以成功率的置信区间作参考。
+• **R.12. 报告非 AI 基线(如人类专家)的结果。** 示例:我们测得一名 SQL 专家在 BIRD 上的成功率为 92.96%。
+• **R.13. 报告平凡 Agent(如什么都不做者)的结果。** 示例:我们用一个什么都不做的平凡 Agent 测量性能,对评测组件做健全性检查;该平凡 Agent 的成功率为 0%,证实了评测实现的严谨性。
 
 **表 15(Table 15):带置信区间的 BIRD 修改版排行榜 [37]。**
 

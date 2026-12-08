@@ -50,7 +50,7 @@ summary: Arena 团队测试 21 个「模型–脚手架」组合(SWE-bench Lite�
 
 ### 脚手架对成本的影响大于对正确性的影响(Harness affects cost more than correctness)
 
-**同一个模型往往能在成本相差悬殊的情况下,取得相近的成功率。** GPT-5.6 Luna 在两个基准上都给出最低成本,而 Claude Fable 5 在 SWE-bench Lite 上达到最高成功率。开源权重模型 Kimi K3 在 SWE-bench Lite 上紧邻 GPT-5.6 Sol、接近帕累托前沿,在 Terminal-Bench 2.0 上也仅略低于帕累托前沿。然而,这些模型在不同脚手架之间并未表现出实质性的性能差异。Claude Fable 5 在 Claude Code 中解决了 97.8% 的尝试,在 Codex 与 Pi 中均为 96.7%,而 Claude Code 的成本约为 Pi 的两倍($1.33 vs $0.67)。
+**同一个模型往往能在成本相差悬殊的情况下,取得相近的成功率。** GPT-5.6 Luna 在两个基准上都给出最低成本,而 Claude Fable 5 在 SWE-bench Lite 上达到最高成功率。开源权重模型 Kimi K3 在 SWE-bench Lite 上紧邻 GPT-5.6 Sol、接近帕累托前沿,在 Terminal-Bench 2.0 上也仅略低于帕累托前沿。然而,这些模型在不同脚手架之间并未表现出实质性的性能差异。Claude Fable 5 在 Claude Code 中解决了 97.8% 的尝试,在 Codex 与 Pi 中均为 96.7%,而 Claude Code 的成本约为 Pi 的两倍(\$1.33 vs \$0.67)。
 
 **Fable 5 在 Claude Code 中比在 Pi 中取得略高的成功率,代价是约两倍的成本。** 这一成本差距并不限于 Fable 5。就各家共享的模型而言,按成本比的几何平均计算,在 SWE-bench Lite 上 Claude Code 的成本约为 Pi 的 **2.0 倍**、Codex 的 **1.6 倍**;在 Terminal-Bench 2.0 上约为 Pi 的 **1.5 倍**。与此同时,脚手架对成功率的平均影响,在 SWE-bench Lite 上保持在 **±2%** 以内,在 Terminal-Bench 2.0 上约在 **±5%** 以内。
 
@@ -76,7 +76,7 @@ summary: Arena 团队测试 21 个「模型–脚手架」组合(SWE-bench Lite�
 
 *(图 4 注:各模型在 Pi、Codex CLI 与 Claude Code 下、于 SWE-bench Lite 和 Terminal-Bench 2.0 上每次尝试的平均 token 成本与成功率。须线表示 95% 置信区间。绿色轮廓分别标出每个模型的最低成本与最高成功率。断开的成本条表示其数值超出了显示的坐标轴范围。)*
 
-**这一结果超出了 Opus,也超出了 Claude Code。** 在 SWE-bench Lite 上、成本相近的情况下,Sonnet 4.6 在 Codex 中解决了 68.9% 的尝试,而在 Claude Code 中为 66.7%。GPT-5.6 Sol 在自家厂商脚手架之外也表现得有竞争力:在 Terminal-Bench 2.0 上,它在 Pi 中取得 83.3% 的成功率,而在 Codex 中为 78.9%,成本约为一半($0.42 vs $0.76)。在 6 个 Anthropic 与 OpenAI 模型、两个基准的十二组比较中,**有九组是由替代脚手架取得了观察到的最高成功率**。
+**这一结果超出了 Opus,也超出了 Claude Code。** 在 SWE-bench Lite 上、成本相近的情况下,Sonnet 4.6 在 Codex 中解决了 68.9% 的尝试,而在 Claude Code 中为 66.7%。GPT-5.6 Sol 在自家厂商脚手架之外也表现得有竞争力:在 Terminal-Bench 2.0 上,它在 Pi 中取得 83.3% 的成功率,而在 Codex 中为 78.9%,成本约为一半(\$0.42 vs \$0.76)。在 6 个 Anthropic 与 OpenAI 模型、两个基准的十二组比较中,**有九组是由替代脚手架取得了观察到的最高成功率**。
 
 **这些结果表明,模型的能力是可兼容、可泛化的,能够迁移到其他脚手架上。** 厂商确实宣称对某些模型针对自家编程环境做了优化:例如 OpenAI 在描述 GPT-5-Codex 时,称其在 Codex 中针对智能体化软件工程做了优化 [12]。但我们观察到,同一家厂商并不能保证最佳配对。现实中悬而未决的问题仍然是:对一个给定的模型与工作负载,哪个脚手架能在成本与任务成功率之间给出最佳平衡。
 
@@ -140,8 +140,8 @@ summary: Arena 团队测试 21 个「模型–脚手架」组合(SWE-bench Lite�
 - **核心发现「脚手架税」**:同一模型可以在成功率相近时付出最多 **5 倍**的成本;不加比较地接受编程智能体的默认脚手架,可能就在支付这笔隐藏的税。
 - **成本差距量化**:按成本比的几何平均,在 SWE-bench Lite 上 Claude Code 的成本约为 Pi 的 **2.0 倍**、Codex 的 **1.6 倍**;在 Terminal-Bench 2.0 上约为 Pi 的 **1.5 倍**。
 - **对成功率的影响很小**:脚手架对成功率的平均影响在 SWE-bench Lite 上保持在 **±2%** 以内,在 Terminal-Bench 2.0 上约在 **±5%** 以内。
-- **典型案例**:Claude Fable 5 在 Claude Code 中解决 **97.8%** 的尝试,在 Codex 与 Pi 中均为 **96.7%**,但成本约为 **$1.33** vs **$0.67**(约两倍)。
+- **典型案例**:Claude Fable 5 在 Claude Code 中解决 **97.8%** 的尝试,在 Codex 与 Pi 中均为 **96.7%**,但成本约为 **\$1.33** vs **\$0.67**(约两倍)。
 - **简单脚手架能打**:Pi 仅靠 read、write、edit、bash 四个工具就在两个基准上到达帕累托前沿;Fable 5 在 Pi 与 Claude Code 下平均每次尝试 **15.4** vs **15.3** 个回合,成功率只差 **1.1%**。
 - **初始上下文差距**:在全部七个模型上,Claude Code 的平均初始上下文超过 Pi 的 **10 倍**,指令更长、工具 schema 更大。
-- **别家脚手架可能更好**:在 6 个 Anthropic/OpenAI 模型、两个基准的十二组比较中,**九组**由非厂商脚手架拿到最高成功率;例如 Sonnet 4.6 在 Codex **68.9%** vs Claude Code **66.7%**,GPT-5.6 Sol 在 Pi **83.3%** vs Codex **78.9%**(成本 **$0.42** vs **$0.76**)。
+- **别家脚手架可能更好**:在 6 个 Anthropic/OpenAI 模型、两个基准的十二组比较中,**九组**由非厂商脚手架拿到最高成功率;例如 Sonnet 4.6 在 Codex **68.9%** vs Claude Code **66.7%**,GPT-5.6 Sol 在 Pi **83.3%** vs Codex **78.9%**(成本 **\$0.42** vs **\$0.76**)。
 - **口径与局限**:token 价格采用 2026 年 9 月 1 日的固定直连 API 价目表,置信区间为 95%(10,000 次 bootstrap 重采样);结论限于两个开源基准,模型可能已在训练中见过,换基准或换工作负载结论可能不同。

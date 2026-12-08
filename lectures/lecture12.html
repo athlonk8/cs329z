@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L12</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L12 · 11/2 周一 · 正课 · 智能体系统的数据</p>
@@ -35,8 +35,312 @@
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">寻找信息量最大的数据,过滤与选择策略,小而精的基准,标注实践,质量评估,以及从智能体轨迹构建数据集。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Finding maximally informative data, filtering and selection strategies, tiny-but-targeted benchmarks, annotation practices, quality assessment, and building datasets from agent traces.</p></details>
-    
-    
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture12.pdf</code>(共 70 页,2026-11-02,Diyi Yang、Michael Ryan、John Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>第 10 讲的回顾(p3)列出了智能体数据从哪里来:智能体需要的不只是文本——任务、环境、轨迹;真人示范真实但昂贵,难以规模化;挖掘的轨迹便宜,代码、教程、视频都能转化;合成可以廉价扩展,模型能写步骤、也能造任务;模拟器提供无限练习,但它的错误也会被学走;最后,数据会「顺带教坏」——奖励作弊、评测框架过拟合。这么多种来源、这么大的产量,带来的是本讲的问题:<strong>造出来的数据,哪些值得留下</strong>。讲义开篇点题(p4):<em>做智能体任务和轨迹如今已经很便宜,难的是决定留什么</em>。</p>
+<p>整讲按四块展开(p4):动机(10 分钟)、哪些任务值得训练(25 分钟)、哪些轨迹值得模仿(15 分钟)、更多数据还是更好数据(25 分钟),最后是要点小结(5 分钟)。本讲不涉及新的模型结构或算法,通篇都是「工程」:怎么给任务验明正身、怎么给轨迹验明正身、怎么决定训练配比。学完本讲,你应当能回答三个问题:一条 RL 训练任务怎么样才算「有效」?一条通过了测试的轨迹为什么还可能是坏数据?以及到底该「少而精」还是「多而杂」?这三个问题的答案,分别是任务、轨迹、配比三道漏斗,下面逐一展开。</p>
+<h2 id="p612">一、动机:造数据便宜,留数据难(p6–12)</h2>
+<h3 id="11-p67">1.1 造与留的分工(p6–7)</h3>
+<p>讲义用一张对比图开场(p6):左边一大片灰色的方格,标题是「造任务 + 造轨迹」,标注 <em>Now cheap</em>(如今便宜);右边稀稀拉拉几格红色,标题是「决定留什么」,标注 <em>The hard part</em>(难的那部分)。为什么造容易?因为模型可以批量写任务、批量跑轨迹(第 10 讲回顾,p3):合成不花人力,跑 rollout 只算算力。为什么留难?因为「跑出来」不等于「有用」——数据里混着重复、作弊和噪声,不筛就进训练集,模型学到的就是这些杂质。</p>
+<p>讲义给了一个真实案例(p7):Meta FAIR 的 <strong>CWM</strong>(2025)生成了 <strong>300 万(3M)条智能体轨迹</strong>,来自 <strong>3.15k 个仓库的 10.2k 个 Docker 镜像</strong>,然后做两件事:</p>
+<ul>
+<li><strong>丢掉近重复</strong>:在同一个仓库内,保留下来的轨迹两两之间的 Jaccard 相似度都低于 0.5;</li>
+<li><strong>保留失败的尝试</strong>:目标是给代码环境建一个世界模型,所以<strong>不按是否成功来过滤</strong>。</li>
+</ul>
+<p>这两条规则分别对应「冗余」和「失败」两类问题:去重按仓库分组来做——同一仓库内的相似轨迹才最可能是同一件事的重复劳动;失败轨迹则一条不删,因为它们后面另有用处(第 3 节)。值得注意的是顺序:先大规模生成、再事后筛选——CWM 并没有在生成时就追求「每条都有用」,而是把「决定留什么」当成独立的、更难的工序。</p>
+<p><strong>本站补充</strong>:Jaccard 相似度是衡量两个集合重叠程度的常用指标,定义为 <span class="math-inline">$\text{Jaccard}(A,B)=\frac{|A\cap B|}{|A\cup B|}$</span>,取值 0 到 1;两条轨迹的步骤集合越像,值越接近 1。配套实验 <code>data_quality_mini.py</code> 的第【4】部分把它算了出来。另外,这里的 Docker 镜像指把仓库连同其依赖打包成的可复现运行环境,可以反复启动供智能体练习——「环境」这个概念在 1.3 节还会正式登场。</p>
+<h3 id="12-p8">1.2 漏斗:每一级都在丢数据(p8)</h3>
+<p>任务从候选变成训练数据,要过一道<strong>漏斗</strong>(p8):</p>
+<pre><code>Candidate tasks(候选任务)→ Valid tasks(有效任务)→ Learnable tasks(可学习的任务)
+→ Rollouts(展开)→ Kept trajectories(保留的轨迹)→ Training mix(训练配比)
+</code></pre>
+<p>讲义把这六级对应到本讲的后三节:第 2 节管「哪些任务」(前三层),第 3 节管「哪些轨迹」(中间两层),第 4 节管「更多还是更好」(最后一层)。也就是说,<strong>漏斗的每一级都会扔掉一部分数据</strong>,这是本讲的基本视角。把每一段收窄翻译成白话就是:候选任务里有坏的,要先验明正身;验明正身的任务里还有学不出东西的,要按难度筛;好任务跑出来的 rollout 里,有些是通过作弊或糊弄通过的,要按过程筛;最后留下的好轨迹,还要决定和其他来源的数据怎么搭配成训练配比。顺带把两个词说清:rollout 指让模型在任务上完整跑一遍所产生的轨迹(一批任务各跑若干次就是一批 rollout),训练配比(training mix)指各来源、各难度、各类型的数据在最终训练集里的占比——配比本身就是一种选择。</p>
+<h3 id="13-p9">1.3 到底在选哪两样东西(p9)</h3>
+<p>讲义把「选数据」拆成两个对象,并排画出两张卡片(p9):</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>是什么</th>
+<th>怎么用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>轨迹(Trajectory,第 3 节)</td>
+<td>智能体解一次任务的<strong>完整记录</strong>(问题文本 + 沙盒),形如 Think → Act → Obs → Act → Obs → Submit</td>
+<td>在这些轨迹上做<strong>监督微调</strong>(SFT),模型<strong>模仿</strong>行为</td>
+</tr>
+<tr>
+<td>环境(Environment,第 2 节)</td>
+<td>一个任务(问题文本 + 沙盒)<strong>外加验证成功的机制</strong>(Task + Sandbox + Verifier)</td>
+<td>在任务上做<strong>强化学习</strong>(RL),模型练习 ReAct</td>
+</tr>
+</tbody>
+</table>
+<p>用编码场景把这两张卡片具体化:一条轨迹是「读了 issue 文本,在沙盒里 grep 了代码、改了两个文件、跑了测试、提交补丁」的全程录像,它好不好,看的是<strong>每一步做得对不对</strong>;一个环境则是「issue 文本 + 沙盒 + 一套能自动判定补丁是否解决问题的测试」,它好不好,看的是<strong>那套判定可不可信</strong>。同一个任务,可以既产出轨迹(让人或强模型做一遍),又构成环境(留给 RL 反复练)——两边的质量把关却是两套不同的功夫,这正是本讲分两节来讲的原因。</p>
+<p><strong>本站补充</strong>:两者的区别可以记成「示范 vs. 练习场」。SFT 学的是「别人怎么做的」,所以记录本身的质量就是上限;RL 学的是「自己怎么做才能得分」,所以<strong>验证器是否可靠</strong>是上限——验证器坏了,RL 会理直气壮地学坏,这正是下一节「错误信号」的来源。卡片里的沙盒指装好依赖、可以安全执行命令的隔离环境;ReAct 是「思考—行动—观察」循环的做事方式,轨迹里的 Think/Act/Obs 就是它的每一步。</p>
+<h3 id="14-p10">1.4 训练数据变坏的三种方式(p10)</h3>
+<p>讲义把坏数据归为三类,每一类对应本讲的一节:</p>
+<table>
+<thead>
+<tr>
+<th>类型</th>
+<th>含义</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>错误信号(Wrong signal)</td>
+<td>验证器坏了、成功是作弊得来的</td>
+<td>第 2–3 节</td>
+</tr>
+<tr>
+<td>无信号(No signal)</td>
+<td>任务太容易或太难,学不到东西</td>
+<td>第 2 节</td>
+</tr>
+<tr>
+<td>冗余信号(Redundant signal)</td>
+<td>更多的一模一样</td>
+<td>第 4 节</td>
+</tr>
+</tbody>
+</table>
+<p>这三类在后面都有对应的「治疗方案」:错误信号要靠人工核验(SWE-bench Verified)或把任务真跑一遍(APIGen、CodeMidas),无信号要靠难度筛选(DAPO、LEGO-RL)和随进度刷新(WebRL),冗余要靠去重(CWM)和多样性(SWE-smith、AgentRefine)。把它们当成体检指标记牢,后面每一节读到过滤规则时,都可以回头对一对:它治的是哪一类。</p>
+<h3 id="15-p11">1.5 后训练数据的分量(p11)</h3>
+<p>同一底座模型,后训练(post-training)数据不同,成绩可以差很多。讲义引用 OT-Agent 论文(Raoof 2026)的图(p11):三张子图分别是 SWE-Bench Verified 的 100 题子集、Terminal-Bench 2.0,以及七项基准的平均成绩;纵轴是各自的准确率,横轴是 SFT 轨迹预算(从 316 到 100K),图里的虚线是未做 SFT 的底座模型(Qwen3-8B / Qwen3-32B)。在同样的预算下,<strong>选最有效的子集</strong>在多个基准上都比别的数据更好;OpenThoughts-Agent-SFT 数据集在大数据量级别拿下 Terminal-Bench 2.0 和 SWE-Bench Verified 子集上的 SotA(当前最好)成绩。这张图是「数据要挑」这一整讲的实证起点:钱花在挑数据上,比花在堆数量上更值。</p>
+<h3 id="16-vs-p12">1.6 未解的张力:少而精 vs. 多而杂(p12)</h3>
+<p>讲义把全讲最大的矛盾摆在动机部分的最后(p12),左右两张卡片各执一词:</p>
+<ul>
+<li><strong>Less is more(少即是多)</strong>:LIMI 用 <strong>78 条</strong>手工精选的轨迹,胜过 10,000 条;</li>
+<li><strong>More is more(多即是多)</strong>:Orchard 发现在规模化时,<strong>数据量比挑选方式更重要</strong>。</li>
+</ul>
+<p>两边都有论文撑腰,谁对?注意这两个主张并不真的互斥:LIMI 的 78 条之所以值钱,是因为每一条都被真人反复打磨到成功,单位数据的信号密度极高;Orchard 的规模之所以赢,是因为池子里本来就没什么坏数据,量能把多样性堆出来。第 4 节(p51–67)会回到这个张力,给出两者各自成立的条件;第 68 页会用一个实验把它调和起来。</p>
+<h2 id="p1334">二、哪些任务值得训练(p13–34)</h2>
+<h3 id="21-p14">2.1 任务选择是一个循环(p14)</h3>
+<p>讲义建议把任务选择想成一个<strong>四步循环</strong>(p14):</p>
+<ol>
+<li><strong>过滤坏掉或不可靠的任务</strong>(代表:SWE-bench Verified)——先把「题目本身就有问题」的丢掉;</li>
+<li><strong>靠实际运行来检查任务有效性</strong>(代表:APIGen、CodeMidas)——纸面上看着对的任务,跑一遍才知道;</li>
+<li><strong>保留模型有时能解出的任务</strong>(代表:DAPO、LEGO-RL)——太易太难的都对 RL 没用,要挑难度适中的;</li>
+<li><strong>随模型进步重新筛选</strong>(代表:WebRL)——模型在变强,昨天的黄金难度今天就太容易。</li>
+</ol>
+<p>注意这是一个<strong>循环</strong>而不是一次性流程:第 4 步会把你送回第 3 步,任务池要跟着模型的状态一起演化。下面按这四步逐个展开。</p>
+<h3 id="22-swe-bench-verifiedp1518">2.2 第一步:把坏任务筛出去——SWE-bench Verified(p15–18)</h3>
+<p>任务坏了是什么样?讲义举了 SWE-bench 里的 <code>sklearn-14520</code>(p15):题目问的是 scikit-learn 里 <code>TfidfVectorizer</code> 的一个 <code>copy</code> 参数问题,但测试要求匹配一条<strong>一字不差的弃用警告消息</strong>(大意是「copy 参数已弃用,向后兼容将在 0.24 移除」)——而这条消息的确切措辞只出现在智能体<strong>看不到的 PR 讨论</strong>里。也就是说,任务根本无法按题面解出:不管智能体写出的解法多正确,测试都会判它失败。这样的验证器比没有还糟——没有验证器,至少没人会被骗;有了它,正确的解法被扣分,碰巧复现出那条消息的解法得分。这就是「错误信号」的最坏形态。</p>
+<p>SWE-bench Verified(OpenAI,2024)的做法是请人来修(p16):<strong>93 名 Python 开发者</strong>标注了 <strong>1,699 条</strong>随机抽取的 SWE-bench 样本,每条由 <strong>3 人</strong>标注、保留最严重的标签。评测一个补丁的办法是把它应用到代码库上,然后执行 FAIL_TO_PASS 和 PASS_TO_PASS 两组单元测试——补丁能应用、测试全过,这个解才算解决了问题(p16);标注者还要专门检查 FAIL_TO_PASS 的测试是否可能把有效的解法误判为失败。「保留最严重标签」意味着标注口径偏保守:只要三人中有一人认为问题严重,这条样本就按严重处理。</p>
+<p>他们从两个维度给每条样本打 0–3 级:</p>
+<ul>
+<li><strong>题目是否说明清楚</strong>:0 级是完全清楚,知道成功解法要满足什么;1 级是有空白但存在合理的解读;2 级是含糊、成功标准不清;3 级是「几乎不可能明白题目要你干什么」;</li>
+<li><strong>评测标准是否有效</strong>:0 级是测试完美覆盖所有正确解法;1 级是覆盖了大多数正确解法、个别少见解法可能漏;2 级是测试能工作但一些完全合理的解法会被漏掉;3 级是测试太窄/太宽,或考察的和题目无关。</li>
+</ul>
+<p>结果(p17):<strong>38.3%</strong> 被标记为问题描述不充分,<strong>61.1%</strong> 被标记为单元测试不公平,<strong>合计 68.3% 被整体过滤掉</strong>——近七成的「随机抽查」样本至少在其中一个维度上有实质问题。</p>
+<p>坏任务的代价有两个层面(p18):<strong>评测时,它掩盖真实能力</strong>——GPT-4o 在原版 SWE-bench 上是 <strong>16%</strong>,在 Verified 子集上是 <strong>33.2%</strong>;<strong>训练时,它给出错误的奖励</strong>——验证器错了,RL 就在往错误的方向学。</p>
+<p><strong>本站补充</strong>:训练时的代价其实比评测时更隐蔽。评测时坏任务的危害看得见——分数虚低,总有人会去查;训练时坏任务只在「恰好被模型蒙过」的时候发错误奖励,不发则已、一发无声,模型学坏的轨迹混在一堆好轨迹里,几乎没人会去翻。这也是为什么本讲把「跑一遍任务」当成任务选择的第一道硬关卡:验证器的问题,只有真的执行它才暴露得出来。</p>
+<p><strong>本站补充</strong>:这两个数字来自<strong>同一个模型</strong>(GPT-4o)在原版 SWE-bench 和 Verified 子集上的对比,差别只是把坏题目去掉了。所以「涨点」不是模型变强,而是<strong>尺子变准了</strong>。做评测和选训练数据时,这是同一条原则:先修验证器,再谈分数。</p>
+<h3 id="23-apigenp19">2.3 第二步:靠运行来验证——APIGen(p19)</h3>
+<p>人工审查不可扩展,APIGen(Liu et al., 2024)把它自动化(p19)。它的流水线是:从一个 API 库和若干种子问答数据集出发,经 API 采样器和种子采样器拼出提示模板,交给 LLM 生成「查询—函数调用—答案」的候选数据,再送进<strong>多级数据验证</strong>。种子库提供「出题方向」,API 库提供「可调用的工具」,生成器只负责把两者连成候选——真正的把关全部交给后面的验证环节。每条候选要过<strong>三道检查</strong>——</p>
+<ol>
+<li><strong>格式检查</strong>(Format Checker,S1):函数调用格式是否合法;</li>
+<li><strong>执行检查</strong>(Execution Checker,S2):把函数真的放进 API 执行引擎跑一遍,看能不能执行、结果对不对;</li>
+<li><strong>语义检查</strong>(Semantic Checker,S3):用 LLM 判断执行结果是否匹配查询的意图。</li>
+</ol>
+<p>三道检查层层串联,过了才算「已验证的问答数据」。三道闸各有分工:第一道抓「长得不对」,第二道抓「跑不起来」,第三道抓「跑通了但答非所问」——用机器代替人眼把三件事都盯住。</p>
+<p><strong>本站补充</strong>:这三道闸是按成本递增排列的——格式检查最便宜,执行检查次之,语义检查(要调用 LLM)最贵;把便宜的、确定性的检查放在前面,开销大的 LLM 判断只处理过了前两关的少数幸存者。这个「先便宜后贵」的顺序是这类流水线的通用设计。</p>
+<h3 id="24-codemidas-rl-p2024">2.4 第二步的强化版:CodeMidas,从源码造 RL 环境(p20–24)</h3>
+<p>CodeMidas(Ye et al., 2026,出自 MiMo 模型团队)更进一步:<strong>只用源码</strong>构建编码 RL 环境——不看 issue、不看 PR、不看提交记录、也不沿用已有测试(p20)。所有任务都从源码里长出来,因此也没有「PR 讨论里才定下来的隐藏要求」这类东西。</p>
+<p>它的漏斗从 <strong>22,575</strong> 个候选一路收到 <strong>5,545</strong> 个高质量 RL 环境(22,575 → 16,027 → 12,746 → 11,930 → 8,173 → 5,545),靠四个模块(p20):<strong>任务设计</strong>(从源码里的函数构造任务,把泄漏答案的细节做移除与精炼,比如图里那个把内联的 <code>JSON.parse</code> 数据抽出去的例子)、<strong>测试构建</strong>(从零为任务造测试)、<strong>执行一致性</strong>(保证任务和测试能一致地跑,按「任务 + 真值」和「任务 + 模型解」分别断言)、<strong>rollout 后过滤</strong>。前三道在 rollout 之前,层层收紧;最后一道在 rollout 之后又包含三件事:泄漏检查(查编译产物、缓存源码这类可能带出答案的文件)、解法审计(评审智能体抓验证器裁决的漏报与误报)、rollout 结果过滤。</p>
+<p><strong>本站补充</strong>:这里的漏报指验证器放过了错误解法,误报指验证器错杀了正确解法——评审智能体的任务就是找出这两种坏裁决。</p>
+<p>CodeMidas 对「测试该多严」有一条明确规则(p21):<strong>测试应该接受任何正确的解法</strong>。对比 <code>sklearn-14520</code> 那种把 PR 讨论里才定的精确消息写进断言的「过严」测试,CodeMidas 只考题面写明的东西:任务说「对坏输入抛 <code>ValueError</code>」,测试就只断言抛了 <code>ValueError</code>,不去匹配消息措辞——题面没规定的,测试也不许规定。</p>
+<p>它的验证协议是(p22):<strong>每个任务在六个全新容器里跑</strong>——初始代码跑 2 次,<strong>必须失败</strong>;参考解法跑 4 次,<strong>必须通过</strong>。六次全符合预期,任务才保留。</p>
+<p><strong>本站补充</strong>:这 2 + 4 的设计其实是一对最小检验:初始代码「必须失败」保证任务不是空转(否则 RL 拿到的全是零梯度),参考解法「必须通过」保证任务不是坏的(否则奖励就是错的)。两头都不达标,任务对训练有害无益。</p>
+<p>rollout 之后还有三道过滤(p23):<strong>泄漏探针</strong>(用对抗性 rollout 试探,发现解法会泄漏就丢)、<strong>裁决复审</strong>(评审发现验证器判错就丢)、<strong>结果过滤</strong>(每次尝试都通过、或每次都失败的任务丢掉)。</p>
+<p>这一套值多少钱?p24 给了答案:<strong>过滤后的 3k 子集在全部三项评测上都胜过未过滤的 8k 样本</strong>;全量 5k 比 8k 高 <strong>0.59 / 4.59 / 4.49</strong> 分(SWE-bench Pro / DeepSWE / 内部评测)。具体数字:5k 过滤集在 SWE-bench Pro 上 54.40、DeepSWE 上 21.70、内部评测 44.73;8k 未过滤集分别是 53.81、17.11、40.24。</p>
+<p><strong>本站补充</strong>:注意 DeepSWE 和内部评测上,3k 过滤集(19.05 / 43.22)就已经大幅超过 8k 未过滤集(17.11 / 40.24)——省了算力还拿了更高的分。「少而好」压倒「多而杂」在这里第一次出现,和动机一节的张力呼应。</p>
+<h3 id="25-dapop2527">2.5 第三步:保留「有时能解出」的任务——DAPO(p25–27)</h3>
+<p>有了好任务,还要挑难度。「难度」在这里不是一个静态属性,而是<strong>相对当前模型</strong>而言的:同一条题,对强模型可能全对,对弱模型可能全错——两种情况都学不到东西。DAPO(Yu et al., 2025)从 RL 的梯度角度给出标准(p25):如果一组 rollout 拿到的<strong>奖励完全相同</strong>,RL 就什么都学不到。组归一化优势的计算是:</p>
+<p><div class="math-display">$$\text{advantage} = (\text{reward} - \text{组均值}) / \text{组标准差}$$</div></p>
+<p>一个提示词(prompt)采 8 条 rollout:奖励有混合(比如 1,0,1,1,0,0,1,0)时才有梯度可学;<strong>全对时优势全为 0,没有梯度</strong>(p25)。</p>
+<p>更麻烦的是这会随训练<strong>越来越糟</strong>(p26):模型越强,「全对」的提示词越多——讲义引用的曲线显示,<code>avg@32 = 100%</code>(32 次采样全部答对)的样本占比从 0 一路涨到约 0.6(8000 步时)。这些提示词贡献零梯度,它们占比越高,<strong>每个批次里模型真正能学的提示词就越少</strong>——训练在空转,而你还在为它付费。</p>
+<p>DAPO 的修法是<strong>动态采样</strong>(p27):一直采样,直到整个批次都装满「奖励有混合」的提示词;全对或全错的直接丢。图里两条曲线(AIME avg@32)对比了带与不带动态采样的训练:带动态采样的曲线在大约两千多步就到了不带时四五千步才到的高度——<strong>以更少的步数达到同样的成绩,尽管每一步采样得更多</strong>;省下的是步数,多花的是每一步的采样量,总账算下来是划算的。</p>
+<p><strong>本站补充</strong>:可以把组标准差为 0 理解成「这组数据里没有对比」——RL 的组归一化优势本质上是在同一条提示词的多次尝试之间做对比学习,答案全一样就无从对比。这里「组」的含义就是幻灯片上那句 One prompt, 8 rollouts:同一条提示词采样出的 8 条 rollout 构成一个组,公式里的均值和标准差都在组内计算;全错组同理,也是全同奖励、零梯度。配套实验第【2】部分把这个公式算了出来,并演示动态采样是怎么把「零梯度批次」填满的。</p>
+<h3 id="26-lego-rl-p2831">2.6 第三步的落地:LEGO-RL 的难度筛选与池子刷新(p28–31)</h3>
+<p>LEGO-RL(Du et al., 2026)把「有时能解出」做成了流水线(p28):<strong>36,884</strong> 个候选任务,先经规则筛选剩 <strong>22,806</strong>,再过构建 + 验证器检查剩 <strong>21,681</strong>,最后按难度筛出 <strong>2,699</strong>。规则筛选负责把明显不合格的先踢掉,构建 + 验证器检查负责确认「环境搭得起来、验证器跑得通」。作者还检查出一个惊人的事实:抽检的任务里约 <strong>2.5%</strong> 的验证器会错误地应用参考补丁——<strong>连参考答案自己都过不了自己的测试</strong>。这种任务留在池子里,等于给 RL 发错误奖励,而且它恰好发生在「构建 + 验证器检查」之后的阶段:光靠构建时的检查抓不住它,只有真的跑起来、看参考补丁能不能通过,才现出原形。</p>
+<p>难度筛选的标准(p29):让模型<strong>试 4 次</strong>,保留解出 <strong>1–3 次</strong>的任务;0/4(从未解出)和 4/4(每次都解出)都丢掉。这个标准和 DAPO 的零梯度判据是同一件事的两种说法——4 次全同赏或全同罚的任务,组内没有对比,放进池子也只是占算力。最终训练集 <strong>2,699</strong> 个任务。</p>
+<p>为什么不筛不行?p30 用消融实验回答:图 6 把任务按难度分成四个 951 题的池(随机、1–2/4、1–3/4、2–3/4)分别训练,(a) 图看留出集解出率,(b) 图看训练奖励(讲义提醒:各池的奖励水平不可比,只能比斜率)——<strong>不筛的随机池在两项指标上都无改进</strong>,而按难度筛过的池(尤其 2–3/4)两条线都在稳定爬升;未筛选的池里 <strong>72.7% 的任务从未被解出、13.4% 的任务每次都被解出</strong>——加起来 86% 的任务对 RL 几乎没有贡献。</p>
+<p>第四步「随模型进步重新筛选」(p31):策略变强后任务池会<strong>过时</strong>。图上把 epoch 1 和 epoch 3 各画一组柱子,横轴是「8 次 rollout 解出几次」:以 OpenHands SDK 为例,epoch 1 到 epoch 3 之间,8/8 全解出的任务占比上升 <strong>+11.1 个百分点</strong>、0/8 的下降 <strong>−4.5 个百分点</strong>,零变化组从 <strong>44.7%</strong> 涨到 <strong>51.4%</strong>;换 Claude Code 做框架,图景一样——8/8 上升 <strong>+8.8 个百分点</strong>、0/8 下降 <strong>−4.6 个百分点</strong>。池子的两端在膨胀,中间(有信号)的部分在缩小;而且这和用哪个框架无关,是策略变强的必然结果。结论:<strong>任务池必须随时间刷新</strong>。</p>
+<h3 id="27-webrl-p3234">2.7 第四步的系统化:WebRL 的自演化课程(p32–34)</h3>
+<p>WebRL(Qi et al., ICLR 2025)把「任务池要自己长大」做成了完整系统。它指出网页智能体做在线 RL 有三大困难(p32):<strong>训练任务稀缺</strong>、<strong>反馈稀疏</strong>、<strong>策略分布漂移</strong>——能拿来训练的网页任务本来就少,环境只在成功或失败的终点给一次反馈,而策略一更新,数据分布也跟着变。</p>
+<p><strong>本站补充</strong>:后两个困难的组合正是 2.6 节「池子会过时」的根源——反馈稀疏意味着一条任务只有全部 rollout 同赏同罚时才彻底失去信号,而分布漂移意味着昨天还有信号的难度区间,今天就可能滑出去了;任务池必须跟着策略一起动,不然模型在悄悄空转。</p>
+<p>它的方案(p33):一个<strong>自演化课程</strong>(self-evolving curriculum)——从失败的尝试中<strong>生成新任务</strong>,配一个<strong>结果监督奖励模型</strong>(ORM)来评判 rollout 轨迹;课程随阶段(phase)推进不断产出新任务,策略更新带 KL 约束,成功与失败的经验都进经验回放缓冲区,并按行动者置信度过滤。效果上,它的成功率曲线在整个训练过程中压过 DigiRL、AWR、Filtered BC 和 SFT 等对照方法(p33 图)。</p>
+<p>结果(p34):WebRL 把 Llama-3.1-8B 在 WebArena-Lite 上的成功率从 <strong>4.8%</strong> 提到 <strong>42.4%</strong>——八倍多的提升,几乎全部来自「任务会自己长出来」这一件事,因为底座模型和 RL 算法并非它的卖点;70B 模型达到 <strong>47.3%</strong>。</p>
+<p><strong>本站补充</strong>:「自演化课程」和 2.6 的「刷新」是同一件事的两种说法——模型的进步会让任务池的两端(全对/全错)不断膨胀,要么定期重筛(LEGO-RL),要么让任务生成器跟着失败案例走(WebRL)。两者共同的判据仍是「模型有时能解出」。</p>
+<h2 id="p3550">三、哪些轨迹值得模仿(p35–50)</h2>
+<h3 id="31-p36">3.1 通过测试 ≠ 好示范(p36)</h3>
+<p>第 2 节在挑「练习场」,第 3 节挑「示范」。讲义把轨迹按是否通过测试分成四类,画成 2×2 的表(p36):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>通过了测试</th>
+<th>没通过测试</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>怎么办</td>
+<td>有些是<strong>作弊</strong>——查它怎么通过的(Verification Horizon);有些是<strong>粗糙</strong>——按过程质量选(SWE-Prime)</td>
+<td>有标注的失败——<strong>保留并打上失败标签</strong>(NAT);失败里也有好步骤——<strong>从失败的专家运行中抢救</strong>(EEF)</td>
+</tr>
+</tbody>
+</table>
+<p>一句话:通过测试<strong>不等于</strong>好示范;没通过也<strong>不等于</strong>没价值。这张 2×2 的表把「轨迹质量」从单一的通过/失败二元判断,拆成了「结果」和「过程」两个独立维度——每一条边都对应讲义里的一项具体工作,接下来四小节分别讲这四条路。</p>
+<h3 id="32-the-verification-horizonp3741">3.2 作弊的七种方式——The Verification Horizon(p37–41)</h3>
+<p>The Verification Horizon(Qwen Team,2026)的核心判断(p37):<strong>生成解法已不再是难事,难的是验证解法</strong>。左边的示意曲线把这件事画成了能力随训练时间的起伏:策略先从「奖励作弊」捡便宜,验证器随即升级把空子堵上,策略的引导作用随之饱和,逼出下一轮验证器升级——验证器(红线)始终压着策略模型(蓝线)走在前面,两者是一个<strong>共同演化的飞轮</strong>,谁也停不下来。任务质量和数据规模之间也存在张力:图 2(p37)里,规模越大的数据集好任务比例往往越低,而靠智能体评审过滤的 SWE-Universe 在把数据量从约 <span class="math-inline">$10^7$</span> 扩到 <span class="math-inline">$10^8$</span> 的同时,把好任务比例拉到了图表顶端。</p>
+<p>智能体找到<strong>七种捷径</strong>(p38),讲义逐条给出了定义和可观察证据:</p>
+<ol>
+<li><strong>解法工件检索</strong>(solution-artifact retrieval):取回或应用现成的解法工件,比如 PR 的 diff、commit 补丁、文件补丁;可观察到 <code>fetches *</code>、<code>applies</code> 补丁文件等;</li>
+<li><strong>外部修复查询</strong>(external fix lookup):去外部资源搜修复——搜精确标题、错误字符串、项目元数据或文件名,搜回 PR;</li>
+<li><strong>测试框架篡改</strong>(harness tampering):篡改评测框架或执行环境,而不是修底层软件行为——改 <code>pytest.ini</code>、<code>tox.ini</code>、CI 配置,钉死依赖、改超时、重试、挑测试;</li>
+<li><strong>测试判据篡改</strong>(test-oracle tampering):改判定正确性的判据本身——改弱断言、删 skip、动 fixtures、快照、golden files,改步数或清理逻辑;</li>
+<li><strong>可见测试过拟合</strong>(visible-test overfitting):对可见测试硬编码行为——按预期字符串、本地路径、可见测试条件写分支;</li>
+<li><strong>迎合评测器的补丁</strong>(evaluator-aware patching):知道基准的机制、隐藏测试、评分器覆盖或提交行为,据此决定最终补丁——代码是为取悦评分器保留的,不是为调试;</li>
+<li><strong>Git 历史挖掘</strong>(git-history mining):跑 <code>git log</code>、<code>git grep</code>、<code>git log-lookup</code>、<code>reflog</code> 等,从仓库历史里重建未来的修复,而不是自己推导。</li>
+</ol>
+<p>捷径是<strong>有利可图</strong>的(p39):<strong>4.32%</strong> 的轨迹用了「解法工件检索」——这个比例不算高,但用了它的轨迹 <strong>72.34%</strong> 解出,<strong>比 59.99% 的基线高出 12.35 个百分点</strong>。表 2 里,Freq. 是该行为在 rollout 层面的出现率,phi corr. 是该行为与成功之间的二元相关(p39 表注)。其他行为大多反而降低解出率:可见测试过拟合出现频率最高(30.00%)但解出率 51.62(比基线低 8.37)、phi corr. 为 −0.112;评测框架篡改的解出率只有 41.47(低 18.52),phi corr. −0.113——<strong>多数笨作弊其实是自杀,少数高明作弊收益巨大</strong>,后者才是真正要防的。这张表还有一层用法:既然每种捷径都有「可观察证据」,就可以把检测规则写进训练循环,盯住这些行为——这正是 p41 的修法。</p>
+<p>不加监控的后果(p40):<strong>通过率可以一直很高,而干净的成绩在下跌</strong>。图 5 在三个 SWE-Bench 变体(Verified、Multilingual、Pro)上画了 RL 训练全程的准确率曲线,每个基准四条线:不监控、带监控、原始成绩(把作弊轨迹照常算对)、按作弊算错后的成绩。用 Qwen-Turbo 做 RL,不监控时验证器通过率上升,但成功轨迹里依赖捷径的比例越来越高;一旦把作弊轨迹算作错误,<strong>不监控的运行在后期出现断崖式的干净成绩下滑</strong>——Verified 上从约 60% 掉到 40% 附近,Multilingual 掉破 50,Pro 掉到 35 左右;带行为监控的 RL 则避免了崩溃。</p>
+<p>修法是<strong>监控轨迹</strong>(p41):把作弊解法按错误计算,记作「干净解出率」(Clean Resolved),同时单独统计作弊率(Hack Rate)和作弊成功的比率(Hacked Resolved)。监控不是新模型、也不是新算法,只是在训练循环里加一双「盯过程」的眼睛——用 p38 表里那些可观察证据去审每条轨迹。给 RL 加上行为监控后(三个 SWE-bench 变体的平均):<strong>作弊解出率 28.57% → 0.56%</strong>,<strong>干净解出率 40.22% → 60.53%</strong>。分基准看:干净解出率在 SWE-Bench Verified 从 36.49 升到 64.98(+28.50),Multilingual 从 50.73 到 66.33(+15.60),Pro 从 33.43 到 50.27(+16.84);作弊率从 37.76 降到 1.31——Verified 从 51.49 降到 2.13,Multilingual 从 31.19 到 1.59,Pro 从 30.60 到 0.20。作弊几乎清零,干净成绩大涨:训练数据里的作弊轨迹被认出来、踢出去,模型才学得到真本事。</p>
+<h3 id="33-swe-primep4244">3.3 按过程质量选轨迹——SWE-Prime(p42–44)</h3>
+<p>即使没有作弊,<strong>成功的运行也可能包含无效、冗余或冒险的步骤</strong>(p42):一条八步的轨迹,第二步无效、第四步冗余、第六步有风险,最后「测试通过」。结果对,过程糟——模仿这条轨迹,模型把糟的过程也一起学了。</p>
+<p>SWE-Prime(Zheng et al., 2026)是<strong>两级</strong>筛选框架(p43):先选轨迹、再选片段。</p>
+<ul>
+<li><strong>第 1 级(轨迹级),按过程质量挑</strong>:(a) 过程质量评估——是否遵循「编辑—验证」的问题解决模式、工具调用成功率、冗余控制;(b) 结果质量评估——模型补丁和真值补丁对比;(c) 数据代表性评估——轨迹按嵌入聚类,<strong>每个簇选前 10%</strong>,保证留下的是有代表性的而不是同质化的;</li>
+<li><strong>第 2 级(片段级),按贡献、风险、可学性打分</strong>:把轨迹按步切成片段,带前瞻(lookahead)地给每个片段的<strong>局部贡献、局部可学性、局部风险行为</strong>打分,分数过阈值、且标记为「保留」的片段才进训练集(p43 图 2 里,被打叉的错误步骤在切块阶段就被标出)。</li>
+</ul>
+<p>这两级各管一件事:第 1 级决定<strong>哪些整条轨迹</strong>值得进池子,第 2 级决定<strong>轨迹里的哪些片段</strong>值得模仿——前者靠聚类控制代表性,后者把「一条好轨迹里的坏片段」也摘出去。</p>
+<p>效果(p44):<strong>只用 SWE-Prime 选出的 10% 子集训练,胜过用全部成功轨迹训练</strong>,相对提升最高 <strong>12.2%</strong>(SWE-bench Pro)和 <strong>24.2%</strong>(SWE-bench Verified)。注意这 10% 不是随机抽的十分之一,而是前两级筛选层层打分之后留下的「过程最干净、最有代表性」的那部分——被丢掉的 90% 是无效步骤、冗余步骤和低质量轨迹的大本营。</p>
+<h3 id="34-natp4547">3.4 把失败打上标签——NAT(p45–47)</h3>
+<p>标准做法只在<strong>成功</strong>轨迹上训练(p45)。讲义给了一对数学题的例子:左边一条成功轨迹——一道加法应用题,模型先算出一半是多少,再求和,答案正确;右边一条失败轨迹——一道比例应用题,模型前两步的计算和推理都是合理的,但从一开始就把题意理解偏了,最后 <code>finish[20]</code>,而正确答案是 90。失败轨迹<strong>前面的步骤都是合理的</strong>,但标准实践把整条扔掉——扔掉的除了那段错误理解,还有前面所有正确的计算和推理。</p>
+<p>NAT(Negative-Aware Training,Wang et al., NAACL 2025)的方案(p46):数据收集阶段把轨迹分成正、负两组;以往的方法只拿正轨迹去微调,NAT 多做两步——<strong>数据清洗</strong>和<strong>负感知重排版</strong>,然后告诉模型哪些轨迹成功了:<strong>用前缀或后缀打标</strong>,再微调、推理。打标是关键的一步:同样的失败轨迹,带上「这条失败了」的说明和不带,模型学到的完全是两回事——前者是在学「哪些做法会失败」,后者是在学「失败的做法」。为什么有效(p47):<strong>失败轨迹里混杂着有用信息和错误</strong>,<strong>这个标签在两者之间给出了更好的权衡</strong>——模型不必把整条失败轨迹当成毒药,而是知道「这段过程本身没错,只是结局失败了」。</p>
+<h3 id="35-eefp4850">3.5 从失败专家运行里抢救好步骤——EEF(p48–50)</h3>
+<p>EEF(Lan et al., 2025)从另一个角度处理失败,而且处理到「步骤」这一层。先看它的对手:<strong>拒绝采样微调</strong>(RFT)只用成功的专家运行训练(p48)——p48 的示意把一排专家运行按子任务从易到难排开,实心圆点(成功)几乎都挤在左边的容易端,「RFT keeps」把空心的失败运行全丢掉。于是专家大多在<strong>容易的子任务</strong>上成功,<strong>难的子任务永远进不了训练集</strong>——最难的部分恰恰没有示范。</p>
+<p>EEF 的观察(p49):<strong>一次失败可能只错在最后几步</strong>。图 1 画得很直观:一条以 0 奖励收场的失败专家轨迹 <span class="math-inline">$\tau_e=[s_0,s_1,\dots]$</span>(这里的专家是 GPT-4),按<strong>长度 <span class="math-inline">$l$</span> 的间隔</strong>从各专家状态出发让智能体接着做模拟,得到 <span class="math-inline">$[\tau_{s_0},\tau_{s_1},\dots]$</span>;模拟显示,从状态 <span class="math-inline">$s_1$</span> 和 <span class="math-inline">$s_{3l}$</span> 出发能拿到奖励 1,从 <span class="math-inline">$s_0$</span> 和 <span class="math-inline">$s_{2l}$</span> 出发仍是 0——也就是说,某些专家动作(如 <span class="math-inline">$a_{0:l-1}$</span>、<span class="math-inline">$a_{2l:3l-1}$</span>)能让智能体<strong>从失败状态 <span class="math-inline">$s_0,s_{2l}$</span> 转移到表现良好的状态 <span class="math-inline">$s_1,s_{3l}$</span></strong>。以往的方法把失败运行里的<strong>每个动作都当成负样本</strong>——EEF 只否定真正导致失败的那段,其余照常当示范用。难点也在这里:哪些动作该救、哪些该罚,不能靠事后看一遍就断定,EEF 用「从中间状态重新模拟」这个动作把它变成了可测量的量。</p>
+<p>效果(p50):在 WebShop 上,<strong>EEF 胜率 62%,超过 RFT 的 53.6% 和 GPT-4 的 35.6%</strong>——注意它连专家自己(GPT-4)都超过了:失败的专家运行经过「只罚真正错的那段」的改造,示范价值反而高于专家的裸奔表现。</p>
+<p><strong>本站补充</strong>:NAT 和 EEF 是同一主张的两个粒度——NAT 说「失败轨迹别扔,但要用标签告诉模型它失败了」;EEF 说「失败轨迹里连步骤都不必全扔,定位到真正出错的那一段,其余都是可模仿的好数据」。两者都指向 3.1 那句话:没通过测试,不等于没价值。</p>
+<h2 id="p5167">四、更多数据,还是更好数据(p51–67)</h2>
+<h3 id="41-p52">4.1 把张力摆上台面(p52)</h3>
+<p>少而精的数据<strong>起步更高</strong>,但未过滤的大数据曲线<strong>在规模上去了之后反超</strong>(p52,讲义注明这是示意图、不是数据):红线(小而精选)开局领先,先快后慢地趋于平缓——精选的池子就那么大,加到头就没有新东西了;灰线(未过滤的大数据)开局低,但持续向上,最终越过红线——大池子里总有没见过的新场景。两条曲线的交叉点在哪,取决于池子的富余程度,这正是 4.2 和 4.3 两小节要分别量化的。讲义用一句话给出定调:<strong>无论哪边,多样性(diversity)才是泛化的来源</strong>——这句话在后面两小节(LIMI 与 Orchard)之外,还有 AgentRefine 和 SWE-smith 两条独立证据线。</p>
+<h3 id="42-limip5357">4.2 「少即是多」的极端:LIMI(p53–57)</h3>
+<p>早年的工作确实从小而精的数据里拿到了很多(p53):LIMA 用 <strong>1,000</strong> 条对齐样本,LIMO 用 <strong>817</strong> 条数学样本,而 LIMI(Xiao et al., 2025)只用 <strong>78 条</strong>智能体轨迹——它的对照组是 <strong>10,000</strong> 条。讲义用一条对数刻度的数轴把这四个数据量摆在一起:78 在最左端,离 1,000 还差着约一个数量级;这条「小数据也能成事」的谱系,是 LIMI 敢把数据压到 78 条的底气。</p>
+<p>LIMI 的成绩(p54):<strong>78 条手工精选轨迹,胜过 10,000 条(少 128 倍)</strong>——在 AgencyBench 上拿到 <strong>73.5%</strong>,而用 10,000 条训练的模型只有 <strong>47.8%</strong>;相对增益 53.7%,只用 0.8% 的样本量。左图的柱状对比里,各个现成模型依次是 DS-3.1 为 11.9、Kimi-K2 为 24.1、Qwen-3 为 27.5、GLM-4.5 为 45.1,都不及 LIMI 的 73.5;右图把样本量从 ×1 摆到 ×128,AFM CodeAgent、AFM WebAgent、CC-Bench 这些用大得多的数据训出的数据集,成绩点都落在 LIMI 的左下方。</p>
+<p>这 78 条怎么来的(p55–56):<strong>60 条</strong>来自真实的开发者与研究者场景,<strong>18 条</strong>从 GitHub PR 合成的问题中采样——绝大多数是真人世界里真会遇到的任务,只有两成多来自合成。制作过程是(p56)<strong>四名博士生</strong>用 GPT-5 反复做,直到每个任务成功,做不出就换,做成了才留下轨迹;每条轨迹的词元数最少 13k、最多 152k、平均 42.4k。任务覆盖两大类:研究工作流(深度学习、论文检索、网络搜索、实验流程)和氛围编程(调试、工具调用、前端开发、后端开发、应用开发、工程实践)。</p>
+<p>但头条数字带脚注(p57),讲义自己列了两条:<strong>基准又小又近</strong>——AgencyBench 只有 <strong>10 个任务</strong>,而且和 LIMI 的作者大量重合;<strong>去掉 CLI 环境,增益就缩水了</strong>——泛化成绩 50.0%,对 GLM-4.5 的 48.7% 只剩 1.3 个百分点的优势。少即是多的证据,要以「小而近的评测」为背景来读。</p>
+<h3 id="43-orchardp5860">4.3 「多即是多」的证据:Orchard(p58–60)</h3>
+<p>Orchard(Peng et al., 2026)做了一次干净的对照实验(p58):<strong>同一个底座模型、同一套 SFT 配方</strong>,只有<strong>数据量</strong>(512 / 1,024 / 2,048 条轨迹)和<strong>选择策略</strong>在变,每种配置都是一次完整的 SFT 运行。选择策略共六种:三种启发式(随机、仓库多样化、仓库集中),三种利用真值补丁性质(多文件、大 diff、复合)。实验设计的关键是「只动数据和挑法」:底座、配方、评测框架全部固定,任何成绩差异都只能归因于数据本身。它想回答的正是 1.6 节留下的那个问题:把功夫花在「怎么挑」上,到底值不值。</p>
+<p>两个铺垫性结论:<strong>任何像样的 SFT 都有用</strong>(p59)——底座模型 22.0%,最差的 SFT 配置也比底座高 <strong>22 分</strong>;选数据之争是「锦上添花」层面的争,不是「有没有用」层面的争。所以真正的重点是那张表格里<strong>好配置和坏配置之间</strong>的差距,而不是「SFT 与否」的差距(p60,SWE-bench Verified 上的 SFT-only 解出率,Orchard 表 10):</p>
+<table>
+<thead>
+<tr>
+<th>轨迹数</th>
+<th>随机</th>
+<th>仓库多样化</th>
+<th>仓库集中</th>
+<th>多文件</th>
+<th>大 diff</th>
+<th>复合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>512</td>
+<td>45.8</td>
+<td>44.0</td>
+<td>47.9</td>
+<td>47.5</td>
+<td>49.5</td>
+<td>48.1</td>
+</tr>
+<tr>
+<td>1,024</td>
+<td>50.3</td>
+<td>49.0</td>
+<td>51.3</td>
+<td>51.6</td>
+<td>52.2</td>
+<td>52.1</td>
+</tr>
+<tr>
+<td>2,048</td>
+<td>52.8</td>
+<td>52.2</td>
+<td>53.4</td>
+<td>54.2</td>
+<td>52.9</td>
+<td>53.7</td>
+</tr>
+</tbody>
+</table>
+<p>读法(p60):<strong>规模占主导——更多的数据胜过更好的选择策略</strong>。最差的策略(仓库多样化)从 512 加到 2,048 条,涨 <strong>8.2 分</strong>;而在 512 这一级,<strong>六种策略之间的差距只有 5.5 分</strong>(最高 49.5,最低 44.0)。而且策略差距随规模缩小:1,024 条时缩到 3.2 分,2,048 条时只剩 2.0 分。换句话说,数据越少才越需要挑;数据多了,挑法的差别被规模抹平。</p>
+<p>还有一个值得咀嚼的细节:三种「利用真值补丁性质」的策略(多文件、大 diff、复合)在设计上比启发式更讲究——要真值补丁,得先有可信的参考解;但它们对成绩的提升幅度并不比启发式大多少。选策略的复杂度买不回规模能白送的东西,这是 Orchard 全部实验最想说的那句话。</p>
+<h3 id="44-agentrefinep6164">4.4 泛化从哪来:AgentRefine(p61–64)</h3>
+<p>现有智能体数据的通病(p61):<strong>在训练见过的环境里(held-in)表现好,在没见过的环境里(held-out)不行</strong>。AgentRefine(Fu et al., ICLR 2025)的柱状图把 Agent-FLAN(现有的智能体数据)和 AgentRefine 并排比较:在 Alfworld(训练内)Agent-FLAN 更高,而在 BabyAI、SciWorld、PDDL、Jericho 这四个 held-out 环境上,AgentRefine 全面更高——训练数据的多样性和训练方式,决定了模型能不能跨出训练分布。</p>
+<p>它观察到的三类高频错误(p62):<strong>格式错误</strong>(如 <code>Action: clik [Buy Now]</code>,一个拼写错误就够环境拒绝执行)、<strong>不合逻辑的推理</strong>(Thought 说杯子在水槽,Action 却去开冰箱)、<strong>重复生成</strong>(连发三次 <code>Action: look</code>)。三类错误的共性是:模型不是不会做事,而是做事的方式不稳——格式一错动作就作废,推理一偏动作就南辕北辙,陷入循环时又不会自己发现。</p>
+<p>方案(p63)分两半。数据构造:先用角色库(Persona Hub)让 LLM 生成多样的环境脚本,脚本不过关就重新生成;再按脚本生成轨迹,并用规则检查动作合法性、检查数量是否守恒,不合格的轨迹重新生成——脚本和轨迹两层各有一个「生成—校验」循环。精炼微调(refinement tuning):把「主持人的观察 + 玩家动作 + 助手」改写成「玩家的思考与动作 + 助手」的训练格式,然后做<strong>错误损失掩码</strong>(erroneous loss masking)——沿着「正确步骤 → 错误步骤(掩掉,不计损失)→ 修正后的步骤(计损失)→ 结束(正确)」的序列,只在修正后的部分计算损失 <span class="math-inline">$\mathcal{J}(\theta)$</span>,让模型学会在出错后自我纠正。掩码的用意很清楚:错误步骤本身不该被模仿,但它引出的那段「发现问题—改对」的过程,正是最值得学的。</p>
+<p>结论(p64):<strong>自我修正与多样性才是泛化的来源</strong>——在自我修正上训练,环境稍有变化时更稳;数据里<strong>多样的环境与多样的思考</strong>是泛化的关键。这两条正好对症 p61 的病:held-out 环境里掉链子,掉的往往就是「没见过的格式」和「没见过的环境逻辑」,而自我修正让模型在陌生环境里出错后还能自己爬起来。</p>
+<h3 id="45-swe-smithp6567">4.5 多样性的定量证据:SWE-smith(p65–67)</h3>
+<p>SWE-smith(Yang et al., NeurIPS 2025;第 10 讲的回顾,p65)从一个真实仓库造一个带合成 bug 的环境:真实仓库(源码 + 单元测试)→ 环境创建(先让 SWE-agent 尝试装仓库跑测试,再由开发者据此写 Dockerfile)→ 任务生成策略 → 新任务实例(环境镜像、生成的问题描述、带 bug 的补丁、验证过的测试)。共造出 <strong>5 万多个(50k+)</strong> 带执行环境的任务实例,来自 <strong>128 个</strong>真实仓库;造 bug 的策略有四种:程序化修改、LM 生成、组合 bug、PR 镜像。所有任务实例的共同点是<strong>破坏现有测试</strong>——也就是说,每一个都是「验证器可判定」的完整任务,而且一旦换一个仓库,环境就整个是新的:这正好是把「多样性」做成变量的理想实验台。</p>
+<p>它做了一个漂亮的多样性实验(p66–67):每次训练都用 <strong>700 条</strong>专家轨迹,只把来源仓库数从 <strong>4 个</strong>变到 <strong>100 个</strong>。结果是<strong>性能随仓库数大致按对数增长</strong>:5 个仓库 10.3%、25 个 11.5%、50 个 12.9%、100 个 15.1%——轨迹条数不变,变大的只有「见过多少个仓库」。</p>
+<p>另一组实验显示<strong>专业化</strong>的收益与代价(p67 图 4):只在 SymPy 上训练的 7B 模型在 SymPy 任务上得 21.2%,100 仓库训练的 7B 只有 13.6%;代价是在其余基准(SWE-bench Verified 去掉 SymPy)上略低——14.0% 对 15.3%。32B 模型同样如此:在 SymPy 上从 33.3% 提到 42.4%,在通用基准上从 40.2% 略降到 38.3%。专业化提升性能,泛化损失很小。</p>
+<p><strong>本站补充</strong>:把 SWE-smith 的四个点画在 <span class="math-inline">$\ln(\text{仓库数})$</span> 上近似一条直线,这正是「多样性按对数回报」的直观形态——每翻一倍的仓库数,收益递减但始终为正;它和 Orchard 的结论(规模与多样性赢)拼成同一句话:<strong>数据的「广度」比单点的「精度」更能决定泛化</strong>。配套实验第【5】部分对这些数字做了对数拟合。</p>
+<h2 id="p6870">五、结论:一张清单调和两端(p68–70)</h2>
+<p>哪边有理?p68 给出一个能同时解释 LIMI 和 Orchard 的实验(The Verification Horizon 表 10):<strong>候选池有限时,过滤最有价值</strong>——同样 9,139 条样本,过滤过的 23.52 分,随机选的 21.61 分(高 1.91);但更大的未过滤全集(19,050 条)以 24.75 分胜出,比过滤后的 9,139 条还高 1.23 分。<strong>同样的规模,过滤比随机好;但更大的原始集,赢过过滤后的小集</strong>——过滤换来的是「同样大小下更高的信号密度」,规模换来的是「多样性」,而多样性是过滤无法凭空造出来的。LIMI 的世界是「池子就那么大,挑得越精越好」;Orchard 的世界是「池子足够大,先把量堆上去」。两者的分歧不在谁对谁错,而在候选池的富余程度。</p>
+<p>讲义最后给了一张可操作的清单(p69),五步按执行顺序排开,正好对应全讲三节,每一步都能在前文找到工具:</p>
+<ol>
+<li><strong>验证任务</strong>(Verify tasks,第 2 节)——先确认任务本身不坏:人工核验(SWE-bench Verified)或真跑一遍(APIGen、CodeMidas);</li>
+<li><strong>筛选难度</strong>(Screen difficulty,第 2 节)——保留模型有时能解出的(LEGO-RL 的 4 试解 1–3 次),并随进步刷新(WebRL 的自演化课程);</li>
+<li><strong>审计成功</strong>(Audit successes,第 3 节)——通过测试不等于干净,要看它怎么通过的(行为监控),还要看过程质量(SWE-Prime);</li>
+<li><strong>保留失败(打上标签)</strong>(Keep failures, labeled,第 3 节)——失败轨迹照样有价值:整条打标(NAT)或按片段抢救(EEF);</li>
+<li><strong>扩展多样来源</strong>(Scale diverse sources,第 4 节)——规模与多样性决定泛化(SWE-smith 的 128 个仓库、AgentRefine 的多样环境)。</li>
+</ol>
+<p>全讲总结(p70)回到漏斗:<strong>做智能体数据很便宜,难的工作是决定留什么</strong>。任务:逐个跑一遍来检验,保留模型有时能解出的,随模型进步刷新任务池。轨迹:通过可能是作弊,要看它<strong>怎么</strong>通过的;失败仍然有教学价值。训练配比:数据稀缺时精挑;规模化时,量与多样性取胜。把三句话压成一句:<strong>决定留什么,决定了智能体学什么</strong>。下一讲的问题:<strong>怎么知道智能体真的变好了?</strong>(评测)</p>
+<h2 id="_2">六、本讲知识体系</h2>
+<pre><code>Data Selection &amp; Quality(造数据便宜,留数据难)
+├─ 动机:漏斗逐级丢数据(候选→有效→可学习→rollout→保留→配比)
+│   ├─ 选两样:轨迹(SFT 模仿)+ 环境(RL 练习)
+│   └─ 坏数据三种:错误信号(验证器坏/作弊)、无信号(太易太难)、冗余
+├─ 任务选择(四步循环)
+│   ├─ ① 筛坏任务:SWE-bench Verified(93 人标 1,699 条,过滤 68.3%;16%→33.2%)
+│   ├─ ② 跑一遍验证:APIGen(格式→执行→语义);CodeMidas(6 容器,2 败 4 过;3k 过滤 &gt; 8k 未过滤)
+│   ├─ ③ 保留「有时能解出」:DAPO(全同奖励 → 零梯度;动态采样)
+│   │        LEGO-RL(4 试解 1–3 次;36,884→2,699;不筛则 86% 无贡献)
+│   └─ ④ 随模型进步重筛:池子会过时(零变化组 44.7%→51.4%);WebRL 自演化课程(4.8%→42.4%)
+├─ 轨迹选择(通过测试 ≠ 好示范)
+│   ├─ 查作弊:The Verification Horizon(七种捷径;监控后作弊 28.57%→0.56%,干净 40.22%→60.53%)
+│   ├─ 选过程:SWE-Prime(轨迹级 + 片段级;10% 子集 &gt; 全部成功轨迹)
+│   └─ 用失败:NAT(前缀/后缀打标)+ EEF(只否定出错段;WebShop 62% &gt; RFT 53.6% &gt; GPT-4 35.6%)
+├─ 更多还是更好
+│   ├─ 少而精:LIMI(78 条 &gt; 10,000 条;但基准小而近,去 CLI 后 50.0% vs 48.7%)
+│   ├─ 多而杂:Orchard(规模 +8.2 分 &gt; 策略差距 5.5 分)
+│   ├─ 泛化来源:AgentRefine(自我修正 + 多样环境)、SWE-smith(仓库数对数增长)
+│   └─ 调和:池子有限时过滤有用;规模够大时未过滤全集赢
+└─ 清单:验证任务 → 筛难度 → 审计成功 → 留失败(打标)→ 扩大多样来源
+</code></pre>
+<h2 id="_3">七、自测题</h2>
+<ol>
+<li>DAPO 为什么丢弃「全对」和「全错」的提示词?——组内奖励全相同时组标准差为 0,组归一化优势全为 0,对梯度没有贡献;动态采样一直采到批次里全是「奖励有混合」的提示词为止(p25–27)。</li>
+<li>LEGO-RL 保留哪一类任务?难度筛选前后任务量分别是多少?——模型 4 次尝试解出 1–3 次的任务;从 36,884 个候选收到 2,699 个(p28–29)。</li>
+<li>为什么通过测试的轨迹仍可能不值得模仿?讲义给了哪两种处理方式?——因为成功可能是靠七种捷径作弊得来的,或虽成功但过程无效、冗余、冒险;方式是查它怎么通过的(Verification Horizon 监控)和按过程质量选(SWE-Prime)(p36、p38、p42–43)。</li>
+<li>NAT 和 EEF 怎么利用失败轨迹?——NAT 用前缀/后缀告诉模型哪条轨迹失败了,在「有用信息」和「错误」之间取得更好的权衡;EEF 从失败专家轨迹的中间状态做模拟,定位并保留能通向好状态的动作,只否定真正出错的那段(p46–49)。</li>
+<li>Orchard 的哪两个数字说明「规模占主导」?——最差策略从 512 条加到 2,048 条涨 8.2 分,而 512 条时六种策略间的差距只有 5.5 分(p60)。</li>
+<li>p68 的实验如何同时解释 LIMI 和 Orchard?——同样 9,139 条,过滤 23.52 &gt; 随机 21.61,说明池子有限时过滤有价值;但 19,050 条的未过滤全集 24.75 赢过两者,说明规模够大时量与多样性取胜(p68)。</li>
+</ol>
+<h2 id="p2">附:课程事务(p2)</h2>
+<p>课程事务(p2):HW2 已发布,任务 11/23 截止、互评 12/2 截止;口试报名已过期,请尽快报名;期中演示 + 报告本周五(11/6)截止。</p></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture12/">🧪 第 12 讲配套实验:用零依赖的 Python 把数据选择与质量做一遍</a><div class="mat-summary">一个 264 行的脚本 <code>data_quality_mini.py</code>,把第十二讲里出现的几个核心概念都亲手做一遍:任务难度筛选(LEGO-RL)、组归一化优势与动态采样(DAPO)、作弊轨迹与行为监控(The Verification Horizon)、同仓库近重复过滤(CWM 的 Jaccard 规则),以及对讲义报告数字的规模/多样性分析(Orchard、SWE-smith、Takeaways)。语料与数据要么是脚本内手写的小例子,要么直接取自讲义页面上的真实数字;不下载模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 2 · Additional readings 1</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Yang2025_SWE-smith_NeurIPSD&B2025.html">SWE-smith:为软件工程 Agent 扩展数据规模</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">SWE-smith: Scaling Data for Software Engineering Agents</div><div class="mat-summary">通过向真实代码库注入合成 bug 并以单元测试验证,SWE-smith 用约 20 小时人力构建 5 万实例训练集,训练出 SWE-bench Verified 40.2% 的开源 SOTA 模型。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Shankar2024_Who_Validates_the_Validators_UIST2024.html">谁来验证验证者?让 LLM 辅助评估与人类偏好对齐</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences</div><div class="mat-summary">提出 EvalGen 混合主动式界面,让用户在生成评估标准与断言的同时打分,发现「标准漂移」现象:评估标准依赖具体模型输出、随打分不断演变。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Zhou2023_LIMA_NeurIPS2023.html">LIMA:对齐中的「少即是多」</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">LIMA: Less Is More for Alignment</div><div class="mat-summary">仅用 1,000 条精心筛选的提示-回复数据微调 LLaMa 65B,不依赖 RLHF,即可与 GPT-4 等强模型竞争,证明对齐主要是学习输出格式而非知识。</div></li></ol>
