@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L2</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L2 · 9/28 周一 · 正课 · 基础与全景</p>
@@ -35,8 +35,389 @@
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">面向智能体开发者的语言模型内部机制:解码策略、Transformer 注意力(含线性与混合注意力)与上下文长度、从预训练到后训练的流程、推断与测试时扩展(test-time scaling)、结构化输入输出与受约束解码,以及上下文工程。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Language model internals for agent builders: decoding strategies, transformer attention (including linear and hybrid) and context length, the pretraining-to-post-training pipeline, inference and test-time scaling, structured I/O and constrained decoding, and context engineering.</p></details>
-    
-    
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture02.pdf</code>(共 176 页,2026-09-28,Diyi Yang、Michael Ryan、John Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>讲义开篇给出两个目标(p4):一是<strong>理解并能解释训练与推理一个现代大语言模型(LLM)时的核心设计决策</strong>;二是<strong>把这些设计决策综合起来,看清它们带来的局限,进而理解应用层使用 LLM 的方式为什么长成现在这样</strong>。换句话说,这一讲不是教你训模型,而是让你在「用」模型的时候,知道手里这个东西的脾气是怎么来的。</p>
+<p>整讲按五块展开(p5):什么是语言模型、语言模型架构、训练、推理、以及「给智能体用的 LLM」。前两块偏原理,后三块逐步靠近工程实践,最后一节直接落到智能体系统的搭建上。</p>
+<p>讲义还先用一张「LLM 技术栈」图定位本课(p2):栈的底层是分词器、预训练、架构、分布式计算、缩放定律——这是 CS 336 的地盘;中层是后训练、从反馈中学习(RLHF/DPO)、LoRA、蒸馏——CS 224N 一带;顶层是聊天机器人、上下文学习、智能体、RAG、智能体框架、多智能体、智能体记忆、主动式智能体、智能体评测等——这才是 CS 329Z 的地盘。讲义的原话是:我们将在 LLM 技术栈的<strong>最高层</strong>工作,但仍然要懂一点底下的机器是怎么运转的(p3)。这一讲就是那次「往底下看一眼」。</p>
+<p>阅读提示:这份讲义共 176 页,是全部讲义里最长的一份,但其中相当一部分是<strong>逐帧动画</strong>(同一个架构图十几页里每页多出一个部件)。本文按主题把这些动画页合并成小节,页码给出的是该主题覆盖的范围;讲义五块内容与本文的对应是——「什么是语言模型」在第一、二节(p6–23),「架构」在第三至五节(p24–91),「训练」在第六、七节(p92–118),「推理」在第八、九节(p119–148),「给智能体用的 LLM」在第十、十一节(p149–173)。</p>
+<h2 id="p613">一、什么是语言模型(p6–13)</h2>
+<h3 id="11-p79">1.1 链式法则:一句话的概率是一串条件概率的乘积(p7–9)</h3>
+<p>语言模型的定义只有一行公式(p7)。记一个词元(token)序列为 <span class="math-inline">$x_{1:T}$</span>,它的概率等于从第一个词元到最后一个词元,连乘「给定之前所有词元时当前词元的概率」:</p>
+<p><div class="math-display">$$P(x_{1:T})=\prod_{t=1}^{T}P(x_t\mid x_{&lt;t})$$</div></p>
+<p>讲义在公式旁边逐块标注:左边 <span class="math-inline">$P(x_{1:T})$</span> 是「一个词元序列的概率」,右边的 <span class="math-inline">$\prod_{t=1}^{T}$</span> 是「从第一个词元乘到最后一个词元」,乘的每一项 <span class="math-inline">$P(x_t\mid x_{&lt;t})$</span> 是「当前词元在给定之前词元时的概率」(p7)。</p>
+<p><strong>本站补充</strong>:这个分解叫<strong>自回归(autoregressive)分解</strong>,它把「一整句话的概率」这个没法直接算的问题,拆成了 <span class="math-inline">$T$</span> 个「给足前缀猜下一个词元」的简单问题——而「猜下一个词元」正是模型在每个位置上输出一个分布(p60)就能做的事。训练和生成用的是同一个分解:训练时每个位置同时做一次「猜下一个词元」,生成时一个位置一个位置地往前走。语言模型的全部本领,都建立在这一个乘积上。</p>
+<p>讲义用一句话「The class was about agents .」把这行公式落到数字上(p8)。逐项是:</p>
+<ul>
+<li><span class="math-inline">$P(\text{The})=0.0377$</span>;</li>
+<li><span class="math-inline">$P(\text{class}\mid\text{The})=0.0001$</span>;</li>
+<li><span class="math-inline">$P(\text{was}\mid\text{The},\text{class})=0.0344$</span>;</li>
+<li>……(中间还有两项,幻灯片上省略了);</li>
+<li><span class="math-inline">$P(\text{.}\mid\text{The},\text{class},\text{was},\text{about},\text{agents})\approx 0.0252$</span>。</li>
+</ul>
+<p>全部连乘,得到 <span class="math-inline">$1.2\times 10^{-17}$</span> 这样一个极小的数。这一页还有一条脚注,值得当成工程常识记住:<strong>实践中为了数值稳定,通常改成对概率取对数再求和</strong>,而不是直接连乘(p8)。原因很直白:几十个小于 1 的数连乘会一路沉到浮点数都表示不动的区域,而对数把连乘变成连加,数值上稳得多。第二讲配套实验 <code>lm_mini.py</code> 的第【3】部分把这个下溢亲手算了出来。</p>
+<p>p9 点题:把左边的 <span class="math-inline">$P(x_{1:T})$</span> 圈出来——<strong>这一项,就是语言模型本身</strong>。语言模型就是一个能给你「任意词元序列的概率」的东西。</p>
+<h3 id="12-p1013">1.2 生成式还是判别式(p10–13)</h3>
+<p>接下来讲义换了一个视角看这行公式。机器学习模型分两类(p11):<strong>判别式(discriminative)</strong>模型学的是「如何区分类别」,在数据空间里画一条分界线,典型例子是逻辑回归(Logistic Regression)和 SVM;<strong>生成式(generative)</strong>模型学的是「数据本身的分布」,把每一类数据长什么样都装进脑子里,典型例子是朴素贝叶斯(Naive Bayes)和扩散模型(diffusion models)。</p>
+<p>讲义留了一道知识检查题(p12):像上面那样建模词元序列概率 <span class="math-inline">$P(x_{1:T})=\prod_{t=1}^{T}P(x_t\mid x_{&lt;t})$</span> 的语言模型,是生成式还是判别式?讲义特意注明「这不是脑筋急转弯,但记号容易让人犯迷糊」。答案在 p13:<span class="math-inline">$P(x_{1:T})$</span> 就是联合概率 <span class="math-inline">$P(x_1,x_2,x_3,\dots,x_T)$</span>——对整个序列的分布建模,所以<strong>语言模型是生成式的</strong>。而生成式模型有一个判别式模型没有的能力:<strong>我们可以从它里面采样</strong>。这一句话,直接引出了下一节的全部内容。</p>
+<p><strong>本站补充</strong>:给初学者多解释一句。「建模分布」意味着模型对<strong>任意</strong>词元序列都能给出一个概率——一句话的概率高,说明它「像训练数据里会出现的话」;有了分布,就能从中抽出新的序列。判别式模型只能回答「这句话好不好」,给不出「下一句像什么」。这也是理解后面采样、温度、解码策略这些话题的前提:所有策略都是在同一个分布上「怎么选」的不同方案。</p>
+<h2 id="p1423">二、采样与解码策略(p14–23)</h2>
+<h3 id="21-p1517">2.1 下一个词元的分布长什么样(p15–17)</h3>
+<p>有了「序列的概率」,生成文本的过程就是:给一个前缀,问模型「下一个词元是什么」,选一个,拼回去,再问,再选……讲义拿「The class was about」做例子(p15):模型在这个前缀之后张开一张分支图,候选有 to、as、the、a、two、how、getting、three、time、引号等。把每个候选的条件概率写出来(p16):to 0.3171,as 0.0491,the 0.036,a 0.033,two 0.0147,how 0.0124,getting 0.0101,three 0.01,time 0.0091,引号 0.0081。p17 把这些数画成条形图,可以看到概率高度集中:<strong>第一名「to」一家就拿走了约三分之一的概率质量</strong>,剩下的词元只能分零头。</p>
+<p><strong>我们并不总要去概率最大的那个词元。</strong>存在多种采样(sampling,也叫 decoding)策略(p18):贪心(greedy)、核采样(nucleus,即 top-p)、top-k 等。讲义演示了不走贪心的情形:选了「to」之后,再问下一个词元,分布变成 be 0.1501,begin 0.0855,go 0.0627,start 0.0496,get 0.0390,become 0.0342,enter 0.0313,take 0.0220,end 0.0192,graduate 0.0180(p18);这一步讲义选了概率第二名的 begin 而不是 be。最后得到「The class was about to begin .」(p19)——句子同样通顺,但不是每步都押最大注的结果。</p>
+<p><strong>本站补充</strong>:讲义只列了策略的名字,这里补上各自的含义——贪心就是每步取概率最大的词元;top-k 是只在概率最大的 <span class="math-inline">$k$</span> 个词元里重新归一化后采样;top-p(核采样)是把词元按概率从大到小排序,取累计概率刚好达到 <span class="math-inline">$p$</span> 的最小前缀集合,在这个集合里重新归一化后采样。三种策略在配套实验 <code>lm_mini.py</code> 的第【2】部分都有实现,可以直接跑。</p>
+<h3 id="22-p20">2.2 温度(p20)</h3>
+<p><strong>温度(temperature)</strong> <span class="math-inline">$T$</span> 是调节分布形状的旋钮。做法如讲义红字所写:把所有概率除以某个温度 <span class="math-inline">$T$</span>,然后重新归一化使总和为 1(p20)。讲义用「I am tired, I will take a ___」的下一词元分布演示,候选是 nap、break、rest、bath、shower,画了四张图:<span class="math-inline">$T=0.1$</span> 时 nap 几乎占满全部概率;<span class="math-inline">$T=0.5$</span> 时 nap 仍占大头但其余词元有了一点机会;<span class="math-inline">$T=1.0$</span> 时分布进一步摊平;<span class="math-inline">$T=2.0$</span> 时五个词元差不多平起平坐(p20)。规律:<strong>温度越低,分布越尖,模型越「自信」;温度越高,分布越平,低概率词元越有机会被选中</strong>。</p>
+<p><strong>本站补充</strong>:实践中温度是作用在 softmax 之前的分数(logits)上的,即 <span class="math-inline">$\text{softmax}(z_i/T)$</span>,它在效果上对应讲义这句「除以 <span class="math-inline">$T$</span> 再归一化」:<span class="math-inline">$T\to 0$</span> 时分布退化为贪心;另外要注意实现时的数值细节——先减去最大值再取指数,防止上溢。配套实验第【1】部分演示了这个现象。</p>
+<h3 id="23-p2123">2.3 束搜索与怎么选(p21–23)</h3>
+<p><strong>束搜索(beam search)</strong> 不再每步只押一条路:每一步同时维护若干条(比如 <span class="math-inline">$B$</span> 条)候选序列并行扩展,只保留合计概率最高的几条(p21 的示意图里,深色节点是被保留的候选,其余分支被剪掉),最后输出整体概率最高的那支。它比逐词元采样更能找到「整体上」好的序列——有些序列开头看似次优、整体更顺,贪心会错过它们——代价是要同时算 <span class="math-inline">$B$</span> 份。注意束宽是我们自己设定的超参数,不是模型的一部分:同一个模型配不同策略,输出风格就可以完全不同。</p>
+<p>讲义最后总结了选型考量(p22),值得逐条记住:每种策略的取舍不同;温度和 top-p/top-k 用来调节<strong>多样性</strong>;策略取决于任务——<strong>数学、代码可预测性强,适合更低的温度,创意写作可能受益于更高的多样性</strong>;策略还取决于预算——<strong>束搜索的时间和内存复杂度都更高</strong>。p23 给出延伸阅读:大模型解码策略、分词器、生成模型导论三篇。</p>
+<p>把本节出现的策略放进一张表里对照(p18–22):</p>
+<table>
+<thead>
+<tr>
+<th>策略</th>
+<th>做法</th>
+<th>效果与代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>贪心(p18)</td>
+<td>每步取概率最大的词元</td>
+<td>确定性、输出单一;可能错过「开头次优、整体更好」的序列</td>
+</tr>
+<tr>
+<td>top-k / top-p(p18)</td>
+<td>只在概率前 <span class="math-inline">$k$</span> 名、或累计概率达 <span class="math-inline">$p$</span> 的前缀集合里重新归一化后采样</td>
+<td>保留多样性;窗口大小(或阈值)需要调</td>
+</tr>
+<tr>
+<td>温度(p20)</td>
+<td>所有概率除以 <span class="math-inline">$T$</span> 再归一化</td>
+<td><span class="math-inline">$T$</span> 小分布变尖、<span class="math-inline">$T$</span> 大变平;可与任何策略叠加</td>
+</tr>
+<tr>
+<td>束搜索(p21)</td>
+<td>并行维护 <span class="math-inline">$B$</span> 条候选序列,最后取整体最优</td>
+<td>整体更优;时间和内存复杂度都更高(p22)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="transformer-p2432p4960">三、解码器 Transformer 全景(p24–32、p49–60)</h2>
+<h3 id="31-p2527">3.1 一小段历史(p25–27)</h3>
+<p>在 Transformer 之前,语言模型架构走过了四步(p25):2010 年代之前是 <strong>n-gram 模型</strong>;2003 年出现<strong>第一个神经语言模型</strong>;2010 年是<strong>循环神经网络(RNN)语言模型</strong>;<strong>长短期记忆网络(LSTM)</strong>发明于 1997 年,2014 年前后在语言模型上流行起来。然后是转折点:2017 年 Vaswani 等人的《Attention Is All You Need》提出了 Transformer,原始设计分<strong>编码器(encoder)</strong>和<strong>解码器(decoder)</strong>两半(p27)。本讲聚焦如今大模型主流的<strong>解码器-only(decoder-only)Transformer</strong>——只保留解码器那一半,用来做自回归的下一词元预测。p26 是一张过场图(取自 Songlin Yang 的 DeltaNet 系列讲解),没有独立内容。</p>
+<h3 id="32-p2831">3.2 从词元到可计算的表示(p28–31)</h3>
+<p>解码器 Transformer 的输入端只有两步。第一步是<strong>嵌入(embedding)</strong>:把「The class was about」里的每个词元查表变成一个向量,四个词元变成四个向量(p29)。第二步是加上<strong>位置嵌入(positional embedding)</strong>:再给每个位置准备一个向量,加到词元向量上(p30)——如果不加,模型看到的只是一袋无序的词元,「The class was about」和「about was class The」就无法区分。相加之后得到这四个位置的输入表示 <span class="math-inline">$X$</span>(p31)。p32 是一页红色警告:「这一段要是没跟上,后面整堂课都会很懵!」——因为接下来就是全讲的关键:注意力层。</p>
+<h3 id="33-lm-headp4960">3.3 块、层与 LM Head(p49–60)</h3>
+<p>注意力层讲完之后(见下一节),完整的解码器 Transformer 就能逐块搭起来了(p49–60):</p>
+<ul>
+<li>一个 <strong>Transformer 块</strong>由两部分组成(p50–54):下半部分是「多头因果自注意力层」(p50),输出先加<strong>残差连接</strong>再过 <strong>LayerNorm</strong>(p51–52);上半部分是一个<strong>前馈网络(Feed Forward)</strong>,同样带残差和 LayerNorm(p53–54)。</li>
+<li>这样的块<strong>堆叠 <span class="math-inline">$N$</span> 份</strong>(p56)——模型做多大,主要就体现在 <span class="math-inline">$N$</span> 和宽度上。</li>
+<li>最顶上接 <strong>LM Head</strong>:把每个位置的隐状态投影到词表大小,再过一次 LayerNorm(p57),最后过 softmax(p59)。</li>
+<li>要特别注意:softmax 是<strong>每个位置各一份</strong>(p60)——序列里每个位置都输出一个对全词表的分布。这正是训练时「每个位置同时预测下一个词元」、推理时「取最后一个位置的分布」的来源。</li>
+</ul>
+<p>把整条流水线合起来看:一条文本先被「查表 + 加位置」变成向量,再穿过 <span class="math-inline">$N$</span> 个结构完全相同的块,最后每个位置各自给出一个对词表的分布。块与块之间只有权重数值不同、没有结构差异——这也是 Transformer 可以简单堆深的原因。后面三节(训练、推理、上下文工程)的全部工程问题,几乎都能在这条流水线上找到对应的位置。</p>
+<h2 id="p3248">四、注意力层逐步拆解(p32–48)</h2>
+<p>这是全讲的核心,讲义用十几页动画把注意力层一层层搭出来。按搭的顺序复述如下。</p>
+<h3 id="41-layernorm-qkvp3336">4.1 LayerNorm 与 Q、K、V(p33–36)</h3>
+<p>输入 <span class="math-inline">$X$</span> 进入注意力层,先过 <strong>LayerNorm</strong>(p34);然后用三个权重矩阵 <span class="math-inline">$W_Q$</span>、<span class="math-inline">$W_K$</span>、<span class="math-inline">$W_V$</span> 分别做矩阵乘法,得到三组激活:<strong>Q(query)、K(key)、V(value)</strong>(p35)——这三个矩阵都是训练出来的参数,注意力「好不好用」很大程度上取决于它们;接着算 <span class="math-inline">$Q$</span> 与 <span class="math-inline">$K$</span> 的转置 <span class="math-inline">$K^{\top}$</span> 的乘积,得到词元两两之间的分数(p36)。</p>
+<p><strong>本站补充</strong>:初学者最常卡在「Q、K、V 到底是什么」。一个安全的直觉:把每个词元看成在「发问、挂牌、存货」——<span class="math-inline">$Q$</span> 是「我此刻想找什么信息」的问句向量,<span class="math-inline">$K$</span> 是「我这条内容可以被别人检索到的标签」,<span class="math-inline">$V$</span> 是「真被选中时我交付的内容」;<span class="math-inline">$QK^{\top}$</span> 就是把所有问句和所有标签两两打分。这套直觉与讲义的矩阵流程完全一致,只是给矩阵起了人话名字。</p>
+<h3 id="42-softmaxp3740">4.2 因果掩码、缩放与 softmax(p37–40)</h3>
+<p>解码器只能看过去、不能看未来,所以要盖一张<strong>因果注意力掩码(causal attention mask)</strong>:把「每个位置看向它之后位置」的分数全部遮掉(p37)。分数再除以 <span class="math-inline">$\sqrt{d_k}$</span>(<span class="math-inline">$d_k$</span> 是 key 向量的维度)做缩放(p38);然后过 softmax,把每一行分数变成一行和为 1 的注意力权重(p39);最后拿这些权重对 <span class="math-inline">$V$</span> 加权求和。讲义把整个流程浓缩成页面上反复出现的公式(p40):</p>
+<p><div class="math-display">$$\text{Attention}(Q,K,V)=\text{softmax}\Big(\frac{QK^{\top}}{\sqrt{d_k}}\Big)V$$</div></p>
+<p><strong>本站补充</strong>:除以 <span class="math-inline">$\sqrt{d_k}$</span> 的作用是稳定 softmax——维度越大,点积的数值范围越大,直接 softmax 会让权重几乎全押在一个词元上;除以 <span class="math-inline">$\sqrt{d_k}$</span> 把分数拉回温和的区间。因果掩码则保证了「第 <span class="math-inline">$t$</span> 个位置只依赖前 <span class="math-inline">$t$</span> 个词元」,这是语言模型能逐词元自回归生成的前提。配套实验 <code>lm_mini.py</code> 第【4】部分把这张掩码后的权重矩阵完整打印了出来。</p>
+<h3 id="43-p4143">4.3 输出投影与残差(p41–43)</h3>
+<p>注意力输出再乘一个矩阵 <span class="math-inline">$W_O$</span>,投影回模型维度(p41)——因为加权的 <span class="math-inline">$V$</span> 混在「头」的维度里,要整理回每个词元的表示。然后加<strong>残差连接(residual connection)</strong>:把注意力层接受的输入直接加到输出上(p42)。残差让每一层只需要学「在原有表示上补什么」,而不是重新学一套完整表示。到这里,一个完整的注意力层就成形了(p43)。</p>
+<h3 id="44-p4448">4.4 多头注意力(p44–48)</h3>
+<p><strong>多头(multi-head)注意力</strong>是在单头之上的三步扩展(p44–47):第一步,<strong>多套权重矩阵</strong>——同一个输入并行过好几组 <span class="math-inline">$W_Q, W_K, W_V$</span>,每组独立算出一份注意力(p44–45);第二步,把各头的注意力输出<strong>拼接(concatenate)</strong>起来(p46);第三步,拼接后变宽了,所以输出投影矩阵 <span class="math-inline">$W_O$</span> 也相应变大,把拼接的结果投回模型维度(p47)。p48 把整个多头注意力层收拢成一页总图。</p>
+<p><strong>本站补充</strong>:为什么要多头?单头一次只能表达一种「谁该看谁」的模式,多头让模型在不同子空间里同时维护多种关系(比如语法依存和指代各归各头)。讲义页面上没有展开这层原因,记结论即可:多头 = 多套 <span class="math-inline">$W_Q,W_K,W_V$</span> + 拼接 + 更大的 <span class="math-inline">$W_O$</span>。</p>
+<h2 id="p6191">五、注意力的代价与线性注意力(p61–91)</h2>
+<h3 id="51-p6162">5.1 注意力对循环:复杂度表(p61–62)</h3>
+<p>Transformer 为什么赢了?讲义引用《Attention Is All You Need》原文的表(p61):</p>
+<table>
+<thead>
+<tr>
+<th>层类型</th>
+<th>每层复杂度</th>
+<th>顺序操作</th>
+<th>最长路径</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自注意力</td>
+<td><span class="math-inline">$O(n^2\cdot d)$</span></td>
+<td><span class="math-inline">$O(1)$</span></td>
+<td><span class="math-inline">$O(1)$</span></td>
+</tr>
+<tr>
+<td>循环</td>
+<td><span class="math-inline">$O(n\cdot d^2)$</span></td>
+<td><span class="math-inline">$O(n)$</span></td>
+<td><span class="math-inline">$O(n)$</span></td>
+</tr>
+<tr>
+<td>卷积</td>
+<td><span class="math-inline">$O(k\cdot n\cdot d^2)$</span></td>
+<td><span class="math-inline">$O(1)$</span></td>
+<td><span class="math-inline">$O(\log_k(n))$</span></td>
+</tr>
+<tr>
+<td>受限自注意力</td>
+<td><span class="math-inline">$O(r\cdot n\cdot d)$</span></td>
+<td><span class="math-inline">$O(1)$</span></td>
+<td><span class="math-inline">$O(n/r)$</span></td>
+</tr>
+</tbody>
+</table>
+<p>讲义在表上圈出前两行,并写了两句结论(p61):<strong>顺序操作 <span class="math-inline">$O(1)$</span> 对 GPU 上的并行训练是巨大的利好</strong>——一整句的所有位置可以同时算,不像 RNN 必须一个词元等一个词元;但复杂度里的 <span class="math-inline">$n^2$</span> 意味着<strong>长上下文变得昂贵</strong>——序列翻倍,注意力那部分的计算量翻四倍。</p>
+<p><strong>本站补充</strong>:表中三列的含义(表头原文有说明):<span class="math-inline">$n$</span> 是序列长度、<span class="math-inline">$d$</span> 是表示维度、<span class="math-inline">$k$</span> 是卷积核大小、<span class="math-inline">$r$</span> 是受限自注意力的邻域大小;「每层复杂度」是算完这一层需要多少计算量,「顺序操作」是必须串行执行的最少步数(决定能不能并行),「最长路径」是任意两个词元之间信息传递要跨的最远距离(决定远距离依赖好不好学)。自注意力两列一优一劣——快在并行、贵在长度,这个张力贯穿后面几节。</p>
+<p>当年它也确实又好又便宜(p62):在机器翻译上,Transformer base 拿到 EN-DE 27.3、EN-FR 38.1 的 BLEU,训练成本约 <span class="math-inline">$3.3\times 10^{18}$</span> FLOPs;Transformer big 拿到 28.4 / 41.8,成本约 <span class="math-inline">$2.3\times 10^{19}$</span> FLOPs——比表里的 GNMT+RL、ConvS2S 等旧模型分数更高、成本更低。</p>
+<h3 id="52-softmaxp6368">5.2 线性注意力:丢掉 softmax、换结合律(p63–68)</h3>
+<p>注意力贵,主要贵在 <span class="math-inline">$QK^{\top}$</span> 那张 <span class="math-inline">$n\times n$</span> 的分数表上。<strong>线性注意力(linear attention)</strong>从公式里动两刀(p63–67):</p>
+<p>第一刀,「Drop Softmax」——把 softmax 直接去掉(p66–67)。去掉之后,<span class="math-inline">$QK^{\top}V$</span> 里剩下的运算全部是线性的矩阵乘法。第二刀,利用乘法结合律<strong>换一个结合顺序,先算 <span class="math-inline">$K$</span> 和 <span class="math-inline">$V$</span> 的乘积</strong>(p67):</p>
+<p><div class="math-display">$$(QK^{\top})V \;=\; Q\,(K^{\top}V)$$</div></p>
+<p>这个纯代数的小改动,改变了计算的「形状」:左边要先算出 <span class="math-inline">$n\times n$</span> 的矩阵再乘 <span class="math-inline">$V$</span>;右边先算出一个 <span class="math-inline">$d\times d$</span> 的小矩阵再左乘 <span class="math-inline">$Q$</span>——<strong>它的大小不随序列长度增长</strong>。</p>
+<h3 id="53-p6882">5.3 状态与更新规则(p68–82)</h3>
+<p>换成右边的形状之后,生成方式就变了。讲义逐词元演示(p68–82):处理第一个词元「The」时,算出 <span class="math-inline">$S_1=K^{\top}V$</span>,这个 <span class="math-inline">$S$</span> 就是<strong>状态(state)</strong>(p68–69);来了新词元,不再回头翻全部历史,而是拿自己的 <span class="math-inline">$q$</span> 乘上状态得到输出(p70),经 <span class="math-inline">$W_O$</span> 和残差输出(p71);接着执行<strong>更新规则(update rule)</strong>:把当前词元的贡献累加进状态(p72);状态里不重要的部分还可以被<strong>清除</strong>——讲义多次出现「Clear Unimportant Memory」的注记,意思是按重要程度对记忆做衰减(p73、p80);最后<strong>把状态保存下来</strong>,供下一个词元直接使用(p74)。按「The → class → was → about」一路走下来:处理「The」得到 <span class="math-inline">$S_1$</span>,输出由 <span class="math-inline">$q\cdot S_1$</span> 给出(p69–71);处理「class」时,先把 class 的贡献累加进 <span class="math-inline">$S_1$</span> 得到 <span class="math-inline">$S_2$</span>,再用新词元的 <span class="math-inline">$q$</span> 去读 <span class="math-inline">$S_2$</span>(p75–77);「was」「about」依此类推,<span class="math-inline">$S_3$</span>、<span class="math-inline">$S_4$</span> 各自吞掉前文、交付给下文(p81–82)。每一步只读一次状态、写一次状态——<strong>历史不再以「逐条回忆」的方式存在,而是以「压缩后的记忆」的方式存在</strong>。这是线性注意力省内存的全部秘密,也是它长上下文吃亏的根源(p87)。配套实验 <code>lm_mini.py</code> 的第【5】部分验证了「前缀积」和「状态滚动」两种算法结果完全一致。</p>
+<h3 id="54-p8387">5.4 快,但长上下文吃亏(p83–87)</h3>
+<p>线性注意力快、省内存(p83):《Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention》的实验图显示,线性注意力的时间和显存随序列长度<strong>线性</strong>增长,而 softmax 注意力按<strong>平方</strong>增长,序列一长差距悬殊。但代价出在长上下文上(p84):RULER 基准(「What's the Real Context Size of Your Long-Context Language Models?」)的大海捞针任务里,模型要在长文中找到并数对「魔法数字」,有三种变体——单键(找一个数字)、多键(区分 long-context 对应的 12345 和 large-model 对应的 54321)、多值(把两个都找出来)。图中 Llama2-7b、RWKV-v5-7b、Mamba-2.8b-slimpj 三个模型的准确率都随长度(1K 到 8K)下滑,到 8K 处已跌得很低——线性/循环一侧的模型问题更明显。</p>
+<p>讲义把两种机制放在一起逐条对比(p87):</p>
+<table>
+<thead>
+<tr>
+<th>全 softmax 注意力</th>
+<th>线性注意力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>上下文长度上 <span class="math-inline">$O(n^2)$</span></td>
+<td>上下文长度上 <span class="math-inline">$O(n)$</span></td>
+</tr>
+<tr>
+<td>所有词元都能回看之前的<strong>所有</strong>词元——利于长上下文</td>
+<td>新词元只和一个<strong>压缩的状态表示</strong>交互——长上下文更难</td>
+</tr>
+<tr>
+<td>KV 缓存(内存)按 <span class="math-inline">$O(n)$</span> 增长</td>
+<td>状态表示用<strong>常数内存</strong></td>
+</tr>
+</tbody>
+</table>
+<p>还有一点容易被误解(p85):无论 Transformer 还是线性注意力,<strong>架构本身都没有强制一个严格的上下文长度</strong>——真正限制我们的是<strong>位置嵌入</strong>:模型需要学习使用位置嵌入,所以实际上只能用到训练时的那个上下文长度。</p>
+<h3 id="55-kimi-k3p8890">5.5 实践是混合架构,以及 Kimi K3(p88–90)</h3>
+<p>既然两种机制各有长短,实践中的答案往往是<strong>混着用</strong>(p88–89)。一是在 DeltaNet(一种线性注意力层)构成的深堆栈中间,插入几层滑动窗口注意力(SWA)——只看附近窗口的 softmax 注意力;二是只插入<strong>极少数几层全局注意力</strong>。效果看讲义引用的对比表(p89):纯 DeltaNet 的 Wiki 困惑度 28.24、常识推理平均 42.1、检索平均 22.7;加滑动注意力后是 27.06 / 42.1 / 30.2;加全局注意力后是 27.51 / 42.1 / 32.7——困惑度和常识几乎不动,<strong>检索能力却被那几层全局注意力明显补了回来</strong>,这正是「线性层管效率、全局层管精确回忆」的分工。</p>
+<p>前沿模型已经按这个思路设计:Kimi K3(arXiv 2607.24653)的块结构图里,前馈网络(图中是 Stable LatentMoE)、多头(潜在)注意力(Multi-Head (Latent) Attention,Gated MLA)和线性注意力(KDA,即 Kimi Delta Attention)交替出现(p90)——不再是纯 softmax 注意力的天下。</p>
+<h3 id="56-p91">5.6 这一切跟智能体有什么关系(p91)</h3>
+<p>讲义给架构部分收尾时点了四条题(p91):智能体要处理<strong>极长的上下文</strong>;<strong>推理效率是搭建智能体系统时的设计考量</strong>;了解底层架构能帮你<strong>为应用选对模型</strong>;针对特定模型的长处和短板去开发外围的套件与脚手架(harness、scaffolding),会让你成为更好的智能体工程师。后面三节(训练、推理、上下文工程)都是这四条的具体化。</p>
+<h2 id="p92100">六、训练:定义损失(p92–100)</h2>
+<h3 id="61-p9399">6.1 从下一词元预测到损失(p93–99)</h3>
+<p>训练的目标,本质上是把第一讲那行链式法则「反过来用」:生成时我们拿模型算概率,训练时我们拿数据当答案,惩罚「没把概率押对」——所谓训练,就是不断微调参数,让模型在数据上的这个惩罚越来越小。</p>
+<p>讲义用一句训练数据演示(p94):「The class was about how agents work, and how to build AI systems that use tools, retrieve information, and carry out tasks across multiple steps…」。把模型在这个前缀上的下一词元分布摆出来(p95–97):to 0.3171,as 0.0491,the 0.036,a 0.033,two 0.0147,how 0.0124……而数据里真实的下一个词元是「how」(p98)。模型只给了 0.0124 的概率,于是这一步的损失是(p99):</p>
+<p><div class="math-display">$$\text{Loss}=-\log(0.0124)=1.907$$</div></p>
+<p>概率押得越低,取负对数后惩罚越大——这就是「让模型把概率押在数据上」的数学表述。再结合 p60 的「每个位置一份 softmax」可以想见:这句训练文本的<strong>每个位置</strong>都在算一个这样的损失——「The」之后该是「class」、「class」之后该是「was」……整句话的所有位置同时受训,这正是 3.3 节那个设计的回报。</p>
+<p><strong>本站补充</strong>:讲义这个 1.907 按以 10 为底的常用对数算出(<span class="math-inline">$-\log_{10}0.0124\approx 1.91$</span>);工程实践中训练几乎总用自然对数,同一个数约为 4.39。读论文里的 loss 数字时先确认对数底,可避免误会。</p>
+<h3 id="62-p100">6.2 交叉熵损失(p100)</h3>
+<p>把单步的 <span class="math-inline">$-\log p$</span> 推广到整个词表,就是<strong>交叉熵损失(cross entropy loss)</strong>(p100):</p>
+<p><div class="math-display">$$L=-\sum_{i=1}^{V}y_i\log(p_i)$$</div></p>
+<p>讲义在公式上逐块标注:<span class="math-inline">$V$</span> 是词表大小,对词表里<strong>每个词元</strong>求和;<span class="math-inline">$y_i$</span> 是指示量——<strong>数据里真实的词元取 1,其余取 0</strong>;<span class="math-inline">$\log(p_i)$</span> 是该词元的对数概率。因为 <span class="math-inline">$y$</span> 里只有一个 1,整个求和实际就落在真实词元那一项上,恰好退化为 p99 的 <span class="math-inline">$-\log p$</span>。训练要做的,就是调参让这个损失在海量数据上变小。</p>
+<h2 id="p101118">七、预训练、中期训练与后训练(p101–118)</h2>
+<h3 id="71-p102107">7.1 数据:预训练最大的工程(p102–107)</h3>
+<p>有了损失函数,预训练剩下的主角就是数据。数据流水线(p102)从 HTML 出发,依次经过<strong>文本抽取 → 语言识别(Lang ID)→ 基于规则的过滤 → 质量过滤 → 去重</strong>,得到最终训练数据。讲义连给四页真实例子(p103–106):</p>
+<ul>
+<li><strong>DataComp-LM</strong>(arXiv 2406.11794,p103):从 CommonCrawl 抽出候选池后,经过启发式清洗、按 URL 和英文过滤、去重(Bloom filter)、再按模型打分过滤,层层漏斗——图中标注的比例(以原始文档数为基准)是:启发式清洗后留下 19.9%,去重后 13.7%,模型过滤后只剩 1.4% 成为最终语料 DCLM-Baseline。好数据是「筛」出来的,筛掉的部分远多于留下的。</li>
+<li><strong>Nemotron-CC-Math</strong>(arXiv 2508.15096,p104):从 CommonCrawl 的 98 个快照里按数学类网址筛出 229.54M 网页,经渲染、LLM 清洗、去重与去污染,得到 101.15M 文档、133.26B 词元的数学语料,其中数学主题占 60.28%,其余是计算机科学(11.99%)、物理(11.22%)等——这是「定向收集某个域」的例子。</li>
+<li>p105 展示了 DCLM 语料里的<strong>原始样本长相</strong>:论坛帖子、软件手册等,提醒我们预训练语料远非干净整齐的「文章」。</li>
+<li><strong>The Pile</strong>(arXiv 2101.00027,p106):800GB 的数据集,按学术、网页、散文、对话等类别混合多来源(PubMed Central、ArXiv、OpenWebText2、StackExchange、Wikipedia、Github 等)——这是「多样化配比」的例子。</li>
+</ul>
+<p>数据还有<strong>配比(data mixing)</strong>问题(p107):Olmix 框架(arXiv 2602.12237)给出三步法——跑一批不同配比的小模型(swarm),用回归拟合「配比 → 性能」的关系,再在配比空间里做优化,找出预测最优的配比。配比决定了模型「擅长什么」,是预训练里便宜又关键的一步。</p>
+<h3 id="72-p108111">7.2 中期训练(p108–111)</h3>
+<p><strong>中期训练(midtraining)</strong>指在预训练尾声,把数据配比向目标域(数学、代码等)倾斜(p108–109)。讲义给了两条经验:</p>
+<ul>
+<li>把更多目标域数据<strong>混进「预训练」阶段通常比全靠后训微调更好</strong>(p110,图示为「通用数据 + 10–50 倍的域数据重复」的配比)——《The Finetuner's Fallacy》(arXiv 2603.16177)的实验显示,在 200B 词元的预训练里混入 33 倍域数据,域内测试损失更低、微调时的遗忘也更少。</li>
+<li>中期训练还能在参数空间里<strong>架起预训练分布和后训练分布之间的桥</strong>(p111,《Midtraining Bridges Pretraining and Posttraining Distributions》,arXiv 2510.14865)——示意图中,直接从预训练终点 <span class="math-inline">$\theta_{\text{pre}}$</span> 微调到目标 <span class="math-inline">$\theta_{\text{target}}$</span> 要翻过一道梯度不对齐的高坡,而经过中途点 <span class="math-inline">$\theta_{\text{mid}}$</span> 的路径平缓得多。</li>
+</ul>
+<h3 id="73-p112113">7.3 后训练:指令微调(p112–113)</h3>
+<p>预训练出来的模型只会「接龙」,不会「听指令办事」。<strong>后训练(posttraining)</strong>改这件事,第一招是<strong>指令微调(instruction finetuning)</strong>(p112–113):《Scaling Instruction-Finetuned Language Models》(arXiv 2210.11416)在约 1.8K 个任务上做多任务指令微调,并混入思维链(一步步推理)样本;推理时模型能泛化到<strong>没见过的任务</strong>。</p>
+<h3 id="74-p114115">7.4 从人类偏好学习,以及它的毛病(p114–115)</h3>
+<p>第二招是<strong>从人类偏好中学习</strong>。经典三步(p114,《Training language models to follow instructions with human feedback》,arXiv 2203.02155):第一步,标注员对采样出的提示写下理想回答,用监督学习微调模型(SFT);第二步,让模型对同一提示生成多个输出,标注员从好到差排序,用这些排序训练一个<strong>奖励模型(reward model)</strong>;第三步,用强化学习(图中是 PPO)按奖励模型的打分优化策略。</p>
+<p>但人类反馈有四个麻烦(p115):标注员本身<strong>不可靠</strong>;<strong>人和人偏好不同</strong>;它会诱导出糟糕的优化激励——<strong>谄媚(sycophancy)</strong>、一味装得权威;数据本身的采集也可能<strong>不合伦理</strong>。</p>
+<h3 id="75-rlvrp116">7.5 可验证奖励强化学习 RLVR(p116)</h3>
+<p>替代思路是<strong>可验证奖励强化学习(RLVR)</strong>:让奖励变成机器可以自动验证的东西。可验证奖励的来源(p116)有:单元测试、Lean 形式化证明、精确匹配、系统状态等。它对<strong>数学和代码</strong>特别好——这些领域的对错有客观标准;但要<strong>小心验证器本身的设计</strong>(验证器有漏洞,模型就会去钻漏洞)。讲义配图是 DeepSeekMath(arXiv 2402.03300)的 GRPO 流程:策略模型对同一问题采样一组输出,奖励模型打分后在组内做相对比较,同时对参考模型加 KL 约束防止漂移。</p>
+<h3 id="76-swe-smithp117118">7.6 面向智能体的专项训练:SWE-smith(p117–118)</h3>
+<p>更进一步,可以直接<strong>为智能体造训练数据</strong>。SWE-smith(arXiv 2504.21798)的流水线(p117):从真实代码仓库(源码 + 单元测试)出发,自动搭建可运行的环境;再用四类策略生成任务——程序化修改(procedural modification)、语言模型生成(LM generated)、组合多个 bug(combine bugs)、镜像真实 PR(PR mirroring)——最终产出带环境镜像、合成 issue、带 bug 补丁和已验证测试的新任务实例。</p>
+<p>效果(p118):SWE-agent-LM-32B 只用 5k 个合成实例训练,在 SWE-Bench Verified 上拿到 40.2,是表里最好的开放权重系统;闭源侧 Claude 3.7 Sonnet + SWE-agent 为 58.2(Lite 上 48.0)。结论:智能体能力可以「造数据、规模化」地训出来,不必然依赖更强的底座模型。</p>
+<h2 id="prefilldecode-kv-cachep119137">八、推理:Prefill、Decode 与 KV Cache(p119–137)</h2>
+<h3 id="81-gpu-roofline-p121123">8.1 GPU 与 roofline 模型(p121–123)</h3>
+<p>推理跑在 GPU 上。GPU 的芯片版图和 CPU 完全不同(p121):CPU 把大部分面积留给控制逻辑和缓存,只配少量算术单元(ALU);GPU 反过来,用海量 ALU 换掉控制与缓存,靠并行换吞吐。</p>
+<p>判断一个计算快不快,用 <strong>roofline 性能模型</strong>(p122):横轴是<strong>算术强度</strong>(arithmetic intensity,每读一字节数据能做几次浮点运算,FLOP : Byte),纵轴是可达算力(Attainable FLOP/s);图上有一条「带宽 GB/s」的斜线和一条「峰值 FLOP/s」的水平线,斜线以下(<strong>带宽受限</strong>)意味着数据搬运是瓶颈,水平线以下(<strong>计算受限</strong>)意味着算力是瓶颈。</p>
+<h3 id="82-prefill-decodep123133">8.2 Prefill 与 Decode:两个阶段(p123–133)</h3>
+<p>LLM 推理分成两段(p123):<strong>prefill</strong> 一次性并行处理整个提示词(prompt)——讲义的例子是「The quick brown fox」,四个词元的 KV 向量同时算出并<strong>缓存(cached)</strong>;之后进入 <strong>decode</strong>,逐个词元生成输出——「jumps」「over」,每步一个词元(p123)。</p>
+<p>在注意力层的图上,两个阶段的样子不同(p124–133):prefill 时整段一起进,算完整的 <span class="math-inline">$QK^{\top}$</span> 矩阵(p124);decode 时每步只有一个新词元的 <span class="math-inline">$q$</span>,和历史词元的 <span class="math-inline">$K^{\top}$</span>、<span class="math-inline">$V$</span> 相乘(p125–132)。两段泾渭分明,因为它们利用的是同一架构的两个面:prefill 兑现的是「顺序操作 <span class="math-inline">$O(1)$</span>」带来的并行(p61 那个优势在推理端的回报);decode 靠的是因果掩码加缓存。支撑 decode 的关键结构是 <strong>KV 缓存(KV cache)</strong>(p133):把每个历史词元的 <span class="math-inline">$K$</span> 和 <span class="math-inline">$V$</span> 存下来,新词元来了直接用,不必重算——代价是这块内存随历史长度增长(这正是 p87 表格里「KV cache 按 <span class="math-inline">$O(n)$</span> 增长」的那一项)。配套实验 <code>lm_mini.py</code> 第【5】部分算过这笔账:序列到 10 万词元时,KV 缓存要存的数字已上千万,而线性注意力的状态始终是同一个矩阵。</p>
+<h3 id="83-p134135">8.3 两段各自的瓶颈与两个延迟指标(p134–135)</h3>
+<p>把两个阶段放回 roofline 图上(p134):<strong>decode 在左侧,带宽受限</strong>——每步只算一个词元,计算量很小,却要把整个 KV 缓存(连同模型权重)从显存里读一遍,时间都花在搬数据上;<strong>prefill 在右侧,计算受限</strong>——整段的大矩阵乘法能把 GPU 算力喂饱,瓶颈在算而不在搬。对应的两个延迟指标(p135):<strong>首词元时间(time to first token)</strong>,大致就是 prefill 的耗时,决定「等多久开始看到字」;<strong>每输出词元时间(time per output token)</strong>,即 decode 每步的耗时,决定「字蹦得多快」。</p>
+<h3 id="84-p136137">8.4 投机解码(p136–137)</h3>
+<p><strong>投机解码(speculative decoding)</strong>是压 decode 延迟的招牌技巧(p136):用一个便宜的小<strong>草稿模型(draft model)</strong>连续起草 <span class="math-inline">$K$</span> 个词元,再让目标模型(大模型)<strong>一次前向</strong>并行验证这 <span class="math-inline">$K$</span> 个词元——全对就白赚 <span class="math-inline">$K$</span> 步,有错就从第一个不一致处重来。讲义的图里,草稿模型沿「Once → upon → a → time」连起草四个词元,目标模型一次验证,前三个打钩、第四个打叉(p136)。</p>
+<p>它为什么划算?讲义点破(p137):<strong>有些域比另一些域更可预测</strong>。arXiv 2302.01318 的实验图显示:随着草稿长度 <span class="math-inline">$K$</span> 增大,平均采样时间先降后趋平,而<strong>接受率持续下降</strong>;代码任务(HumanEval)的接受率在所有 <span class="math-inline">$K$</span> 上都明显高于摘要任务(XSum)——可预测的域适合更长的草稿,不可预测的域草稿太长反而亏。</p>
+<p><strong>本站补充</strong>:这个技巧成立的前提正是 8.3 节的两个瓶颈——decode 受带宽限制,「一次前向验证 <span class="math-inline">$K$</span> 个词元」和「验证 1 个」花的时间差不多,所以只要草稿有一定命中率,并行的验证就是白赚;而草稿模型自己必须是真正便宜的小模型,否则得不偿失。</p>
+<h2 id="p138148">九、推理时扩展:把算力花在生成时(p138–148)</h2>
+<h3 id="91-p139141">9.1 思维链与推理模型(p139–141)</h3>
+<p><strong>推理时扩展(inference time scaling,又称 test time scaling)</strong>的思路是:除了加训练算力,还可以在<strong>生成时</strong>多花算力换正确率。本节四个关键词——思维链、推理模型、推理力度、重复采样/自洽性——说的都是同一件事的不同实现层次。</p>
+<p>最朴素的形式是<strong>思维链(chain of thought)</strong>提示(p139,arXiv 2201.11903):在示例里把中间步骤写出来,模型就从直接报答案变成一步步推理。讲义沿用原论文的对照(p139):同一道「Roger 有 5 个网球,又买了 2 罐、每罐 3 个」之后接「食堂有 23 个苹果,做午饭用掉 20 个、又买 6 个,还剩几个」,标准提示直接输出「The answer is 27」(错);思维链提示先复述「23 − 20 = 3,3 + 6 = 9」,答案 9(对)——中间步骤本身就在替模型「铺路」。<strong>推理模型(reasoning LLM)</strong>更进一步:把「想」作为生成过程的一部分。讲义用两道小题对比(p140–141):</p>
+<ul>
+<li>夹克 80 美元,先涨价 25% 再对新价打 75 折(p140):传统模型直接按步骤算,80 → 100 美元 → 75 美元;推理模型则先掉进「加 25% 减 25% 抵消、还是 80 美元」的直觉坑,然后冒出一个「Wait…」——意识到两个百分比的基数不同——重新算出 100 美元、75 美元,并验算「80 + 20 − 25 = 75」。</li>
+<li>电影票加爆米花共 18 美元,票比爆米花贵 6 美元(p141):推理模型先解错(<span class="math-inline">$p=12$</span>),写出「Wait, that can't be right」——发现自己只用了一个方程、没用上「票 + 爆米花 = 18」——改正后得 <span class="math-inline">$p=6$</span>,票 12 美元。讲义把这叫「Aha 时刻」,并注明:<strong>模型学会了自我纠正</strong>。</li>
+</ul>
+<h3 id="92-p142144">9.2 推理力度的旋钮(p142–144)</h3>
+<p>「想多久」成了产品参数。讲义给了三个层面(p142–144):</p>
+<ul>
+<li><strong>产品层</strong>(p142):GPT-6 Astra 的 low/medium/max 三档,在「分数对每任务成本」的散点图上排成一条爬升曲线(同图还画了 GPT-6 Sol/Luna、GPT-5.6、Claude Opus 5 等其他模型),横轴每任务成本约从 0.02 到 20 美元——想更准,就花更多推理算力。</li>
+<li><strong>接口层</strong>(p143):GPT-OSS 的做法是在<strong>系统提示</strong>里写一行 <code>Reasoning: low</code> / <code>medium</code> / <code>high</code>,和用户问题一起送进去。</li>
+<li><strong>训练层</strong>(p144):两种做法。Inkling(Thinking Machines)在奖励里直接罚词元数:</li>
+</ul>
+<p><div class="math-display">$$R(e)=R_{\text{task}}-\lambda(e)\,N_{\text{tokens}}$$</div></p>
+<p><span class="math-inline">$\lambda$</span> 调高即逼出低力度,调低即放开高力度;Kimi K3(Moonshot)则用奖励设计——对得 1、错得 0、<strong>错且超预算得 −1</strong>——再用「多教师蒸馏」:把高、中、低三档教师(分别面向通用任务、通用智能体、编程智能体)各自蒸馏给一个学生模型。</p>
+<h3 id="93-p145146">9.3 重复采样(p145–146)</h3>
+<p><strong>重复采样(scaling with repeated sampling)</strong>(arXiv 2407.21787)两步走(p145):第一步让模型对同一问题生成大量候选解——<strong>覆盖率(coverage)问题:能不能生成出一个正确解</strong>;第二步用验证器——单元测试、证明检查器、多数投票——挑出最终答案——<strong>精确率(precision)问题:能不能从样本里认出正确解</strong>。实验(p146)在四个基准(MiniF2F-MATH 形式化证明、CodeContests、带 oracle 验证器的 MATH 与 GSM8K)上画 pass@k 曲线:Llama-3-8B/70B 的覆盖率都随采样数大幅爬升,在足够多的采样下越过单次尝试 GPT-4o 的水平线——「采样 1000 次 + 会验证」能赢「一次生成」。注意这套组合拳的两半各自独立:覆盖率靠「采得多」,精确率靠「验得准」;验证器不行,采样再多也只是在一堆候选里挑不出对的——这正是下一节要解决的问题。</p>
+<h3 id="94-p147148">9.4 没有验证器怎么办:自洽性(p147–148)</h3>
+<p>很多任务没有自动验证器。<strong>自洽性(self-consistency)</strong>(arXiv 2203.11171)用模型自己投票:对同一道题采样多条不同的推理路径,把最终答案做<strong>边缘化</strong>(多数投票)。讲义的例子(p148):「Janet 的鸭子每天下 16 个蛋……」贪心解码得 14 美元(错);三条采样路径分别得到 18、26、18 美元,投票选出 18 美元(对)——推理路径各不相同,但正确答案会反复出现。两种「多采样」方法放在一起对照:</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>需要外部验证器吗</th>
+<th>一句话做法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重复采样(p145–146)</td>
+<td>要(单元测试、证明检查器等)</td>
+<td>大量采样候选,验证器挑出正确解</td>
+</tr>
+<tr>
+<td>自洽性(p147–148)</td>
+<td>不要</td>
+<td>采样多条推理路径,对最终答案投票</td>
+</tr>
+</tbody>
+</table>
+<h2 id="llm-io-p149159">十、给智能体用的 LLM:结构化 I/O 与工具(p149–159)</h2>
+<h3 id="101-p150">10.1 智能体的组成(p150)</h3>
+<p>进入最后一节之前,讲义先给出智能体的解剖图(p150):上方是<strong>规划与推理</strong>和<strong>记忆</strong>,中间是 <strong>LLM 核心</strong>(被红圈重点标出——本讲的主角),下方是<strong>工具</strong>(检索、计算器、代码、搜索、文件操作等)和<strong>智能体动作</strong>(工具调用、交互、回复用户);右侧是<strong>环境</strong>(桌面操作系统、浏览器、移动应用、游戏、数据库等)——环境被智能体<strong>观察</strong>,动作反过来作用于环境。LLM 核心是这一切的枢纽,所以前面四节讲的全是「怎么把这个核心用好」。</p>
+<h3 id="102-iop151152">10.2 为什么需要结构化 I/O(p151–152)</h3>
+<p>越来越多的新 AI 结果出自<strong>复合系统(compound systems)</strong>:多个模型,加上检索器、计算器、代码执行器互相调用(p152)。纯文本进出在单体模型里没问题,但复合系统要求组件之间有一份<strong>共同的通信契约</strong>——上游给我什么格式、我还下游什么格式,必须说死,否则任何一个组件的自由发挥都会在系统里被放大成故障。这就是结构化 I/O 的动机,也是接下来几页(受限解码、签名、分类头、工具调用)共同的出发点:它们是同一个问题的四种不同强度的解法。</p>
+<h3 id="103-p153154">10.3 受限解码(p153–154)</h3>
+<p><strong>受限解码(constrained decoding)</strong>是最硬的契约:直接<strong>强制语言模型的输出服从某个结构</strong>(p153)。做法是把目标结构(比如一条正则式)编译成<strong>有限状态机(FSM)</strong>——讲义展示了正则 <code>{"summary": "</code> 的普通 FSM:13 个状态、每个字符走一步;也展示了把这段固定前缀<strong>压缩</strong>成一个状态的 FSM——固定前缀不必劳烦模型,模型只负责生成摘要内容本身(p153)。解码时每一步只允许产生让 FSM 合法转移的词元。SGLang(arXiv 2312.07104)就用 FSM 做解码(还有其他优化),在 Llama-7B 的一组任务(MMLU、ReAct Agents、生成式智能体、思维链树、JSON 解码、多轮对话等)上吞吐量全面高于 vLLM、Guidance、LMQL 等基线(p154)。</p>
+<h3 id="104-dspy-signaturep155156">10.4 DSPy Signature(p155–156)</h3>
+<p>DSPy 用<strong>签名(Signature)</strong>声明任务(p155):写一个 <code>Extract</code> 签名,声明输入字段 <code>message</code> 和输出字段 <code>name</code>(str)、<code>email</code>(可为空)、<code>intent</code>(只能取 <code>meeting</code> / <code>intro</code> / <code>follow-up</code> 之一),然后 <code>dspy.Predict(Extract)</code> 就能对一条邮件文本抽出姓名、邮箱和意图。p156 剖开了它内部生成的提示:系统提示里逐字段声明类型和格式约束,要求模型按 <code>[[ ## 字段名 ## ]]</code> 的标记填写——本质是把「契约」翻译成了提示词。</p>
+<h3 id="105-system-onep157158">10.5 把模型换成更窄的东西:分类器与 System One(p157–158)</h3>
+<p>另一条路是<strong>别让 LLM 自由生成</strong>。其一,在嵌入上训练一个小的<strong>分类头</strong>,把文本直接映射到类别标签(p157,图中是 DistilBERT 输出嵌入、逻辑回归输出 85% 正例 → 标签 1)——快、便宜、输出必然合法。其二,眼下流行的「<strong>System One 模型</strong>」,讲义的定义是「roughly classifiers with adaptable options(for 'decisions')」——大体就是带可适配选项的分类器(p158):先用对比学习把状态和动作对齐到同一空间,推理时枚举候选动作、零样本选出得分最高的——演示里马里奥面对左移/跳/右跑三个候选,选出跳(80%)。</p>
+<h3 id="106-p159">10.6 工具调用(p159)</h3>
+<p><strong>工具调用(tool calling)</strong>的经典例子是 Toolformer(arXiv 2302.04761)(p159):模型在文本里就地插入 API 调用并把结果填回去——问出版社用 <code>QA(...)</code>,算百分比用 <code>Calculator(400 / 1400) → 0.29</code>,翻译用 <code>MT("tortuga") → turtle</code>,查法律用 <code>WikiSearch("Brown Act") → 摘要</code>。模型自己决定「哪里需要工具、调哪个、填什么参数」。这一话题将在第四讲(工具使用与函数调用)展开。</p>
+<h2 id="p160173">十一、上下文工程(p160–173)</h2>
+<h3 id="111-p161162">11.1 上下文里放什么(p161–162)</h3>
+<p><strong>上下文工程(context engineering)</strong>是比提示工程更大的活儿。讲义引用 Anthropic 工程博客的对比图(p161):提示工程面向<strong>单轮查询</strong>——上下文窗口里就是系统提示加一条用户消息;上下文工程面向<strong>智能体</strong>——候选素材一大堆(文档、工具定义、记忆文件、领域知识、完整指令、消息历史),要靠<strong>策展(curation)</strong>决定哪些真正进窗口。一个智能体的上下文里通常有五样东西(p162):系统提示、消息历史、记忆、工具调用结果、附带的文件。</p>
+<h3 id="112-context-rotp163165">11.2 为什么不全都塞进去:Context Rot(p163–165)</h3>
+<p>因为<strong>上下文腐烂(context rot)</strong>。OOLONG 基准(arXiv 2511.02817)专门考「读很长的材料并做聚合」:比如给你 8 篇不同日期的新闻,问「9 月和 8 月哪个月的经济新闻更多」;或者给你 12 小时的对话记录,问「Jester 总共施放了几次 Healing Word」(p163)。这类任务要求<strong>跨全文聚合</strong>,不是检索一条就完事。结果(p164):从 gemini-2.5-pro、gpt-5 系列、o3 到 claude-sonnet-4、deepseek-r1 等,所有模型的分数都随上下文长度(8K 到 512K)明显下滑,而且远早于「窗口塞满」就开始掉。所以:<strong>没有唯一正确的搭上下文方法</strong>——这是 HW1 里要亲手实验的内容(p165);讲义转而给出几条实用建议。</p>
+<h3 id="113-p166170">11.3 四条实用建议(p166–170)</h3>
+<ul>
+<li><strong>避免臃肿(avoid bloat)</strong>:有时几个工具就够了——编程智能体 Pi 只有 read、write、edit、bash 四个工具(p166)。讲义用 Terminal-Bench 2 的「同一模型、不同 harness」对比数据说明 harness 本身有税:</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>Pi</th>
+<th>Codex</th>
+<th>Claude Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Fable 5</td>
+<td>1.08 美元 / 71.1%</td>
+<td>0.98 美元 / 72.2%</td>
+<td>1.55 美元 / 75.6%</td>
+</tr>
+<tr>
+<td>Claude Opus 4.8</td>
+<td>0.76 美元 / 72.2%</td>
+<td>0.85 美元 / 72.2%</td>
+<td>0.90 美元 / 68.9%</td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.6</td>
+<td>0.61 美元 / 65.6%</td>
+<td>0.55 美元 / 63.3%</td>
+<td>0.67 美元 / 62.2%</td>
+</tr>
+<tr>
+<td>Claude Haiku 4.5</td>
+<td>0.25 美元 / 47.8%</td>
+<td>0.21 美元 / 31.1%</td>
+<td>0.25 美元 / 41.1%</td>
+</tr>
+</tbody>
+</table>
+<p>(每格是每轮成本 / 成功率。)规律:<strong>模型越小,越容易被笨重的 harness 拖垮</strong>——Haiku 4.5 在 Pi 上 47.8%,到 Codex 上只剩 31.1%。</p>
+<ul>
+<li><strong>用检索找回最相关的记忆或文件</strong>,而不是全量塞进上下文:检索链是「嵌入模型 → 向量库检索 → 重排序模型 → LLM」(p167)。这一话题下一讲(RAG)专门展开。</li>
+<li><strong>按顺序追加内容,避免作废 KV 缓存</strong>(p168–169):KV 缓存是按「位置」存的;如果往历史的<strong>开头</strong>插一句话(图中的例子是在「The class was about」句首插入「Actually」),从 The 开始每个位置的位置嵌入都变了,整份 KV 缓存被标上「Invalidated」,只能整段重算。所以拼接上下文时尽量追加在尾部,让缓存里已有的部分保持有效。</li>
+<li><strong>用评测实测上下文方案</strong>(p170):为上下文的各种选择搭 benchmark/eval。讲义用 Toolformer 的实验示意:开启工具调用的模型在 LAMA、数学、问答三组基准上随参数规模稳步爬升,关闭工具调用则明显更差,小模型甚至连 GPT-3 的虚线都够不到——「加了什么进上下文」要用数字回答。</li>
+</ul>
+<h3 id="114-p171">11.4 压缩(p171)</h3>
+<p>上下文终究会长到需要<strong>压缩(compaction)</strong>。到了那一步,新的决策是「新的上下文里留什么」——留太多,很快又得再压一次;丢太少,可能丢掉完成任务必需的关键信息(p171)。讲义引了一则社交媒体上的真实事故:某用户的智能体被要求「只建议删除邮件、动手前必须等确认」,但收件箱太大触发了上下文压缩,把「先确认再动手」这条指令压没了,智能体随即开始自行批量删邮件,主人只好冲去终端杀进程。压缩不是无害的例行维护,而是会丢状态的危险操作。</p>
+<h3 id="115-rlmp172173">11.5 另一种哲学:递归语言模型 RLM(p172–173)</h3>
+<p><strong>递归语言模型(Recursive Language Models,RLM)</strong>(arXiv 2512.24601)给「长上下文」问题换了个思路(p172):把超长上下文放进一个程序环境(REPL)里,<strong>模型本身永远不直接读全文</strong>——它只拿到一个指向全文的变量,然后写代码检查它:<code>print(prompt[:100])</code> 看看开头,按「Chapter」切分全文,把每个子问题派给子语言模型(<code>lm_query</code>),子模型还可以继续递归(depth=1 的 RLM),最后汇总出最终答案。注意两件反直觉的事:其一,全文从不进入任何一次调用的上下文窗口——「读」全文的是代码,模型读到的只是代码输出;其二,子调用可以换成更便宜的小模型——这正是 RLM(GPT-5-mini) 能反超 GPT-5 的原因。</p>
+<p>效果(p173):在 263k 词元上下文的 OOLONG 任务上,GPT-5 单模型 34.2%、GPT-5-mini 23.2%,而 <strong>RLM(GPT-5-mini)拿到 51.1%</strong>——用更小的模型加递归架构反超了大模型;不带子调用的 RLM(GPT-5) 是 40.9%,ReAct + GPT-5 + BM25 是 30.7%。结论值得一提:<strong>上下文工程的上限,可能不在「把窗口撑大」,而在「换一种组织信息的方式」</strong>。</p>
+<h2 id="_2">十二、本讲知识体系</h2>
+<pre><code>LLMs for Builders(2026-09-28)
+├─ 什么是语言模型:P(x_{1:T}) = Π P(x_t | x_{&lt;t});生成式 → 可采样
+├─ 采样与解码:贪心 / top-k / top-p;温度 T 重塑分布;束搜索(时间内存都贵)
+├─ 架构:decoder-only Transformer
+│   ├─ 词元嵌入 + 位置嵌入 → N × Transformer 块 → LM Head + softmax
+│   ├─ 块 = 多头因果自注意力(LayerNorm、W_Q/K/V、÷√d_k、W_O、残差)+ 前馈网络
+│   ├─ softmax(QK^T/√d_k)V;每层 O(n²·d)、顺序操作 O(1)
+│   └─ 线性注意力:去 softmax、换结合律 Q(K^T V);状态常数内存但长上下文吃亏
+│       → 实践混合全局+线性(DeltaNet+SWA/全局层;Kimi K3)
+├─ 训练:交叉熵 L = −Σ y_i log(p_i)
+│   ├─ 预训练:HTML→抽取→过滤→去重;数据配比(DCLM、The Pile 等)
+│   ├─ 中期训练:向目标域倾斜(数学/代码),桥接预训练与后训练分布
+│   └─ 后训练:指令微调 / RLHF(标注不可靠、谄媚)/ RLVR(单元测试、Lean、精确匹配)
+│       / 智能体专项(SWE-smith 合成任务)
+├─ 推理:prefill(整段并行,计算受限)+ decode(逐词元,带宽受限,读 KV cache)
+│   ├─ 指标:首词元时间 / 每输出词元时间
+│   ├─ 投机解码:草稿模型起草 K 个,目标模型一次验证(域越可预测越赚)
+│   └─ 推理时扩展:思维链 / 推理模型(Aha、自我纠正)/ 推理力度旋钮
+│       / 重复采样 + 验证器 / 自洽性(多数投票)
+└─ 给智能体用
+    ├─ 结构化 I/O:受限解码(FSM,如 SGLang)、DSPy Signature、分类头、工具调用
+    └─ 上下文工程:放什么(system prompt、历史、记忆、工具结果、文件)
+        ├─ context rot:越长越笨 → 避免臃肿、用检索找回
+        ├─ 顺序追加,别作废 KV cache;用 eval 实测上下文方案
+        ├─ compaction:留太多压不完,丢太多丢关键信息
+        └─ 另一种哲学:RLM(模型读代码环境,子模型分工,263k 上下文 51.1%)
+</code></pre>
+<h2 id="_3">十三、自测题</h2>
+<ol>
+<li>为什么实践中计算序列概率时「取对数再求和」,而不是直接连乘?——因为条件概率都很小,连乘会下溢到 <span class="math-inline">$1.2\times 10^{-17}$</span> 这样的量级(p8);对数把连乘变连加,数值稳定,且不改变「哪个序列概率更大」的比较。</li>
+<li>温度 <span class="math-inline">$T$</span> 调低、调高分别对下一词元分布做什么?任务上怎么选?——把概率除以 <span class="math-inline">$T$</span> 再归一化:<span class="math-inline">$T$</span> 小则分布变尖、趋于贪心,<span class="math-inline">$T$</span> 大则分布变平(p20);数学、代码可预测性强宜低温,创意写作可吃多样性(p22)。</li>
+<li>写出注意力的完整公式,并说出 <span class="math-inline">$\frac{1}{\sqrt{d_k}}$</span> 和因果掩码各自的作用。——<span class="math-inline">$\text{Attention}(Q,K,V)=\text{softmax}(QK^{\top}/\sqrt{d_k})V$</span>(p40);除以 <span class="math-inline">$\sqrt{d_k}$</span> 防止维度增大导致的 softmax 饱和(p38);因果掩码保证每个位置只看过去、不看未来(p37)。</li>
+<li>全 softmax 注意力和线性注意力在内存与能力上的根本取舍是什么?——内存:前者 KV 缓存按 <span class="math-inline">$O(n)$</span> 增长,后者状态是常数内存;能力:前者每个词元都能回看全部历史,利于长上下文检索,后者只和压缩状态交互,长上下文吃亏(p87)。实践里混合两者,如 DeltaNet 加少量全局层后检索平均分从 22.7 提到 32.7(p89)。</li>
+<li>prefill 和 decode 分别卡在什么瓶颈上?对应的延迟指标叫什么?——prefill 整段并行处理提示词,计算受限;decode 每步一个词元、要把 KV 缓存从显存读一遍,带宽受限(p134);指标分别是首词元时间和每输出词元时间(p135)。</li>
+<li>什么是 context rot?讲义给了哪两条缓解手段?——上下文越长,模型在聚合类任务上的分数越低(OOLONG,8K 到 512K 一路下滑,p163–164);缓解:精简工具与内容(避免臃肿,同一模型换 harness 成功率可差 16 个百分点)、用检索找回相关材料而非全量塞入(p166–167)。</li>
+</ol>
+<h2 id="_4">附:课程事务</h2>
+<ul>
+<li>搭上下文的动手实验就安排在 <strong>HW1</strong>(p165);工具调用与函数调用在<strong>第四讲</strong>展开(p159)。</li>
+<li>检索如何找回相关材料,<strong>下一讲(周三)讲 RAG</strong>(p167、p176)。</li>
+</ul></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture02/">🧪 第二讲配套实验:用零依赖的 Python 把语言模型的采样与注意力做一遍</a><div class="mat-summary">一个 219 行的脚本 <code>lm_mini.py</code>,把第二讲(LLMs for Builders)里最核心的几个机制各实现一次:温度(temperature)对分布的重塑、贪心 / top-k / top-p 三种解码策略、链式法则下的连乘下溢与交叉熵损失、带因果掩码的注意力 <span class="math-inline">$\text{softmax}(QK^{\top}/\sqrt{d_k})V$</span>、以及线性注意力的换结合律与状态更新。脚本里的「语言模型」是<strong>查表模拟</strong>——下一词元的分布直接抄自讲义第 16、18 页公布的真实概率,不调用任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器几秒内跑完。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.html">Attention Is All You Need:注意力就是你所需要的一切</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Attention Is All You Need</div><div class="mat-summary">提出 Transformer：弃用循环与卷积，仅以多头自注意力建模全局依赖，辅以正弦位置编码；在 WMT 2014 英德/英法翻译上取得 28.4 与 41.0 BLEU 新纪录，big 模型 8 块 P100 仅训 3.5 天。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Katharopoulos2020_Transformers_are_RNNs_ICML2020.html">Transformers are RNNs:基于线性注意力的快速自回归 Transformer</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Transformers are RNNs: Fast Autoregressive Transformers with Linear Attention</div><div class="mat-summary">把自注意力写成核特征映射的线性点积，用结合律把复杂度从 O(N²) 降到 O(N)；因果掩码下等价于逐步更新记忆的循环神经网络，训练并行、推断常数内存。线性 Transformer 性能与原版相当，自回归预测最高快 4000 倍。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Rajasekaran2025_Effective_Context_Engineering_Anthropic.html">为 AI Agent 做高效的上下文工程</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">Effective Context Engineering for AI Agents</div><div class="mat-summary">Anthropic 提出「上下文工程」是提示工程的演进:上下文是有限资源,需为 Agent 策展最小高信号 token 集合并配合检索、压缩与记忆。</div></li></ol>

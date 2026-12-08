@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture02.html">L2</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第二讲配套实验:用零依赖的 Python 把语言模型的采样与注意力做一遍</h1>
+<p>一个 219 行的脚本 <code>lm_mini.py</code>,把第二讲(LLMs for Builders)里最核心的几个机制各实现一次:温度(temperature)对分布的重塑、贪心 / top-k / top-p 三种解码策略、链式法则下的连乘下溢与交叉熵损失、带因果掩码的注意力 <span class="math-inline">$\text{softmax}(QK^{\top}/\sqrt{d_k})V$</span>、以及线性注意力的换结合律与状态更新。脚本里的「语言模型」是<strong>查表模拟</strong>——下一词元的分布直接抄自讲义第 16、18 页公布的真实概率,不调用任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器几秒内跑完。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 lm_mini.py
+</code></pre>
+<p>无任何第三方依赖,输出完全可复现(唯一的随机数来自 <code>random.Random(42)</code> 固定种子)。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】温度</td>
+<td>Temperature:除以 <span class="math-inline">$T$</span> 再归一化(p20)</td>
+<td><span class="math-inline">$T=0.1$</span> 时 nap 概率 <span class="math-inline">$\to 100\%$</span>(贪心),<span class="math-inline">$T=2.0$</span> 时摊平到 41%,低概率词元开始有机会</td>
+</tr>
+<tr>
+<td>【2】解码策略</td>
+<td>下一词元分布与贪心 / top-k / top-p(p15–19)</td>
+<td>讲义里 to 占 0.3171;贪心每次得 to be,采样则产生 as/two/to begin 等多样句子</td>
+</tr>
+<tr>
+<td>【3】链式法则与损失</td>
+<td>连乘下溢、Loss <span class="math-inline">$=-\log(0.0124)=1.907$</span>(p8、p99–100)</td>
+<td>10 个概率连乘沉到 <span class="math-inline">$10^{-14}$</span> 量级;<span class="math-inline">$-\log_{10}0.0124$</span> 精确复现讲义的 1.907</td>
+</tr>
+<tr>
+<td>【4】因果注意力</td>
+<td>掩码、<span class="math-inline">$\div\sqrt{d_k}$</span>、softmax(p36–40)</td>
+<td>权重矩阵上三角全 0、每行和为 1;去掉掩码 class 行立刻「看见未来」,输出整体改变</td>
+</tr>
+<tr>
+<td>【5】线性注意力</td>
+<td>丢 softmax、换结合律 <span class="math-inline">$Q(K^{\top}V)$</span>、KV cache 内存(p66–67、p87)</td>
+<td>前缀积与逐词元状态累加两种算法差为 0;KV cache 随 <span class="math-inline">$n$</span> 线性涨,状态恒为 4,096 个数</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一个诚实的说明</strong>:脚本里的「模型」不是真模型,而是讲义自己公布的数字——第 16、18 页各给了 10 个词元的概率,但它们只是全词表的前 10 名(合计约 0.50),脚本按这 10 项<strong>重新归一化</strong>后使用,所以「to」从 0.3171 变成了 0.6347;遇到没有后继分布表的词元,生成就地停止。温度演示的 logits(nap/break/rest/bath/shower)是自拟的——讲义 p20 的图上没有标数值,只演示了 <span class="math-inline">$T=0.1/0.5/1.0/2.0$</span> 的定性效果。注意力部分用手工设定的 4 维向量和 4×4 输入,机制与讲义的动画一一对应,但数值是编的;线性注意力按讲义的说法直接「丢掉 softmax」,真实系统(如 Kimi K3 的 KDA)还会加特征映射、门控与记忆衰减。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>【1】温度 T:同一组 logits,分布形状大不同(讲义 p20 用 T=0.1/0.5/1.0/2.0)
+  T=0.1  nap 概率 = 100.00%   最大词元 = nap(100.00%)   其余各词 = break:0.0 rest:0.0 bath:0.0 shower:0.0
+  T=0.5  nap 概率 =  92.61%   最大词元 = nap(92.61%)   其余各词 = break:4.6 rest:1.4 bath:0.8 shower:0.6
+  T=1.0  nap 概率 =  65.86%   最大词元 = nap(65.86%)   其余各词 = break:14.7 rest:8.1 bath:6.0 shower:5.4
+  T=2.0  nap 概率 =  41.49%   最大词元 = nap(41.49%)   其余各词 = break:19.6 rest:14.5 bath:12.5 shower:11.9
+  结论:T→0 分布退化成贪心(全押 nap);T 变大分布变平,低概率词元开始有机会。
+
+【2】解码策略:在讲义 p16 的真实分布上采样(前 10 项已归一化)
+  归一化后的分布:to:0.6347, as:0.0983, the:0.0721, a:0.0661, two:0.0294, how:0.0248, getting:0.0202, three:0.0200, time:0.0182, &quot;:0.0162
+  贪心          → to(直接取概率最大的词元)
+  top-k k=3     → 候选 3 个: ['to', 'as', 'the']
+  top-p p=0.9   → 候选 5 个: ['to', 'as', 'the', 'a', 'two'](累计概率 0.901)
+  固定种子随机采样 6 次两步生成(The class was about → ? → ?):
+    #1: The class was about as (无后继分布表,停)
+    #2: The class was about to be
+    #3: The class was about to get
+    #6: The class was about to begin
+  结论:贪心每次都得到 to be;采样策略在同一条分布上产生多样的合法句子。
+
+...
+
+【3】链式法则与交叉熵损失
+  10 个词元概率连乘  = 2.591e-14(乘到后面直接沉底)
+  交叉熵(单目标):L = -log p(how) = -log(0.0124)
+    以 10 为底(讲义 p99 的写法):1.907  ← 讲义给出的 1.907
+    以 e 为底(工程实践惯例):4.390
+
+【4】因果注意力:softmax(QK^T/√d_k)V,词元序列 The class was about
+    The    1.000 0.000 0.000 0.000   行和=1.000
+    class  0.463 0.537 0.000 0.000   行和=1.000
+    was    0.333 0.320 0.348 0.000   行和=1.000
+    about  0.234 0.260 0.246 0.260   行和=1.000
+  去掉掩码后,class 一行的权重变为 0.233 0.270 0.240 0.256(因果版是 0.463 0.537 0.000 0.000:后两位被掩码压成 0)
+  去掉掩码前后,输出向量的最大差 = 0.3465 —— 掩码确实改变了后续位置的输出。
+
+【5】线性注意力:丢 softmax、换结合律,状态 S = K^T V 的滚动更新
+  两种算法(Q(K^T V) 前缀积 vs. 状态逐词元累加)最大差 = 0.00e+00 —— 完全等价
+      序列长度 n |     KV cache 存的数 2·n·d |         线性状态 d·d(常数)
+          10 |                  1,280 |                4,096
+       10000 |              1,280,000 |                4,096
+     100000 |             12,800,000 |                4,096
+  结论:n 到 10 万时 KV cache 已要存上千万个数,线性注意力状态永远是 4096 个。
+</code></pre>
+<p>(<code>...</code> 处省略了 top-k k=1/k=5、top-p p=0.35/0.5、采样 #4/#5 与 √d_k 对比等几行;完整输出以实际运行为准。)</p>
+<p>几个值得盯一眼的地方:</p>
+<ul>
+<li><strong>第【3】部分的 1.907 和讲义逐位一致</strong>:讲义 p99 的 <span class="math-inline">$-\log(0.0124)=1.907$</span> 用的是以 10 为底的常用对数;工程实践里用自然对数,同一个数是 4.390。看论文的 loss 时先问一句「什么底」。</li>
+<li><strong>第【4】部分上三角全 0、行和全 1</strong>:这就是因果掩码 + softmax 的全部约束;而最后一个词元(about)的掩码行与无掩码行相同——它本来就允许看全部历史,所以看「掩码改变谁」要盯中间的词元。</li>
+<li><strong>第【5】部分差为 0.00e+00</strong>:<span class="math-inline">$Q(K^{\top}V)$</span> 的前缀积和讲义 p75–82 的逐词元状态滚动 <span class="math-inline">$S \leftarrow S + k^{\top}v$</span> 是同一件事的两种算法——这一步正是线性注意力「又快又省内存」的来源。</li>
+</ul>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>把温度接到讲义的分布上</strong>:在【2】里先对归一化后的 10 个概率做 <span class="math-inline">$p_i^{1/T}$</span> 再归一化(等价于在 logits 上做 <span class="math-inline">$\text{softmax}(z/T)$</span>),用 <span class="math-inline">$T=0.5$</span> 和 <span class="math-inline">$T=2.0$</span> 重跑采样,看 6 次生成里 as / the / a 这类低概率词元出现频率怎么变。</li>
+<li><strong>调 top-k 与 top-p 的口径</strong>:把 <code>truncate_topk(dist, k)</code> 的 <span class="math-inline">$k$</span> 改成 2,或把 <code>truncate_topp</code> 的阈值改成 0.8,对照输出里候选集合的变化;再想想:在「to」独占 0.63 的分布上,<span class="math-inline">$p=0.35$</span> 和 <span class="math-inline">$p=0.5$</span> 为什么给出同样的候选?</li>
+<li><strong>给注意力加一个「真」投影</strong>:把 <code>WQ/WK/WV</code> 换成非对角的 4×4 矩阵(或给 <code>EMB</code> 换一组数),重跑【4】;观察因果权重矩阵如何变化,并验证三行不变量:上三角为 0、每行和为 1、The 行恒为自身。</li>
+<li><strong>把线性注意力升级成 DeltaNet 式的「衰减记忆」</strong>:在【5】的状态更新里加一行 <code>S = decay * S</code>(<code>decay</code> 取 0.9、0.5、0.0 各试一次),对比它与无衰减版本的输出差——这正是讲义 p73、p80「Clear Unimportant Memory」那一格的含义,也是第 6 讲之后还会反复出现的「遗忘门」思想。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第二讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="lm_mini.py" target="_blank" rel="noopener"><code>lm_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>

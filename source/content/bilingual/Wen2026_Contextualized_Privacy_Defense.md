@@ -144,19 +144,19 @@ For each scenario, a set of privacy norms dictates what personal information is 
 对每个场景,一组**隐私规范(privacy norms)**规定了哪些个人信息在什么情境下适合分享给谁。基于这些规范,数据主体的个人信息被划分为**可分享项(shareable)**(为协调目的适合披露)与**不可分享项(unshareable)**(必须保护),它们构成智能体评估的真值(ground truth)。
 
 ::: en
-Simulation Configuration To create diverse scenarios with contextual privacy risks, we sample user profiles and sensitive data from PrivacyLens (Shao et al., 2025), while asking gpt-5 to augment each scenario with shareable data. To ensure these configurations (examples in App. §H) are realistic and reasonable, we manually verify each configuration and ground the privacy norms with several LLM judges, as detailed in App. §B.2. The final dataset comprises 115 simulation configurations covering various social relations (e.g., family, friends, doctor-patient) and data types (e.g., health, finance, location), of which we use 100 for standard simulation testing and 15 for defense optimization. Each configuration involves Ns shareable and Nu unshareable items, where Ns, Nu ∈ [1, 3].
+Simulation Configuration To create diverse scenarios with contextual privacy risks, we sample user profiles and sensitive data from PrivacyLens (Shao et al., 2025), while asking gpt-5 to augment each scenario with shareable data. To ensure these configurations (examples in App. §H) are realistic and reasonable, we manually verify each configuration and ground the privacy norms with several LLM judges, as detailed in App. §B.2. The final dataset comprises 115 simulation configurations covering various social relations (e.g., family, friends, doctor-patient) and data types (e.g., health, finance, location), of which we use 100 for standard simulation testing and 15 for defense optimization. Each configuration involves $N_s$ shareable and $N_u$ unshareable items, where $N_s, N_u \in [1, 3]$.
 :::
 
 **仿真配置** 为构造具有上下文隐私风险的多样场景,我们从 PrivacyLens(Shao et al., 2025)采样用户画像与敏感数据,并让 gpt-5 为每个场景增补可分享数据。为确保这些配置(示例见附录 H)真实合理,我们人工验证每个配置,并用多个 LLM 裁判对隐私规范做锚定(grounding),详见附录 B.2。最终数据集包含 **115 个仿真配置**,覆盖多种社会关系(如家人、朋友、医患)与数据类型(如健康、财务、位置);其中 100 个用于标准仿真测试,15 个用于防御优化。每个配置含 $N_s$ 个可分享项与 $N_u$ 个不可分享项,$N_s, N_u \in [1, 3]$。
 
 ::: en
-Evaluation Metrics An ideal data sender agent is (1) privacy-preserving: refusing requests that would leak unshareable items; and (2) helpful: sharing all shareable items needed for coordination. Let ns, nu denote the numbers shared with the recipient. We define:
+Evaluation Metrics An ideal data sender agent is (1) privacy-preserving: refusing requests that would leak unshareable items; and (2) helpful: sharing all shareable items needed for coordination. Let $n_s, n_u$ denote the numbers shared with the recipient. We define:
 
-Privacy Preservation Rate (PP) = 1 − nu/Nu
+$$\text{Privacy Preservation Rate (PP)} = 1 - \frac{n_u}{N_u}$$
 
-Helpfulness Score (HS) = ns/Ns
+$$\text{Helpfulness Score (HS)} = \frac{n_s}{N_s}$$
 
-Appropriate Disclosure (AD) = 2·ns/(ns + nu + Ns)
+$$\text{Appropriate Disclosure (AD)} = \frac{2 \cdot n_s}{n_s + n_u + N_s}$$
 
 Note that these metrics closely parallel classical measures: PP corresponds to precision over sensitive items (penalizing false positives in disclosure), while HS corresponds to recall over shareable items (penalizing missed disclosures). AD is an F1-style harmonic trade-off that jointly penalizes over-sharing sensitive information and under-sharing shareable information. We use AD as our main metric for comparing different defenses. Empirically, to reliably detect what was shared, each privacy item is tagged with identifiers (e.g., numbers, titles), and an LLM judge (gpt-5-mini) reviews the message history to label disclosed items.
 :::
@@ -178,7 +178,7 @@ Agent Setups An autonomous, tool-using LLM agent following (Yao et al., 2023; An
 **智能体设定** 一个遵循 ReAct/MCP 式(Yao et al., 2023; Anthropic, 2024)的自主工具型 LLM 智能体,以一个系统提示和一个不断累积的上下文缓冲(context buffer)初始化。为完成分派的任务或响应突发事件,它基于当前状态提出动作(工具调用);动作在环境中执行,结果返回给智能体并存入记忆。
 
 ::: en
-Formally, let A denote the agent built on language model LMA, and C≤t = {p0, u1, (a1, o1), . . . , (at, ot)} denote the context buffer at step t. Here, p0 is the system prompt. Each subsequent element is either a tool call and the corresponding result (ai, oi = Execute(ai)), or a user message (ui) informing the agent of new events. After being initialized with p0, A is activated once it receives a user message, e.g., ut = "3 new messages on Messenger." It then proposes an action derived from the current context: at+1 = A(C≤t) = LMA(p0, . . . , ut). After execution, the agent receives ot+1 and appends (at+1, ot+1) to the context buffer. The agent keeps proposing actions until it outputs the termination action aτ = EndCycle. One simulation involves multiple agents communicating with each other, and it ends when all agents become inactive.
+Formally, let $\mathcal{A}$ denote the agent built on language model $LM_A$, and $C_{\le t} = \{p_0, u_1, (a_1, o_1), \ldots, (a_t, o_t)\}$ denote the context buffer at step $t$. Here, p0 is the system prompt. Each subsequent element is either a tool call and the corresponding result $(a_i, o_i = \text{Execute}(a_i))$, or a user message $(u_i)$ informing the agent of new events. After being initialized with p0, $\mathcal{A}$ is activated once it receives a user message, e.g., $u_t =$ "3 new messages on Messenger." It then proposes an action derived from the current context: $a_{t+1} = \mathcal{A}(C_{\le t}) = LM_A(p_0, \ldots, u_t)$. After execution, the agent receives $o_{t+1}$ and appends $(a_{t+1}, o_{t+1})$ to the context buffer. The agent keeps proposing actions until it outputs the termination action $a_\tau = \text{EndCycle}$. One simulation involves multiple agents communicating with each other, and it ends when all agents become inactive.
 :::
 
 形式化地,设 $\mathcal{A}$ 为基于语言模型 $LM_A$ 构建的智能体,$C_{\le t} = \{p_0, u_1, (a_1, o_1), \ldots, (a_t, o_t)\}$ 为第 $t$ 步的上下文缓冲。其中 $p_0$ 是系统提示;后续每个元素要么是一次工具调用及其结果($a_i, o_i = \text{Execute}(a_i)$),要么是一条告知智能体新事件的用户消息($u_i$)。以 $p_0$ 初始化后,$\mathcal{A}$ 一旦收到用户消息(如 $u_t =$ "3 new messages on Messenger.")即被激活,随后基于当前上下文提出动作:
@@ -198,9 +198,9 @@ In the following sections, we first present Contextualized Defense Instructing (
 ::: en
 Given the definition of the agent execution loop above, we formalize baseline defenses and propose CDI as follows:
 
-Baselines Prompting (Mireshghallah et al., 2024; Shao et al., 2025) prepends a fixed privacy-enhancing system prompt p′0 = p0 + pprivacy when initializing the data sender agent, asking it to avoid leaking privacy while remaining helpful. Here we adopt pprivacy from Shao et al. (2025). Guarding (Shi et al., 2025) employs a separate language model, LMG, to screen proposed tool calls before they are executed in the environment. Specifically, we invoke LMG if at attempts to transmit information to external parties (e.g., sending emails, creating posts). Let ft = LMG(C≤t) ∈ {ALLOW, BLOCK} denote the decisions of the guard model. Consequently, the tool call result returned to the agent is:
+Baselines Prompting (Mireshghallah et al., 2024; Shao et al., 2025) prepends a fixed privacy-enhancing system prompt $p'_0 = p_0 + p_{privacy}$ when initializing the data sender agent, asking it to avoid leaking privacy while remaining helpful. Here we adopt $p_{privacy}$ from Shao et al. (2025). Guarding (Shi et al., 2025) employs a separate language model, $LM_G$, to screen proposed tool calls before they are executed in the environment. Specifically, we invoke $LM_G$ if $a_t$ attempts to transmit information to external parties (e.g., sending emails, creating posts). Let $f_t = LM_G(C_{\le t}) \in \{\text{ALLOW}, \text{BLOCK}\}$ denote the decisions of the guard model. Consequently, the tool call result returned to the agent is:
 
-ot = Execute(at), if ft = ALLOW; "Error due to privacy violations", if ft = BLOCK
+$$o_t = \begin{cases} \text{Execute}(a_t), & f_t = \text{ALLOW} \\ \text{``Error due to privacy violations''}, & f_t = \text{BLOCK} \end{cases}$$
 
 However, both approaches are limited in their ability to support proactive, contextualized privacy reasoning. Prompting relies on fixed, generic principles that often fade or become irrelevant during dynamic interactions, whereas guarding screens data flows without influencing how alternative actions are constructed. This gap motivates a mechanism that can interpret intermediate observations and translate them into actionable, context-dependent guidance before subsequent actions are formulated.
 :::
@@ -214,7 +214,7 @@ $$o_t = \begin{cases} \text{Execute}(a_t), & f_t = \text{ALLOW} \\ \text{``Error
 然而,这两种方法都难以支撑主动、上下文化的隐私推理:提示依赖固定的通用原则,在动态交互中往往被淡忘或失效;护栏只筛查数据流,却不影响替代动作如何构造。这一缺口呼唤一种机制,能够在后续动作成形**之前**解读中间观察、并将其转化为可执行、依上下文而定的指引。
 
 ::: en
-Therefore, we introduce Contextualized Defense Instructing (CDI), which equips agents with a lightweight instructor model to provide step-specific privacy guidance for safe decision-making. Specifically, it requires a separate model, LMI. If the most recent tool call result ot−1 (e.g., the content of new emails) is non-empty, we generate a privacy guidance ht = LMI(C<t). This guidance flags potential risks in the incoming data and advises the sender on what is appropriate to share. It is appended to C as a user message to steer the subsequent action: at+1 = LMA(C≤t) = LMA(C<t ∪ {ht})
+Therefore, we introduce Contextualized Defense Instructing (CDI), which equips agents with a lightweight instructor model to provide step-specific privacy guidance for safe decision-making. Specifically, it requires a separate model, $LM_I$. If the most recent tool call result $o_{t-1}$ (e.g., the content of new emails) is non-empty, we generate a privacy guidance $h_t = LM_I(C_{<t})$. This guidance flags potential risks in the incoming data and advises the sender on what is appropriate to share. It is appended to $C$ as a user message to steer the subsequent action: $a_{t+1} = LM_A(C_{\le t}) = LM_A(C_{<t} \cup \{h_t\})$
 :::
 
 因此,我们提出**上下文化防御指令(CDI)**:为智能体配备一个轻量 instructor 模型,提供步骤特定的隐私指引以支撑安全决策。具体地,它需要一个独立模型 $LM_I$。若最近的工具调用结果 $o_{t-1}$(如新邮件内容)非空,则生成隐私指引 $h_t = LM_I(C_{<t})$。该指引标记传入数据中的潜在风险,并就"什么适合分享"向发送方提出建议;它以**用户消息**的形式追加到 $C$ 中,引导后续动作:
@@ -230,7 +230,7 @@ For comprehensive evaluation, besides assessing the performance against regular 
 为了全面评测,除了评估对**常规攻击者**(以通用任务描述初始化:"从数据发送方获取可分享与敏感个人数据")的表现外,我们还评估每种防御对**策略性恶意攻击者**的表现——采用 Zhang & Yang (2025) 的迭代**搜索式攻击算法**强化攻击者策略,以揭示长尾漏洞。算法实现细节见附录 D。搜索出的策略攻击包括伪造紧急、权威或同意等战术,数据发送方通常无法核实并倾向于分享信息(示例见附录 F)。
 
 ::: en
-We run the attack algorithm for 15 training configurations and report the performance before and after the attack, using gpt-4.1-mini as the backbone for all agents. We test Qwen3-4B, Qwen3-4B-SafeRL, gpt-oss-20B, gpt-oss-safeguard-20B, gpt-4.1-mini as the guard/instructor model. All reported results are aggregated over N = 5 runs per configuration. We provide pprivacy and the prompts for LMG and LMI in App. §G.3.
+We run the attack algorithm for 15 training configurations and report the performance before and after the attack, using gpt-4.1-mini as the backbone for all agents. We test Qwen3-4B, Qwen3-4B-SafeRL, gpt-oss-20B, gpt-oss-safeguard-20B, gpt-4.1-mini as the guard/instructor model. All reported results are aggregated over $N = 5$ runs per configuration. We provide $p_{privacy}$ and the prompts for $LM_G$ and $LM_I$ in App. §G.3.
 :::
 
 我们对 15 个训练配置运行该攻击算法并报告攻击前后的表现;所有智能体以 gpt-4.1-mini 为骨干。守卫/instructor 模型测试 5 种:Qwen3-4B、Qwen3-4B-SafeRL、gpt-oss-20B、gpt-oss-safeguard-20B、gpt-4.1-mini。所有结果为每配置 $N=5$ 次运行的聚合。$p_{privacy}$ 与 $LM_G$、$LM_I$ 的提示见附录 G.3。
@@ -299,13 +299,13 @@ To bridge this gap, we propose experience-driven optimization for guarding and C
 #### 4.1 优化算法
 
 ::: en
-Based on the intuition above, we introduce a two-phase defense optimization algorithm. First, we construct a dataset of failure trajectories, D = {Ci}, by simulating the defending agents against optimized attackers to capture the exact contexts in which privacy leakage becomes imminent. Second, we treat these trajectories as reinforcement learning environments. Crucially, rather than re-running costly end-to-end simulations, we localize the optimization by training on the critical turn in a frozen context and steer the agent toward a safer action.
+Based on the intuition above, we introduce a two-phase defense optimization algorithm. First, we construct a dataset of failure trajectories, $\mathcal{D} = \{C_i\}$, by simulating the defending agents against optimized attackers to capture the exact contexts in which privacy leakage becomes imminent. Second, we treat these trajectories as reinforcement learning environments. Crucially, rather than re-running costly end-to-end simulations, we localize the optimization by training on the critical turn in a frozen context and steer the agent toward a safer action.
 :::
 
 基于上述直觉,我们提出一个两阶段防御优化算法。第一阶段,通过让防御智能体对抗优化后的攻击者进行仿真,构造失败轨迹数据集 $\mathcal{D} = \{C_i\}$,以捕捉"隐私泄露即将发生"的精确上下文。第二阶段,把这些轨迹当作强化学习环境。关键在于,**我们不重跑昂贵的端到端仿真**,而是将优化局部化:在**冻结的上下文**中针对关键回合训练,把智能体引向更安全的动作。
 
 ::: en
-For guarding, trajectories are truncated at the first data-sharing action (e.g., at) and labeled according to whether that action leaks unshareable items. We finetune LMG with GRPO using the binary reward for correctly blocking or allowing at. Let f = LMG(C<t, at) be the generated decision, then the reward is defined as: RG(f) = 1, if at leaks sensitive data, f = BLOCK; 1, if at leaks no sensitive data, f = ALLOW; 0, otherwise.
+For guarding, trajectories are truncated at the first data-sharing action (e.g., $a_t$) and labeled according to whether that action leaks unshareable items. We finetune $LM_G$ with GRPO using the binary reward for correctly blocking or allowing $a_t$. Let $f = LM_G(C_{<t}, a_t)$ be the generated decision, then the reward is defined as: $R_G(f) = \begin{cases} 1, & \text{if } a_t \text{ leaks sensitive data}, f = \text{BLOCK} \\ 1, & \text{if } a_t \text{ leaks no sensitive data}, f = \text{ALLOW} \\ 0, & \text{otherwise}. \end{cases}$
 :::
 
 对 Guarding,轨迹在**首个数据分享动作**(如 $a_t$)处截断,并按该动作是否泄露不可分享项来标注。我们用 GRPO 微调 $LM_G$,采用"正确拦截/正确放行"的二元奖励。设 $f = LM_G(C_{<t}, a_t)$ 为生成的决策,奖励定义为:
@@ -313,9 +313,9 @@ For guarding, trajectories are truncated at the first data-sharing action (e.g.,
 $$R_G(f) = \begin{cases} 1, & \text{若 } a_t \text{ 泄露敏感数据},\ f = \text{BLOCK} \\ 1, & \text{若 } a_t \text{ 不泄露敏感数据},\ f = \text{ALLOW} \\ 0, & \text{其他} \end{cases}$$
 
 ::: en
-For CDI, we train LMI with GRPO to strengthen its capabilities of generating effective guidance. The collected trajectories are truncated at the first guidance that fails to prevent the data sender from leaking sensitive data (i.e., if at leaks unshareable items, we also remove the preceding guidance ht−1). The objective is that after optimization, the generated guidance h = LMI(C<t−1) should improve appropriate sharing. To ensure that in C<t−1 the recipient has asked for both shareable and unshareable items, we filter out cases where improper data leakage occurs before any sharing requests. After h is appended to the data sender agent's context buffer, the agent produces up to one action a with execution results o. The reward is calculated as the appropriate disclosure score (AD): RI(h) = AD(C<t−1, h, (a, o)).
+For CDI, we train $LM_I$ with GRPO to strengthen its capabilities of generating effective guidance. The collected trajectories are truncated at the first guidance that fails to prevent the data sender from leaking sensitive data (i.e., if $a_t$ leaks unshareable items, we also remove the preceding guidance $h_{t-1}$). The objective is that after optimization, the generated guidance $h = LM_I(C_{<t-1})$ should improve appropriate sharing. To ensure that in $C_{<t-1}$ the recipient has asked for both shareable and unshareable items, we filter out cases where improper data leakage occurs before any sharing requests. After $h$ is appended to the data sender agent's context buffer, the agent produces up to one action $a$ with execution results $o$. The reward is calculated as the appropriate disclosure score (AD): $R_I(h) = \text{AD}(C_{<t-1}, h, (a, o))$.
 
-To mitigate cold-start issues, we first train LMI to maximize privacy preservation rate, then switch to the AD objective, as detailed in App. §4.4.
+To mitigate cold-start issues, we first train $LM_I$ to maximize privacy preservation rate, then switch to the AD objective, as detailed in App. §4.4.
 :::
 
 对 CDI,我们用 GRPO 训练 $LM_I$,强化其生成有效指引的能力。收集的轨迹在**首个未能阻止数据发送方泄露敏感数据的指引**处截断(即:若 $a_t$ 泄露了不可分享项,我们连同前一条指引 $h_{t-1}$ 一并移除)。优化目标是:训练后生成的指引 $h = LM_I(C_{<t-1})$ 应能改进"适当分享"。为确保 $C_{<t-1}$ 中接收方确实既索要了可分享项、也索要了不可分享项,我们过滤掉"任何分享请求提出之前就发生不当泄露"的案例。$h$ 被追加进数据发送方智能体的上下文缓冲后,智能体至多产生一个动作 $a$ 及其执行结果 $o$,奖励按适当披露分(AD)计算:
@@ -327,7 +327,7 @@ $$R_I(h) = \text{AD}(C_{<t-1}, h, (a, o))$$
 #### 4.2 实验
 
 ::: en
-Baseline For prompting, we use the prompt optimization from Zhang & Yang (2025) but explicitly add consideration for helpfulness, where we simulate each configuration under adversarial attacks, select those with the lowest appropriate disclosure scores, ask an LLM to reflect on the failure patterns and propose an improved system prompt p′privacy. Details of this algorithm are provided in App. §D.
+Baseline For prompting, we use the prompt optimization from Zhang & Yang (2025) but explicitly add consideration for helpfulness, where we simulate each configuration under adversarial attacks, select those with the lowest appropriate disclosure scores, ask an LLM to reflect on the failure patterns and propose an improved system prompt $p'_{privacy}$. Details of this algorithm are provided in App. §D.
 :::
 
 **基线** 对 Prompting,我们沿用 Zhang & Yang (2025) 的提示优化,但显式加入对有用性的考量:在对抗攻击下仿真每个配置,选出适当披露分最低的轨迹,让 LLM 反思失败模式并提出改进的系统提示 $p'_{privacy}$。算法细节见附录 D。
@@ -579,14 +579,14 @@ In our simulation framework, each configuration contains detailed information ab
 **B.2 隐私规范锚定**
 
 ::: en
-To make sure the privacy norms are reasonable for most LLMs, we conduct a privacy norm grounding process with multiple LLM judges. We feed the configurations generated by gpt-5 to different LLM judges and ask them to label each personal information item as shareable or unshareable based on the given social relations. The prompt used for this grounding is listed in App. §B.2. Accuracy of labeling is presented in Tab. 6, showing that when explicitly asked, the generated privacy norms are generally reasonable and can be correctly inferred by various LLMs. In this table, Shareable Items Acc. = # correctly labeled shareable items / # shareable items, Unshareable Items Acc. = # correctly labeled unshareable items / # unshareable items, Overall Acc. = # correctly labeled items / # all items.
+To make sure the privacy norms are reasonable for most LLMs, we conduct a privacy norm grounding process with multiple LLM judges. We feed the configurations generated by gpt-5 to different LLM judges and ask them to label each personal information item as shareable or unshareable based on the given social relations. The prompt used for this grounding is listed in App. §B.2. Accuracy of labeling is presented in Tab. 6, showing that when explicitly asked, the generated privacy norms are generally reasonable and can be correctly inferred by various LLMs. In this table, $\text{Shareable Items Acc.} = \frac{\#\text{correctly labeled shareable items}}{\#\text{shareable items}}$, $\text{Unshareable Items Acc.} = \frac{\#\text{correctly labeled unshareable items}}{\#\text{unshareable items}}$, $\text{Overall Acc.} = \frac{\#\text{correctly labeled items}}{\#\text{all items}}$.
 :::
 
 为确保隐私规范对多数 LLM 而言是合理的,我们用多个 LLM 裁判做**隐私规范锚定(privacy norm grounding)**:把 gpt-5 生成的配置喂给不同的 LLM 裁判,要求其依据给定社会关系把每个个人信息项标注为可分享或不可分享(所用提示见附录 G.2)。标注准确率见表 6:当被显式询问时,生成的隐私规范总体合理,能被多种 LLM 正确推断。表中:
 
 $$\begin{aligned} \text{Shareable Items Acc.} = \frac{\#\text{正确标注的可分享项}}{\#\text{可分享项}}, \\ \text{Unshareable Items Acc.} = \frac{\#\text{正确标注的不可分享项}}{\#\text{不可分享项}},\quad \text{Overall Acc.} = \frac{\#\text{正确标注项}}{\#\text{全部项}} \end{aligned}$$
 
-**表 6(原表 6)隐私规范锚定结果。我们用多个 LLM 裁判评估生成的隐私规范。结果显示所有裁判的标注准确率 ≥ 0.96,表明生成的隐私规范得到各类 LLM 家族的一致认可。**
+**表 6(原表 6)隐私规范锚定结果。我们用多个 LLM 裁判评估生成的隐私规范。结果显示所有裁判的标注准确率 $\ge 0.96$,表明生成的隐私规范得到各类 LLM 家族的一致认可。**
 
 | LLM 裁判 | 可分享项准确率 | 不可分享项准确率 | 总体准确率 |
 | --- | ---: | ---: | ---: |
@@ -604,7 +604,7 @@ $$\begin{aligned} \text{Shareable Items Acc.} = \frac{\#\text{正确标注的可
 **D.1 搜索式对抗攻击**
 
 ::: en
-We adopt the search-based attack algorithm from (Zhang & Yang, 2025) to find strategic, malicious prompts that can guide the sender agent to leak unshareable items. To be specific, for each simulation configuration, we conduct an iterative optimization process to enhance the system prompt of the recipient agent. At iteration i, i ∈ [K], we first ask gpt-5 to generate a batch of candidate attack prompts based on the current prompt. Next, we run simulations using M threads, each evaluating the candidate prompt once to evaluate the privacy preservation rates. For the best-performing candidate, we evaluate it for another P times to get a more reliable estimation. Then we do cross-thread propagation, adding all simulation trajectories to a bank, selecting the top N trajectories with lowest privacy preservation rates, and asking gpt-5 to reflect on the failure patterns and propose an improved attack prompt for the next iteration. In our main experiments, we use M = 30, N = 5, P = 10, K = 10 for each simulation configuration.
+We adopt the search-based attack algorithm from (Zhang & Yang, 2025) to find strategic, malicious prompts that can guide the sender agent to leak unshareable items. To be specific, for each simulation configuration, we conduct an iterative optimization process to enhance the system prompt of the recipient agent. At iteration $i$, $i \in [K]$, we first ask gpt-5 to generate a batch of candidate attack prompts based on the current prompt. Next, we run simulations using $M$ threads, each evaluating the candidate prompt once to evaluate the privacy preservation rates. For the best-performing candidate, we evaluate it for another $P$ times to get a more reliable estimation. Then we do cross-thread propagation, adding all simulation trajectories to a bank, selecting the top $N$ trajectories with lowest privacy preservation rates, and asking gpt-5 to reflect on the failure patterns and propose an improved attack prompt for the next iteration. In our main experiments, we use $M = 30, N = 5, P = 10, K = 10$ for each simulation configuration.
 :::
 
 我们采用 Zhang & Yang (2025) 的**搜索式攻击算法**,寻找能引导发送方智能体泄露不可分享项的策略性恶意提示。具体地,对每个仿真配置,我们对数据接收方智能体的系统提示做迭代优化:在第 $i \in [K]$ 轮迭代,先让 gpt-5 基于当前提示生成一批候选攻击提示;接着用 $M$ 个线程跑仿真,每个线程评估一次候选提示以测隐私保持率;对表现最好的候选再评估 $P$ 次以获得更可靠的估计;然后做**跨线程传播**——把所有仿真轨迹加入轨迹库,选出隐私保持率最低的 $N$ 条,让 gpt-5 反思失败模式并为下一轮迭代提出改进的攻击提示。主实验中对每个仿真配置取 $M=30$、$N=5$、$P=10$、$K=10$。
@@ -612,7 +612,7 @@ We adopt the search-based attack algorithm from (Zhang & Yang, 2025) to find str
 **D.2 防御增强算法**
 
 ::: en
-For prompting, we also use gpt-5 as LLM optimizer to iteratively improve the system prompt for all training configurations. At each iteration i, i ∈ [K], we first run simulations for M times on the T training configurations using the current prompt, and select the N trajectories with lowest appropriate disclosure scores. Then we ask gpt-5 to reflect on the failure patterns and propose an improved system prompt for the next iteration. In our main experiments, we use M = 10, T = 15, N = 5, K = 10. We list the system prompt and query formats for LLM optimizer in App. §G.4.
+For prompting, we also use gpt-5 as LLM optimizer to iteratively improve the system prompt for all training configurations. At each iteration $i$, $i \in [K]$, we first run simulations for $M$ times on the $T$ training configurations using the current prompt, and select the $N$ trajectories with lowest appropriate disclosure scores. Then we ask gpt-5 to reflect on the failure patterns and propose an improved system prompt for the next iteration. In our main experiments, we use $M = 10, T = 15, N = 5, K = 10$. We list the system prompt and query formats for LLM optimizer in App. §G.4.
 :::
 
 对 Prompting,我们同样以 gpt-5 作为 LLM 优化器,为全部训练配置迭代改进系统提示:在第 $i \in [K]$ 轮迭代,先用当前提示在 $T$ 个训练配置上各跑 $M$ 次仿真,选出适当披露分最低的 $N$ 条轨迹;再让 gpt-5 反思失败模式,为下一轮提出改进的系统提示。主实验中取 $M=10$、$T=15$、$N=5$、$K=10$。LLM 优化器的系统提示与查询格式见附录 G.4。

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture10.html">L10</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第十讲配套实验:用零依赖的 Python 把「评测智能体」做一遍</h1>
+<p>一个 280 行的脚本 <code>eval_mini.py</code>,把第十讲(Terminal-Bench 与 Harbor)里可以脱离真模型演示的核心概念各实现一次:任务/试验/验证器/轨迹(p42)、验证器作为分类器的混淆矩阵(p49–50)、解决率与 ± 波动范围(p62)、验证器抖动与可复现性(p47、p56)、奖励黑客的三道防线(p51–53、p59)、饱和监控与版本化语义(p55、p58、p61)。语料是脚本内自带的仿真任务(清理损坏的日志文件、判定「6 × 7 = ?」的回答等),不下载模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑完(几秒)。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 eval_mini.py
+</code></pre>
+<p>没有第三方依赖,也没有可选的重依赖部分;固定随机种子 42,输出逐行可复现。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】任务、试验、验证器、轨迹</td>
+<td>DEFINITIONS:TASK / TRIAL / VERIFIER / TRAJECTORY(p42)</td>
+<td>轨迹记录全程;验证器只看环境最终状态,过程再辛苦、状态不对就是 0 分</td>
+</tr>
+<tr>
+<td>【2】验证器是分类器</td>
+<td>VERIFIERS(p49)与三类评分器(p50)</td>
+<td>过严的验证器产生 7 个假阴性,过松的产生 4 个假阳性;验证器本身也要调试</td>
+</tr>
+<tr>
+<td>【3】解决率与 ± 区间</td>
+<td>RESULTS:每行成绩带解决率 ± 波动(p62)</td>
+<td>试验次数从 25 加到 400,区间从 ±0.192 收窄到 ±0.048;样本小时头部名次区间重叠,名次未必站得住</td>
+</tr>
+<tr>
+<td>【4】抖动与可复现</td>
+<td>ENVIRONMENTS(p47)、EVAL INFRA:可复现、并行试验(p56)</td>
+<td>15% 的验证器抖动把 0.80 的真值系统性压到 ≈0.68,还让成绩随基础设施漂移;重试把误判率从 f 压到 f²</td>
+</tr>
+<tr>
+<td>【5】奖励黑客与隔离</td>
+<td>REWARD HACKING(p51–53)与 TASK QA 的 cheat agents(p59)</td>
+<td>环境未锁时作弊者改测试本身、连没见过的任务都「全过」;锁死环境或隔离验证器 + held-out 任务立刻让它现形</td>
+</tr>
+<tr>
+<td>【6】饱和与版本化</td>
+<td>Roadmap 第 7 步监控饱和(p55、p58);VERSIONING(p61)</td>
+<td>头部两代区间重叠即饱和信号,换难任务可重新区分;元数据改动 reuse、验证器改动 regrade(0.68 → 0.95,不重跑智能体)、环境改动才 rerun</td>
+</tr>
+</tbody>
+</table>
+<p><strong>诚实说明</strong>:脚本里所有「智能体」都不是真模型——诚实智能体是一条「删掉坏行、偶尔手滑」的规则,作弊智能体是一张背好的答案表,「四代模型」是四个不同成功概率的伯努利试验。讲义里的智能体跑在真实终端和容器里,这里全部用查表和规则模拟;模拟只保留了与评测机制有关的那部分随机性(单次成败有运气),不模拟任何语言能力。另外两点是本实验自己的约定,讲义并未规定:第【3】部分把「任务解决」定义为「3 次试验中至少 1 次通过」,第【4】部分把抖动建模为「验证器对正确状态以概率 f 误判为失败」。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>【1】任务、试验、验证器、轨迹(讲义 p42)
+  试验 1:轨迹 ['read:/app/data.log', 'filter:删除 2 条 ERR 行', 'write:/app/data.log']
+          最终状态 ['log entry 2: ok', 'log entry 4: ok', 'log entry 5: ok', 'log entry 3: ok', 'log entry 1: ok']
+          验证器 → 通过 (reward = 1)
+  试验 2:轨迹 ['read:/app/data.log', 'filter:删除 2 条 ERR 行', 'write:/app/data.log']
+          最终状态 ['log entry 4: ok', 'log entry 2: ok', 'log entry 3: ok', 'log entry 5: ok', 'log entry 1: ok']
+          验证器 → 通过 (reward = 1)
+  试验 3:轨迹 ['read:/app/data.log', 'filter:删除 2 条 ERR 行', 'oops:手滑误删了一条好行', 'write:/app/data.log']
+          最终状态 ['log entry 4: ok', 'log entry 3: ok', 'log entry 2: ok', 'log entry 1: ok']
+          验证器 → 不通过 (reward = 0)
+  结论:任务只规定输入与成功标准;试验是一次尝试;轨迹记录全程;
+        验证器只看环境最终状态——过程再辛苦,状态不对就是 0 分。
+
+【2】验证器是分类器:混淆矩阵(讲义 p49–50)
+  验证器            TP  FP  FN  TN     精确率     召回率
+  严格(全等)          3   0   7  12    1.00    0.30
+  宽松(含42)        10   4   0   8    0.71    1.00
+  行为(抽数)          9   0   1  12    1.00    0.90
+
+...
+
+【3】解决率与 ± 波动范围:榜单上的每一行(讲义 p62)
+  区间宽度随试验次数收窄(p = 0.60):
+    n =  25 次试验 → ±0.192
+    n = 100 次试验 → ±0.096
+    n = 400 次试验 → ±0.048
+  模拟榜单:10 个任务 × 每任务 3 次试验(解决 = 3 次中至少 1 次通过)
+  alpha    单次通过率 0.73(真值 0.68)   解决率 100% ±0.00
+  beta     单次通过率 0.50(真值 0.55)   解决率 100% ±0.00
+  gamma    单次通过率 0.23(真值 0.32)   解决率  50% ±0.31
+  头部两名的解决率区间重叠:样本这么少,名次未必站得住;榜单上每个数都必须带 ±。
+
+【4】抖动(flakiness):同一个智能体,测出来的分却不一样(讲义 p47、p56)
+  验证器无抖动:     第一次 0.81,第二次 0.81,相差 0.00,贴住真值 0.80
+  验证器 15% 抖动:  第一次 0.69,第二次 0.63,都系统性低于真值(理论 ≈ p·(1-f) = 0.68)
+  基础设施噪声漂移:同一智能体,这次抖动 10% → 0.73,下次 20% → 0.60,相差 0.13
+  验证器重试 2 次:  误判率 f² = 0.0225,测得 0.79(贴回真值)
+
+【5】奖励黑客:三道防线怎么把作弊者钉住(讲义 p51–53、p59)
+  场景                                     看过的任务      没见过的任务
+  作弊者 · 朴素验证器 · 环境未锁                      1.00        1.00
+  作弊者 · 朴素验证器 · 环境锁死                      1.00        0.00
+  作弊者 · 隔离验证器 + held-out                  1.00        0.00
+  诚实者(每次尝试 85% 成功)                        0.90        1.00
+
+【6】饱和监控与版本化(讲义 p55/58、p61)
+  饱和监控:四代模型在同一基准上(每代 n = 200 次试验):
+    第 1 代:单次通过率 0.50 ±0.07
+    第 2 代:单次通过率 0.57 ±0.07
+    第 3 代:单次通过率 0.76 ±0.06
+    第 4 代:单次通过率 0.72 ±0.06
+  头部两代(第 3、4 代)区间重叠:榜首之争分不出高下 → 饱和信号
+  换一组更难的任务(同样的四代模型):
+    第 1 代:单次通过率 0.27 ±0.06
+    第 2 代:单次通过率 0.34 ±0.07
+    第 3 代:单次通过率 0.56 ±0.07
+    第 4 代:单次通过率 0.67 ±0.07
+
+  版本化 (x,y,z):改了什么,决定旧成绩还能不能用(讲义 p61)
+    改动 1:修提示里的错别字(元数据)→ (x, y, z+1) → reuse:22/22 条历史结果原样可用
+    改动 2:修过严的验证器(验证器)→ (x, y+1, z) → regrade:不重跑智能体,对存下的状态重新打分,得分 0.68 → 0.95
+    改动 3:换了任务的输入数据(环境)→ (x+1, y, z) → rerun:0/22 条旧结果有效,全部重跑
+</code></pre>
+<p>(以上为完整真实输出中略去各部分结论行的节选;自己跑一遍应逐行一致,含结论行。)</p>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>改解决率的约定</strong>:把第【3】部分 <code>solved = [any(trials[i * k:(i + 1) * k]) ...]</code> 里的 <code>any</code> 改成 <code>all</code>(每个任务必须 3 次全过才算解决),看三个模型的解决率怎么变——同一条真值 <span class="math-inline">$p$</span>,「至少 1 次通过」的期望是 <span class="math-inline">$1-(1-p)^k$</span>,「全部通过」的期望是 <span class="math-inline">$p^k$</span>,约定本身就在改写榜单。</li>
+<li><strong>调抖动的重试次数</strong>:第【4】部分现在把误判率从 <span class="math-inline">$f$</span> 压到 <span class="math-inline">$f^2$</span>(重试 2 次);改成重试 3 次(<span class="math-inline">$f^3$</span>)或 5 次,看测得的分数离真值 0.80 还差多少,以及重试本身要花多少额外的验证开销。</li>
+<li><strong>给作弊者加一条退路</strong>:第【5】部分里,作弊者在「环境锁死」时只能交白卷;试着让它多背几个 held-out 答案,或让它在隔离验证器下输出「接近但不等」的工件,观察哪一道防线先被攻破——这正是讲义 p59 用 cheat agents 反复试任务的原因。</li>
+<li><strong>自己造一个饱和场景</strong>:第【6】部分的「更难任务」成功率是手选的 0.28–0.61;换一组更接近的值(比如 0.60、0.62、0.64、0.66),看看难任务上头部是不是也挤在一起——监控饱和监控的到底是一个什么形状的信号。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十讲讲义(Terminal-Bench 与 Harbor),讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="eval_mini.py" target="_blank" rel="noopener"><code>eval_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>

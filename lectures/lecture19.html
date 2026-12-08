@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L19</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L19 · 12/2 周三 · 正课 · 编程智能体与主动式智能体</p>
@@ -35,8 +35,491 @@
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">从被动响应到主动的个人智能体:General User Models(GUM)、Next Action Prediction、开源的主动式个人智能体、隐私与信任影响,以及智能体何时该主动发起、何时该等待(混合主动)。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>From reactive to proactive, personal agents: General User Models (GUM), Next Action Prediction, open-source proactive personal agents, privacy and trust implications, and when agents should initiate vs. wait (mixed initiative).</p></details>
-    
-    
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture19.pdf</code>(59 页,2026-12-02,Diyi Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>讲义开篇给出的学习目标是:<strong>解释一个主动式智能体(proactive agent)如何利用上下文决定何时出手帮忙,并评估这个决定</strong>(p3)。整讲按六个部分展开,时长共约 65 分钟:为什么现在谈主动式智能体(10 分钟)、感知(Perceive):常开的循环(5 分钟)、建模(Model):学习用户(15 分钟)、预测(Predict):下一个动作(10 分钟)、行动(Act):何时帮忙、怎么评判(20 分钟)、隐私与开放问题(5 分钟)(p3)。中间四节正好构成一个循环:感知是把用户的日常电脑使用源源不断变成事件;建模是把事件压缩成「关于用户的、带置信度的命题」;预测是用这些上下文预计用户接下来要做什么;行动则是最难的一步——判断此刻插话是否值得,以及事后如何给这个判断打分。读的时候可以留意贯穿全讲的两条线:一条是研究线(通用用户模型 GUM 与它的建议系统 GUMBO,第四节),一条是工程线(常开智能体与双智能体架构,第三、六节),两条线在隐私一节汇合。这一讲也是全课程的最后一讲,讲义以「恭喜修完 CS 329Z」收尾(p59)。</p>
+<h2 id="p48">一、为什么是现在:从被动到主动(p4–8)</h2>
+<h3 id="11-p4p67">1.1 主动式智能体是什么(p4、p6–7)</h3>
+<p>讲义开篇摆出 2026 年一年之内密集出现的一批产品(p4):OpenClaw(开源,2026 年 1 月)、Computer(Perplexity,2026 年 2 月)、Gemini Spark(Google,2026 年 5 月)、Siri AI(Apple,2026 年 6 月)、Grok Bot(xAI,2026 年 8 月)、Muse(Meta,2026 年 9 月)、dots(OpenAI,2026 年 9 月)、Claude Duet(Anthropic,2026 年 10 月)。从开源项目到各家实验室,几乎每家都在做同一类东西——标题里写的「个人且主动的智能体」:它们不再是你在浏览器里打开的一个对话窗口,而是住在你手机和电脑里、看着你的日程和屏幕、随时可能先开口的助手。这份名单本身就在说明一件事:「个人且主动」已经不是研究原型,而是各家同时押注的产品形态——这也解释了为什么一门工程课要在这个时间点专门讲它。</p>
+<p>主动式与被动式的分界线在交互的发起方(p6):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>被动式智能体(reactive agent)</th>
+<th>主动式智能体(proactive agent)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>何时做事</td>
+<td>等待明确的指令</td>
+<td>在你开口之前预计你的需求</td>
+</tr>
+<tr>
+<td>谁来补全信息</td>
+<td>用户必须把一切都说明白</td>
+<td>替你补全没说出口的目标、上下文和偏好</td>
+</tr>
+<tr>
+<td>对用户的了解</td>
+<td>对你知之甚少</td>
+<td>对你的模型持续演化</td>
+</tr>
+</tbody>
+</table>
+<p>讲义用一个例子把两者摆在一起(Lu et al., 2024,p7):环境观察是用户收到 John 的邮件「想在 10 月 9 日下午 3 点星巴克谈合作」。左半边,被动式智能体一言不发地等——直到用户自己开口「你能帮我和 John 约这个会吗」,它才回答「当然,我来更新你的日历」,图注写的是<strong>接到指令之后才解决任务</strong>;右半边,主动式智能体看到邮件先开口「需要我帮你安排和 John 在 10 月 9 日下午 3 点星巴克的会面吗」,用户回一句「好,帮我安排」,事情就办完了,图注是<strong>在用户下指令之前自行发起</strong>(p7)。任务相同、结果相同,差别只在谁先开口——而这个差别要成立,智能体必须先「看懂」一封邮件、再「猜对」用户会同意。</p>
+<h3 id="12-p5">1.2 为什么这件事现在才可行(p5)</h3>
+<p>讲义给出五个条件:模型理解用户意图的能力在变好;长程任务(long-horizon tasks)成为可能;在后台持续运行模型的成本在下降;智能体可以通过工具和 MCP(模型上下文协议)触达邮箱、日历和文件;记忆能把上下文带过一个又一个会话(p5)。这五条分别补上了「看得懂、做得久、跑得起、够得着、记得住」五块拼图:看不懂意图就无从「预计」,做不了长任务就谈不上「代劳」,后台太贵就「常开」不起,够不着邮箱日历就没有可观察的上下文,记不住就每晚会话都从头认识你一遍。后面几节的技术方案——常开循环、用户模型、下一动作预测、打断闸门——都是把这五块拼图落成工程。</p>
+<h3 id="13-p8">1.3 主动能带来什么(p8)</h3>
+<p>讲义列了三个好处:<strong>更高的生产力</strong>(Chen et al., 2025);<strong>更低的提示负担</strong>——用户不必一次次把背景、格式、偏好写进提示词;<strong>异步工作</strong>——智能体在你没有打开它的时刻也在干活,例如 ChatGPT Pulse(OpenAI, 2025)会替你「为明天策划」内容(p8 右侧的产品截图里,它在总结今天的成果并问用户「明天想看独特的旅行点子、几条育儿建议和最新的科幻小说,还想看什么?」)。p8 左侧的柱状图出自 Chen et al.(2025):四个任务上对比基线(Baseline)与三种「给建议」的条件——常驻建议(Persistent Suggest)、建议(Suggest)、建议加预览(Suggest+Preview),纵轴是完成的子任务百分比;带建议的条件普遍高于基线,说明「智能体主动递上来一点东西」确实能提高任务完成度(p8)。</p>
+<h2 id="p913">二、一段简史:系统一直想给用户建模(p9–13)</h2>
+<p>在讲现代做法之前,讲义用四页回顾了几十年的铺垫。这条线索想说明的是:「给用户建模、在合适的时机主动帮忙」并不是大模型时代的新发明,每一代都在朝它走,只是各自缺了某块拼图。</p>
+<h3 id="21-1970-p9">2.1 1970 年代:用户模型(p9)</h3>
+<p><strong>好调节器定理</strong>(Good Regulator theorem,Conant &amp; Ashby, 1970)说:任何有效调节另一个系统的系统,本身必须包含那个系统的模型(p9)。套到智能体上:一个要「管好」你的工作流的助手,体内必须装着一个「你」的模型——你的偏好、目标、习惯。同页右侧是 Finin 的 GUMS(1979)对「用户模型能用来干什么」的分类树,四大枝是:从用户那里获取输入(决定问什么、怎么问、解释用户的回应、消解歧义、解释指代表达);提供帮助与建议(评估相关性、知道何时主动提供信息、处理用户的误解——识别并纠正);理解用户的信息检索行为(识别用户的目标与计划);向用户输出(决定说什么——建模相关性、补充前置信息;决定怎么说——构造指代表达、词汇选择)(p9)。特别注意「知道何时主动提供信息」这一枝——四十年前它就被列为用户模型的核心用途,本讲把它做成了整章的内容。本讲的 GUM(第四节)几乎原样接过了这棵树。</p>
+<h3 id="22-1980-goms-klmp10">2.2 1980 年代:GOMS 与 KLM(p10)</h3>
+<p>Card、Moran 与 Newell(1983)提出 GOMS(目标 Goal—算子 Operator—方法 Method—选择 Selection)与 KLM(击键层次模型)。p10 左图是 GOMS 的分析方式:从一个初始局面出发,用户面临「选择」,Method A 由一串算子(A1、A2、A3、……)顺序组成,Method B 可能只要一个算子(B1),两条路都通向同一个目标——把专家完成任务的过程拆成可枚举、可比较的单元。右侧的 KLM 论文摘录说得更直白:通过数击键和其他低层操作(包括用户的心理准备和系统的响应),把各算子的耗时加总,就能预测专家用户在给定系统上完成任务要多久(p10)。这是「把用户行为建成可计算模型」的最早实践之一——当年用模型预测用户完成任务的时间,今天(第五节)用模型预测用户的下一个动作,问题形式一脉相承。</p>
+<h3 id="23-1990-p11">2.3 1990 年代:界面智能体(p11)</h3>
+<p>Maes 与 Kozierok(1993)的界面智能体(interface agents)从用户过去的行为里学习,并<strong>用置信度决定何时建议、何时代劳</strong>。讲义里的例子是一个日历提醒智能体:它观察并记住用户与日历应用的全部交互;当它认为自己知道用户收到会议邀请后会做什么,就先给出一条建议;置信度足够高时,甚至不问、直接把动作替用户做了(p11 图注)。「观察—学习—按置信度分级出手」这三步,与今天常开智能体的「感知—建模—行动」几乎一一对应。</p>
+<h3 id="24-1990-p1213">2.4 1990 年代:混合主动系统(p12–13)</h3>
+<p>Horvitz(1999)的混合主动(mixed-initiative)框架第一次把「要不要出手」写成期望效用的比较。记 <span class="math-inline">$A$</span> 为智能体行动、<span class="math-inline">$G$</span> 为用户确实有这个目标,<span class="math-inline">$p=p(G\mid E)$</span> 是在证据 <span class="math-inline">$E$</span> 下目标为真的概率。「行动与否」乘「目标是否为真」共四种结果,各有效用(p12 表):<span class="math-inline">$u(A,G)$</span> 是帮对了;<span class="math-inline">$u(A,\neg G)$</span> 是用户其实不需要,智能体多管闲事;<span class="math-inline">$u(\neg A,G)$</span> 是用户需要、智能体没动,该帮没帮;<span class="math-inline">$u(\neg A,\neg G)$</span> 是正确地袖手旁观。两种错误(<span class="math-inline">$u(A,\neg G)$</span> 与 <span class="math-inline">$u(\neg A,G)$</span>)谁的代价更大,取决于任务——打断一个人写论文,和漏掉一次救命提醒,完全不是一个量级。行动与不行动的期望效用各是 <span class="math-inline">$p$</span> 的线性函数,两条线在 <span class="math-inline">$p^*$</span> 处相交:p12 的图横轴是 <span class="math-inline">$p(G\mid E)$</span>,行动线与不行动线交叉,交点的横坐标就是<strong>行动的概率阈值</strong>——证据把 <span class="math-inline">$p$</span> 推过 <span class="math-inline">$p^*$</span> 就出手,否则按兵不动(p12 图)。</p>
+<p>p13 列出这套框架的 12 条原则,逐条是:增值的自动化;对用户目标的不确定性;用户的注意力与时机;成本、收益与不确定性决定理想动作;用对话消解关键的不确定性;直接调用与终止;把错误猜测的代价降到最低;让精确程度与不确定性匹配;一起打磨结果;符合社会规范的行为;记住近期交互;通过观察来学习。其中「注意力与时机」「成本收益决定动作」「错误猜测的代价」三条,正是本讲后面打断闸门(GUMBO,第 4.3 节)和时机评测(第六节)的直接蓝本。</p>
+<p><strong>本站补充</strong>:p12 的「阈值 <span class="math-inline">$p^*$</span>」和后面 p27 的触发条件是同一件数学事的两面——把「出手」和「不出手」的期望效用各写一行、令前者大于后者,解出的就是 <span class="math-inline">$p$</span> 的一个下界。这一讲后面所有「何时开口」的公式,都是这个 1999 年框架的直系后代。</p>
+<h2 id="perceivep1622">三、Perceive:常开的循环(p16–22)</h2>
+<p>p14 的目录页把「Why proactive agents now」一项变灰、加粗下一项,表示进入「感知」一节。讲义先给出全讲的主循环(p15):<strong>感知</strong>(Perceive)——观察用户:交互与日常的电脑使用;<strong>建模</strong>(Model)——推断潜在结构:偏好、知识、目标、习惯;<strong>预测</strong>(Predict)——预计用户接下来会做什么、需要什么;<strong>行动</strong>(Act)——决定是否、何时、如何帮忙。这四步里,「感知」是唯一一个 7×24 小时都在发生的:后面的命题、预测、建议,全都以它喂进来的观察为原料。</p>
+<h3 id="31-p16">3.1 九个关键组件(p16)</h3>
+<p>讲义把一个主动式智能体拆成九个组件(p16):</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发器(Trigger)</td>
+<td>事件或日程把智能体唤醒</td>
+</tr>
+<tr>
+<td>环境(Environment)</td>
+<td>持续感知与观察,例如屏幕、应用、日历</td>
+</tr>
+<tr>
+<td>记忆(Memory)</td>
+<td>跨会话的用户模型:偏好、目标、习惯</td>
+</tr>
+<tr>
+<td>规划与推理(Planning &amp; Reasoning)</td>
+<td>预测下一个建议并起草帮助内容</td>
+</tr>
+<tr>
+<td>打断闸门(Interrupt gate)</td>
+<td>是否、何时插话</td>
+</tr>
+<tr>
+<td>LLM 核心(LLM Core)</td>
+<td>(讲义此行未附说明)</td>
+</tr>
+<tr>
+<td>工具(Tools)</td>
+<td>在用户的应用里做检索、写代码或操作电脑</td>
+</tr>
+<tr>
+<td>智能体动作(Agent actions)</td>
+<td>行动且常常自行发起:建议、通知、每日简报</td>
+</tr>
+<tr>
+<td>反馈(Feedback)</td>
+<td>被接受和被拒绝的建议都会更新记忆</td>
+</tr>
+</tbody>
+</table>
+<p>这张表值得从头到尾读一遍,它把「常开」拆成了一个闭环:怎么醒(触发器)、看什么(环境)、记什么(记忆)、想什么(规划与推理)、何时说(打断闸门)、拿什么想(LLM 核心)、靠什么做(工具)、做什么(动作)、怎么越做越好(反馈)。对照 p15 的四步:触发器与环境属于感知,记忆属于建模,规划与推理属于预测,打断闸门与动作属于行动,而反馈把行动的结果送回记忆——九个组件正好是四步循环的工程化摊开。注意触发器和打断闸门被特别框出:一个是「醒来」的时机,一个是「开口」的时机,全讲真正难的问题都卡在这两个时机上(p16)。</p>
+<h3 id="32-openclaw-mac-mini-apip1718">3.2 案例 OpenClaw:家里的一台 Mac mini 加云端 API(p17–18)</h3>
+<p>OpenClaw 的链路是三段式(p17):手机上的聊天应用(Telegram、WhatsApp、iMessage)把消息发给家里的 Mac mini——上面常驻运行着 OpenClaw 网关,它总是醒着:读文件、控制应用;网关把聊天请求发给云端模型 API,由云端跑模型、按用量计费,模型以词元流(token stream)一段段返回,网关再把回复发回手机(p17)。图上两对箭头一去一回——消息去、回复回,聊天请求去、词元流回——每句话都要完整走完这条三段链路。这条架构的分工很清楚:便宜的常驻层负责「一直在」,贵的推理层负责「想」,按次付费。</p>
+<p>OpenClaw 用四个概念组织能力(p18 左):<strong>说明</strong>(Instructions)——这个活是什么、在哪里停;<strong>技能</strong>(Skills)——每次都照着走的步骤;<strong>插件与 MCP</strong>——工具和服务,可在多个智能体之间共享;<strong>自动化</strong>(Automations)——没人要求也运行,比如按日程跑。对照 p16 的组件表:自动化就是触发器的一种,技能是动作的脚本化,MCP 是工具的标准化。</p>
+<p>p18 右侧给出一个「按需唤醒」的部署图,把「常开」的成本压到最低。图分三栏:用户机器上只有浏览器和一条 SSH 隧道;中间的常开 CPU 虚拟机上住着 OpenClaw 网关、唤醒代理(wake proxy)、CLI 和状态与策略存储;右边的 GPU 栏(vLLM 服务器加模型权重)是按需的——<code>GET /v1/models</code> 这类查询不会唤醒 GPU,<code>POST /chat/completions</code> 才会唤醒算力,空闲超时后 GPU 再次暂停(p18)。也就是说,「常开」的只是观察与调度,CPU 虚拟机在大部分时间替你守着,GPU 只在真有活的时候被叫醒。</p>
+<h3 id="33-anthropicp1920">3.3 案例 Anthropic:事件收件箱加定时器(p19–20)</h3>
+<p>Anthropic 2026 年的「常开智能体」把循环描述为五件事:<strong>事件收件箱(event inbox)、定时器(timers)、记忆(memory)、权限(permissions)、发件箱(outbox)</strong>(p19)。p19 的时间线画得很形象:智能体大部分时间在「沉睡」,一个标注是「不花任何词元」;一个 webhook 到达,把它叫醒,进入一次短暂的「运行」——事件到达,会话启动,智能体循环跑起来,运行结果写回;然后再次沉睡。存储的状态在多次运行之间延续,这是「跨会话记得住」的机制保证(p19)。</p>
+<p>p20 把这些组件如何衔接画成一张完整的图。「什么启动一次运行」:定时器「稍后触发」事件收件箱。「一次运行能碰什么」:收件箱里的事件启动或恢复一次会话中的「运行」;运行读写记忆——把它学到的东西存进去、取出来;每一次工具调用都经过权限检查。「运行留下什么」:运行结束要么发东西、要么什么都不说,经发件箱到达用户;运行还可以「设置一个后续」,把自己排回定时器;而用户看到的答案又会作为一个事件流回收件箱,成为下一轮的输入(p20)。一句话总结这页:<strong>每次运行都很短,但这个循环永不停歇</strong>(p20)。</p>
+<h3 id="34-p22">3.4 三种常开设计对比(p22)</h3>
+<p>p22 是「感知」一节的小结,把三种常开设计放进一张表:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>OpenClaw</th>
+<th>Anthropic</th>
+<th>通用用户模型</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>靠什么唤醒</td>
+<td>消息与排期的自动化</td>
+<td>事件与定时器</td>
+<td>用户在屏幕上做什么</td>
+</tr>
+<tr>
+<td>用什么记</td>
+<td>Markdown 文件</td>
+<td>记忆文件</td>
+<td>关于用户的命题,带置信度</td>
+</tr>
+<tr>
+<td>靠什么行动</td>
+<td>技能、MCP 服务器</td>
+<td>工具,在权限范围内</td>
+<td>建议</td>
+</tr>
+</tbody>
+</table>
+<p>三种设计的差别集中在第一行:OpenClaw 和 Anthropic 都要「被叫醒」——一条消息、一个日程、一个 webhook;第三列的设计则不靠任何显式信号,持续观察屏幕本身,唤醒它的是用户的一举一动。而记忆形态的差别(自由格式的 Markdown 对上结构化的命题)正是下一节的主题:p22 的第三列,就是第四节的入口。</p>
+<h2 id="model-gump2429">四、Model:学习用户——通用用户模型 GUM(p24–29)</h2>
+<p>p21 的目录页把前两项变灰,高亮「Model: learning the user」。p23 先给了一个「观察」长什么样的例子:一张食谱网页的完整截图——Taste of Home 网站上的巧克力冰淇淋菜谱,带评分、总耗时(准备 10 分钟、制作 20 分钟加冷冻)、作者与更新日期。这是常开智能体眼里最普通的材料:非结构化、多模态、和「工作」毫无关系的一个页面。问题是如何把成千上万张这样的截图,变成可用的用户知识。</p>
+<h3 id="41-p24">4.1 观察 → 命题 → 建议(p24)</h3>
+<p>通用用户模型(General User Model,GUM)(Shaikh et al., 2025)分三层(p24):</p>
+<ul>
+<li><strong>观察(Observations)</strong>:非结构化、多模态交互的快照。p24 上排的两个窗口就是实例:一条聊天消息「@diyi,你的演讲幻灯片呢?」(一天前),和一张正在撰写《Creating General User Models from Computer Use》的文档与日历上 SAIL 研讨会的截图;</li>
+<li><strong>命题(Propositions)</strong>:带置信度的推断。中排铺开的命题卡有:「为演讲的幻灯片拖了堂 0.6」「斯坦福大学教授 1.0」「正与 Michael Mernstein 合作做 GUM 1.0」「对通用用户模型感到兴奋 0.8」「和朋友说话随意 0.8」「早上 5 点起床去 Orange theory 0.9」「对教 224N 感到紧张 0.4」「喜欢做搞笑幻灯片 1.0」「在 Figma 里用渐变很吃力 0.8」「最喜欢的学生是 Omar Shaikh 1.0」等;</li>
+<li><strong>建议(Suggestions)</strong>:基于 GUM 的主动推荐。p24 底部的例子是:「正在你的学生里搜索——我替你给 Omar 起草了一条消息:如果你发出它,他会帮你把演讲幻灯片做完」(幻灯片素材来自 Omar Shaikh)。</li>
+</ul>
+<p>关键在第二层。截图是海量、含糊、彼此重复的,而「对教 224N 感到紧张,置信度 0.4」是一句可以单独核对、更新、删除的话——把观察压缩成<strong>命题</strong>,用户模型才从一团聊天记录变成一张可维护的表。置信度也不是装饰:高的命题有资格直接支撑行动,低的先留着继续观察。再看这张命题墙的内容,它装的不只是「用户是谁」(教授、在与谁合作),还有「用户此刻的处境」(幻灯片还没做完、对某个话题紧张)——后者才是主动建议的直接燃料。</p>
+<h3 id="42-llm-p25">4.2 每一步都用 LLM 参数化:提出—检索—修订(p25)</h3>
+<p>GUM 的流水线每一步都由 LLM 完成(p25):</p>
+<ol>
+<li><strong>观察与审计(Observe and Audit)</strong>:把屏幕截图详细转录成文字;同时做隐私评估——p25 上排两扇窗口,聊天消息顺利通过,「银行账单:−23,456 美元」被红叉拒之门外。判断依据是上下文完整性(contextual integrity,第七节会展开):银行账单属于财务场景,不该流进一个为别的目的服务的用户模型。审计放在流水线最前面,意味着不合格的观察根本不会有机会变成命题;</li>
+<li><strong>提出(Propose)</strong>:从观察提出新命题,例如「为演讲的幻灯片拖了堂 0.7」;</li>
+<li><strong>检索(Retrieve)</strong>:取回相似的已有命题,p25 中间那张卡是三条:「喜欢做搞笑幻灯片 0.5」「与 Michael Mernstein 合作做 GUM 0.8」「对在 AACL 演讲感到兴奋 0.7」;</li>
+<li><strong>修订(Revise)</strong>:跳过、合并或更新。p25 右列给出三种结局:「喜欢做搞笑幻灯片」从 0.5 更新到 0.7(置信度已更新);「与 Michael Mernstein 合作」从 0.8 降到 0.4(置信度已更新);「对在 AACL 演讲感到兴奋」与已有命题合并成「对参加 AACL 2025 感到兴奋 0.8」(重复已合并)。</li>
+</ol>
+<p>这一页回答了一个实际问题:用户的模型为什么不会越滚越大、越滚越乱?因为每条新证据进来都要先过一遍「提出—检索—修订」:像的并进去,矛盾的压低置信度,新的才立卡。</p>
+<h3 id="43-gumbo-gum-p2627">4.3 GUMBO:站在 GUM 上的主动私人助理(p26–27)</h3>
+<p>GUMBO 在 GUM 之上做主动建议(p26):左边是三张命题卡(「幻灯片拖堂 0.6」「最喜欢的学生是 Omar Shaikh 0.8」「与 Michael Mernstein 合作做 GUM 1.0」),箭头指向右边叠成几层的建议卡——还是那条替你起草给 Omar 的消息:模型从命题里读出「拖堂 + 最喜欢这个学生」,推出一个用户没要求的动作。建议卡画了好几层,意味着基于同一张命题表,GUMBO 可以同时备着多条建议而不是只会一招。这篇工作(Shaikh, Sapkota, Rizvi, Horvitz, Park, Yang, Bernstein,「Creating General User Models from Computer Use」,第 38 届 ACM 用户界面软件与技术研讨会 2025)拿了最佳论文荣誉提名(p26 页脚)。</p>
+<p>GUMBO 什么时候才开口?p27 给出触发条件:只有当打断的期望效用比沉默更大时才建议,</p>
+<p><div class="math-display">$$E[U_{\text{interrupt}}] &gt; E[U_{\neg\text{interrupt}}]$$</div></p>
+<p>其中打断的期望效用是</p>
+<p><div class="math-display">$$E[U_{\text{interrupt}}] = P(\tau)\cdot B + (1-P(\tau))\cdot(-C_{\text{FP}})$$</div></p>
+<p>不打断的期望效用是</p>
+<p><div class="math-display">$$E[U_{\neg\text{interrupt}}] = P(\tau)\cdot(-C_{\text{FN}}) + (1-P(\tau))\cdot 0$$</div></p>
+<p>各符号的含义(p27 标注):<span class="math-inline">$P(\tau)$</span> 是「这条建议有用」的置信度;<span class="math-inline">$B$</span> 是完成一条有用建议的收益;<span class="math-inline">$C_{\text{FP}}$</span> 是误报(false positive)的代价——给出没用的建议;<span class="math-inline">$C_{\text{FN}}$</span> 是漏报(false negative)的代价——错过一次本该有的帮忙。两边各按概率加权两种结局:开口了,要么帮上忙(概率 <span class="math-inline">$P(\tau)$</span>,得 <span class="math-inline">$B$</span>),要么打扰了人(概率 <span class="math-inline">$1-P(\tau)$</span>,付 <span class="math-inline">$C_{\text{FP}}$</span>);不开口,要么白错过一次帮忙(付 <span class="math-inline">$C_{\text{FN}}$</span>),要么本来就不该说(得 0)。p27 右上角配的是微软大眼夹 Clippy 的梗图——「看来你是在重新考虑我的遗产。需要帮忙吗?」——那个见什么都要问的回形针,正是没有这道闸门的反面教材。</p>
+<p><strong>本站补充</strong>:把两个式子代入不等式整理,得到 <span class="math-inline">$P(\tau)\cdot(B+C_{\text{FP}}+C_{\text{FN}}) &gt; C_{\text{FP}}$</span>,即 <span class="math-inline">$P(\tau) &gt; \frac{C_{\text{FP}}}{B+C_{\text{FP}}+C_{\text{FN}}}$</span>——一个明确的置信度门槛。误报代价越大门槛越高,收益越大门槛越低;这正是第 2.4 节里 Horvitz 阈值 <span class="math-inline">$p^*$</span> 在 GUMBO 里的具体形态。配套实验 <code>proactive_mini.py</code> 的第【3】部分把这个门槛算了出来。</p>
+<h3 id="44-gum-p28">4.4 GUM 推断得准吗:准确且欠自信(p28)</h3>
+<p>GUM 的命题质量在 18 名参与者的 3600 封邮件上做了评估(p28):推断准确率为 76.2%。更重要的是校准:p28 右图的横轴是模型自报的置信度、纵轴是实际准确率,对角虚线是完美校准——说 70% 置信的事就该有 70% 是对的;虚线上方标着「欠自信」,下方标着「过度自信」。GUM 的校准曲线整体落在虚线上方的<strong>欠自信区域</strong>——它说 0.6 的时候,实际对的比例接近 0.7,说 0.9 的时候几乎全对(p28)。对「按置信度设门槛」的用法来说,欠自信是相对安全的失败方向:门槛会被实际表现抬着走,系统宁可少说,也不滥说。</p>
+<h3 id="45-gumbop29">4.5 用户怎么评价 GUMBO(p29)</h3>
+<p>用户总体对「用大量上下文生成建议」感到兴奋。量化到 1–7 的 Likert 量表:10% 的建议拿到满分 7(完美),46% 的建议不低于 5(有用)(p29)。p29 引了一条用户原话:「它知道我们的预算是多少、我们要搬去哪、我为这次搬家担心;它从入住日期倒推,排出日程,还找好了搬家公司。我一半的对话都不是用英语进行的。」也有翻车的口味:p29 右上角标着「大胆、爱下判断」——有参与者在为研究项目的 debug 挣扎时被打断,有人明明优先想跟导师沟通却被岔到别的事上。同一批上下文,帮忙和冒犯之间隔的就是时机——这正是第六节要用整个小节来评测的东西。</p>
+<h2 id="predictp3238">五、Predict:预测下一个动作(p32–38)</h2>
+<p>p30 的目录页高亮「Predict: the next action」。p31 先给了一个「用户正在做什么」的例子:屏幕上是一个冰淇淋制作视频的页面,浏览器里还开着食谱网站——看完之后,用户是去买材料、继续看下一条,还是回去写论文?p31 把「预测」这个问题摆在了眼前。</p>
+<h3 id="51-napp3233">5.1 下一动作预测 NAP(p32–33)</h3>
+<p>下一动作预测(Next Action Prediction,NAP)(Shaikh et al., 2026,COLM)把用户的历史看成<strong>事件序列</strong> <span class="math-inline">$\mathcal{E}=\{e_1,e_2,\dots,e_T\}$</span>:每个事件是一个二元组,「用户做了什么」配上「当时屏幕的样子」(一张截图),再带上时间戳——动作说明用户做了哪个操作,截图提供动作发生时的视觉上下文。p32 的例子是连续三个清晨:<span class="math-inline">$e_1=(\text{snoozes alarm}, \text{img\_1.png})_{07:00}$</span>、<span class="math-inline">$e_2=(\text{snoozes alarm}, \text{img\_2.png})_{07:01}$</span>、<span class="math-inline">$e_3=(\text{snoozes alarm}, \text{img\_3.png})_{07:02}$</span>——闹钟响、按掉,一分钟后又来一遍。NAP 根据最近的上下文预测未来的事件:看完这三次贪睡,接下来是「再贪睡一次」「关掉闹钟」还是「打开手机」(p32)?形式化地说,模型在这几种可能的后续动作上给出一个分布。</p>
+<p>p33 把式子拆开标注:给定<strong>过去上下文窗口</strong>的 <span class="math-inline">$k$</span> 个事件 <span class="math-inline">$\mathcal{E}_{t-k:t}$</span>,一个视觉语言模型(VLM)策略 <span class="math-inline">$p_\theta^{\pi}$</span> 预测<strong>未来窗口</strong>的 <span class="math-inline">$h$</span> 个事件,</p>
+<p><div class="math-display">$$\widehat{\mathcal{E}}_{t+1:t+h}\sim p_\theta^{\pi}\big(\cdot\mid\mathcal{E}_{t-k:t}\big)$$</div></p>
+<p><span class="math-inline">$\widehat{\mathcal{E}}_{t+1:t+h}$</span> 是预测的未来动作,<span class="math-inline">$p_\theta^{\pi}$</span> 是 VLM 策略,<span class="math-inline">$\mathcal{E}_{t-k:t}$</span> 是最近的事件历史;<span class="math-inline">$k$</span> 是回看多远,<span class="math-inline">$h$</span> 是往前预测多远(p33)。这和语言模型「给前文预测下一个词」同构,只是词换成了带截图的用户动作——「读懂人类」的下一题,从 predict the next token 变成了 predict the next action。</p>
+<h3 id="52-napsackp34">5.2 NAPsack:大规模标注交互数据(p34)</h3>
+<p>训练 NAP 需要「用户实际做了什么」的监督信号,而没人会给几万小时的操作手工打标。NAPsack 分三步(p34):<strong>采集(Collect)</strong>——录屏,同时记录输入输出事件,事件类型有按键(key)、移动(move)、点击(click)、滚动(scroll);<strong>压缩(Compress)</strong>——录屏会产生大量几乎相同的画面,不压缩,标注和训练都会被冗余淹没,压缩后一段连续操作才折成一两个代表帧;<strong>标注(Annotate)</strong>——用 VLM 描述动作,p34 给了两个标注样例:「在 Figma 的一帧上拖了一个蓝色矩形」「向下滚动并按下 Ctrl+V」。最终规模:1800 小时的屏幕使用、190 万张截图、36 万条标注动作(p34)。这一页解决的是数据问题:让「看屏幕学人类」第一次有了训练集。</p>
+<h3 id="53-longnapp3536">5.3 LongNAP:带推理与检索的长上下文预测器(p35–36)</h3>
+<p>LongNAP 在预测前先「想」再「查」。p35 画的是一次完整的推理:过去上下文是「查邮件 → 读评审」两幕,预测器从中归纳出这个用户的模式——「每天早晚各查一遍邮件」「把评审分享给所有合作者和其他人」——再对这些模式做推理:「基于过去的模式,用户接下来会给合作者发消息分工,并检查哪些消融实验已经跑完……」然后给出多个未来动作候选,各附一个奖励分:「访问 WanDB → 给合作者发消息」奖励 0.81;「访问 WanDB → 关电脑」0.34;「访问 YouTube → 点开冰淇淋视频」0.00(p35)。所谓「对过去上下文做推理,以预测未来动作」,奖励分就是给这份推理打的分。</p>
+<p>p36 给出完整的两段式。第一段,<strong>推理以检索</strong>:</p>
+<p><div class="math-display">$$z^{\text{retrieve}}\sim p_\theta\big(\cdot\mid\mathcal{E}_{t-k:t}\big),\qquad D=\mathcal{R}(z^{\text{retrieve}})$$</div></p>
+<p>先根据近期事件想一句「该查什么」,再去记忆库里取回相关记忆 <span class="math-inline">$D$</span>——p36 图里取回的是「偏好用 Slack 协作」「在 WanDB 上盯着论文实验」「在合作者之间分派任务」。第二段,<strong>推理以预测</strong>:</p>
+<p><div class="math-display">$$z^{\text{predict}}\sim p_\theta\big(\cdot\mid\mathcal{E}_{t-k:t},z^{\text{retrieve}},D\big),\qquad \mathcal{E}_{t+1:t+h}\sim\pi_\theta\big(\cdot\mid\mathcal{E}_{t-k:t},D,z^{\text{predict}}\big)$$</div></p>
+<p>带着检索到的记忆做最终预测:「滚动浏览 Weights and Biases 面板 → 打开 Slack 进入 #research 频道 → 给有待办的合作者发消息」,这一序列拿到 0.94 的奖励(p36)。p36 还点出这种评估的一个妙处:<strong>「只靠观看和等待」就能拿到奖励</strong>——预测会在真实事件发生后自动对答案,既不需要打扰用户,也不需要人工标注。</p>
+<h3 id="54-p3738">5.4 结果:可学,且有人更好预测(p37–38)</h3>
+<p>总成绩一句话:LongNAP 比基线高出 39.4%(p37)。p37 左图的评审分(judge score)细看是:LongNAP 0.37;只用监督微调(SFT)0.21;Qwen VL 少样本(few-shot)0.20、零样本(zero-shot)0.18;Gemini 少样本 0.27、零样本 0.26。两个结论:预测下一动作确实可以从数据里学出来,而且小模型学会了就不输给更大的通用模型(0.37 对 Gemini 的 0.26);但光靠提示里塞几个例子(少样本)或简单微调,离 LongNAP 的 0.37 还有明显差距。p37 右图逐用户画了训练过程中评审分的变化:横轴是训练轮次(0 到 10),灰线是每个用户自己的曲线,蓝线是均值带正负一个标准差;均值从约 0.20 升到约 0.36,但灰线散得很开——<strong>有些用户就是比别的用户更好预测</strong>(p37)。</p>
+<p><strong>本站补充</strong>:零样本指不给任何例子直接让模型预测,少样本指在提示里放几个例子再预测,微调(SFT)则要用标注数据更新模型参数——三者是「喂给模型多少这个用户的信息」的递进。</p>
+<p>p38 回答「为什么需要长上下文」:把每次预测时「现在」和「检索到的记忆」画在时间轴上,检索线密密麻麻地斜穿整张图,回溯跨度从 3 月 30 日一直到 4 月 13 日——习惯性的行为模式散布在几周里,只看最近 <span class="math-inline">$k$</span> 个事件根本找不到。p38 下面是两段 LongNAP 产出的推理样例:「用户的动作显示出完成问卷和管理 Yahoo 邮箱收件箱的习惯性、可能有规律的行为,这可能包括在问卷上点 Next 继续,暗示一组问题已经答完……」「用户系统地浏览一张交互式地图,在房源详情页查看房屋照片……」(p38)。模型学到的是这个人的日子,不是这一次的点击;想预测一个人下一步,光看最近几分钟不够,得能召回几周前的模式——这正是 LongNAP 把推理和检索放进预测器的原因。</p>
+<h2 id="actp4050">六、Act:何时出手,以及怎么评判(p40–50)</h2>
+<p>p39 的目录页高亮「Act」,这是全讲时长最长的一节(20 分钟)——前面三节把「知道用户」做扎实了,这一节处理剩下的问题:知道了,什么时候说?</p>
+<h3 id="61-p40">6.1 评什么:四个维度(p40)</h3>
+<p>评估一个主动式智能体,讲义分四个维度,每个维度底下各有一条子问题(p40):<strong>时机(Timing)</strong>——何时插话(when to chime)、何时保持安静(when to stay quiet);<strong>边界(Boundaries)</strong>——什么不该建议(what not to suggest)、上下文完整性(contextual integrity);<strong>相关性(Relevance)</strong>——建议什么(what to suggest)、是否契合上下文(context appropriateness);<strong>结果(Outcome)</strong>——任务完成(task completion)、用户偏好(user preference)。接下来三小节给出两种评测框架和一个真实系统的案例,分别覆盖这四个维度的不同组合。</p>
+<h3 id="62-lu-et-al-2024p41">6.2 框架一:预测任务与接受率(Lu et al., 2024,p41)</h3>
+<p>Lu et al.(2024)把主动式智能体放进一个环境健身房(environment gym)里评测。p41 右图的循环是:环境产生新事件;智能体参考记忆(历史事件、历史对话)检测需求(图中的 Detect Needs)、预测任务(Predict Task);把起草的预测交给用户;用户给出接受或拒绝的反馈;智能体的动作又在环境之内执行(Execute within),环境随之更新,等待下一个事件。形式化:智能体在时刻 <span class="math-inline">$t$</span> 根据事件 <span class="math-inline">$E_t$</span> 和动作 <span class="math-inline">$A_t$</span> 给出对可能任务的预测</p>
+<p><div class="math-display">$$P_t = f_\theta(E_t, A_t)$$</div></p>
+<p><span class="math-inline">$P_t$</span> 可以是「空」——当前没有需要做的任务,这一点至关重要:预测器的输出空间里必须包含「什么都不做」。然后按用户是否真的需要帮助来判分:</p>
+<p><div class="math-display">$$R_t = g(P_t, A_t)$$</div></p>
+<p><span class="math-inline">$R_t$</span> 表示接受或拒绝。训练目标就是<strong>最大化期望接受率</strong> <span class="math-inline">$\max_\theta \mathbb{E}[R_t]$</span>(p41)。把「用户点没点接受」当奖励,等价于让智能体为每一次打断负责。</p>
+<h3 id="63-proactivebenchp4243">6.3 框架一的实现:合成数据与 ProactiveBench(p42–43)</h3>
+<p>真实的「打断—接受/拒绝」数据很少,框架一的实现选择合成(p42):从真实世界数据出发,生成场景(scenario)与任务(job);环境健身房里有三个部件——事件生成器(靠场景支持,产出事件)、环境状态(被动作更新)、动作执行器(承接智能体发来的动作);主动式智能体对事件给出预测任务,模拟的用户智能体决定接受哪些任务,被接受的任务流回执行。构建的数据集分两部分(p42 表):<strong>智能体模型</strong>部分 136 个场景、6790 条训练 / 233 条测试条目,按场景类型分——编程 46 场景 / 2275 条、写作 46 / 2354、日常生活 44 / 2161;<strong>奖励模型</strong>部分 1640 条训练 / 120 条测试。奖励模型的学法分三步(p42):让人类对预测任务做接受/拒绝的判断;模型学会这个判断,达到 91.8% F1;之后它就能自动给任何智能体的任何预测打分。这个基准叫 ProactiveBench。</p>
+<p>ProactiveBench 上的成绩单(p43):</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>召回率</th>
+<th>精确率</th>
+<th>准确率</th>
+<th>误报率(False-Alarm)</th>
+<th>F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude-3-Sonnet</td>
+<td>27.47%</td>
+<td>37.31%</td>
+<td><strong>52.42%</strong></td>
+<td>62.69%</td>
+<td>31.65%</td>
+</tr>
+<tr>
+<td>Claude-3.5-Sonnet</td>
+<td>97.89%</td>
+<td>45.37%</td>
+<td>49.78%</td>
+<td>54.63%</td>
+<td>62.00%</td>
+</tr>
+<tr>
+<td>GPT-4o-mini</td>
+<td><strong>100.00%</strong></td>
+<td>35.28%</td>
+<td>36.12%</td>
+<td>64.73%</td>
+<td>52.15%</td>
+</tr>
+<tr>
+<td>GPT-4o</td>
+<td>98.11%</td>
+<td><strong>48.15%</strong></td>
+<td>49.78%</td>
+<td><strong>51.85%</strong></td>
+<td>64.60%</td>
+</tr>
+<tr>
+<td>LLaMA-3.1-8B</td>
+<td>98.86%</td>
+<td>38.16%</td>
+<td>39.06%</td>
+<td>61.84%</td>
+<td>55.06%</td>
+</tr>
+<tr>
+<td>LLaMA-3.1-8B-Proactive</td>
+<td>99.06%</td>
+<td>49.76%</td>
+<td><strong>52.86%</strong></td>
+<td><strong>50.24%</strong></td>
+<td>66.25%</td>
+</tr>
+<tr>
+<td>Qwen2-7B</td>
+<td>98.02%</td>
+<td>44.00%</td>
+<td>43.61%</td>
+<td>56.00%</td>
+<td>60.74%</td>
+</tr>
+<tr>
+<td>Qwen2-7B-Proactive</td>
+<td><strong>100.00%</strong></td>
+<td>49.78%</td>
+<td>50.66%</td>
+<td><strong>50.22%</strong></td>
+<td><strong>66.47%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>读这张表:凡是没微调过的模型,召回率几乎都逼近 100%——<strong>什么忙都帮</strong>,于是精确率低、误报率高;以 GPT-4o-mini 为例,100.00% 的召回意味着该帮的没漏,35.28% 的精确却意味着大多数插话都不受欢迎。唯一例外是 Claude-3-Sonnet,反过来几乎不出手(召回率 27.47%),于是准确率虽高、F1 垫底。用上面的合成数据微调过的两个小模型(名字带 Proactive 的两行)在保持约 99–100% 召回的同时把精确率提到约 50%,F1 反超所有更大的专有模型——LLaMA-3.1-8B-Proactive 66.25%、Qwen2-7B-Proactive 66.47%,对 GPT-4o 的 64.60%(p43)。结论:<strong>「何时出手」这个判断是可以用数据教会一个小模型的</strong>,而且学会了就比肩更大的模型。</p>
+<h3 id="64-tang-et-al-2026p4445">6.4 框架二:时机与内容分开评(Tang et al., 2026,p44–45)</h3>
+<p>框架一把「帮不帮」和「帮得好不好」揉在一个接受率里;Tang et al.(2026)把两者拆成两个函数,输入同一份观察、回答不同的问题(p44):<strong>时机(When to Assist)</strong>——录屏观察用户活动,判断最佳介入时刻,<span class="math-inline">$B_t=f_{\text{when}}(U,O_{1:t})\in\{0,1\}$</span>(<span class="math-inline">$U$</span> 是用户,<span class="math-inline">$O_{1:t}$</span> 是到时刻 <span class="math-inline">$t$</span> 为止的观察序列),用准确率、精确率、召回率评;<strong>相关性(How to Assist)</strong>——生成契合上下文的内容,<span class="math-inline">$C_t=f_{\text{how}}(U,O_{1:t})\in\mathcal{V}$</span>,用意图准确率和语义相似度评(p44)。一个是二选一的判断,一个是从内容空间 <span class="math-inline">$\mathcal{V}$</span> 里挑答案。</p>
+<p>各模型的成绩(p45,后两列属「如何帮忙」;思维链即 CoT,自一致性即 Self-Consistency):</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>方法</th>
+<th>准确率</th>
+<th>精确率</th>
+<th>召回率</th>
+<th>F1</th>
+<th>意图准确率</th>
+<th>语义相似度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GPT-4o-mini</td>
+<td>零样本</td>
+<td>54.9%</td>
+<td>52.7%</td>
+<td>96.2%</td>
+<td>68.1%</td>
+<td>28.4%</td>
+<td>0.280</td>
+</tr>
+<tr>
+<td>GPT-4o-mini</td>
+<td>思维链</td>
+<td>55.7%</td>
+<td>55.6%</td>
+<td><strong>99.5%</strong></td>
+<td><strong>71.3%</strong></td>
+<td>30.5%</td>
+<td>0.298</td>
+</tr>
+<tr>
+<td>GPT-4o-mini</td>
+<td>自一致性</td>
+<td>55.2%</td>
+<td>52.8%</td>
+<td>96.0%</td>
+<td>68.2%</td>
+<td>28.2%</td>
+<td>0.280</td>
+</tr>
+<tr>
+<td>Qwen3-Max</td>
+<td>零样本</td>
+<td>59.3%</td>
+<td>55.5%</td>
+<td>93.4%</td>
+<td>69.7%</td>
+<td>36.3%</td>
+<td>0.285</td>
+</tr>
+<tr>
+<td>Qwen3-Max</td>
+<td>思维链</td>
+<td>59.8%</td>
+<td>59.6%</td>
+<td>72.5%</td>
+<td>65.4%</td>
+<td><strong>38.2%</strong></td>
+<td><strong>0.305</strong></td>
+</tr>
+<tr>
+<td>Qwen3-Max</td>
+<td>自一致性</td>
+<td>59.5%</td>
+<td>55.7%</td>
+<td>93.5%</td>
+<td>69.9%</td>
+<td>36.2%</td>
+<td>0.285</td>
+</tr>
+<tr>
+<td>Deepseek-V3.2</td>
+<td>零样本</td>
+<td><strong>64.4%</strong></td>
+<td>60.8%</td>
+<td>81.1%</td>
+<td>69.5%</td>
+<td>36.5%</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>Deepseek-V3.2</td>
+<td>思维链</td>
+<td>61.1%</td>
+<td><strong>60.9%</strong></td>
+<td>86.6%</td>
+<td><strong>71.3%</strong></td>
+<td>35.0%</td>
+<td>0.287</td>
+</tr>
+<tr>
+<td>Deepseek-V3.2</td>
+<td>自一致性</td>
+<td>64.4%</td>
+<td>60.8%</td>
+<td>81.1%</td>
+<td>69.6%</td>
+<td>36.5%</td>
+<td>0.276</td>
+</tr>
+<tr>
+<td>Qwen3-VL-Plus</td>
+<td>零样本</td>
+<td>53.0%</td>
+<td>51.6%</td>
+<td>97.0%</td>
+<td>67.4%</td>
+<td>37.1%</td>
+<td>0.286</td>
+</tr>
+<tr>
+<td>Qwen3-VL-Plus</td>
+<td>思维链</td>
+<td>53.5%</td>
+<td>54.9%</td>
+<td>61.3%</td>
+<td>57.9%</td>
+<td>34.4%</td>
+<td><strong>0.305</strong></td>
+</tr>
+<tr>
+<td>Qwen3-VL-Plus</td>
+<td>自一致性</td>
+<td>53.1%</td>
+<td>51.7%</td>
+<td>97.0%</td>
+<td>67.4%</td>
+<td>36.7%</td>
+<td>0.286</td>
+</tr>
+</tbody>
+</table>
+<p>模式与 ProactiveBench 一致:所有模型的召回率都远高于精确率——模型倾向于在该出手时出手,也经常在不该出手时出手。「何时帮忙」的最佳准确率只有约 64%,而「如何帮忙」的意图准确率最高约 38%、语义相似度最高 0.305(p45)。两厢对照,结论浮出来:<strong>内容相对好办,时机才是难的那一半</strong>——这正是 p57 总结里那句「timing is the hard part」的数据出处。</p>
+<p><strong>本站补充</strong>:这里的精确率(precision)是「出了手的时刻里,有多少是真该出手的」;召回率(recall)是「真该出手的时刻里,有多少没被放过」——对应 p48 四象限里的正确检测、误检测、漏掉所需三格。召回率 99.5% 配精确率 55.6%,翻译过来就是「该帮的几乎都帮了,但几乎有一半是在帮倒忙」。</p>
+<h3 id="65-coco-p4650">6.5 案例:Coco 与双智能体架构(p46–50)</h3>
+<p>讲义用一个正在构建的主动智能体 Coco 做案例研究(p46),和两个现役产品放进一张三方对比表:观察什么——Coco 看你的全部电脑使用上下文(文档、表格、代码、日历;浏览器、聊天、办公套件),Google AI Overview 看你的搜索查询周围的网页,Microsoft Copilot 看某个特定应用内部;何时帮忙——Coco 在对的时机主动出手,AI Overview 在你搜索之后,Copilot 在你召唤它时;范围——Coco 横跨应用、任务与时间,AI Overview 限于单次查询,Copilot 限于单个应用(p46)。三句标语正好是三种产品哲学:「看清你的全部上下文,主动介入」「回答你的问题」「在应用内 assist」(p46)。注意前两者的起点都是用户的一次动作——一次搜索、一次召唤;Coco 的观察面和行动面都比它们宽,也因此必须回答「何时出手」这个问题。</p>
+<p>Coco 的架构是双智能体(p47):一个常驻设备上的<strong>观察者智能体(observer agent)</strong>,学习何时触发主动帮助;一个<strong>执行智能体(execution agent)</strong>,按需被触发、负责真正干活。观察者把跨应用、跨标签页、跨活动的上下文压缩成一段 JSON:观察(此例是「记忆更新」)、用户意图(当前目标)、理由(为什么是现在帮)、是否需要支持(是/否);判定「需要」就触发执行智能体,并检索相关上下文——p47 的例子是替用户起草论文第三个贡献点的一段文字。用户的反馈收三种:接受、忽略、修改(p47)。观察者放在设备上跑而不是云端,这既呼应第七节的「本地采集」缓解手段,也呼应第 7.2 节的本地算力:看得最多的那一层,必须离用户最近。这份工作名为「Deep Personalization: Continuous Context Observation for Local Proactive Agents」(Shao, Bian, Guo, Jiang, Dong, Mao, Yang, Han)(p47 页脚)。</p>
+<p>观察者怎么学会「何时开口」?两个学习信号(p48–49)。<strong>信号一:用户反应</strong>(p48)——点赞/点踩,理会还是无视,用户是否改写了本来要自己输入的提示词,用户是否干脆直接来找 Coco。这些反应天然构成一张 <span class="math-inline">$2\times 2$</span> 表(p48 图):横轴是智能体提示与否(<span class="math-inline">$P_t\neq\varnothing$</span> 或 <span class="math-inline">$P_t=\varnothing$</span>),纵轴是用户是否真的需要帮助(<span class="math-inline">$N_t=1$</span> 或 <span class="math-inline">$N_t=0$</span>)。四个格子各有名字:需要且提示了是<strong>正确检测</strong>;需要却没提示是<strong>漏掉所需(missed needed)</strong>;不需要也没提示是<strong>无响应</strong>;不需要却提示了是<strong>误检测(false detection)</strong>(p48)。这四个格子正好接住第 4.3 节的两个代价:漏掉所需对应漏报的代价 <span class="math-inline">$C_{\text{FN}}$</span>,误检测对应误报的代价 <span class="math-inline">$C_{\text{FP}}$</span>——用户反应就是给这两个代价记账的原始数据。<strong>信号二:分析工作流</strong>(p49)——用启发式从行为序列里找「需要帮助的证据」,比如反复执行同一操作、卡在某个环节。p49 上方的时间线把一段屏幕活动切成七段工作流(wf_01 出现三次、wf_02 两次、wf_03 两次),第二排在同样约五小时的轴上标出支持窗口:窗口按类别着色——执行、判断、学习与成长、注意力与优先级、动机与幸福感,灰色表示无需支持。p49 的例子是检测到用户「把 12 份供应商 PDF 的总额手工抄进表格」,于是弹出建议:「Claude 可以把 12 份里的供应商、日期和总额都抽进一张表——这正是 AI 擅长的快速重复抽取;抽查两行对照原 PDF 即可」(p49)。</p>
+<p>深度个性化的效果用一周用户研究验证(p50):<span class="math-inline">$N=10$</span>,时机得当程度的宏观平均 F1 代理指标(macro-averaged F1 proxy)从个性化前的 0.199 升到 0.515,约 2.59 倍(p50)。p50 左侧画的是流程:「文档空隙(看得见的待办)→ 提供帮助」——观察者从用户工作里的一处停顿,走到一次恰到好处的出手;叫它「代理指标」,是因为「时机是否得当」没有金标准,只能用启发式与用户反应共同近似。</p>
+<h2 id="p5258">七、隐私与开放问题(p52–58)</h2>
+<p>p51 的目录页高亮最后一节「Privacy and open questions」。</p>
+<h3 id="71-p5254">7.1 隐私:主动的反面是暴露(p52–54)</h3>
+<p>p52 引了一句用户的原话:「如果我不是了解并信任你,我绝不会装这玩意。」这句话给全讲定了一个平衡点:主动式智能体要帮忙,就得看得更多——看得越多,帮得越好,也暴露得越多(p57 的总结最后一条把这点挑明)。理论工具是 Nissenbaum 的<strong>上下文完整性</strong>(contextual integrity):信息在什么场景里流动、流动给谁,要符合该场景自身的规范;p52 右侧把 GUM 管线的隐私面画成三步——观察(把截图详细转录)、审计(查询 GUM 找上下文完整性违规)、构造(基于观察提出新命题)。p52 的例子是一条违规链:冰淇淋食谱、银行账单(−10,430 美元)和登录密码被混在一起,推出「用户工作时看冰淇淋食谱 0.7」——食谱本身无害,但把财务场景里的信息流泄进了别处(p52)。</p>
+<p>具体的问题清单(p53,左列六条):<strong>上下文隐私</strong>——信息流动要契合其场景;<strong>常开观察</strong>——屏幕、消息、日历、位置;<strong>旁观数据(bystander data)</strong>——别人的消息和邮件也被看到:聊天里的对方、日历上的与会者从没同意被观察;<strong>敏感推断</strong>——健康、财务等;<strong>未请求的披露</strong>——错误的对象、错误的收件人;<strong>提示注入</strong>——被观察的内容里藏着指令,反过来操纵智能体。p53 右侧的 Muse 截图是一例敏感推断的两面:智能体从上下文知道「感恩节前夜,是失去父亲后的第一个,今早你在纪念他」,并主动发出一段慰问——体贴还是冒犯,取决于用户,而这句慰问能存在,前提是智能体读了你的私聊(p53)。</p>
+<p>对应的缓解手段(p54,与问题一一对应):上下文完整性检查;最小化/设备端/本地采集——讲义特意把这条高亮框出,它是下一小节的主题;第三方信息脱敏;敏感话题需用户选择加入(opt-in);分享前确认;不可信内容隔离(p54)。</p>
+<h3 id="72-p5556">7.2 本地算力:让常开变得装得起、跑得动(p55–56)</h3>
+<p>常开观察若全走云端 API,隐私与成本都成问题。Deep Personalization 的做法是搬到本地(p55):在 DGX Spark 上本地跑 Qwen3.5-35B-A3B-FP8,首词元时间(TTFT)2.8 秒、延迟 7.5 秒,满足 Coco 的实时交互要求(p55 标题打了对勾)。两个关键技术:<strong>变化感知的帧选择</strong>——不是每个画面都值得看,只在画面变化超过阈值时取帧,曲线上的峰对应点击、Alt+F4、点开文件这类真正的动作;<strong>观察优先的调度</strong>——前台保持观察,后台工作(修订、个性化)只在空闲 1 分钟后才排上,更久就休眠,后台任务随时可被前台观察抢占,再配一个「稳定前缀」提高缓存的复用。效果(p55 图):TTFT 从朴素部署的 0.96 秒降到 0.55 秒(Qwen3.5-9B,RTX 5090)、从 1.75 秒降到 0.94 秒(35B-A3B-FP8,DGX Spark);KV 缓存命中率从 27.1% 升到 45.2%、从 26.7% 升到 45.2%(p55)。</p>
+<p>再往系统栈深处走一层(p56):推理请求与训练请求都交给执行管理器,由它在两种模式之间快速切换;内存管理器决定保留/释放;训练状态在 GPU 内存与主机内存之间换入换出(offload/restore),给两种模式各保住最大可支持的模型规模(p56)。这页的落点是一句话:<strong>一张本地 GPU 既能运行观察者,又能用你的反馈持续训练它</strong>(p56)——常开、个性化、不出门,三个要求在一张消费级显卡上同时成立,也部分回答了 p58 里「常开智能体装得起吗、对谁装得起」。</p>
+<p><strong>本站补充</strong>:KV 缓存指注意力机制里每个词元的键/值中间结果,前缀命中缓存就无需重算——p55 里「稳定前缀」和 45.2% 的缓存命中率,省的就是这部分重复计算。</p>
+<h3 id="73-p57">7.3 总结(p57)</h3>
+<p>讲义用一页打勾的清单收束全讲(p57):为什么是现在——五块拼图(意图理解、长任务、后台成本、工具触达、跨会话记忆)同时成熟;感知——常开的循环由事件、定时器与屏幕观察驱动;建模——用户模型(GUM)把杂乱的观察变成一条条带置信度的命题;预测——下一动作是可学习的,习惯性用户尤其好预测;行动——何时帮忙、怎么评判它,时机是最难的部分;隐私——更多上下文意味着更好的帮助,也意味着更多的暴露。这六条分别对应第 1、3、4、5、6、7 节;一条主线贯穿始终:<strong>主动性的全部难点,都卡在「对人知道多少」与「此刻该不该说」的交点上。</strong></p>
+<h3 id="74-p58">7.4 开放问题(p58)</h3>
+<p>讲义留下七个问题(p58):主动打断的正确时机是什么?怎么知道帮忙真的有用?智能体该记住什么、忘掉什么、什么永远不该用?它如何安全地行动?常开智能体装得起吗、对谁装得起?这是谁的智能体——平台的智能体可能带着自己的动机,比如提高参与度、促成购买?旁观者效应——用户聊天、日历和屏幕里的其他人,也在被观察。课程到此结束,祝修完 CS 329Z(p59)。</p>
+<h2 id="_2">八、本讲知识体系</h2>
+<pre><code>主动式智能体(Proactive Agents)
+├─ 为什么是现在:意图理解更好 / 长任务可行 / 后台更便宜 / 工具与 MCP 够得着 / 记忆跨会话
+├─ 简史:1970s 用户模型(好调节器定理、GUMS)
+│        → 1980s GOMS 与 KLM(把用户行为变成可计算的模型)
+│        → 1990s 界面智能体(置信度决定何时代劳)、混合主动(Horvitz 效用阈值 p*)
+├─ Perceive:常开循环
+│   ├─ 九组件:触发器 / 环境 / 记忆 / 规划推理 / 打断闸门 / LLM 核心 / 工具 / 动作 / 反馈
+│   └─ 三设计:OpenClaw(消息+自动化唤醒,按需唤醒 GPU)、Anthropic(事件收件箱+定时器)、GUM(屏幕观察)
+├─ Model:通用用户模型 GUM
+│   ├─ 观察 → 命题(带置信度)→ 建议;提出 / 检索 / 修订 全用 LLM
+│   └─ GUMBO:E[U_interrupt] &gt; E[U_¬interrupt];3600 封邮件 76.2%、欠自信校准;46% 建议「有用」
+├─ Predict:下一动作预测 NAP
+│   ├─ 事件序列;给定过去 k 个事件预测未来 h 个(VLM 策略)
+│   ├─ NAPsack:1800 小时屏幕使用 / 190 万截图 / 36 万标注动作
+│   └─ LongNAP:推理→检索→预测;比基线高 39.4%;习惯性用户更好预测
+├─ Act:何时出手、怎么评
+│   ├─ 四维度:时机 / 边界 / 相关性 / 结果
+│   ├─ Lu et al. 2024:P_t = f_θ(E_t, A_t),max E[R_t];ProactiveBench(奖励模型 91.8% F1)
+│   ├─ Tang et al. 2026:时机 B_t 与内容 C_t 分开评;时机是更难的一半
+│   └─ 案例 Coco:观察者 + 执行双智能体;学习信号 = 用户反应 + 工作流启发式;F1 代理 0.199→0.515
+└─ 隐私与开放问题:上下文完整性 / 旁观数据 / 敏感推断 / 未请求的披露 / 提示注入
+    缓解:完整性检查、本地采集、第三方脱敏、敏感话题 opt-in、分享前确认、不可信内容隔离
+    本地算力:变化感知取帧、观察优先调度;一张 GPU 边观察边训练
+</code></pre>
+<h2 id="_3">九、自测题</h2>
+<ol>
+<li>主动式和被动式智能体的区别,可以用哪三个对比来说明?——何时做事(等指令,还是在开口之前预计需求)、谁补全信息(用户全说清,还是智能体补全未言明的目标、上下文与偏好)、对用户的了解(知之甚少,还是持续演化的用户模型)(p6)。</li>
+<li>GUMBO 在什么条件下才向用户开口?各符号是什么?——仅当 <span class="math-inline">$E[U_{\text{interrupt}}] &gt; E[U_{\neg\text{interrupt}}]$</span>,即 <span class="math-inline">$P(\tau)\cdot B+(1-P(\tau))\cdot(-C_{\text{FP}}) &gt; P(\tau)\cdot(-C_{\text{FN}})$</span>;<span class="math-inline">$P(\tau)$</span> 是建议有用的置信度,<span class="math-inline">$B$</span> 是有用建议的收益,<span class="math-inline">$C_{\text{FP}}$</span> 是没用建议的代价,<span class="math-inline">$C_{\text{FN}}$</span> 是错过有用建议的代价(p27)。</li>
+<li>NAP 的输入和输出分别是什么?——输入是最近 <span class="math-inline">$k$</span> 个带截图与时间戳的事件 <span class="math-inline">$\mathcal{E}_{t-k:t}$</span>,输出是由 VLM 策略给出的未来 <span class="math-inline">$h$</span> 个事件的预测 <span class="math-inline">$\widehat{\mathcal{E}}_{t+1:t+h}$</span>(p32–33)。</li>
+<li>ProactiveBench 上,为什么微调过的 8B 小模型能胜过 GPT-4o?——未微调的模型几乎总是出手(召回率接近 100%),精确率只有约 35–48%;用合成数据微调后,小模型在保持约 99–100% 召回的同时把精确率提到约 50%,误报率降到约 50%,F1 达到 66.25 与 66.47,超过 GPT-4o 的 64.60(p43)。</li>
+<li>Coco 的观察者智能体靠哪两个信号学习?四种检测结果叫什么?——信号一是用户反应(赞/踩、理会/无视、改写提示词、直接求助),信号二是工作流启发式分析(反复执行同一操作、卡住等);四种结果是正确检测、漏掉所需、无响应、误检测(p48–49)。</li>
+<li>讲义列了哪些隐私问题和对应的缓解?——上下文隐私→完整性检查;常开观察→最小化/设备端采集;旁观数据→第三方脱敏;敏感推断→敏感话题 opt-in;未请求的披露→分享前确认;提示注入→不可信内容隔离(p53–54)。</li>
+</ol>
+<h2 id="p2p59">附:课程事务(p2、p59)</h2>
+<p>本讲当天(p2)宣布:期末展示在 12 月 9 日下午 3:30–6:30,每组至多 7 分钟展示加 3 分钟问答;当天下午 2:35–2:50 有 Braden Hancock 的「Leaving the Lab」演讲。p59 是全课程的收尾页:「恭喜修完 CS 329Z :)」。</p></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture19/">🧪 第十九讲配套实验:用零依赖的 Python 把「主动式智能体」做一遍</a><div class="mat-summary">一个 244 行的脚本 <code>proactive_mini.py</code>,把第十九讲里能不靠真模型讲清楚的核心概念各实现一次:主动与被动的提示负担、通用用户模型(GUM)的提出—检索—修订、GUMBO「何时开口」的期望效用门槛、下一动作预测(NAP),以及观察者智能体的四象限与时机指标(准确率/精确率/召回率/F1)。语料是脚本里手写的一天工作情境、几条命题和四个「用户」的事件序列,不联网、不下载模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 1 · Additional readings 2</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Shaikh2025_General_User_Models_UIST2025.html">从计算机使用中构建通用用户模型</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Creating General User Models from Computer Use</div><div class="mat-summary">提出 GUM 架构,从任意非结构化计算机交互(如截图)中推断带置信度的自然语言命题来表示用户,并用主动式助手 Gumbo 展示其应用。</div></li></ol><h3>Additional readings(官网补充阅读)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Shaikh2026_Next_Action_Predictors.html">从人机交互中学习下一动作预测器</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-kind">全译对照</span><div class="lr-sub">Learning Next Action Predictors from Human-Computer Interaction</div><div class="mat-summary">形式化&quot;下一动作预测(NAP)&quot;任务,发布被动标注流水线 NAPsack(20 用户、1800 小时、36 万动作),并提出用 GRPO 端到端训练的 LongNAP 模型。</div></li><li class="lr-item lr-new"><a class="lr-title" href="https://github.com/openclaw/openclaw" target="_blank" rel="noopener">OpenClaw:开源的主动式个人 AI 智能体</a><span class="badge badge-tier">官网补充阅读</span><span class="badge badge-new">官网新增</span><span class="badge badge-kind">项目网站</span><div class="lr-sub">OpenClaw: Open-source proactive AI agent · 原文 ↗</div><div class="mat-summary">开源的个人 AI 助手:运行在用户自己的设备上,由一个 Gateway(本地控制面)接入 Discord、iMessage、Slack、Telegram、WhatsApp 等 20 多个聊天渠道;状态、记忆与凭据保存在本地,模型(Claude、Codex、本地模型)是可替换的插件。这是代码仓库而非论文,本站不做翻译,请直接访问。</div></li></ol>

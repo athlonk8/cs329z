@@ -49,21 +49,22 @@
   "skip": true
  },
  "17": {
-  "en": "Figure 2: Key steps in our approach, illustrated for a question answering tool: Given an input text x, we first sample a position i and corresponding API call candidates c_i^1, c_i^2, . . . , c_i^k. We then execute these API calls and filter out all calls which do not reduce the loss L_i over the next tokens. All remaining API calls are interleaved with the original text, resulting in a new text x∗.",
+  "en": "Figure 2: Key steps in our approach, illustrated for a question answering tool: Given an input text $x$, we first sample a position $i$ and corresponding API call candidates $c_i^1, c_i^2, \\ldots, c_i^k$. We then execute these API calls and filter out all calls which do not reduce the loss $L_i$ over the next tokens. All remaining API calls are interleaved with the original text, resulting in a new text $x^*$.",
   "zh": "**图 2**:以问答工具为例展示本方法的关键步骤:给定输入文本 $x$,我们首先采样一个位置 $i$ 及相应的 API 调用候选 $c_i^1, c_i^2, \\ldots, c_i^k$;随后执行这些调用,并滤除所有未能降低后续词元上损失 $L_i$ 的调用;余下的 API 调用与原始文本交错排列,得到新文本 $x^*$。"
  },
  "18": {
   "zh": "方法"
  },
  "19": {
-  "zh": "我们的目标是让语言模型 $M$ 通过 API 调用获得使用不同工具的能力。我们要求每个 API 的输入和输出都能表示为文本序列,这使得 API 调用可以被无缝插入任何给定文本,并用特殊词元标记每次调用的开始与结束。"
+  "zh": "我们的目标是让语言模型 $M$ 通过 API 调用获得使用不同工具的能力。我们要求每个 API 的输入和输出都能表示为文本序列,这使得 API 调用可以被无缝插入任何给定文本,并用特殊词元标记每次调用的开始与结束。",
+  "en": "Our aim is to equip a language model $M$ with the ability to use different tools by means of API calls. We require that inputs and outputs for each API can be represented as text sequences. This allows seamless insertion of API calls into any given text, using special tokens to mark the start and end of each such call."
  },
  "20": {
-  "en": "We represent each API call as a tuple c = (ac, ic) where ac is the name of the API and ic is the corresponding input. Given an API call c with a corresponding result r, we denote the linearized sequences of the API call not including and including its result, respectively, as: e(c) = <API> ac(ic) </API>, e(c, r) = <API> ac(ic) → r </API>, where “<API>”, “</API>” and “→” are special tokens.1 Some examples of linearized API calls inserted into text sequences are shown in Figure 1.",
+  "en": "We represent each API call as a tuple $c = (a_c, i_c)$ where $a_c$ is the name of the API and $i_c$ is the corresponding input. Given an API call $c$ with a corresponding result $r$, we denote the linearized sequences of the API call not including and including its result, respectively, as: $e(c) = \\texttt{<API>}\\ a_c(i_c)\\ \\texttt{</API>}, \\qquad e(c, r) = \\texttt{<API>}\\ a_c(i_c) \\rightarrow r\\ \\texttt{</API>}$, where “<API>”, “</API>” and “→” are special tokens.1 Some examples of linearized API calls inserted into text sequences are shown in Figure 1.",
   "zh": "我们把每个 API 调用表示为一个元组 $c = (a_c, i_c)$,其中 $a_c$ 是 API 的名称,$i_c$ 是相应的输入。给定一个带相应结果 $r$ 的 API 调用 $c$,我们把它不包含与包含结果的线性化序列分别记为:$$e(c) = \\texttt{<API>}\\ a_c(i_c)\\ \\texttt{</API>}, \\qquad e(c, r) = \\texttt{<API>}\\ a_c(i_c) \\rightarrow r\\ \\texttt{</API>}$$ 其中 `<API>`、`</API>` 和 `→` 是特殊词元。¹ 图 1 展示了若干插入文本序列的线性化 API 调用示例。"
  },
  "21": {
-  "en": "Given a dataset C = {x1, . . . , x|C|} of plain texts, we first convert this dataset into a dataset C∗ augmented with API calls. This is done in three steps, illustrated in Figure 2: First, we exploit the in-context learning ability of M to sample a large number of potential API calls. We then execute these API calls and finally check whether the obtained responses are helpful for predicting future tokens; this is used as a filtering criterion. After filtering, we merge API calls for different tools, resulting in the augmented dataset C∗, and finetune M itself on this dataset. Each of these steps is described in more detail below.",
+  "en": "Given a dataset $C = \\{x_1, \\ldots, x_{|C|}\\}$ of plain texts, we first convert this dataset into a dataset $C^*$ augmented with API calls. This is done in three steps, illustrated in Figure 2: First, we exploit the in-context learning ability of $M$ to sample a large number of potential API calls. We then execute these API calls and finally check whether the obtained responses are helpful for predicting future tokens; this is used as a filtering criterion. After filtering, we merge API calls for different tools, resulting in the augmented dataset $C^*$, and finetune $M$ itself on this dataset. Each of these steps is described in more detail below.",
   "zh": "给定一个纯文本数据集 $C = \\{x_1, \\ldots, x_{|C|}\\}$,我们首先把它转换为增广了 API 调用的数据集 $C^*$。这一过程分三步完成(如图 2 所示):首先,利用 $M$ 的上下文学习能力采样大量潜在 API 调用;接着执行这些调用;最后检查所得响应是否有助于预测未来词元,并以此作为过滤标准。过滤之后,我们把不同工具的 API 调用合并起来,得到增广数据集 $C^*$,并在其上微调 $M$ 本身。下文将更详细地描述其中每一步。"
  },
  "22": {
@@ -82,41 +83,46 @@
   "skip": true
  },
  "27": {
-  "en": "Figure 3: An exemplary prompt P(x) used to generate API calls for the question answering tool.",
+  "en": "Figure 3: An exemplary prompt $P(x)$ used to generate API calls for the question answering tool.",
   "zh": "**图 3**:用于为问答工具生成 API 调用的一个示例提示词 $P(x)$。"
  },
  "28": {
   "skip": true
  },
  "29": {
-  "en": "Sampling API Calls. For each API, we write a prompt P(x) that encourages the LM to annotate an example x = x1, . . . , xn with API calls. An example of such a prompt for a question answering tool is shown in Figure 3; all prompts used are shown in Appendix A.2. Let pM(zn+1 | z1, . . . , zn) be the probability that M assigns to token zn+1 as a continuation for the sequence z1, . . . , zn. We first sample up to k candidate positions for doing API calls by computing, for each i ∈{1, . . . , n}, the probability pi = pM(<API> | P(x), x1:i−1) that M assigns to starting an API call at position i. Given a sampling threshold τs, we keep all positions I = {i | pi > τs}; if there are more than k such positions, we only keep the top k.",
+  "en": "Sampling API Calls. For each API, we write a prompt $P(x)$ that encourages the LM to annotate an example $x = x_1, \\ldots, x_n$ with API calls. An example of such a prompt for a question answering tool is shown in Figure 3; all prompts used are shown in Appendix A.2. Let $p_M(z_{n+1} \\mid z_1, \\ldots, z_n)$ be the probability that $M$ assigns to token $z_{n+1}$ as a continuation for the sequence $z_1, \\ldots, z_n$. We first sample up to $k$ candidate positions for doing API calls by computing, for each $i \\in \\{1, \\ldots, n\\}$, the probability $p_i = p_M(\\texttt{<API>} \\mid P(x),\\ x_{1:i-1})$ that $M$ assigns to starting an API call at position $i$. Given a sampling threshold $\\tau_s$, we keep all positions $I = \\{i \\mid p_i > \\tau_s\\}$; if there are more than $k$ such positions, we only keep the top $k$.",
   "zh": "**采样 API 调用** 对每个 API,我们编写一个提示词 $P(x)$,鼓励 LM 为样例 $x = x_1, \\ldots, x_n$ 标注 API 调用。图 3 给出了问答工具的一个此类提示词示例;所用全部提示词见附录 A.2。设 $p_M(z_{n+1} \\mid z_1, \\ldots, z_n)$ 为 $M$ 分配给词元 $z_{n+1}$ 作为序列 $z_1, \\ldots, z_n$ 之延续的概率。我们首先对每个 $i \\in \\{1, \\ldots, n\\}$ 计算 $M$ 分配给“在位置 $i$ 开始一次 API 调用”的概率 $p_i = p_M(\\texttt{<API>} \\mid P(x),\\ x_{1:i-1})$,据此最多采样 $k$ 个候选调用位置。给定采样阈值 $\\tau_s$,我们保留全部位置 $I = \\{i \\mid p_i > \\tau_s\\}$;若此类位置多于 $k$ 个,则只保留概率最高的前 $k$ 个。"
  },
  "30": {
-  "zh": "对每个位置 $i \\in I$,我们以序列 $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ 为前缀、以 `</API>` 为序列结束符,从 $M$ 采样,得到最多 $m$ 个 API 调用 $c_i^1, \\ldots, c_i^m$。²"
+  "zh": "对每个位置 $i \\in I$,我们以序列 $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ 为前缀、以 `</API>` 为序列结束符,从 $M$ 采样,得到最多 $m$ 个 API 调用 $c_i^1, \\ldots, c_i^m$。²",
+  "en": "For each position $i \\in I$, we then obtain up to $m$ API calls $c_1^i, \\ldots, c_m^i$ by sampling from $M$ given the sequence $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ as a prefix and </API> as an end-of-sequence token.2"
  },
  "31": {
-  "zh": "2. 我们丢弃 $M$ 未生成 `</API>` 词元的所有样例。"
+  "zh": "2. 我们丢弃 $M$ 未生成 `</API>` 词元的所有样例。",
+  "en": "2We discard all examples where $M$ does not generate the </API> token."
  },
  "32": {
-  "zh": "**执行 API 调用** 下一步,我们执行 $M$ 生成的所有 API 调用,以取得相应的结果。具体如何执行完全取决于 API 本身——例如,可以是调用另一个神经网络、执行一段 Python 脚本,或使用检索系统在大语料上搜索。每个 API 调用 $c_i$ 的响应需要是单个文本序列 $r_i$。"
+  "zh": "**执行 API 调用** 下一步,我们执行 $M$ 生成的所有 API 调用,以取得相应的结果。具体如何执行完全取决于 API 本身——例如,可以是调用另一个神经网络、执行一段 Python 脚本,或使用检索系统在大语料上搜索。每个 API 调用 $c_i$ 的响应需要是单个文本序列 $r_i$。",
+  "en": "Executing API Calls. As a next step, we execute all API calls generated by $M$ to obtain the corresponding results. How this is done depends entirely on the API itself – for example, it can involve calling another neural network, executing a Python script or using a retrieval system to perform search over a large corpus. The response for each API call $c_i$ needs to be a single text sequence $r_i$."
  },
  "33": {
-  "en": "Filtering API Calls. Let i be the position of the API call ci in the sequence x = x1, . . . , xn, and let ri be the response from the API. Further, given a sequence (wi | i ∈N) of weights, let Li(z) = − Σ_{j=i}^{n} w_{j−i} · log pM(xj | z, x1:j−1) be the weighted cross entropy loss for M over the tokens xi, . . . , xn if the model is prefixed with z. We compare two different instantiations of this loss: L+i = Li(e(ci, ri)), L−i = min (Li(ε), Li(e(ci, ε))), where ε denotes an empty sequence. The former is the weighted loss over all tokens xi, . . . , xn if the API call and its result are given to M as a prefix;3 the latter is the minimum of the losses obtained from (i) doing no API call at all and (ii) doing an API call, but not providing the response. Intuitively, an API call is helpful to M if providing it with both the input and the output of this call makes it easier for the model to predict future tokens, compared to not receiving the API call at all, or receiving only its input. Given a filtering threshold τf, we thus only keep API calls for which L−i − L+i ≥ τf holds, i.e., adding the API call and its result reduces the loss by at least τf, compared to not doing any API call or obtaining no result from it.",
+  "en": "Filtering API Calls. Let $i$ be the position of the API call $c_i$ in the sequence $x = x_1, \\ldots, x_n$, and let $r_i$ be the response from the API. Further, given a sequence $(w_i \\mid i \\in \\mathbb{N})$ of weights, let $L_i(z) = -\\sum_{j=i}^{n} w_{j-i} \\cdot \\log p_M(x_j \\mid z,\\ x_{1:j-1})$ be the weighted cross entropy loss for $M$ over the tokens $x_i, \\ldots, x_n$ if the model is prefixed with z. We compare two different instantiations of this loss: $L^+_i = L_i(e(c_i, r_i)), \\qquad L^-_i = \\min\\bigl(L_i(\\varepsilon),\\ L_i(e(c_i, \\varepsilon))\\bigr)$, where $\\varepsilon$ denotes an empty sequence. The former is the weighted loss over all tokens $x_i, \\ldots, x_n$ if the API call and its result are given to $M$ as a prefix;3 the latter is the minimum of the losses obtained from (i) doing no API call at all and (ii) doing an API call, but not providing the response. Intuitively, an API call is helpful to $M$ if providing it with both the input and the output of this call makes it easier for the model to predict future tokens, compared to not receiving the API call at all, or receiving only its input. Given a filtering threshold $\\tau_f$, we thus only keep API calls for which $L^-_i - L^+_i \\geq \\tau_f$ holds, i.e., adding the API call and its result reduces the loss by at least $\\tau_f$, compared to not doing any API call or obtaining no result from it.",
   "zh": "**过滤 API 调用** 设 $i$ 为 API 调用 $c_i$ 在序列 $x = x_1, \\ldots, x_n$ 中的位置,$r_i$ 为 API 返回的响应。再给定一列权重 $(w_i \\mid i \\in \\mathbb{N})$,令 $$L_i(z) = -\\sum_{j=i}^{n} w_{j-i} \\cdot \\log p_M(x_j \\mid z,\\ x_{1:j-1})$$ 为模型以 $z$ 为前缀时,$M$ 在词元 $x_i, \\ldots, x_n$ 上的加权交叉熵损失。我们比较该损失的两种不同取值:$$L_i^+ = L_i(e(c_i, r_i)), \\qquad L_i^- = \\min\\bigl(L_i(\\varepsilon),\\ L_i(e(c_i, \\varepsilon))\\bigr)$$ 其中 $\\varepsilon$ 表示空序列。前者是“把 API 调用及其结果作为前缀提供给 $M$”时在全部词元 $x_i, \\ldots, x_n$ 上的加权损失;³后者则是两种情形所得损失的较小者:(i)完全不做 API 调用;(ii)做了调用但不提供响应。直观地说,如果同时向 $M$ 提供某次调用的输入和输出之后,与完全收不到该调用或只收到其输入相比,模型预测未来词元变得更容易,那么这次调用对 $M$ 就是有帮助的。于是,给定过滤阈值 $\\tau_f$,我们只保留满足 $$L_i^- - L_i^+ \\geq \\tau_f$$ 的 API 调用;也就是说,与不做任何调用、或从中得不到结果相比,加入该调用及其结果能把损失至少降低 $\\tau_f$。"
  },
  "34": {
-  "en": "Model Finetuning. After sampling and filtering calls for all APIs, we finally merge the remaining API calls and interleave them with the original inputs. That is, for an input text x = x1, . . . , xn with a corresponding API call and result (ci, ri) at position i, we construct the new sequence x∗ = x1:i−1, e(ci, ri), xi:n; we proceed analogously for texts with multiple API calls. Doing this for all x ∈ C results in the new dataset C∗ augmented with API calls. We use this new dataset to finetune M, using a standard language modeling objective. Crucially, apart from inserted API calls the augmented dataset C∗ contains the exact same texts as C, the original dataset. As a consequence, finetuning M on C∗ exposes it to the same content as finetuning on C. Moreover, as API calls are inserted in exactly those positions and with exactly those inputs that help M predict future tokens, finetuning on C∗ enables the language model to decide when and how to use which tool, based purely on its own feedback.",
+  "en": "Model Finetuning. After sampling and filtering calls for all APIs, we finally merge the remaining API calls and interleave them with the original inputs. That is, for an input text $x = x_1, \\ldots, x_n$ with a corresponding API call and result $(c_i, r_i)$ at position $i$, we construct the new sequence $x^* = x_{1:i-1},\\ e(c_i, r_i),\\ x_{i:n}$; we proceed analogously for texts with multiple API calls. Doing this for all $x \\in C$ results in the new dataset $C^*$ augmented with API calls. We use this new dataset to finetune $M$, using a standard language modeling objective. Crucially, apart from inserted API calls the augmented dataset $C^*$ contains the exact same texts as $C$, the original dataset. As a consequence, finetuning $M$ on $C^*$ exposes it to the same content as finetuning on C. Moreover, as API calls are inserted in exactly those positions and with exactly those inputs that help $M$ predict future tokens, finetuning on $C^*$ enables the language model to decide when and how to use which tool, based purely on its own feedback.",
   "zh": "**模型微调** 在对所有 API 采样并过滤调用之后,我们最终把保留下来的 API 调用合并起来,并与原始输入交错排列。也就是说,对在位置 $i$ 处带有相应 API 调用与结果 $(c_i, r_i)$ 的输入文本 $x = x_1, \\ldots, x_n$,我们构造新序列 $$x^* = x_{1:i-1},\\ e(c_i, r_i),\\ x_{i:n}$$ 对含多个 API 调用的文本亦照此办理。对 $C$ 中的所有 $x$ 都如此处理,便得到增广了 API 调用的新数据集 $C^*$。我们以标准语言建模目标在这个新数据集上微调 $M$。至关重要的是,除插入的 API 调用外,增广数据集 $C^*$ 与原始数据集 $C$ 的文本完全相同;因此,在 $C^*$ 上微调 $M$,模型接触到的内容与在 $C$ 上微调完全一致。此外,由于 API 调用恰好插入在那些能帮助 $M$ 预测未来词元的位置、且输入恰好是那些有用的输入,在 $C^*$ 上微调能让语言模型完全凭借自身反馈,学会决定何时、以何种方式使用哪个工具。"
  },
  "35": {
-  "zh": "3. 我们把 $e(c_i, r_i)$ 作为前缀提供、而不是插在位置 $i$ 处,因为 $M$ 尚未在任何包含 API 调用的样例上微调过,若插在 $x$ 中间会打断文流、且与预训练语料中的模式不符,从而损害困惑度。"
+  "zh": "3. 我们把 $e(c_i, r_i)$ 作为前缀提供、而不是插在位置 $i$ 处,因为 $M$ 尚未在任何包含 API 调用的样例上微调过,若插在 $x$ 中间会打断文流、且与预训练语料中的模式不符,从而损害困惑度。",
+  "en": "3We provide $e(c_i, r_i)$ as a prefix instead of inserting it at position $i$ because $M$ is not yet finetuned on any examples containing API calls, so inserting it in the middle of $x$ would interrupt the flow and not align with patterns in the pretraining corpus, thus hurting perplexity."
  },
  "36": {
   "skip": true
  },
  "37": {
-  "zh": "**推理** 用我们的方法微调 $M$ 之后,在用它生成文本时,我们照常解码,直到 $M$ 产出 `→` 词元——这表示它接下来期待一次 API 调用的响应。此时我们中断解码过程,调用相应的 API 获得响应,在插入响应和 `</API>` 词元之后继续解码。"
+  "zh": "**推理** 用我们的方法微调 $M$ 之后,在用它生成文本时,我们照常解码,直到 $M$ 产出 `→` 词元——这表示它接下来期待一次 API 调用的响应。此时我们中断解码过程,调用相应的 API 获得响应,在插入响应和 `</API>` 词元之后继续解码。",
+  "en": "Inference. When generating text with $M$ after finetuning with our approach, we perform regular decoding until $M$ produces the “→” token, indicating that it next expects the response for an API call. At this point, we interrupt the decoding process, call the appropriate API to get a response, and continue the decoding process after inserting both the response and the </API> token."
  },
  "38": {
   "zh": "工具"
@@ -150,28 +156,29 @@
   "zh": "实验设置"
  },
  "48": {
-  "en": "Dataset Generation. Throughout all of our experiments, we use a subset of CCNet (Wenzek et al., 2020) as our language modeling dataset C and GPT-J (Wang and Komatsuzaki, 2021) as our language model M. To reduce the computational cost of annotating C with API calls, we define heuristics for some APIs to get a subset of C for which API calls are more likely to be helpful than for an average text. For example, we only consider texts for the calculator tool if they contain at least three numbers. Details of the heuristics used are given in Appendix A. For obtaining C∗ from C, we perform all steps described in Section 2 and additionally filter out all examples for which all API calls were eliminated in the filtering step.4 For the weighting function, we use w_t = w̃_t / Σ_{s∈ℕ} w̃_s with w̃_t = max(0, 1 − 0.2 · t) to make sure that API calls happen close to where the information provided by the API is actually helpful for the model. The thresholds τs and τf are chosen individually for each tool to ensure a sufficiently larger number of examples; see Appendix A for details. Table 2 shows relevant statistics of our final dataset augmented with API calls.",
+  "en": "Dataset Generation. Throughout all of our experiments, we use a subset of CCNet (Wenzek et al., 2020) as our language modeling dataset $C$ and GPT-J (Wang and Komatsuzaki, 2021) as our language model $M$. To reduce the computational cost of annotating $C$ with API calls, we define heuristics for some APIs to get a subset of $C$ for which API calls are more likely to be helpful than for an average text. For example, we only consider texts for the calculator tool if they contain at least three numbers. Details of the heuristics used are given in Appendix A. For obtaining $C^*$ from $C$, we perform all steps described in Section 2 and additionally filter out all examples for which all API calls were eliminated in the filtering step.4 For the weighting function, we use $w_t = \\tilde{w}_t \\big/ \\sum_{s \\in \\mathbb{N}} \\tilde{w}_s$ with $\\tilde{w}_t = \\max(0,\\ 1 - 0.2 \\cdot t)$ to make sure that API calls happen close to where the information provided by the API is actually helpful for the model. The thresholds $\\tau_s$ and $\\tau_f$ are chosen individually for each tool to ensure a sufficiently larger number of examples; see Appendix A for details. Table 2 shows relevant statistics of our final dataset augmented with API calls.",
   "zh": "**数据集生成** 在全部实验中,我们使用 CCNet(Wenzek et al., 2020)的一个子集作为语言建模数据集 $C$,并使用 GPT-J(Wang and Komatsuzaki, 2021)作为语言模型 $M$。为降低给 $C$ 标注 API 调用的计算成本,我们为部分 API 定义启发式规则,以筛出 API 调用比对普通文本更可能有帮助的 $C$ 子集。例如,对计算器工具,我们只考虑至少含三个数字的文本。所用启发式的细节见附录 A。从 $C$ 得到 $C^*$ 的过程中,我们执行第 2 节描述的全部步骤,并额外滤除所有 API 调用在过滤步骤中全部被淘汰的样例。⁴对于加权函数,我们取 $w_t = \\tilde{w}_t \\big/ \\sum_{s \\in \\mathbb{N}} \\tilde{w}_s$,其中 $\\tilde{w}_t = \\max(0,\\ 1 - 0.2 \\cdot t)$,以确保 API 调用发生在 API 所提供信息对模型真正有帮助的位置附近。阈值 $\\tau_s$ 与 $\\tau_f$ 按工具逐一选取,以保证样例数量足够多;细节见附录 A。表 2 给出了最终增广数据集的相关统计。"
  },
  "49": {
   "skip": true
  },
  "50": {
-  "en": "Table 2: Number of examples with API calls in C∗ for different values of our filtering threshold τf.",
+  "en": "Table 2: Number of examples with API calls in $C^*$ for different values of our filtering threshold $\\tau_f$.",
   "zh": "**表 2**:过滤阈值 $\\tau_f$ 取不同值时,$C^*$ 中含 API 调用的样例数量。"
  },
  "51": {
   "skip": true
  },
  "52": {
-  "en": "Model Finetuning. We finetune M on C∗ using a batch size of 128 and a learning rate of 1 · 10−5 with linear warmup for the first 10% of training. Details of our finetuning procedure are given in Appendix B.",
+  "en": "Model Finetuning. We finetune $M$ on $C^*$ using a batch size of 128 and a learning rate of $1 \\cdot 10^{-5}$ with linear warmup for the first 10% of training. Details of our finetuning procedure are given in Appendix B.",
   "zh": "**模型微调** 我们在 $C^*$ 上微调 $M$,批量大小为 **128**,学习率为 $1 \\cdot 10^{-5}$,并在训练的前 **10%** 采用线性预热。微调流程的细节见附录 B。"
  },
  "53": {
   "zh": "**基线模型** 在本节余下部分,我们主要比较以下模型:"
  },
  "54": {
-  "zh": "4. 虽然这种过滤改变了训练样例的分布,但我们假设剩余样例与原始分布足够接近,因此 $M$ 的语言建模能力不会受影响。这一假设在第 4.3 节中得到实证验证。"
+  "zh": "4. 虽然这种过滤改变了训练样例的分布,但我们假设剩余样例与原始分布足够接近,因此 $M$ 的语言建模能力不会受影响。这一假设在第 4.3 节中得到实证验证。",
+  "en": "4While this filtering alters the distribution of training examples, we assume that the remaining examples are close enough to the original distribution so that $M$’s language modeling abilities remain unaffected. This assumption is empirically validated in Section 4.3."
  },
  "55": {
   "skip": true
@@ -183,14 +190,14 @@
   "zh": "• **GPT-J**:未经任何微调的常规 GPT-J 模型。"
  },
  "58": {
-  "en": "• GPT-J + CC: GPT-J finetuned on C, our subset of CCNet without any API calls.",
+  "en": "• GPT-J + CC: GPT-J finetuned on $C$, our subset of CCNet without any API calls.",
   "zh": "• **GPT-J + CC**:在 $C$(我们的 CCNet 子集、不含任何 API 调用)上微调的 GPT-J。"
  },
  "59": {
   "skip": true
  },
  "60": {
-  "en": "• Toolformer: GPT-J finetuned on C∗, our subset of CCNet augmented with API calls.",
+  "en": "• Toolformer: GPT-J finetuned on $C^*$, our subset of CCNet augmented with API calls.",
   "zh": "• **Toolformer**:在 $C^*$(我们的 CCNet 子集、增广了 API 调用)上微调的 GPT-J。"
  },
  "61": {
@@ -204,7 +211,7 @@
   "zh": "我们在多种下游任务上评估所有模型。所有情形都采用提示式零样本(prompted zero-shot)设置——即模型以自然语言被指示完成每个任务,但我们不提供任何上下文示例。这与此前关于工具使用的工作(如 Gao et al., 2022; Parisi et al., 2022)不同,后者会向模型提供针对具体数据集的示例,展示如何用某个工具解决具体任务。我们选择更具挑战性的零样本设置,是因为我们关心的是:在用户并不预先指定用哪个工具、以何种方式解决某个具体问题的场合,Toolformer 是否同样有效。"
  },
  "64": {
-  "en": "We use standard greedy decoding, but with one modification for Toolformer: We let the model start an API call not just when <API> is the most likely token, but whenever it is one of the k most likely tokens. For k = 1, this corresponds to regular greedy decoding; we instead use k = 10 to increase the disposition of our model to make use of the APIs that it has access to. At the same time, we only at most one API call per input to make sure the model does not get stuck in a loop where it constantly calls APIs without producing any actual output. The effect of these modifications is explored in Section 5.",
+  "en": "We use standard greedy decoding, but with one modification for Toolformer: We let the model start an API call not just when <API> is the most likely token, but whenever it is one of the $k$ most likely tokens. For $k = 1$, this corresponds to regular greedy decoding; we instead use $k = 10$ to increase the disposition of our model to make use of the APIs that it has access to. At the same time, we only at most one API call per input to make sure the model does not get stuck in a loop where it constantly calls APIs without producing any actual output. The effect of these modifications is explored in Section 5.",
   "zh": "我们使用标准的贪婪解码(greedy decoding),但对 Toolformer 做了一处修改:只要 `<API>` 位于 $k$ 个最可能词元之列,就允许模型开启一次 API 调用,而不只限于它是概率最高的词元时。$k = 1$ 即对应常规贪婪解码;我们改用 $k = 10$,以提高模型动用其可及 API 的倾向。同时,每个输入我们只允许至多一次 API 调用,以确保模型不会陷入不断调用 API 却不产生任何实际输出的循环。这些修改的影响在第 5 节探讨。"
  },
  "65": {
@@ -245,7 +252,8 @@
   "zh": "我们考察 Web Questions(Berant et al., 2013)、Natural Questions(Kwiatkowski et al., 2019)和 TriviaQA(Joshi et al., 2017)——即 Brown et al.(2020)所考虑的三个问答数据集。评测时,我们检查模型预测的前 20 个词是否包含正确答案,而不要求精确匹配。对 Toolformer,我们禁用了问答工具,因为否则完成这些任务就太轻而易举了——何况其底层 QA 系统本来就在 Natural Questions 上微调过。"
  },
  "76": {
-  "zh": "7. 一种例外情形是:若模型的预测中包含一个等式(例如“The correct answer is 5+3=8”),则我们取“=”号之后的第一个数字作为其预测。"
+  "zh": "7. 一种例外情形是:若模型的预测中包含一个等式(例如“The correct answer is $5+3=8$”),则我们取“$=$”号之后的第一个数字作为其预测。",
+  "en": "7An exception to this is if the model’s prediction contains an equation (e.g., “The correct answer is $5+3=8$”), in which case we consider the first number after the “$=$” sign to be its prediction."
  },
  "77": {
   "en": "Table 5: Results for various question answering dataset. Using the Wikipedia search tool for most examples, Toolformer clearly outperforms baselines of the same size, but falls short of GPT-3 (175B).",
@@ -304,7 +312,7 @@
   "zh": "语言建模"
  },
  "94": {
-  "en": "In addition to verifying improved performance on various downstream tasks, we also want to ensure that language modeling performance of Toolformer does not degrade through our finetuning with API calls. To this end, we evaluate our models on two language modeling datasets: WikiText (Merity et al., 2017) and a subset of 10,000 randomly selected documents from CCNet (Wenzek et al., 2020) that were not used during training. Perplexities of various models are shown in Table 8. As one would expect, finetuning on CCNet leads to slightly improved performance on a different CCNet subset, but it slightly deteriorates performance on WikiText, presumably because the original pretraining data for GPT-J is more similar to WikiText than our randomly selected subset of CCNet. Most importantly, however, training on C∗ (our dataset annotated with API calls) does not lead to an increase in perplexity compared to training on C when API calls are disabled at inference time.8 Table 8: Perplexities of different models on WikiText and our validation subset of CCNet. Adding API calls comes without a cost in terms of perplexity for language modeling without any API calls.",
+  "en": "In addition to verifying improved performance on various downstream tasks, we also want to ensure that language modeling performance of Toolformer does not degrade through our finetuning with API calls. To this end, we evaluate our models on two language modeling datasets: WikiText (Merity et al., 2017) and a subset of 10,000 randomly selected documents from CCNet (Wenzek et al., 2020) that were not used during training. Perplexities of various models are shown in Table 8. As one would expect, finetuning on CCNet leads to slightly improved performance on a different CCNet subset, but it slightly deteriorates performance on WikiText, presumably because the original pretraining data for GPT-J is more similar to WikiText than our randomly selected subset of CCNet. Most importantly, however, training on $C^*$ (our dataset annotated with API calls) does not lead to an increase in perplexity compared to training on $C$ when API calls are disabled at inference time.8 Table 8: Perplexities of different models on WikiText and our validation subset of CCNet. Adding API calls comes without a cost in terms of perplexity for language modeling without any API calls.",
   "zh": "除了验证各下游任务上的性能改善之外,我们还希望确保 Toolformer 的语言建模性能不因我们的 API 调用微调而退化。为此,我们在两个语言建模数据集上评估各模型:WikiText(Merity et al., 2017)和从 CCNet(Wenzek et al., 2020)随机抽取的 10,000 篇文档组成的子集(未在训练中使用)。各模型的困惑度见表 8。正如预期,在 CCNet 上微调使模型在另一个 CCNet 子集上略有改善,但在 WikiText 上略有恶化——原因大概是 GPT-J 的原始预训练数据比我们随机抽取的 CCNet 子集更接近 WikiText。然而最重要的是:在推理时禁用 API 调用的条件下,在 $C^*$(我们标注了 API 调用的数据集)上训练,与在 $C$ 上训练相比,困惑度并没有增加。⁸ **表 8**:各模型在 WikiText 与我们的 CCNet 验证子集上的困惑度。就关闭 API 调用的语言建模而言,加入 API 调用并未带来困惑度上的代价。"
  },
  "95": {
@@ -323,21 +331,22 @@
   "zh": "分析"
  },
  "100": {
-  "en": "Decoding Strategy. We investigate the effect of our modified decoding strategy introduced in Section 4.2, where instead of always generating the most likely token, we generate the <API> token if it is one of the k most likely tokens. Table 9 shows performance on the T-REx subset of LAMA and on WebQS for different values of k. As expected, increasing k leads to the model doing API calls for more examples – from 40.3% and 8.5% with k = 1 (i.e., regular greedy decoding) to 98.1% and 100% for k = 10. While for T-REx, there is already a clear improvement in performance with greedy decoding, on WebQS our model only starts to make a substantial number of API calls as we slightly increase k. Interestingly, for k = 1 the model is calibrated to some extent: It decides to call APIs for examples that it would perform particularly badly on without making API calls. This can be seen from the fact that performance on examples where it decides not to make an API call (44.3 and 19.9) is higher than average performance if no API calls are made at all (34.9 and 18.9). However, this calibration is lost for higher values of k.",
+  "en": "Decoding Strategy. We investigate the effect of our modified decoding strategy introduced in Section 4.2, where instead of always generating the most likely token, we generate the <API> token if it is one of the $k$ most likely tokens. Table 9 shows performance on the T-REx subset of LAMA and on WebQS for different values of k. As expected, increasing $k$ leads to the model doing API calls for more examples – from 40.3% and 8.5% with $k = 1$ (i.e., regular greedy decoding) to 98.1% and 100% for $k = 10$. While for T-REx, there is already a clear improvement in performance with greedy decoding, on WebQS our model only starts to make a substantial number of API calls as we slightly increase $k$. Interestingly, for $k = 1$ the model is calibrated to some extent: It decides to call APIs for examples that it would perform particularly badly on without making API calls. This can be seen from the fact that performance on examples where it decides not to make an API call (44.3 and 19.9) is higher than average performance if no API calls are made at all (34.9 and 18.9). However, this calibration is lost for higher values of $k$.",
   "zh": "**解码策略** 我们考察第 4.2 节引入的修改版解码策略的影响:不再总是生成概率最高的词元,而是只要 `<API>` 位于 $k$ 个最可能词元之列就生成它。表 9 展示了不同 $k$ 值下在 LAMA 的 T-REx 子集与 WebQS 上的表现。正如预期,增大 $k$ 使模型对更多样例发起 API 调用——$k = 1$(即常规贪婪解码)时为 **40.3%** 和 **8.5%**,$k = 10$ 时达 **98.1%** 和 **100%**。在 T-REx 上,贪婪解码已带来明显改善;而在 WebQS 上,模型只有在略微增大 $k$ 后才开始发起大量 API 调用。有趣的是,$k = 1$ 时模型在某种程度上是有校准的:它会为那些若无 API 调用则表现特别糟糕的样例决定调用 API。证据是:在它决定不发起调用的样例上,成绩(44.3 和 19.9)高于完全不作 API 调用时的平均成绩(34.9 和 18.9)。不过,这种校准在更大的 $k$ 值下便不复存在。"
  },
  "101": {
-  "zh": "8. 我们不评估开启 API 调用时 Toolformer 的困惑度,因为计算词元 $x_t$ 在给定 $x_1, \\ldots, x_{t-1}$ 时的概率 $p_M(x_t \\mid x_1, \\ldots, x_{t-1})$ 需要对模型在位置 $t$ 可能做出的所有潜在 API 调用做边缘化,这是不可行的。"
+  "zh": "8. 我们不评估开启 API 调用时 Toolformer 的困惑度,因为计算词元 $x_t$ 在给定 $x_1, \\ldots, x_{t-1}$ 时的概率 $p_M(x_t \\mid x_1, \\ldots, x_{t-1})$ 需要对模型在位置 $t$ 可能做出的所有潜在 API 调用做边缘化,这是不可行的。",
+  "en": "8We do not evaluate the perplexity of Toolformer with API calls enabled as computing the probability $p_M(x_t \\mid x_1, \\ldots, x_{t-1})$ of token $x_t$ given $x_1, \\ldots, x_{t-1}$ would require marginalizing over all potential API calls that the model could make at position $t$, which is intractable."
  },
  "102": {
   "skip": true
  },
  "103": {
-  "en": "Data Quality. We qualitatively analyze some API calls generated with our approach for different APIs. Table 10 shows some examples of texts from CCNet augmented with API calls, as well as the corresponding score L−i − L+i that is used as a filtering criterion, and whether the API calls made by the model are intuitively useful in the given context. As can be seen, high values of L−i − L+i typically correspond to useful API calls, whereas low values correspond to API calls that do not provide any information that is useful for predicting future tokens. There are some exceptions, e.g., an API call for “Fast train success” in the fourth example that does not give any relevant information but still reduces perplexity. However, some amount of noise in the API calls that are not filtered can actually be useful as it forces the model finetuned on C∗ to not always blindly follow the results of each call it makes. Figure 4: Average performance on LAMA, our math benchmarks and our QA benchmarks for GPT-2 models of different sizes and GPT-J finetuned with our approach, both with and without API calls. While API calls are not helpful to the smallest models, larger models learn how to make good use of them. Even for bigger models, the gap between model predictions with and without API calls remains high.",
+  "en": "Data Quality. We qualitatively analyze some API calls generated with our approach for different APIs. Table 10 shows some examples of texts from CCNet augmented with API calls, as well as the corresponding score $L^-_i - L^+_i$ that is used as a filtering criterion, and whether the API calls made by the model are intuitively useful in the given context. As can be seen, high values of $L^-_i - L^+_i$ typically correspond to useful API calls, whereas low values correspond to API calls that do not provide any information that is useful for predicting future tokens. There are some exceptions, e.g., an API call for “Fast train success” in the fourth example that does not give any relevant information but still reduces perplexity. However, some amount of noise in the API calls that are not filtered can actually be useful as it forces the model finetuned on $C^*$ to not always blindly follow the results of each call it makes. Figure 4: Average performance on LAMA, our math benchmarks and our QA benchmarks for GPT-2 models of different sizes and GPT-J finetuned with our approach, both with and without API calls. While API calls are not helpful to the smallest models, larger models learn how to make good use of them. Even for bigger models, the gap between model predictions with and without API calls remains high.",
   "zh": "**数据质量** 我们对不同 API 下由本方法生成的部分 API 调用做了定性分析。表 10 给出一些增广了 API 调用的 CCNet 文本示例,以及用作过滤标准的相应分数 $L_i^- - L_i^+$,和模型发起的调用在给定上下文中是否直观有用。可以看出,$L_i^- - L_i^+$ 的高值通常对应有用的调用,低值则对应那些对预测未来词元没有提供任何有用信息的调用。也存在一些例外,例如第四个示例中针对“Fast train success”的 API 调用并未给出任何相关信息,却仍降低了困惑度。不过,未被滤掉的调用中保留一定噪声其实可能有益:它迫使在 $C^*$ 上微调的模型不至于盲目照搬每次调用的结果。 **图 4**:用本方法微调的不同规模 GPT-2 模型与 GPT-J,在有与无 API 调用两种情况下,在 LAMA、数学基准与问答基准上的平均性能。API 调用对最小的模型没有帮助,而较大的模型则学会善用它们。即便是更大的模型,有与无 API 调用的预测之间差距依然很大。"
  },
  "104": {
-  "en": "Table 9: Toolformer results on the T-REx subset of LAMA and on WebQS for different values of k used during decoding. Numbers shown are overall performance (All), performance on the subset where the model decides to make an API call (AC) and all remaining examples (NC), as well as the percentage of examples for which the model decides to call an API (%).",
+  "en": "Table 9: Toolformer results on the T-REx subset of LAMA and on WebQS for different values of $k$ used during decoding. Numbers shown are overall performance (All), performance on the subset where the model decides to make an API call (AC) and all remaining examples (NC), as well as the percentage of examples for which the model decides to call an API (%).",
   "zh": "**表 9**:解码中使用不同 $k$ 值时,Toolformer 在 LAMA 的 T-REx 子集与 WebQS 上的结果。数字分别为整体性能(All)、模型决定发起 API 调用的子集上的性能(AC)与其余样例上的性能(NC),以及模型决定调用 API 的样例百分比(%)。"
  },
  "105": {
@@ -379,7 +388,7 @@
   "skip": true
  },
  "117": {
-  "en": "Table 10: Examples of API calls for different tools, sorted by the value of L−i − L+i that is used as a filtering criterion. High values typically correspond to API calls that are intuitively useful for predicting future tokens.",
+  "en": "Table 10: Examples of API calls for different tools, sorted by the value of $L^-_i - L^+_i$ that is used as a filtering criterion. High values typically correspond to API calls that are intuitively useful for predicting future tokens.",
   "zh": "**表 10**:不同工具的 API 调用示例,按用作过滤标准的 $L_i^- - L_i^+$ 值排序。高值通常对应直观上对预测未来词元有用的调用。"
  },
  "118": {

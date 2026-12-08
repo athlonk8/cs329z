@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture18.html">L18</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="18-python">第 18 讲配套实验:用零依赖的 Python 把「编码智能体」的评测与脚手架做一遍</h1>
+<p>一个 293 行的脚本 <code>coding_agent_mini.py</code>,把第十八讲的六块核心概念各实现一次:遗传编程的「打分 → 保留最好 → 交换部件并微调」循环、BLEU 相似度与单元测试的错位、pass@k 的无偏估计量、InterCode 的单轮 vs. 多轮执行反馈、搜索命令的 LM-centric 设计、以及上下文管理。语料是脚本里生成的假文件树、假代码库和三个手写的阶乘实现,不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑。<strong>脚本里没有任何 LLM</strong>:所有「智能体」都是手写规则,模拟「模型在这样的环境下会怎么表现」(详见下面的诚实说明)。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 coding_agent_mini.py
+</code></pre>
+<p>固定随机种子(18),每次输出一致,几秒内跑完。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容(页码均指 <code>lecture18.pdf</code>)</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】遗传编程</td>
+<td>归纳式综合:「从示例编程」,程序 = 搜索空间(p15–18)</td>
+<td>讲义里父代交换子树得到 <span class="math-inline">$x \cdot x + 1$</span>、3/3 全对;随机初始化的 40 棵表达式树,同一循环第 16 代也搜到了它</td>
+</tr>
+<tr>
+<td>【2】BLEU vs. 执行</td>
+<td>CodeBLEU 的 N-Gram Match(p25);「Code similarity doesn't really matter」(p28–29)</td>
+<td>递归实现 BLEU 只有 0.1 却 PASS;照抄参考实现、只差一行边界的 BLEU 82.0 却 FAIL</td>
+</tr>
+<tr>
+<td>【3】pass@k</td>
+<td>无偏估计量 <span class="math-inline">$\text{pass@}k = \mathbb{E}\left[1-\binom{n-c}{k}/\binom{n}{k}\right]$</span>(p33)</td>
+<td>组合数实现与连乘实现几乎一致;k 越大,有偏近似 <span class="math-inline">$1-(1-\hat{p})^k$</span> 离真值越远</td>
+</tr>
+<tr>
+<td>【4】单轮 vs. 多轮</td>
+<td>InterCode 的 Single Turn 与 ReAct 设置(p38–40)</td>
+<td>单轮成功率 0.21,拿到执行反馈后修一轮升到 1.00——p40「unilaterally perform better」的方向</td>
+</tr>
+<tr>
+<td>【5】搜索的设计</td>
+<td>ACI 的搜索课:search V1 逐条翻页 vs. search V2 单次汇总(p58–59)</td>
+<td>同一个任务,V1 花 29 次交互、1845 字符;V2 一次交互、104 字符</td>
+</tr>
+<tr>
+<td>【6】上下文管理</td>
+<td>级联失败与上下文管理:删错误动作、折叠旧观察(p60)</td>
+<td>12 轮轨迹里删掉一个格式错误的动作、折叠旧观察,历史从 2850 字符降到 1430 字符(省 50%)</td>
+</tr>
+</tbody>
+</table>
+<p>一个诚实的说明:脚本里的「模型」全部用规则模拟。具体来说——【2】的 BLEU 是简化实现(单词级 n-gram 截断精度 + 简短惩罚,无多参考、没有 CodeBLEU 的 AST/数据流项),所以绝对数值(0.1 / 82.0)与讲义幻灯片上的 23 / 86 不同,但「长得像 ≠ 对」的排序结论一致;【3】用 Beta 分布给每道题一个「解题概率」来模拟采样;【4】的智能体是两条硬编码策略(单轮只看第一层、多轮在反馈对不上后做全量遍历),不是真模型在读输出;【5】用字符数近似上下文开销,V1 的输出格式照抄讲义幻灯片;【6】的动作/观察大小(40 / 200 字符)是固定假设。这些简化都只影响数字的绝对值,不影响方向性的结论。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>【1】遗传编程循环(讲义 p18 的例子)
+  父代 1: ((x * x) + x)  逐例对错 ✓✗✗  (1/3)
+  父代 2: (x + 1)        逐例对错 ✓✗✗  (1/3)
+  子代: ((x * x) + 1)  逐例对错 ✓✓✓  (3/3)
+  循环:打分 → 保留最好的 → 交换部件并微调 → 重复
+  随机初始化的 40 棵表达式树,第 16 代出现 3/3 全对的程序: ((x * x) + 1)
+  结论:示例好给,程序靠搜索——归纳式综合就这么跑(讲义 p15 的『may overfit』另说)。
+
+【2】代码相似度不重要:BLEU 高低 vs. 单元测试成败(p29)
+  候选 A(递归): BLEU =   0.1   运行测试 factorial(5) → PASS
+  候选 B(差一行): BLEU =  82.0   运行测试 factorial(5) → FAIL(得到 24,期望 120)
+  结论:和参考实现长得最像的 B 分数最高,却是唯一算错的;执行才是金标准。
+
+【3】pass@k:无偏估计量 vs. 有偏近似(p33)
+  模拟 164 道题,每题采 200 个样本(种子 18)
+     k  无偏(组合数)  无偏(连乘)   有偏 1−(1−p̂)^k   真值
+     1       0.1957       0.1957       0.1957     0.1965
+    10       0.6914       0.6914       0.6862     0.6915
+   100       0.9685       0.9685       0.9563     0.9636
+  结论:两种无偏算法几乎一致;k 越大,有偏近似离真值越远。
+
+【4】单轮 vs. 多轮执行反馈:InterCode 的两条路(p38–40)
+  24 棵文件树,深度最多 2 层,二层目录里藏了 .txt
+  单轮(第一条动作后立刻评测)    成功率 = 0.21
+  多轮(拿到执行反馈后再修一轮)  成功率 = 1.00(平均 1.79 轮)
+  结论:允许看一眼执行结果再改一次,成功率立即抬升——p40『unilaterally perform better』的方向。
+
+【5】搜索命令的两种设计:逐条翻页 vs. 单次汇总(p59)
+  同一个任务:定位 class PVSystem(15 处命中,只有 1 处是类定义)
+  V1 逐条翻页: 29 次交互, 共 1845 字符进上下文
+  V2 单次汇总: 1 次交互, 共 104 字符进上下文  (上下文 17.7 倍, 交互 29 倍)
+  结论:「LM-centric」= 所有结果放进单个输出 + 命中太多时提示重试。
+
+【6】上下文管理:错误动作要不要留在历史里?(p60)
+  一条 12 轮的轨迹,第 4 轮出了一个格式错误的动作
+  不管理:历史 2850 字符,错误动作+报错永久留在历史里,后续每一步都背着它
+  管理(删错误动作 + 折叠旧观察):历史 1430 字符(省 50%)
+  结论:级联失败的一个低成本止血手段,就是别让错误动作一直躺在上下文里。
+</code></pre>
+<p>(以上为完整输出,逐行来自一次真实运行;<code>python3 coding_agent_mini.py</code> 每次结果一致。)</p>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>换一组示例给遗传编程</strong>:把 <code>EXAMPLES = {1: 2, 2: 5, 3: 10}</code> 改成 <code>{1: 1, 2: 8, 3: 27}</code>(即 <span class="math-inline">$x^3$</span>),或者改成 <code>1→4、2→6</code>(即 <span class="math-inline">$2x+2$</span>),看第几代能搜到;再把种群从 40 加到 200、变异率 0.6 调到 0.2,观察「搜索空间 + 循环」怎么决定收敛速度——这就是讲义 p18 那行小字的含义。</li>
+<li><strong>把候选 B 改对</strong>:【2】里把 <code>CAND_B</code> 的 <code>range(2, n)</code> 改成 <code>range(2, n + 1)</code> 再跑,<code>factorial(5)</code> 变成 120、测试 PASS,BLEU 也升到 100——验证「错在执行,不在长相」;再把参考实现改成完全不同的写法(比如 <code>math.prod(range(2, n + 1))</code>),看两个候选的 BLEU 怎么翻转变。</li>
+<li><strong>把样本数调小</strong>:【3】里把 <code>n_samp</code> 从 200 改成 20,再对比无偏与有偏两列——样本越少,采样噪声越大,更能看出为什么论文要强调无偏估计量(以及讲义脚注里那个「有偏」的提醒)。</li>
+<li><strong>给单轮智能体一个更好的工具</strong>:【4】里把 <code>p.count("/") &lt;= 2</code> 改成 <code>&lt;= 3</code>,单轮成功率会升到 1.00——这相当于给 ACI 加了一个「递归 find」命令;反过来把二层目录的概率 0.6 调到 0.9,单轮就几乎全军覆没。工具决定了模型能做什么,正是 p56–59 的 ACI 课。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第 18 讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="coding_agent_mini.py" target="_blank" rel="noopener"><code>coding_agent_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>
