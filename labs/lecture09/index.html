@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture09.html">L9</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第九讲配套实验:用零依赖的 Python 把「优化」的核心机制做一遍</h1>
+<p>一个 300 行的脚本 <code>optimizer_mini.py</code>,把第九讲(优化)里反复出现的五个机制各实现一次:提示顺序敏感与熵选择、DSPy 式引导少样本、OPRO/MIPROv2 式搜索、GRPO 的组优势 z-score,以及 SFT / RL / 在线策略蒸馏三种监督信号的对比。语料是 28 条玩具影评(16 条训练 + 12 条探测)和一个 8 选 1 的算术小任务;不下载任何模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 optimizer_mini.py
+</code></pre>
+<p>固定随机种子(42 / 7 / 1000+轮次),输出完全可复现,几秒内跑完。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】顺序敏感 + 熵选择</td>
+<td>在探测集上量 GlobalE / LocalE 挑提示顺序(p15–18,Lu et al., 2022)</td>
+<td>同一组示例换 24 种顺序,准确率 0.83–1.00;局部熵最低的 5 个顺序平均 0.98、最高的 5 个只有 0.90;按熵选出的顺序准确率 1.00——全程没用真值标签</td>
+</tr>
+<tr>
+<td>【2】引导少样本 + 搜索组合</td>
+<td>拒绝采样挖成功轨迹,再搜示例组合(p21–22,Khattab et al., 2023)</td>
+<td>无示例 0.83 → 随机示例 0.92 → 引导示例 1.00;穷举 20 个组合,最好 1.00 / 平均 0.95 / 最差 0.83——组合本身就值好几分</td>
+</tr>
+<tr>
+<td>【3】OPRO 与 MIPROv2 信念搜索</td>
+<td>元提示迭代找指令(p24);贝叶斯代理模型 + minibatch 更新信念(p48–57)</td>
+<td>OPRO 式 16 次评测找到 1.177,随机搜索只有 1.119;信念搜索用 200 条样本评测(50 个 minibatch)精确命中全量最优组合 0.938,等预算随机只有 0.897</td>
+</tr>
+<tr>
+<td>【4】GRPO 组优势</td>
+<td><span class="math-inline">$\hat{A}_{i,t}=\frac{R_i-\text{mean}(\{R_1,\dots,R_G\})}{\text{std}(\{R_1,\dots,R_G\})}$</span>,z-score 即组优势(p92–93)</td>
+<td>一组 8 个输出,奖励 <span class="math-inline">$[0,0,0,1,0,0,0,1]$</span> 的 z-score 是 <span class="math-inline">$[-0.58\times 6,\ 1.73\times 2]$</span>;300 组训练后组平均奖励 0.25 → 1.00;训练后 191/200 个组奖励全相同、优势全 0——「组内没差异就没信号」</td>
+</tr>
+<tr>
+<td>【5】三种监督信号</td>
+<td>SFT 离策略稠密 / RL 在策略稀疏 / 在线策略蒸馏在策略且稠密(p98–100)</td>
+<td>教师词元上学生的平均概率只有 0.22(SFT 的监督学生本来就少选);学生采 300 条完整序列 0 条拿满奖励(RL 只有一个标量);OPD 在学生轨迹的每个词元上都有教师的概率——走歪的每一步都有「教练点评」</td>
+</tr>
+</tbody>
+</table>
+<p><strong>诚实的说明</strong>:脚本里没有任何真模型。「LLM」被模拟成「词面分数 + 与提示相关的哈希噪声」,提示越好噪声越小——【1】【2】的准确率差异、以及【2】里「示例能稳住提示」的幅度,都是我们按讲义结论<strong>写进模拟规则</strong>的现象,不是模型推导出来的;真实模型里这些差异要从数据里测出来。【3】的 OPRO 被简化为「把评测预算花在历史最优附近(重评前 3 名)」,MIPROv2 的贝叶斯代理被简化为「每条指令 / 每组示范各一个 Beta 后验,按 <span class="math-inline">$0.6\times$</span>指令信念 <span class="math-inline">$+\ 0.4\times$</span>示范信念挑组合」,而原方法是在完整参数组合上建代理模型。【4】的更新是「按组优势加权的最简策略梯度」,没有 clip 项和 KL 项。【5】的教师和学生是两个写死的分布,只用来展示三种信号<strong>长什么样</strong>,不训练。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>==================================================================
+第九讲配套实验:优化(提示/权重/智能体)的五个核心机制,零依赖模拟
+==================================================================
+
+【1】提示顺序敏感:24 种顺序,只看模型自己的输出分布挑顺序(不用真值标签)
+  同一组示例,24 种顺序的准确率范围:0.83 ~ 1.00
+  局部熵 LocalE 最低的 5 个顺序:平均准确率 0.98
+  局部熵 LocalE 最高的 5 个顺序:平均准确率 0.90
+  按熵选出的顺序 t02+t00+t01+t03:LocalE=0.082 GlobalE=0.562 → 准确率 1.00(真值只用来事后验证)
+
+【2】引导少样本:跑训练集 → 保留通过指标的轨迹 → 搜索示例组合
+  训练集 16 条 × 每条最多 4 次采样 → 收到 16 条成功轨迹
+  无示例准确率 0.83 | 随机示例 0.92 | 引导示例 1.00
+  穷举 C(6,3)=20 个组合:最好 1.00(组合 t03+t04+t05),平均 0.95,最差 0.83
+
+【3】OPRO 式迭代 vs 随机搜索;MIPROv2 式信念(代理模型)搜索
+  OPRO 式(16 次评测 × 5 轮):找到的指令平均最优得分 1.177
+  纯随机搜索(同预算)      :找到的指令平均最优得分 1.119
+  MIPROv2 式:200 条样本评测(50 个 minibatch × 4)→ 信念最优组合 指令6+示范组4,真实得分 0.938
+  全量最优组合:指令6+示范组4,真实得分 0.938;等预算(50 个组合)随机搜索的平均最优 0.897
+
+【4】GRPO:一组 G 个输出,奖励做 z-score 得到组优势
+  某组 G=8 个输出:奖励 [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0] → 组均值 0.250,标准差 0.433
+  组优势 z-score:Â = (R − 0.25) / 0.43 → [-0.58, -0.58, -0.58, 1.73, -0.58, -0.58, -0.58, 1.73]
+  答对的输出优势为正(被推高),答错的为负(被压低)
+  第 100 组:组平均奖励 1.000,P(答对 50)=0.99
+  第 200 组:组平均奖励 1.000,P(答对 50)=1.00
+  第 300 组:组平均奖励 1.000,P(答对 50)=1.00
+  训练后 200 个组里有 191 个组奖励全相同(优势全 0,不产生梯度)——GRPO「组内没差异就没信号」的性质
+
+【5】三种权重优化的监督信号:SFT(离策略稠密)/ RL(在策略稀疏)/ 在线策略蒸馏
+  SFT:教师在『7×6=42完』的每个词元上给监督;学生在这些词元上的平均概率 0.22 → 低:监督大多落在学生本来不太会选的词上(离策略)
+  RL :学生自己采样 300 条完整序列,只有 0 条的奖励是 1(平均奖励 0.000)→ 在策略,但整条序列只有一个标量(稀疏)
+  OPD:学生自己的轨迹『7+4242==』,教师概率逐词元都有定义:[0.9, 0.01, 0.01, 0.01, 0.01, 0.01](均值 0.16)
+      → 在策略且稠密:学生走歪的每个词元上都有一份「教练点评」,而 RL 整条轨迹只有 1 个标量
+
+注:所有「模型」都是确定性规则 + 哈希噪声的模拟,不是真 LLM;固定随机种子,重跑输出完全一致。
+</code></pre>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>动探测集的边界样本</strong>:【1】的准确率范围 0.83–1.00 完全来自那几条词面分只有 0.3–0.5 的边界影评。把 <code>PROBE</code> 里「细节用心,虽有小瑕疵」「表演平庸,好在剧情用心」换成强词面的句子,看范围会不会塌成 1.00;噪声只翻得动「模型本来就不太确定」的样本——这正是局部熵能预测准确率的原因。</li>
+<li><strong>调模拟模型的置信度</strong>:把 <code>mock_prob</code> 里的 <code>4.0</code> 改成 <code>2.0</code>,所有预测概率都被压向 0.5,再跑【1】看局部熵还有没有区分度;改成 <code>8.0</code> 又会怎样?</li>
+<li><strong>调评测噪声</strong>:把 <code>part3</code> 里 <code>ev()</code> 的 <code>0.20</code> 改成 <code>0.05</code> 或 <code>0.40</code>,看 OPRO 与随机搜索的差距、以及 MIPROv2 信念搜索需要多少个 minibatch 才能命中全量最优组合——评测越噪,代理模型越要靠「每隔几轮做一次完整评测」兜底(讲义 p53、p57)。</li>
+<li><strong>调 GRPO 的学习率与初始化</strong>:把 <code>lr</code> 从 <code>0.5</code> 改成 <code>2.0</code>(震荡?)或 <code>0.05</code>(收敛变慢);把初始 <code>logits</code> 全设 0,看找到第一个「组内有差异的组」要等多久——全同分的组不产生梯度,这正是 p92 那个 z-score 公式的另一面。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第九讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="optimizer_mini.py" target="_blank" rel="noopener"><code>optimizer_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>
