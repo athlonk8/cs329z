@@ -385,7 +385,7 @@ We unpack these findings below. We first describe the typical participant workfl
 All participants ($n = 9$) used the provided task (a prompt template for NER of a dataset of 100 tweets, described in 6). Three (3) participants changed the prompt: of these three, one (1) person changed the task from NER to sentiment analysis. After participants had settled on their own prompt (or decided they wanted to use our prompt), each engaged in roughly the following activities:
 :::
 
-所有参与者(n = 9)都使用了所提供的任务(一个对 100 条推文数据集做 NER 的提示模板,见第 6 节)。三(3)位参与者修改了提示:其中一(1)人把任务从 NER 改成了情感分析。在参与者定下自己的提示(或决定用我们的提示)之后,每人大致经历了以下活动:
+所有参与者($n = 9$)都使用了所提供的任务(一个对 100 条推文数据集做 NER 的提示模板,见第 6 节)。三(3)位参与者修改了提示:其中一(1)人把任务从 NER 改成了情感分析。在参与者定下自己的提示(或决定用我们的提示)之后,每人大致经历了以下活动:
 
 ::: en
 (1) Eyeballing LLM outputs: Participants viewed the table of 100 LLM outputs, making sure the outputs seemed reasonable at a glance.

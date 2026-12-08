@@ -377,7 +377,7 @@ Next, we report results specifically for software engineering benchmarks in Tab.
 
 表 4 中文说明:OpenHands 软件工程评测结果(§4.2),列分别为智能体、模型、成功率(%)、平均成本(美元/例),− 表示未报告。转为 markdown:
 
-| 智能体 | 模型 | 成功率 (%) | $ 平均成本 |
+| 智能体 | 模型 | 成功率 (%) | \$ 平均成本 |
 |---|---|---|---|
 | **SWE-Bench Lite (Jimenez et al., 2024),300 例,无提示** | | | |
 | SWE-Agent (Yang et al., 2024) | gpt-4-1106-preview | 18.0 | 1.67 |
@@ -486,7 +486,7 @@ We report evaluation results for web browsing benchmarks in Tab. 5.
 
 表 5 中文说明:OpenHands 网页浏览评测结果(§4.3),列为智能体、模型、成功率(%)、平均成本(美元/例)。转为 markdown:
 
-| 智能体 | 模型 | 成功率 (%) | $ 平均成本 |
+| 智能体 | 模型 | 成功率 (%) | \$ 平均成本 |
 |---|---|---|---|
 | **WebArena (Zhou et al., 2023a),812 例** | | | |
 | Lemur (Xu et al., 2023) | Lemur-chat-70b | 5.3 | − |
@@ -530,7 +530,7 @@ Results for miscellaneous assistance benchmarks are reported in Tab. 6.
 
 [表 6: OpenHands miscellaneous assistance evaluation results (§4.4).]
 
-表 6 中文说明:OpenHands 杂项辅助评测结果(§4.4)。要点数据:GAIA(L1 验证集 53 例)上 OH GPTSwarm v1.0 + gpt-4o 达 **32.1%**(gpt-4-0125-preview 30.2%),远超 AutoGPT 的 13.2%;GPQA(diamond 集 198 例)上 CodeActAgent v1.8 + claude-3-5-sonnet 达 **52.0%**(人类专家 81.3%、非专家 21.9%;少样本 + CoT 的 gpt-4 为 38.8%);AgentBench OS(bash)子集 144 例上 CodeActAgent v1.5 + gpt-4o 达 **57.6%**(基线 gpt-4 为 42.4%);MINT 数学子集 225 例上 CodeActAgent v1.5 + gpt-4o 达 **77.3%**(基线 65.8%),代码子集 136 例为 50.0%(基线 59.6%);ProofWriter(600 例 5-hop)上 CodeActAgent v1.5 + gpt-4o 达 **78.8%**,与 Logic-LM(gpt-4 + 符号求解器,79.6%)相当;Entity Deduction Arena(200 例)上 CodeActAgent v1.5 + gpt-4o 为 38.0%(零样本 gpt-4-0314 为 40.0%)。各任务每例成本多在 $0.006-$0.11 之间。
+表 6 中文说明:OpenHands 杂项辅助评测结果(§4.4)。要点数据:GAIA(L1 验证集 53 例)上 OH GPTSwarm v1.0 + gpt-4o 达 **32.1%**(gpt-4-0125-preview 30.2%),远超 AutoGPT 的 13.2%;GPQA(diamond 集 198 例)上 CodeActAgent v1.8 + claude-3-5-sonnet 达 **52.0%**(人类专家 81.3%、非专家 21.9%;少样本 + CoT 的 gpt-4 为 38.8%);AgentBench OS(bash)子集 144 例上 CodeActAgent v1.5 + gpt-4o 达 **57.6%**(基线 gpt-4 为 42.4%);MINT 数学子集 225 例上 CodeActAgent v1.5 + gpt-4o 达 **77.3%**(基线 65.8%),代码子集 136 例为 50.0%(基线 59.6%);ProofWriter(600 例 5-hop)上 CodeActAgent v1.5 + gpt-4o 达 **78.8%**,与 Logic-LM(gpt-4 + 符号求解器,79.6%)相当;Entity Deduction Arena(200 例)上 CodeActAgent v1.5 + gpt-4o 为 38.0%(零样本 gpt-4-0314 为 40.0%)。各任务每例成本多在 \$0.006-\$0.11 之间。
 
 ::: en
 GAIA (Mialon et al., 2023) evaluates agents' general task-solving skills, covering different real-world scenarios. It requires various agent capabilities, including reasoning, multi-modal understanding, web browsing, and coding. GAIA consists of 466 curated tasks across three levels. Setting up GAIA is traditionally challenging due to the complexity of integrating various tools with the agent, but OpenHands's infrastructure (e.g., runtime §2.2, tools §2.3) simplifies the integration significantly.

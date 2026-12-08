@@ -234,7 +234,7 @@ In DSPy, training sets may be small, potentially a handful of examples, though l
 在 DSPy 中，训练集可以很小——少量几个例子即可，不过更大的数据量能支撑更强的优化。训练例子可以是不完整的，即只需输入值。流水线各步骤的标签并非必需，除非指标需要用到。实践中我们通常假设（至多）只有程序最终输出带标签，中间步骤则无。这种标签效率（label-efficiency）对模块化至关重要：在 DSPy 里搭建一条新流水线，只需重新编译新流水线的代码，而无需为其标注专属数据。
 
 ::: en
-Metrics can be simple notions like exact match (EM) or F1, but they can be entire DSPy programs that balance multiple concerns. For example, we may compile the RAG module above against a dataset of question–answer pairs qa trainset and the metric EM. The goal of optimization here is to effectively bootstrap few-shot demonstrations. The following code achieves this:
+Metrics can be simple notions like exact match (EM) or F1, but they can be entire DSPy programs that balance multiple concerns. For example, we may compile the RAG module above against a dataset of question–answer pairs qa_trainset and the metric EM. The goal of optimization here is to effectively bootstrap few-shot demonstrations. The following code achieves this:
 :::
 
 指标可以很简单，如精确匹配（exact match, EM）或 F1，也可以是平衡多重考量的完整 DSPy 程序。例如，我们可以把上面的 RAG 模块对着一个问答对数据集 qa_trainset 与指标 EM 进行编译。此处优化的目标是高效地自举少样本示教例证。以下代码即可完成：
@@ -303,10 +303,10 @@ A key source of DSPy's expressive power is its ability to compile—or automatic
 DSPy 表达能力的一个关键来源，是它能编译——即自动优化——该编程模型下的任意程序。编译依赖提示优化器：一个针对 DSPy 程序的优化器，通过提示或微调（二者在 DSPy 中被统一对待）来改进模块的质量（或成本）。虽然 DSPy 并不强制新提示优化器遵循此结构，但典型的提示优化器会经历三个阶段。
 
 ::: en
-Stage 1: Candidate Generation The compiler first (recursively) finds all unique Predict modules (predictors) in a program, including those nested under other modules. For each unique predictor p, the teleprompter may generate candidate values for the parameters of p: the instructions, field descriptions, or—most importantly—demonstrations (i.e., example input–output pairs). In this iteration of DSPy, we focus on demonstrations and find that simple rejection-sampling-like approaches can help bootstrap highly effective multi-stage systems.
+Stage 1: Candidate Generation The compiler first (recursively) finds all unique Predict modules (predictors) in a program, including those nested under other modules. For each unique predictor $p$, the teleprompter may generate candidate values for the parameters of $p$: the instructions, field descriptions, or—most importantly—demonstrations (i.e., example input–output pairs). In this iteration of DSPy, we focus on demonstrations and find that simple rejection-sampling-like approaches can help bootstrap highly effective multi-stage systems.
 :::
 
-**阶段 1：候选生成（Candidate Generation）。** 编译器首先（递归地）找出程序中所有唯一的 Predict 模块（称 predictor），包括嵌套在其他模块之下的。对每个唯一的 predictor p，提示优化器可以为其参数生成候选值：指令、字段描述，或最重要的——示教例证（即输入—输出样例对）。在本版（iteration）DSPy 中我们聚焦示教例证，并发现类似拒绝采样（rejection sampling）的简单做法即可帮助自举出高效的多阶段系统。
+**阶段 1：候选生成（Candidate Generation）。** 编译器首先（递归地）找出程序中所有唯一的 Predict 模块（称 predictor），包括嵌套在其他模块之下的。对每个唯一的 predictor $p$，提示优化器可以为其参数生成候选值：指令、字段描述，或最重要的——示教例证（即输入—输出样例对）。在本版（iteration）DSPy 中我们聚焦示教例证，并发现类似拒绝采样（rejection sampling）的简单做法即可帮助自举出高效的多阶段系统。
 
 ::: en
 Consider the simplest non-trivial teleprompter in DSPy, BootstrapFewShot (simplified pseudocode in Appendix E.1). This teleprompter will simulate a teacher program (or, if unset, the zero-shot version of the program being compiled) on some training inputs, possibly one or more times with a high temperature. When running in compile mode, multi-stage traces are tracked transparently and in a thread-safe fashion throughout execution. The program's metric is used to filter for multi-stage traces that together help the pipeline pass the metric. We thus obtain potential labels for all signatures in the program by throwing away the bad examples and using the good examples as potential demonstrations, though these design decisions are under user control.
@@ -365,10 +365,10 @@ H3 The resulting modularity makes it possible to more thoroughly explore complex
 **H3** 由此获得的模块化，使更充分地探索具备有用性能特征、或契合细致指标的复杂流水线成为可能。
 
 ::: en
-Our evaluation will explore these hypotheses using diverse task–program pairs. We hope this begins a shift from underspecified questions like "how do different LMs compare on GSM8K" toward "how they compare on GSM8K with program P when compiled with strategy S", which is a well-defined and reproducible run. Ultimately, our goal is to reduce the role of artful prompt construction in modern AI in favor of the development of new modular, composable programs and optimizers.
+Our evaluation will explore these hypotheses using diverse task–program pairs. We hope this begins a shift from underspecified questions like "how do different LMs compare on GSM8K" toward "how they compare on GSM8K with program $P$ when compiled with strategy $S$", which is a well-defined and reproducible run. Ultimately, our goal is to reduce the role of artful prompt construction in modern AI in favor of the development of new modular, composable programs and optimizers.
 :::
 
-我们的评估将用多样的"任务—程序"组合来检验这些假设。我们希望以此开启一种转变：从"不同 LM 在 GSM8K 上谁更强"这类欠规定的问法，转向"在 GSM8K 上使用程序 P、以策略 S 编译后表现如何"——后者是定义良好且可复现的实验。归根结底，我们的目标是削弱精雕细琢的提示构造在现代 AI 中的角色，转而推动新的模块化、可组合程序与优化器的开发。
+我们的评估将用多样的"任务—程序"组合来检验这些假设。我们希望以此开启一种转变：从"不同 LM 在 GSM8K 上谁更强"这类欠规定的问法，转向"在 GSM8K 上使用程序 $P$、以策略 $S$ 编译后表现如何"——后者是定义良好且可复现的实验。归根结底，我们的目标是削弱精雕细琢的提示构造在现代 AI 中的角色，转而推动新的模块化、可组合程序与优化器的开发。
 
 ### 6 案例研究：数学应用题（Case Study: Math Word Problems）
 
@@ -441,10 +441,10 @@ fewshot = dspy.LabeledFewShot(k=8).compile(program, trainset=trainset)
 ```
 
 ::: en
-Here, program can be any DSPy module. This simply samples k=8 random demonstrations from the trainset for the fields common to the training examples and the signature(s), in this case, question and answer, but not the reasoning for instance. We report the average of 3–5 runs (depending on the setting) when applying such random sampling.
+Here, program can be any DSPy module. This simply samples $k = 8$ random demonstrations from the trainset for the fields common to the training examples and the signature(s), in this case, question and answer, but not the reasoning for instance. We report the average of 3–5 runs (depending on the setting) when applying such random sampling.
 :::
 
-这里 program 可以是任意 DSPy 模块。它只是从 trainset 中为训练例与签名共有的字段（本例中是 question 与 answer，但不包括推理）随机采样 k=8 个示教例证。应用这种随机采样时，我们报告 3–5 次运行（视设置而定）的平均值。
+这里 program 可以是任意 DSPy 模块。它只是从 trainset 中为训练例与签名共有的字段（本例中是 question 与 answer，但不包括推理）随机采样 $k = 8$ 个示教例证。应用这种随机采样时，我们报告 3–5 次运行（视设置而定）的平均值。
 
 ::: en
 Next, we also consider bootstrapping few-shot examples with random search:
@@ -605,7 +605,7 @@ In particular, we can see that bootstrap (and/or bootstrap×2) can outperform bo
 特别地，可以看到 bootstrap（及/或 bootstrap×2）既能超过 fewshot 提示（multihop 情形），也能超过专家人工推理（react 情形；专家提示稍作改编自 Yao et al. (2022) 以适配我们的检索设置）。或许最重要的是：只需简单地编译我们的程序，就能让 llama2-13b-chat 与 GPT-3.5 同台竞技。
 
 ::: en
-To assess the finetuning capacity of DSPy, we also evaluated the compiler multihop t5 defined above which produces a T5-Large (770M parameter) model. This program scores 39.3% answer EM and 46.0% passage accuracy on the dev set, using only 200 labeled inputs and 800 unlabeled questions. For compiling, we use a teacher program consisting of an ensemble (union) of two multihop with llama2-13b-chat. Considering its extremely small size and local availability, this compiled program with T5-Large would impose orders of magnitude lower costs for inference than a proprietary LM like GPT-3.5.
+To assess the finetuning capacity of DSPy, we also evaluated the compiler multihop_t5 defined above which produces a T5-Large (770M parameter) model. This program scores 39.3% answer EM and 46.0% passage accuracy on the dev set, using only 200 labeled inputs and 800 unlabeled questions. For compiling, we use a teacher program consisting of an ensemble (union) of two multihop with llama2-13b-chat. Considering its extremely small size and local availability, this compiled program with T5-Large would impose orders of magnitude lower costs for inference than a proprietary LM like GPT-3.5.
 :::
 
 为检验 DSPy 的微调能力，我们还评估了上面定义的编译器 multihop_t5，它产出一个 T5-Large（770M 参数）模型。该程序在开发集上取得 39.3% 答案 EM 与 46.0% 段落准确率，而只用了 200 个带标签输入与 800 个无标签问题。编译时，我们使用的 teacher 程序由两个 llama2-13b-chat multihop 的（并集）集成构成。考虑到其体积极小且可本地部署，这个编译到 T5-Large 的程序的推理成本，会比 GPT-3.5 这类专有 LM 低若干数量级。
@@ -658,7 +658,7 @@ query_gen(context="Language typology")
 ```
 
 ::: en
-If questions are available, they can be supplied as shown: query gen(context="Language typology", question="What are the primary language families of South America?"). As a work in progress feature, users can optionally specify the type of output fields as bool, int, float, list, or dict instead of the default free-form string type, as in contexts, question -> answer found: bool.
+If questions are available, they can be supplied as shown: query_gen(context="Language typology", question="What are the primary language families of South America?"). As a work in progress feature, users can optionally specify the type of output fields as bool, int, float, list, or dict instead of the default free-form string type, as in contexts, question -> answer found: bool.
 :::
 
 若问题可得，可如下传入：query_gen(context="Language typology", question="What are the primary language families of South America?")。作为一项进行中的特性，用户可以选择把输出字段的类型指定为 bool、int、float、list 或 dict，而非默认的自由格式字符串，如 contexts, question -> answer found: bool。
@@ -722,7 +722,7 @@ This section highlights a few popular existing frameworks that structure prompts
 中文说明：论文原版 ReAct 提示：开头说明任务需交错 Thought/Action/Observation，动作有三类——Search[entity]（维基百科检索实体）、Lookup[keyword]（当前段落中找关键词）、Finish[answer]（给出答案结束）；随后是 6 个 HotPotQA 式示教（科罗拉多造山带海拔、Milhouse 名字来历、芬兰摇滚纪录片、导演共同职业、杂志创刊先后、数学家同类工作），完整展示多跳"搜索—查找—结束"轨迹。
 
 [图 4: Langchain ReAct example prompt for interleaving Thought, Action, Observation steps.]
-中文说明：LangChain 版零样本 ReAct 提示（无示教例证）：声明可用工具 Search 与 Question/Thought/Action/Action Input/Observation 的输出格式（可重复 N 次），以 "Begin! / Question: {question} / Thought:" 模板收尾。
+中文说明：LangChain 版零样本 ReAct 提示（无示教例证）：声明可用工具 Search 与 Question/Thought/Action/Action Input/Observation 的输出格式（可重复 $N$ 次），以 "Begin! / Question: {question} / Thought:" 模板收尾。
 
 [图 5: Langchain example prompt for QA with sources.]
 中文说明：LangChain 带来源问答提示：要求模型基于长文档抽取片段作答、必须附 "SOURCES" 引用，不知道就直说、不要编造；给出两段完整示教（合同受哪国法律管辖→引用 28-pl；总统演讲中未提及 Michael Jackson→SOURCES 为空），中途夹带两篇长文档（用户协议条款、国情咨文演讲），末尾以 {question}/{summaries} 模板结束。
@@ -908,10 +908,10 @@ For GSM8K, we include the prompt bootstrapped by DSPy for GSM8K llama2-13b-chat 
 > **译注**：图 9–11 为 llama2-13b-chat 自举产物的逐字复制（原文第 31–32 页），此处译出指令与格式部分并概述示教内容。
 
 [图 9: Copy of the prompt automatically generated by DSPy for GSM8K Llama2-13b-chat vanilla program compiled with bootstrap×2.]
-中文说明：提示开头是自动生成的指令 "Given the fields 'question', produce the fields 'answer'."（给定字段 question，产出字段 answer），随后是 "Follow the following format."（按以下格式作答）与 Question/Answer 两个槽位；示教例证里模型把逐步计算直接写进 answer 字段（如 Jimmy 与 Irene 购物打折题的 $45 + $85 = $130、$130 − $13 = $117），最后才落到数值——正呼应正文所述"提示允许 LM 先利用 answer 字段推理"。
+中文说明：提示开头是自动生成的指令 "Given the fields 'question', produce the fields 'answer'."（给定字段 question，产出字段 answer），随后是 "Follow the following format."（按以下格式作答）与 Question/Answer 两个槽位；示教例证里模型把逐步计算直接写进 answer 字段（如 Jimmy 与 Irene 购物打折题的 \$45 + \$85 = \$130、\$130 − \$13 = \$117），最后才落到数值——正呼应正文所述"提示允许 LM 先利用 answer 字段推理"。
 
 [图 10: Shortened copy of the prompt automatically generated by DSPy for GSM8K Llama2-13b-chat CoT program compiled with bootstrap.]
-中文说明：缩略版 CoT 提示：格式部分多出 "Reasoning: Let's think step by step in order to ${produce the answer}. We ..." 一行；两条示教（Mark 烤面包共需 280 分钟、Ben 的生意结余 $1000）都先写出完整推理链再给 Answer，中间以 "... several other demonstrations here ..."（此处省略若干其他示教）标示删节。
+中文说明：缩略版 CoT 提示：格式部分多出 "Reasoning: Let's think step by step in order to \${produce the answer}. We ..." 一行；两条示教（Mark 烤面包共需 280 分钟、Ben 的生意结余 \$1000）都先写出完整推理链再给 Answer，中间以 "... several other demonstrations here ..."（此处省略若干其他示教）标示删节。
 
 [图 11: Shortened copy of the prompt automatically generated by DSPy for HotPotQA Llama2-13b-chat multi-hop program (generating second hop query) compiled with bootstrap.]
 中文说明：缩略版的 HotPotQA multihop 程序"生成第二跳查询"提示：指令为 "Given the fields 'context', 'question', produce the fields 'search query'."，格式含 Context/Question/Reasoning/Search Query 四个槽位；示教例证展示模型先读 [1][2][3] 编号的段落（暮光之城系列、Harper Connelly 悬疑系列、维多利亚时代纪录片），再逐步推理出下一跳检索词（如 "When was the first of the vampire-themed fantasy romance novels published?"、"Jeremy Paxman birth year"）。

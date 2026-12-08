@@ -95,7 +95,7 @@
  },
  "30": {
   "zh": "对每个位置 $i \\in I$,我们以序列 $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ 为前缀、以 `</API>` 为序列结束符,从 $M$ 采样,得到最多 $m$ 个 API 调用 $c_i^1, \\ldots, c_i^m$。²",
-  "en": "For each position $i \\in I$, we then obtain up to $m$ API calls $c_1^i, \\ldots, c_m^i$ by sampling from $M$ given the sequence $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ as a prefix and </API> as an end-of-sequence token.2"
+  "en": "For each position $i \\in I$, we then obtain up to $m$ API calls $c_i^1, \\ldots, c_i^m$ by sampling from $M$ given the sequence $[P(x),\\ x_1, \\ldots, x_{i-1},\\ \\texttt{<API>}]$ as a prefix and </API> as an end-of-sequence token.2"
  },
  "31": {
   "zh": "2. 我们丢弃 $M$ 未生成 `</API>` 词元的所有样例。",

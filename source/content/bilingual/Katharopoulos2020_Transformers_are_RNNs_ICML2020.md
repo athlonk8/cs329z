@@ -10,13 +10,13 @@ summary: 把自注意力写成核特征映射的线性点积，用结合律把�
 
 ## 导读
 
-Transformer 自注意力要为全部 N 个输入两两算相似度，内存与时间都是 O(N²)：上下文受限、训练慢，自回归生成则每字都要重算全部历史。ICML 2020 的这篇论文给出的答案是：把它做成线性的。
+Transformer 自注意力要为全部 $N$ 个输入两两算相似度，内存与时间都是 $O(N^2)$：上下文受限、训练慢，自回归生成则每字都要重算全部历史。ICML 2020 的这篇论文给出的答案是：把它做成线性的。
 
-核心思路分三步。其一，softmax 注意力只是“相似度加权平均”的特例：相似度函数非负即可写成核特征映射（kernel feature map）的线性点积。其二，用矩阵乘法结合律把 (φ(Q)φ(K)ᵀ)V 改写成 φ(Q)(φ(K)ᵀV)：先算与 N 无关的汇总矩阵 φ(K)ᵀV 再左乘，复杂度降为 O(N)。其三，因果掩码下汇总量 Sᵢ、Zᵢ 可逐步递推，于是带掩码的 Transformer 层都等价于维护内部状态的循环神经网络（RNN）：训练并行、推断常数内存。
+核心思路分三步。其一，softmax 注意力只是“相似度加权平均”的特例：相似度函数非负即可写成核特征映射（kernel feature map）的线性点积。其二，用矩阵乘法结合律把 $(\phi(Q)\phi(K)^{\top})V$ 改写成 $\phi(Q)(\phi(K)^{\top}V)$：先算与 $N$ 无关的汇总矩阵 $\phi(K)^{\top}V$ 再左乘，复杂度降为 $O(N)$。其三，因果掩码下汇总量 $S_i$、$Z_i$ 可逐步递推，于是带掩码的 Transformer 层都等价于维护内部状态的循环神经网络（RNN）：训练并行、推断常数内存。
 
 结果：性能与 softmax 相当——MNIST 图像生成 bits/dim 0.644 对 0.621，吞吐快 **300 多倍**；CIFAR-10 同样单 GPU 训一周，完成 **3 倍** epoch、困惑度更好，生成快 **4,000 余倍**；WSJ 语音识别 PER **8.08** 优于 Bi-LSTM（10.94）、Reformer（9.33）；超长序列自回归预测最高快 **4000 倍**（摘要）。
 
-本篇挂在「给开发者的 LLM」一讲：同讲的《Attention Is All You Need》定义了二次复杂度的注意力，本文是“线性化注意力”的开山路线，FlashAttention 与线性 RNN 复兴皆源于此；它还讲清上下文为何贵——φ(K)ᵀV 状态正是最早的“缓存式推断”。
+本篇挂在「给开发者的 LLM」一讲：同讲的《Attention Is All You Need》定义了二次复杂度的注意力，本文是“线性化注意力”的开山路线，FlashAttention 与线性 RNN 复兴皆源于此；它还讲清上下文为何贵——$\phi(K)^{\top}V$ 状态正是最早的“缓存式推断”。
 
 ## 全文对照翻译
 
@@ -151,7 +151,7 @@ Equation 2 implements a specific form of self-attention called softmax attention
 ### 3.2 线性化注意力(Linearized Attention)
 
 ::: en
-The definition of attention in equation 2 is generic and can be used to define several other attention implementations such as polynomial attention or RBF kernel attention (Tsai et al., 2019). Note that the only constraint we need to impose to sim (·), in order for equation 3 to define an attention function, is to be non-negative. This includes all kernels k(x, y) : R2×F →R+.
+The definition of attention in equation 2 is generic and can be used to define several other attention implementations such as polynomial attention or RBF kernel attention (Tsai et al., 2019). Note that the only constraint we need to impose to $\mathrm{sim}(\cdot)$, in order for equation 3 to define an attention function, is to be non-negative. This includes all kernels $k(x, y) : \mathbb{R}^{2\times F} \to \mathbb{R}^+$.
 :::
 
 式（2）中注意力的定义是通用的，可用于定义其他多种注意力实现，例如多项式注意力或 RBF 核注意力（Tsai et al., 2019）。注意，为了让式（3）定义一个注意力函数，我们需要对 $\mathrm{sim}(\cdot)$ 施加的唯一约束是非负。这涵盖了所有核 $k(x, y) : \mathbb{R}^{2\times F} \to \mathbb{R}^+$。
@@ -205,13 +205,13 @@ Transformer 架构可以通过掩蔽注意力计算来高效训练自回归模�
 ### 3.3.2 训练与推断(TRAINING AND INFERENCE)
 
 ::: en
-When training an autoregressive transformer model the full ground truth sequence is available. This makes layerwise parallelism possible both for fl(·) of equation 1 and the attention computation. As a result, transformers are more efficient to train than recurrent neural networks. On the other hand, during inference the output for timestep i is the input for timestep i + 1. This makes autoregressive models impossible to parallelize. Moreover, the cost per timestep for transformers is not constant; instead, it scales with the square of the current sequence length because attention must be computed for all previous timesteps.
+When training an autoregressive transformer model the full ground truth sequence is available. This makes layerwise parallelism possible both for $f_l(\cdot)$ of equation 1 and the attention computation. As a result, transformers are more efficient to train than recurrent neural networks. On the other hand, during inference the output for timestep $i$ is the input for timestep $i + 1$. This makes autoregressive models impossible to parallelize. Moreover, the cost per timestep for transformers is not constant; instead, it scales with the square of the current sequence length because attention must be computed for all previous timesteps.
 :::
 
 训练自回归 Transformer 模型时，完整的真值（ground truth）序列是可得的，这使得式（1）的 $f_l(\cdot)$ 和注意力计算都可以逐层并行，因此 Transformer 的训练比循环神经网络更高效。另一方面，在推断时，时间步 $i$ 的输出是时间步 $i+1$ 的输入，这使自回归模型无法并行化。此外，Transformer 每个时间步的开销不是常数：由于必须对所有先前时间步计算注意力，其开销随当前序列长度的平方增长。
 
 ::: en
-Our proposed linear transformer model combines the best of both worlds. When it comes to training, the computations can be parallelized and take full advantage of GPUs or other accelerators. When it comes to inference, the cost per time and memory for one prediction is constant for our model. This means we can simply store the φ (Kj) V T j matrix as an internal state and update it at every time step like a recurrent neural network. This results in inference thousands of times faster than other transformer models.
+Our proposed linear transformer model combines the best of both worlds. When it comes to training, the computations can be parallelized and take full advantage of GPUs or other accelerators. When it comes to inference, the cost per time and memory for one prediction is constant for our model. This means we can simply store the $\phi(K_j)V^{\top}_j$ matrix as an internal state and update it at every time step like a recurrent neural network. This results in inference thousands of times faster than other transformer models.
 :::
 
 我们提出的线性 Transformer 模型兼具两者之长。训练时，计算可以并行化，充分发挥 GPU 或其他加速器的能力；推断时，对我们模型而言单次预测的时间和内存开销都是常数。这意味着我们可以像循环神经网络那样，把 $\phi(K_j)V_j^\top$ 矩阵作为内部状态存储，并在每个时间步更新它。这使得推断比其他 Transformer 模型快数千倍。
@@ -231,7 +231,7 @@ In the following equations, we formalize the transformer layer of equation 1 as 
 在下面的等式中，我们把式（1）的 Transformer 层形式化为一个循环神经网络。得到的 RNN 有两个隐状态（hidden state），即注意力记忆（attention memory）$s$ 和归一化记忆（normalizer memory）$z$。我们用下标表示循环中的时间步：$s_0 = 0$（16），$z_0 = 0$（17），$s_i = s_{i-1} + \phi(x_i W_K)\left(x_i W_V\right)^\top$（18），$z_i = z_{i-1} + \phi(x_i W_K)$（19），$y_i = f_l\left(\frac{\phi(x_i W_Q)^\top s_i}{\phi(x_i W_Q)^\top z_i} + x_i\right)$（20）。
 
 ::: en
-In the above equations, xi denotes the i-th input and yi the i-th output for a specific transformer layer. Note that our formulation does not impose any constraint on the feature function and it can be used for representing any transformer model, in theory even the ones using softmax attention. This formulation is a first step towards better understanding the relationship between transformers and popular recurrent networks (Hochreiter & Schmidhuber, 1997) and the processes used for storing and retrieving information.
+In the above equations, $x_i$ denotes the $i-th$ input and $y_i$ the $i-th$ output for a specific transformer layer. Note that our formulation does not impose any constraint on the feature function and it can be used for representing any transformer model, in theory even the ones using softmax attention. This formulation is a first step towards better understanding the relationship between transformers and popular recurrent networks (Hochreiter & Schmidhuber, 1997) and the processes used for storing and retrieving information.
 :::
 
 在上面的等式中，$x_i$ 表示第 $i$ 个输入，$y_i$ 表示某个特定 Transformer 层的第 $i$ 个输出。注意，我们的表述对特征函数不施加任何约束，因此可用于表示任何 Transformer 模型——理论上甚至包括使用 softmax 注意力的那些模型。这一表述是更好地理解 Transformer 与流行循环网络（Hochreiter & Schmidhuber, 1997）之间的关系、以及信息存储与提取机制的第一步。
@@ -245,10 +245,10 @@ In this section, we analyze experimentally the performance of the proposed linea
 本节我们对所提出的线性 Transformer 的性能做实验分析。首先在 § 4.1 于合成数据上从计算开销、内存消耗和收敛性三方面评估线性化注意力。为进一步展示线性 Transformer 的有效性，我们在两个真实应用上评估模型：§ 4.2 的图像生成与 § 4.3 的自动语音识别。我们表明，模型取得了与最先进 Transformer 架构相比有竞争力的性能，同时所需 GPU 内存与计算量显著更少。
 
 ::: en
-Throughout our experiments, we compare our model with two baselines, the full transformer with softmax attention and the Reformer (Kitaev et al., 2020), the latter being a state-of-the-art accelerated transformer architecture. For the Reformer, we use a PyTorch reimplementation of the published code and for the full transformer we use the default PyTorch implementation. Note that for Reformer, we do not use the reversible layers, however, this does not affect the results as we only measure the memory consumption with respect to the self attention layer. In all experiments, we use softmax (Vaswani et al., 2017) to refer to the standard transformer architecture, linear for our proposed linear transformers and lsh-X for Reformer (Kitaev et al., 2020), where X denotes the hashing rounds.
+Throughout our experiments, we compare our model with two baselines, the full transformer with softmax attention and the Reformer (Kitaev et al., 2020), the latter being a state-of-the-art accelerated transformer architecture. For the Reformer, we use a PyTorch reimplementation of the published code and for the full transformer we use the default PyTorch implementation. Note that for Reformer, we do not use the reversible layers, however, this does not affect the results as we only measure the memory consumption with respect to the self attention layer. In all experiments, we use softmax (Vaswani et al., 2017) to refer to the standard transformer architecture, linear for our proposed linear transformers and lsh-X for Reformer (Kitaev et al., 2020), where $X$ denotes the hashing rounds.
 :::
 
-在整个实验中，我们把模型与两个基线比较：使用 softmax 注意力的完整 Transformer，以及 Reformer（Kitaev et al., 2020）——后者是最先进的加速 Transformer 架构。对 Reformer，我们使用其公开代码的 PyTorch 重实现；对完整 Transformer，我们使用 PyTorch 默认实现。注意，Reformer 我们没有使用可逆层（reversible layers），但这不影响结果，因为我们只针对自注意力层测量内存消耗。在所有实验中，我们用 softmax（Vaswani et al., 2017）指代标准 Transformer 架构，用 linear 指代我们提出的线性 Transformer，用 lsh-X 指代 Reformer（Kitaev et al., 2020），其中 X 表示哈希轮数。
+在整个实验中，我们把模型与两个基线比较：使用 softmax 注意力的完整 Transformer，以及 Reformer（Kitaev et al., 2020）——后者是最先进的加速 Transformer 架构。对 Reformer，我们使用其公开代码的 PyTorch 重实现；对完整 Transformer，我们使用 PyTorch 默认实现。注意，Reformer 我们没有使用可逆层（reversible layers），但这不影响结果，因为我们只针对自注意力层测量内存消耗。在所有实验中，我们用 softmax（Vaswani et al., 2017）指代标准 Transformer 架构，用 linear 指代我们提出的线性 Transformer，用 lsh-X 指代 Reformer（Kitaev et al., 2020），其中 $X$ 表示哈希轮数。
 
 ::: en
 For training the linear transformers, we use the feature map of equation 7. Our PyTorch (Paszke et al., 2019) code with documentation and examples can be found at https://linear-transformers.com/. The constant memory gradient computation of equations 13-15 is implemented in approximately 200 lines of CUDA code.
@@ -265,7 +265,7 @@ For training the linear transformers, we use the feature map of equation 7. Our 
 4.1.1 收敛分析 为考察线性 Transformer 的收敛特性，我们在一个带因果掩码的人工复制任务（artifical copy task）上训练。也就是说，Transformer 需要复制一串符号，类似 Kitaev et al. (2020) 的序列复制任务。我们使用的序列最大长度为 128，含 10 **图 2**：softmax、linear 与 reformer 注意力在序列复制任务上的收敛比较。linear 收敛平稳，并达到与 softmax 相同的最终性能。实验细节见 § 4.1。
 
 ::: en
-different symbols separated by a dedicated separator symbol. For all three methods, we train a 4 layer transformer with 8 attention heads using a batch size of 64 and the RAdam optimizer (Liu et al., 2019) with a learning rate of 10−3 which is reduced to 10−4 after 3000 updates. Figure 2 depicts the loss with respect to the number of gradient steps. We observe that linear converges smoothly and reaches a lower loss than lsh due to the lack of noise introduced by hashing. In particular, it reaches the same loss as softmax.
+different symbols separated by a dedicated separator symbol. For all three methods, we train a 4 layer transformer with 8 attention heads using a batch size of 64 and the RAdam optimizer (Liu et al., 2019) with a learning rate of $10^{-3}$ which is reduced to $10^{-4}$ after 3000 updates. Figure 2 depicts the loss with respect to the number of gradient steps. We observe that linear converges smoothly and reaches a lower loss than lsh due to the lack of noise introduced by hashing. In particular, it reaches the same loss as softmax.
 :::
 
 个不同符号，以一个专门的分隔符隔开。对这三种方法，我们都训练一个 4 层、8 注意力头的 Transformer，批大小为 64，使用 RAdam 优化器（Liu et al., 2019），学习率为 $10^{-3}$，在 3000 次更新后降为 $10^{-4}$。图 2 给出了损失随梯度步数的变化。我们观察到 linear 收敛平稳，且由于没有哈希带来的噪声，其损失低于 lsh；特别地，它达到了与 softmax 相同的损失。
@@ -285,7 +285,7 @@ Figure 1: Comparison of the computational requirements for a forward/backward pa
 **图 1**：Reformer（lsh-X）、softmax 注意力与线性注意力做一次前向/反向传播的计算需求比较。linear 与 Reformer 模型随序列长度线性扩展，而 softmax 无论内存还是时间都随序列长度的平方扩展。实验全部细节见 § 4.1。
 
 ::: en
-Every method is evaluated up to the maximum sequence length that fits the GPU memory. For this benchmark we use an NVidia GTX 1080 Ti with 11GB of memory. This results in a maximum sequence length of 4,096 elements for softmax and 16,384 for lsh-4 and lsh-8. As expected, softmax scales quadratically with respect to the sequence length. Our method is faster and requires less memory than the baselines for every configuration, as seen in figure 1. We observe that both Reformer and linear attention scale linearly with the sequence length. Note that although the asymptotic complexity for Reformer is O (N log N), log N is small enough and does not affect the computation time.
+Every method is evaluated up to the maximum sequence length that fits the GPU memory. For this benchmark we use an NVidia GTX 1080 Ti with 11GB of memory. This results in a maximum sequence length of 4,096 elements for softmax and 16,384 for lsh-4 and lsh-8. As expected, softmax scales quadratically with respect to the sequence length. Our method is faster and requires less memory than the baselines for every configuration, as seen in figure 1. We observe that both Reformer and linear attention scale linearly with the sequence length. Note that although the asymptotic complexity for Reformer is $O(N \log N)$, $\log N$ is small enough and does not affect the computation time.
 :::
 
 每种方法都评估到其能装入 GPU 显存的最大序列长度。该基准使用一块 11GB 显存的 NVidia GTX 1080 Ti。因此 softmax 的最大序列长度为 4,096 个元素，lsh-4 和 lsh-8 为 16,384 个。正如所料，softmax 相对序列长度呈平方级扩展。如图 1 所示，我们的方法在每个配置下都比基线更快、更省内存。我们观察到 Reformer 与线性注意力都随序列长度线性扩展。注意，尽管 Reformer 的渐近复杂度是 $O(N \log N)$，但 $\log N$ 足够小，并不影响计算时间。
@@ -313,13 +313,13 @@ Table 1: Comparison of autoregressive image generation of MNIST images. Our line
 **表 1**：MNIST 图像自回归生成的比较。我们的线性 Transformer 取得的 bits/dim 与完整 softmax 注意力几乎相同，但图像生成吞吐高 300 多倍。实验全部细节见 § 4.2.1。
 
 ::: en
-set the embedding size to 256 which is 32 dimensions per head. Our feed forward dimensions are 4 times larger than our embedding size. We model the output with a mixture of 10 logistics as introduced by Salimans et al. (2017). We use the RAdam optimizer with a learning rate of 10−4 and train all models for 250 epochs. For the reformer baseline, we use 1 and 4 hashing rounds. Furthermore, as suggested in Kitaev et al. (2020), we use 64 buckets and chunks with approximately 32 elements. In particular, we divide the 783 long input sequence to 27 chunks of 29 elements each. Since the sequence length is realtively small, namely only 784 pixels, to remove differences due to different batch sizes we use a batch size of 10 for all methods.
+set the embedding size to 256 which is 32 dimensions per head. Our feed forward dimensions are 4 times larger than our embedding size. We model the output with a mixture of 10 logistics as introduced by Salimans et al. (2017). We use the RAdam optimizer with a learning rate of $10^{-4}$ and train all models for 250 epochs. For the reformer baseline, we use 1 and 4 hashing rounds. Furthermore, as suggested in Kitaev et al. (2020), we use 64 buckets and chunks with approximately 32 elements. In particular, we divide the 783 long input sequence to 27 chunks of 29 elements each. Since the sequence length is realtively small, namely only 784 pixels, to remove differences due to different batch sizes we use a batch size of 10 for all methods.
 :::
 
 把嵌入维度（embedding size）设为 256，即每个头 32 维。前馈层维度是嵌入维度的 4 倍。我们按照 Salimans et al. (2017) 的做法，用 10 个逻辑斯蒂分布的混合（mixture of logistics）对输出建模。使用 RAdam 优化器，学习率 $10^{-4}$，所有模型训练 250 个 epoch。Reformer 基线使用 1 轮和 4 轮哈希；并且按 Kitaev et al. (2020) 的建议使用 64 个桶（bucket）和每块约 32 个元素的块（chunk）——具体地，我们把 783 长的输入序列分成 27 块、每块 29 个元素。由于序列长度相对较小（只有 784 个像素），为消除批大小不同带来的差异，所有方法都用 10 的批大小。
 
 ::: en
-Table 1 summarizes the results. We observe that linear transformers achieve almost the same performance, in terms of final perplexity, as softmax transformers while being able to generate images more than 300 times faster. This is achieved due to the low memory requirements of our model, which is able to simultaneously generate 10,000 MNIST images with a single GPU. In particular, the memory is constant with respect to the sequence length because the only thing that needs to be stored between pixels are the si and zi values as described in equations 18 and 19. On the other hand, both softmax and Reformer require memory that increases with the length of the sequence.
+Table 1 summarizes the results. We observe that linear transformers achieve almost the same performance, in terms of final perplexity, as softmax transformers while being able to generate images more than 300 times faster. This is achieved due to the low memory requirements of our model, which is able to simultaneously generate 10,000 MNIST images with a single GPU. In particular, the memory is constant with respect to the sequence length because the only thing that needs to be stored between pixels are the $s_i$ and $z_i$ values as described in equations 18 and 19. On the other hand, both softmax and Reformer require memory that increases with the length of the sequence.
 :::
 
 表 1 汇总了结果。我们观察到，线性 Transformer 在最终困惑度上取得与 softmax Transformer 几乎相同的性能，同时生成图像的速度快 300 多倍。这得益于我们模型的低内存需求：它能在单块 GPU 上同时生成 10,000 张 MNIST 图像。特别地，其内存相对序列长度是常数，因为像素之间需要存储的只有式（18）和式（19）所述的 $s_i$ 与 $z_i$。另一方面，softmax 和 Reformer 的内存都随序列长度增长。
@@ -371,7 +371,7 @@ Table 3: Performance comparison in automatic speech recognition on the WSJ datas
 **表 3**：WSJ 数据集上自动语音识别的性能比较。结果以音素错误率（phoneme error rate, PER）和每 epoch 训练时间给出。我们的模型优于 LSTM 和 Reformer，同时训练与评估更快。实验细节见 § 4.3。
 
 ::: en
-gressive fashion. We use the 80 hour WSJ dataset (Paul & Baker, 1992) with 40-dimensional mel-scale filterbanks without temporal differences as features. The dataset contains sequences with 800 frames on average and a maximum sequence length of 2,400 frames. For this task, we also compare with a bidirectional LSTM (Hochreiter & Schmidhuber, 1997) with 3 layers of hidden size 320. We use the Adam optimizer (Kingma & Ba, 2014) with a learning rate of 10−3 which is reduced when the validation error stops decreasing. For the transformer models, we use 9 layers with 6 heads with the same embedding dimensions as for the image experiments. As an optimizer, we use RAdam with an initial learning rate of 10−4 that is divided by 2 when the validation error stops decreasing.
+gressive fashion. We use the 80 hour WSJ dataset (Paul & Baker, 1992) with 40-dimensional mel-scale filterbanks without temporal differences as features. The dataset contains sequences with 800 frames on average and a maximum sequence length of 2,400 frames. For this task, we also compare with a bidirectional LSTM (Hochreiter & Schmidhuber, 1997) with 3 layers of hidden size 320. We use the Adam optimizer (Kingma & Ba, 2014) with a learning rate of $10^{-3}$ which is reduced when the validation error stops decreasing. For the transformer models, we use 9 layers with 6 heads with the same embedding dimensions as for the image experiments. As an optimizer, we use RAdam with an initial learning rate of $10^{-4}$ that is divided by 2 when the validation error stops decreasing.
 :::
 
 归方式。我们使用 80 小时的 WSJ 数据集（Paul & Baker, 1992），特征为不带时间差的 40 维梅尔刻度滤波器组（mel-scale filterbank）。数据集中序列平均 800 帧，最大序列长度为 2,400 帧。该任务我们还与一个 3 层、隐层大小 320 的双向 LSTM（Hochreiter & Schmidhuber, 1997）比较。我们使用 Adam 优化器（Kingma & Ba, 2014），学习率 $10^{-3}$，当验证误差不再下降时将其降低。对 Transformer 模型，我们使用 9 层、6 个头，嵌入维度与图像实验相同。优化器使用 RAdam，初始学习率 $10^{-4}$，当验证误差不再下降时除以 2。
@@ -411,7 +411,7 @@ Acknowledgements. Angelos Katharopoulos was supported by the Swiss National Scie
 ## 要点速览
 
 - 自注意力只要相似度函数非负，就能写成核特征映射的线性点积 $\mathrm{sim}(q,k)=\phi(q)^\top\phi(k)$；softmax 只是 $\exp(q^\top k/\sqrt{D})$ 这一特例。
-- 结合律是降复杂度的关键：把 $(\phi(Q)\phi(K)^\top)V$ 改写为 $\phi(Q)(\phi(K)^\top V)$，先算汇总矩阵再左乘查询，复杂度从 **O(N²)** 降到 **O(N)**，内存同样线性。
+- 结合律是降复杂度的关键：把 $(\phi(Q)\phi(K)^\top)V$ 改写为 $\phi(Q)(\phi(K)^\top V)$，先算汇总矩阵再左乘查询，复杂度从 **$O(N^2)$** 降到 **$O(N)$**，内存同样线性。
 - 实验用特征映射 $\phi(x)=\mathrm{elu}(x)+1$；指数核的特征映射无穷维、精确 softmax 无法线性化，2 次多项式核复杂度 $O(ND^2M)$，在 $N>D^2$ 时占优。
 - 因果掩码下累积和 $S_i$、$Z_i$ 由 $S_{i-1}$、$Z_{i-1}$ 常数时间递推，**训练并行、推断常数内存**；梯度也写成累积和，前向/反向共 $O(NCM)$ 时间，用约 **200 行** CUDA 实现。
 - **任何带因果掩码的 Transformer 层都是一个 RNN**：隐状态即注意力记忆 $s$ 与归一化记忆 $z$ 两个矩阵；这是关于时间的循环，与 Universal Transformer 的深度循环不同。

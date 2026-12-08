@@ -37,7 +37,7 @@ As AI agents gain the abilities to operate autonomously over long time horizons 
 随着 AI 智能体逐渐获得在长时间跨度上自主运行(Kwa et al., 2025)、完成复杂任务(Ghareeb et al., 2025)并在高风险、高价值领域中发挥作用(Miserendino et al., 2025)的能力,基准测试也必须同步演进,以捕捉真实环境中前沿任务的多样性与难度(Jimenez et al., 2024)。
 
 ::: en
-One such environment is the terminal: a ubiquitous, versatile, and powerful interface that is used for highly-skilled and valuable work like software engineering, scientific computing, cybersecurity, and machine learning. This degree of utility, coupled with its text-based nature, has recently made it a standard tool for AI agents like Cursor, Codex CLI, Claude Code, and Gemini CLI. These agents interact with the environment by directly issuing shell commands like grep, find, and cat, or by invoking more complicated custom tools to search the web, edit files, or execute code. Agents that use the terminal have become exceedingly popular for their simplicity and capability. For example, as of time of writing Anthropic claims that Claude Code drives $1B in run-rate revenue (Anthropic, 2025).
+One such environment is the terminal: a ubiquitous, versatile, and powerful interface that is used for highly-skilled and valuable work like software engineering, scientific computing, cybersecurity, and machine learning. This degree of utility, coupled with its text-based nature, has recently made it a standard tool for AI agents like Cursor, Codex CLI, Claude Code, and Gemini CLI. These agents interact with the environment by directly issuing shell commands like grep, find, and cat, or by invoking more complicated custom tools to search the web, edit files, or execute code. Agents that use the terminal have become exceedingly popular for their simplicity and capability. For example, as of time of writing Anthropic claims that Claude Code drives \$1B in run-rate revenue (Anthropic, 2025).
 :::
 
 终端(terminal)正是这样一种环境:它无处不在、用途多样且功能强大,被用于软件工程、科学计算、网络安全和机器学习等高技能、高价值的工作。凭借如此实用性,再加上其基于文本的属性,终端近来已成为 Cursor、Codex CLI、Claude Code、Gemini CLI 等 AI 智能体的标准工具。这些智能体通过直接执行 grep、find、cat 等 shell 命令,或调用更复杂的自定义工具来搜索网页、编辑文件、执行代码,从而与环境交互。使用终端的智能体因其简洁与能力而大受欢迎。例如,截至撰写本文时,Anthropic 宣称 Claude Code 带来了 10 亿美元的运行率营收(run-rate revenue)(Anthropic, 2025)。
@@ -149,7 +149,7 @@ Table 1: Distribution of task completion times for expert and junior engineers a
 ### 2.4 任务构成(COMPOSITION)
 
 ::: en
-Terminal-Bench tasks vary widely. For example, one task instructs the agent to write a function to parallelize n asynchronous jobs and properly execute each job’s cleanup code on keyboard interrupt, requiring the agent to understand the intricacies of Python asynchronous job management and test its implementation interactively by issuing keyboard interrupts. Another task asks the agent to rewrite a COBOL program in Python and tests for completion by ensuring identical input-output mappings for both programs.
+Terminal-Bench tasks vary widely. For example, one task instructs the agent to write a function to parallelize $n$ asynchronous jobs and properly execute each job’s cleanup code on keyboard interrupt, requiring the agent to understand the intricacies of Python asynchronous job management and test its implementation interactively by issuing keyboard interrupts. Another task asks the agent to rewrite a COBOL program in Python and tests for completion by ensuring identical input-output mappings for both programs.
 :::
 
 Terminal-Bench 的任务差异极大。例如,有一个任务要求智能体编写一个函数,把 $n$ 个异步作业并行化,并在键盘中断时正确执行每个作业的清理代码;这要求智能体理解 Python 异步作业管理的种种细节,并通过发出键盘中断来交互式地测试其实现。另一个任务要求智能体用 Python 重写一个 COBOL 程序,并通过确保两个程序的输入输出映射完全一致来判定完成。
@@ -263,10 +263,10 @@ Figure 6: Performance of each model with its best agent harness as a function of
 ### 4.3 预测难度与实证难度(PREDICTED VS. EMPIRICAL DIFFICULTY)
 
 ::: en
-In general, there is a positive correlation (r = 0.436, p < 0.001) between human-predicted and empirical difficulty, and 93.3% of human-hard tasks are also empirically hard (Figure 7). These include complex problems such as feal-differential-cryptanalysis (differential cryptanalysis of the FEAL cipher) and path-tracing (implementing a physics-based renderer), which call for deep domain knowledge and non-trivial algorithmic implementation.
+In general, there is a positive correlation ($r = 0.436, p < 0.001$) between human-predicted and empirical difficulty, and 93.3% of human-hard tasks are also empirically hard (Figure 7). These include complex problems such as feal-differential-cryptanalysis (differential cryptanalysis of the FEAL cipher) and path-tracing (implementing a physics-based renderer), which call for deep domain knowledge and non-trivial algorithmic implementation.
 :::
 
-总体而言,人工预测难度与实证难度之间存在正相关(r = 0.436,p < 0.001),93.3% 的人工判难任务同时也是实证困难任务(图 7)。其中包括 feal-differential-cryptanalysis(FEAL 密码的差分密码分析)和 path-tracing(实现一个基于物理的渲染器)等复杂问题,它们需要深厚的领域知识和不平凡的算法实现。
+总体而言,人工预测难度与实证难度之间存在正相关($r = 0.436, p < 0.001$),93.3% 的人工判难任务同时也是实证困难任务(图 7)。其中包括 feal-differential-cryptanalysis(FEAL 密码的差分密码分析)和 path-tracing(实现一个基于物理的渲染器)等复杂问题,它们需要深厚的领域知识和不平凡的算法实现。
 
 ::: en
 Each task in Terminal-Bench 2.0 includes an author-estimated difficulty for a human to complete the task (medium or hard). These labels, combined with task categories, support finer-grained categorization but are subjective and may not reflect the difficulty faced by agents. The largest discrepancy occurs when humans rate tasks as medium but models find them hard (54.5%), highlighting cases where human intuition provides advantages that models lack. These often require creative or adversarial reasoning rather than pattern-following, as in break-filter-js-from-html (XSS filter bypasses) and winning-avg-corewars (Redcode strategy). A notable share of medium tasks are empirically medium (29.1%) or empirically easy (16.4%), typically procedural subtasks (e.g., documentation adherence) that models execute reliably. For tasks that humans rate as hard, only 3.3% are empirically medium and 3.3% are empirically easy, indicating strong alignment at the upper end of difficulty.
@@ -275,16 +275,16 @@ Each task in Terminal-Bench 2.0 includes an author-estimated difficulty for a hu
 Terminal-Bench 2.0 的每个任务都带有作者对「人类完成任务」难度的估计(中等或困难)。这些标签与任务类别相结合,可支持更细粒度的归类,但带有主观性,未必反映智能体实际面对的难度。最大的偏差出现在「人工评为中等、模型却觉得困难」的任务上(54.5%),凸显了人类直觉具备模型所缺乏的优势。这类任务往往需要创造性或对抗性推理,而非按部就班的模式遵循,例如 break-filter-js-from-html(XSS 过滤器绕过)和 winning-avg-corewars(Redcode 策略)。相当一部分中等任务在实证上仍为中等(29.1%)或实证上容易(16.4%),它们通常是模型能够可靠执行的程序化子任务(如遵循文档)。对于人工评为困难的任务,只有 3.3% 在实证上为中等、3.3% 在实证上为容易,表明难度高端的对齐程度很高。
 
 ::: en
-To provide a more objective measure, we define “empirical difficulty” based on Terminus 2’s average pass rate across the frontier models in Section 3.3. Tasks are categorized as follows: Easy if Terminus 2 resolves the task with ≥66.7% of the selected frontier models, Medium if the resolution rate lies between 33.3% and 66.7%, and Hard if the resolution rate is < 33.3%.
+To provide a more objective measure, we define “empirical difficulty” based on Terminus 2’s average pass rate across the frontier models in Section 3.3. Tasks are categorized as follows: Easy if Terminus 2 resolves the task with $\ge 66.7\%$ of the selected frontier models, Medium if the resolution rate lies between 33.3% and 66.7%, and Hard if the resolution rate is $< 33.3\%$.
 :::
 
-为提供更客观的度量,我们基于 Terminus 2 在 3.3 节前沿模型上的平均通过率定义「实证难度」:若 Terminus 2 搭配 ≥66.7% 的所选前沿模型能解决任务,则为「容易(Easy)」;解决率介于 33.3% 与 66.7% 之间为「中等(Medium)」;解决率 < 33.3% 则为「困难(Hard)」。
+为提供更客观的度量,我们基于 Terminus 2 在 3.3 节前沿模型上的平均通过率定义「实证难度」:若 Terminus 2 搭配 $\ge 66.7\%$ 的所选前沿模型能解决任务,则为「容易(Easy)」;解决率介于 33.3% 与 66.7% 之间为「中等(Medium)」;解决率 $< 33.3\%$ 则为「困难(Hard)」。
 
 ::: en
-Figure 7: Distribution of empirical difficulty within each human-predicted category (rows sum to 100%). For example, of all tasks rated hard by humans, 93.3% were also empirically hard for models, 3.3% were medium, and 3.3% were easy. Overall correlation: r=0.436, p<0.001.
+Figure 7: Distribution of empirical difficulty within each human-predicted category (rows sum to 100%). For example, of all tasks rated hard by humans, 93.3% were also empirically hard for models, 3.3% were medium, and 3.3% were easy. Overall correlation: $r = 0.436, p < 0.001$.
 :::
 
-**图 7**:各人工预测类别内实证难度的分布(行内合计 100%)。例如,在所有人工评为困难的任务中,93.3% 对模型也是实证困难,3.3% 为中等,3.3% 为容易。总体相关性:r=0.436,p<0.001。
+**图 7**:各人工预测类别内实证难度的分布(行内合计 100%)。例如,在所有人工评为困难的任务中,93.3% 对模型也是实证困难,3.3% 为中等,3.3% 为容易。总体相关性:$r = 0.436, p < 0.001$。
 
 ### 4.4 轨迹级错误分析(TRAJECTORY-LEVEL ERROR ANALYSIS)
 
@@ -295,10 +295,10 @@ To inform future agent and model development, we conduct an error analysis of mo
 为给未来的智能体与模型研发提供参考,我们对模型轨迹进行了错误分析。已有工作表明,失败可能成体系出现,并可归入若干相互重叠的类别(Nathani et al., 2025; Pan et al., 2025; Zhu et al., 2025; Yang et al., 2025c)。我们在多智能体系统分类法(MAST)(Pan et al., 2025)的基础上推导出一份失败归类;该分类法定义了失败的宽泛类别与子类。在我们的分析中,MAST 的若干子类与本设置无从区分或并不相关,故予以删减。最终得到一份简化分类法,含三个高层级类别——执行(Execution)、连贯性(Coherence)与核验(Verification),各含子类。带示例的详细分解见附录 C。
 
 ::: en
-For each task, we sample two failed trials per model. We use the same agent (Terminus 2) to provide a consistent evaluation setting and highlight differences between models. The failed trials are analyzed with Docent (Meng et al., 2025), together with a custom pipeline, to annotate, refine, and validate the rubrics in Pan et al. (2025). Docent uses language models to summarize, cluster, and search over agent transcripts, while our pipeline aggregated annotations from two human annotators. We iterate this process to refine the rubrics and labeling consistency. On a calibration subset of 20 trials, annotators achieve high agreement (93% Cohen’s-κ). GPT-5 (high-reasoning mode) serves as our primary judge. Compared against 120 human-labeled traces, this process achieves the closest alignment with human annotations, with an agreement of 90% (92% precision, 90% recall).
+For each task, we sample two failed trials per model. We use the same agent (Terminus 2) to provide a consistent evaluation setting and highlight differences between models. The failed trials are analyzed with Docent (Meng et al., 2025), together with a custom pipeline, to annotate, refine, and validate the rubrics in Pan et al. (2025). Docent uses language models to summarize, cluster, and search over agent transcripts, while our pipeline aggregated annotations from two human annotators. We iterate this process to refine the rubrics and labeling consistency. On a calibration subset of 20 trials, annotators achieve high agreement (93% Cohen’s-$\kappa$). GPT-5 (high-reasoning mode) serves as our primary judge. Compared against 120 human-labeled traces, this process achieves the closest alignment with human annotations, with an agreement of 90% (92% precision, 90% recall).
 :::
 
-对每个任务,我们为每个模型抽取两次失败试验。我们使用同一个智能体(Terminus 2)以保证评测设置一致,并凸显模型之间的差异。失败试验用 Docent(Meng et al., 2025)连同一条自定义流水线进行分析,以标注、细化并验证 Pan et al. (2025) 的评分规则(rubric)。Docent 用语言模型对智能体转录(transcripts)进行汇总、聚类和检索,我们的流水线则汇总两位人工标注者的标注。我们迭代这一过程,以打磨评分规则与标注一致性。在一个 20 次试验的校准子集上,标注者达成高度一致(Cohen's κ 为 93%)。GPT-5(高推理模式)担任主裁判。与 120 条人工标注轨迹对比,该流程与人工标注的对齐度最高,一致率为 90%(精确率 92%,召回率 90%)。
+对每个任务,我们为每个模型抽取两次失败试验。我们使用同一个智能体(Terminus 2)以保证评测设置一致,并凸显模型之间的差异。失败试验用 Docent(Meng et al., 2025)连同一条自定义流水线进行分析,以标注、细化并验证 Pan et al. (2025) 的评分规则(rubric)。Docent 用语言模型对智能体转录(transcripts)进行汇总、聚类和检索,我们的流水线则汇总两位人工标注者的标注。我们迭代这一过程,以打磨评分规则与标注一致性。在一个 20 次试验的校准子集上,标注者达成高度一致(Cohen's $\kappa$ 为 93%)。GPT-5(高推理模式)担任主裁判。与 120 条人工标注轨迹对比,该流程与人工标注的对齐度最高,一致率为 90%(精确率 92%,召回率 90%)。
 
 ::: en
 Figure 8 shows the distribution of failure modes across three models (closed and open sourced), with percentages reflecting the share of total failures in each category. The frontier closed sourced models evaluated display similar error profiles. Execution errors dominate for Opus 4.5 and GPT-5.2, while coherence and verification errors occur at lower rates. Conversely, the open sourced model evaluated (Qwen Coder) displays a more balanced error pattern, with higher errors across all failure modes. These distinct failure signatures suggest that different models require distinct strategies for improvement. Systems characterized by execution errors may benefit most from stricter adherence to instructions, while those with more balanced lapses require mechanisms for improved consistency and self-monitoring.
@@ -388,7 +388,7 @@ We have introduced Terminal-Bench, a new evaluation framework and a correspondin
 - **Terminus 2**:单一工具(无头终端)、仅用 Bash 命令,是跨模型公平比较的中立试验台;另五个受测智能体为 Claude Code、Codex CLI、Gemini CLI、OpenHands、Mini-SWE-Agent。
 - 全流程跑在 **Harbor** 上:任务以 Harbor 任务格式实现,`harbor run -d terminal-bench@2.0` 即可运行;实验经 Daytona 并行 **32–100** 个容器。
 - 主结果:**GPT-5.2 + Codex CLI 最高,解决率 63%**;Terminus 2 + Claude Opus 4.5(58%)、Terminus 2 + Gemini 3 Pro(57%)次之;开放权重最佳 **36%**(Terminus 2 + Kimi K2 Thinking);换模型可提升 52%,换脚手架仅 17%——模型选择比脚手架更重要。
-- 评测规模:**16** 个前沿模型 × 6 个智能体、每组合至少跑 5 次,共 **32,155** 次试验;单任务成本 **1 美元到上百美元**,最长约 2 小时、单个任务消耗近 **1 亿** token。
+- 评测规模:**16** 个前沿模型 $\times 6$ 个智能体、每组合至少跑 5 次,共 **32,155** 次试验;单任务成本 **1 美元到上百美元**,最长约 2 小时、单个任务消耗近 **1 亿** token。
 - 性能增速惊人:从 Gemini 2.5 Pro 到 GPT-5.2 发布的 **8** 个月内,基准上的最先进成绩几乎翻倍;作者预计 Terminal-Bench 2.0 一年内可能饱和,将持续在 tbench.ai 更新并发布新任务集。
-- 难度对齐:人工预测难度与实证难度相关 r = **0.436**(p < 0.001),**93.3%** 人工判难任务同样实证困难;最大偏差是「人工中等、模型困难」(**54.5%**),多需创造性或对抗性推理(如 XSS 过滤器绕过、Redcode 策略)。
+- 难度对齐:人工预测难度与实证难度相关 $r$ = **0.436**($p < 0.001$),**93.3%** 人工判难任务同样实证困难;最大偏差是「人工中等、模型困难」(**54.5%**),多需创造性或对抗性推理(如 XSS 过滤器绕过、Redcode 策略)。
 - 错误分析:LLM 裁判与人工标注一致率 **90%**(精确率 92%、召回率 90%);执行错误在 Opus 4.5 与 GPT-5.2 上占主导,开源 Qwen Coder 各类失败更均衡;命令错误率 **9.2%**(Grok 4)至 **26.7%**(GPT-OSS-120B),「命令未安装/不在 PATH」占全部失败的 **24.1%**。

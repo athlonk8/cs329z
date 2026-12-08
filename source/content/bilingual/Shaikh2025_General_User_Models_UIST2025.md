@@ -959,7 +959,7 @@ Our study consists of two main parts: a burn in, where participants configure Gu
 研究由两个主要部分组成:**burn-in(烧机/预热)阶段**,参与者在其计算机上配置 Gumbo,让它静默学习并构建其 GUM;以及 **active use(主动使用)阶段**,参与者与 Gumbo 的建议互动。本节概述 GUM 服务的基础设施并详述各评估阶段。研究流程与参与者招募经所在机构 IRB 批准(上限 5 名参与者,以缓解 Gumbo 出错在更大样本中带来的风险)。
 
 ::: en
-8.1.1 Recruitment and Infrastructure. We use the same infrastructure in our technical evaluation, except that we deploy a vision model (Qwen 2.5 VL 72B [7]) for the Screen Observer, transcribing observations from the screen. Participants were recruited using a mix of snowball sampling and word-of-mouth. Given the level of trust required to use a system like Gumbo, participants were either acquaintances of the authors or acquaintances of acquaintances. Participation required about an hour for synchronous onboarding and offboarding; compensation was $75 USD.
+8.1.1 Recruitment and Infrastructure. We use the same infrastructure in our technical evaluation, except that we deploy a vision model (Qwen 2.5 VL 72B [7]) for the Screen Observer, transcribing observations from the screen. Participants were recruited using a mix of snowball sampling and word-of-mouth. Given the level of trust required to use a system like Gumbo, participants were either acquaintances of the authors or acquaintances of acquaintances. Participation required about an hour for synchronous onboarding and offboarding; compensation was \$75 USD.
 :::
 
 **8.1.1 招募与基础设施。**基础设施与技术评估相同,只是为屏幕 Observer 额外部署了视觉模型(Qwen 2.5 VL 72B [7])来转写屏幕观察。参与者经滚雪球抽样与口碑混合招募。鉴于使用 Gumbo 这类系统所需的信任水平,参与者要么是作者的熟人、要么是熟人的熟人。参与需要约一小时的同步入组与出组;报酬为 75 美元。

@@ -38,7 +38,7 @@
       <div class="markdown-body">
 <h2 id="_1">导读</h2>
 <p>本文是 GUM(通用用户模型)论文的直接续作,同属"主动式智能体"专题。GUM 回答了"如何从观察中理解用户现在是谁",本文则更进一步:预测"用户接下来会做什么"。真正主动式 AI 系统必须在用户开口之前预判其需求,而这需要推理用户看到和做的一切,而不是只看提示词里那点稀疏信号。</p>
-<p>论文做了两件事。<strong>数据上</strong>,作者形式化了下一动作预测(Next Action Prediction, NAP)任务,并开源 NAPsack 流水线:不要求用户手动标注,而是被动录制自然使用行为,再用视觉-语言模型(VLM)事后标注。他们据此标注了 20 名用户一个月的连续手机使用,共 36 万余条动作、1800 小时亮屏时间。<strong>模型上</strong>,作者提出 LongNAP(Long-context Next Action Predictor):结合参数化学习与上下文学习,先"为检索而推理"、再"为预测而推理",用 GRPO 策略梯度端到端训练。单用户训练时 LongNAP 比监督微调高 79%、比最强提示基线高 39%;在无限可能的动作空间中,17.1% 的预测轨迹与用户真实行为高度对齐(LLM 评审分 ≥0.5),高置信预测下升至约 26%。对于关心"智能体如何获得并利用长期用户记忆"的读者,这篇论文展示了从用户建模走向用户行为预测的完整技术路径。</p>
+<p>论文做了两件事。<strong>数据上</strong>,作者形式化了下一动作预测(Next Action Prediction, NAP)任务,并开源 NAPsack 流水线:不要求用户手动标注,而是被动录制自然使用行为,再用视觉-语言模型(VLM)事后标注。他们据此标注了 20 名用户一个月的连续手机使用,共 36 万余条动作、1800 小时亮屏时间。<strong>模型上</strong>,作者提出 LongNAP(Long-context Next Action Predictor):结合参数化学习与上下文学习,先"为检索而推理"、再"为预测而推理",用 GRPO 策略梯度端到端训练。单用户训练时 LongNAP 比监督微调高 79%、比最强提示基线高 39%;在无限可能的动作空间中,17.1% 的预测轨迹与用户真实行为高度对齐(LLM 评审分 <span class="math-inline">$\geq 0.5$</span>),高置信预测下升至约 26%。对于关心"智能体如何获得并利用长期用户记忆"的读者,这篇论文展示了从用户建模走向用户行为预测的完整技术路径。</p>
 <h2 id="_2">全文对照翻译</h2>
 <blockquote>
 <p>译注:以下为中英对照全文翻译,英文部分为论文原文逐段照录(仅还原 PDF 提取时丢失的换行、斜体与公式排版,原文个别拼写笔误按原样保留),中文部分为对应段落的完整忠实翻译。页眉"Preprint."与 arXiv 标记行从略;References(参考文献)按站点惯例不收录;附录 A、B 含实质内容,照常收录。</p>
@@ -46,7 +46,7 @@
 <h3 id="_3">标题与作者</h3>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Learning Next Action Predictors from Human-Computer Interaction<br><br>Omar Shaikh¹ Valentin Teutschbein²* Kanishk Gandhi¹*<br>Yikun Chi¹ Nick Haber¹ Thomas Robinson¹ Nilam Ram¹<br>Byron Reeves¹ Sherry Yang¹³ Michael S. Bernstein¹ Diyi Yang¹<br>¹Stanford University ²Hasso Plattner Institute ³New York University<br><br>\* Equal contribution. Correspondence to oshaikh@stanford.edu.</p></div><p>从人机交互中学习下一动作预测器。作者:Omar Shaikh(斯坦福大学)、Valentin Teutschbein(哈索·普拉特纳研究所,*同等贡献)、Kanishk Gandhi(斯坦福大学,*同等贡献)、Yikun Chi、Nick Haber、Thomas Robinson、Nilam Ram、Byron Reeves、Sherry Yang(斯坦福大学/纽约大学)、Michael S. Bernstein、Diyi Yang(均为斯坦福大学)。通讯作者:oshaikh@stanford.edu。</p></div>
 <h3 id="abstract">Abstract(摘要)</h3>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Truly proactive AI systems must anticipate what we will do next. This foresight demands far richer information than the sparse signals we type into our prompts — it demands reasoning over the entire context of what we see and do. We formalize this task as next action prediction (NAP): given a sequence of a user&#x27;s multimodal interactions with a computer (screenshots, clicks, sensor data), predict that user&#x27;s next action. Progress on this task requires both new data and modeling approaches. To scale data collection, we annotate longitudinal, naturalistic computer use with vision-language models. We release an open-source pipeline for performing this labeling on private infrastructure, and label over 360K actions across one month of continuous phone usage from 20 users, amounting to 1,800 hours of screen time. We then introduce LongNAP, a user model that combines parametric and in-context learning to reason over long interaction histories. LongNAP is trained via policy gradient methods to generate user-specific reasoning traces given some context; retrieve relevant traces from a library of past traces; and then apply retrieved traces in-context to predict future actions. Using an LLM-as-judge evaluation metric (0-1 similarity to ground truth), LongNAP significantly outperforms supervised finetuning and prompted baselines on held-out data (by 79% and 39% respectively). Additionally, LongNAP generalizes to held out users when trained across individuals. The space of next actions a user might take at any moment is unbounded, spanning thousands of possible outcomes. Despite this, 17.1% of LongNAP&#x27;s predicted trajectories are well-aligned with what a user does next (LLM-judge score ≥ 0.5). This rises to 26% when we filter to highly confident predictions. In sum, we argue that learning from the full context of user behavior to anticipate user needs is now a viable task with substantial opportunity.</p></div><p>真正主动式 AI 系统必须能预判我们下一步会做什么。这种远见所需的信息远比我们敲进提示框的稀疏信号丰富——它需要对"我们所见所做"的完整上下文进行推理。作者将这一任务形式化为<strong>下一动作预测(next action prediction, NAP)</strong>:给定用户与计算机的多模态交互序列(截图、点击、传感数据),预测该用户的下一个动作。该任务的进展同时需要新数据与新的建模范式。为扩展数据收集,作者用视觉-语言模型(vision-language models)对纵向(longitudinal)、自然主义的计算机使用进行标注:发布了一个可在私有基础设施上运行的开源标注流水线,并标注了 20 名用户一个月连续手机使用中的超过 36 万个动作,合计 1800 小时亮屏时间。随后,作者提出 LongNAP——一个结合参数化学习与上下文学习、在长交互历史上进行推理的用户模型。LongNAP 经策略梯度方法训练,流程为:给定上下文生成用户专属的推理轨迹(reasoning trace);从过去的轨迹库中检索相关轨迹;再将检索到的轨迹应用于上下文以预测未来动作。在用 LLM-as-a-judge(与真实未来动作的 0-1 相似度)的评估下,LongNAP 在留出数据上显著超过监督微调与提示基线(分别高出 79% 与 39%)。此外,跨多个用户训练的 LongNAP 能泛化到留出的新用户。任一时刻用户可能的下一动作空间是无界的,横跨数千种可能结果;尽管如此,17.1% 的 LongNAP 预测轨迹与用户实际行为高度对齐(LLM 评审分 ≥ 0.5),过滤高置信预测后升至 26%。总之,作者论证:从用户行为的完整上下文中学习、从而预判用户需求,如今已是一个可行且机会巨大的任务。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Truly proactive AI systems must anticipate what we will do next. This foresight demands far richer information than the sparse signals we type into our prompts — it demands reasoning over the entire context of what we see and do. We formalize this task as next action prediction (NAP): given a sequence of a user&#x27;s multimodal interactions with a computer (screenshots, clicks, sensor data), predict that user&#x27;s next action. Progress on this task requires both new data and modeling approaches. To scale data collection, we annotate longitudinal, naturalistic computer use with vision-language models. We release an open-source pipeline for performing this labeling on private infrastructure, and label over 360K actions across one month of continuous phone usage from 20 users, amounting to 1,800 hours of screen time. We then introduce LongNAP, a user model that combines parametric and in-context learning to reason over long interaction histories. LongNAP is trained via policy gradient methods to generate user-specific reasoning traces given some context; retrieve relevant traces from a library of past traces; and then apply retrieved traces in-context to predict future actions. Using an LLM-as-judge evaluation metric (0-1 similarity to ground truth), LongNAP significantly outperforms supervised finetuning and prompted baselines on held-out data (by 79% and 39% respectively). Additionally, LongNAP generalizes to held out users when trained across individuals. The space of next actions a user might take at any moment is unbounded, spanning thousands of possible outcomes. Despite this, 17.1% of LongNAP&#x27;s predicted trajectories are well-aligned with what a user does next (LLM-judge score <span class="math-inline">$\geq 0.5$</span>). This rises to 26% when we filter to highly confident predictions. In sum, we argue that learning from the full context of user behavior to anticipate user needs is now a viable task with substantial opportunity.</p></div><p>真正主动式 AI 系统必须能预判我们下一步会做什么。这种远见所需的信息远比我们敲进提示框的稀疏信号丰富——它需要对"我们所见所做"的完整上下文进行推理。作者将这一任务形式化为<strong>下一动作预测(next action prediction, NAP)</strong>:给定用户与计算机的多模态交互序列(截图、点击、传感数据),预测该用户的下一个动作。该任务的进展同时需要新数据与新的建模范式。为扩展数据收集,作者用视觉-语言模型(vision-language models)对纵向(longitudinal)、自然主义的计算机使用进行标注:发布了一个可在私有基础设施上运行的开源标注流水线,并标注了 20 名用户一个月连续手机使用中的超过 36 万个动作,合计 1800 小时亮屏时间。随后,作者提出 LongNAP——一个结合参数化学习与上下文学习、在长交互历史上进行推理的用户模型。LongNAP 经策略梯度方法训练,流程为:给定上下文生成用户专属的推理轨迹(reasoning trace);从过去的轨迹库中检索相关轨迹;再将检索到的轨迹应用于上下文以预测未来动作。在用 LLM-as-a-judge(与真实未来动作的 0-1 相似度)的评估下,LongNAP 在留出数据上显著超过监督微调与提示基线(分别高出 79% 与 39%)。此外,跨多个用户训练的 LongNAP 能泛化到留出的新用户。任一时刻用户可能的下一动作空间是无界的,横跨数千种可能结果;尽管如此,17.1% 的 LongNAP 预测轨迹与用户实际行为高度对齐(LLM 评审分 <span class="math-inline">$\geq 0.5$</span>),过滤高置信预测后升至 26%。总之,作者论证:从用户行为的完整上下文中学习、从而预判用户需求,如今已是一个可行且机会巨大的任务。</p></div>
 <h3 id="1-introduction">1 Introduction(引言)</h3>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Language models today are hopelessly restricted to seeing us through a narrow keyhole. They see our prompts to follow instructions (Ouyang et al., 2022), and they construct memories to make sense of these instructions (Packer et al., 2023). But the models know nothing of what brought us to them in the first place, and they know even less about us in general. Truly context-aware AIs should instead understand us deeply. What problems are we trying to solve? What constraints are we operating under? How do we act in the world, and how can our models best support us in those actions?</p></div><p>今天的语言模型无可救药地被困在一个狭窄的"钥匙孔"里看我们:它们看到我们为下达指令而输入的提示(Ouyang et al., 2022),并为理解这些指令而构建记忆(Packer et al., 2023)。但模型对我们最初为何而来一无所知,对我们一般是什么样的人知道得更少。真正情境感知(context-aware)的 AI 应当转而深刻地理解我们:我们正在试图解决什么问题?我们在什么约束下运作?我们如何在世界上行动,而模型又如何在这些行动中最好地支持我们?</p></div>
 <p>[图 1: Long-Context Next Action Predictors (LongNAPs) draw from the entirety of a user's multimodal context (e.g. screenshots)—retrieving over an unbounded history—to predict what they will do next. We train LongNAP end-to-end on data from 20 users over a month, spanning 1.9M screenshots or 1,800 hours of screen on-time. Predictions are rewarded based on LLM-judged similarity to a set of ground truth future actions.]</p>
@@ -63,7 +63,7 @@
 <p>[图 2: LongNAP significantly outperforms all baselines by at least 39.4% relative to the strongest baseline. We evaluate with LLM-judge, which outputs similarity to ground truth future actions (0-1 score). Performance is averaged across 20 models trained on individual users.]</p>
 <p>图 2(中文说明):LongNAP 相对最强基线至少高出 39.4%,显著超过所有基线。评估采用 LLM 评审,输出与真值未来动作的相似度(0-1 分);性能为在单个用户数据上训练的 20 个模型的平均值。</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Rather than relying solely on parametric or in-context learning, we train models that learn to retrieve relevant past reasoning and observations into context, allowing them to leverage strong in-context learning capabilities during the training process. We instantiate this insight in a two-stage model we call LongNAP (Long-context Next Action Predictor), trained end-to-end via policy gradient algorithms. In the first phase, LongNAP reasons to retrieve: the model reasons about what the user is currently doing, then uses that reasoning to search a memory of past observations and inferences. For example (see Fig. 1), seeing that the user just opened difficult paper reviews, LongNAP might retrieve a reasoning trace that it previously generated, noting that the user will message coauthors to divide work. In the second phase, LongNAP reasons to predict: the model integrates retrieved traces to refine its reasoning and predict future actions. Traces that lead to good predictions are saved back into memory, so the library improves over time. To score predictions, we introduce a temporal reward: since we can simply wait and see what the user actually does, we use an LLM-as-a-judge to measure semantic similarity between predicted and actual future actions. This lets us optimize both stages end-to-end through policy optimization.</p></div><p>作者不单纯依赖参数化学习或上下文学习,而是训练模型<strong>学会把相关的过往推理与观察检索进上下文</strong>,从而在训练过程中利用强大的上下文学习能力。作者将这一思路实例化为一个两阶段模型 <strong>LongNAP(Long-context Next Action Predictor,长上下文下一动作预测器)</strong>,经策略梯度算法端到端训练。第一阶段,LongNAP <strong>为检索而推理(reason to retrieve)</strong>:模型先推理用户当前正在做什么,再用该推理去搜索由过往观察与推断构成的记忆。例如(见图 1),看到用户刚打开一堆棘手的论文评审,LongNAP 可能会检索出它此前生成过的一条推理轨迹,其中记着"该用户会发消息给合作者分摊工作"。第二阶段,LongNAP <strong>为预测而推理(reason to predict)</strong>:模型整合检索到的轨迹,精炼其推理并预测未来动作。能带来好预测的轨迹会被写回记忆,因此轨迹库会随时间改善。为给预测打分,作者引入<strong>时间性奖励(temporal reward)</strong>:既然只需等一等就能看到用户实际做了什么,就用 LLM-as-a-judge 度量预测与真实未来动作之间的语义相似度。这使两个阶段都能通过策略优化进行端到端训练。</p></div>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>In our evaluations, we show that LongNAPs successfully predict future actions when trained on data from a single user, significantly outperforming supervised finetuning (by 79%) and prompted baselines (by 39%). In addition, we show that LongNAPs can generalize to entirely new users when trained on multiple users, again outperforming baselines (by 13% over our best baseline—a few-shot prompted, closed-source model). The space of next actions a user might take at any moment is unbounded, spanning thousands of possible outcomes. Despite this, 17.1% of LongNAP&#x27;s predicted trajectories are well-aligned with what a user actually does next (LLM-judge score ≥ 0.5 on a 0–1 scale). This rises to 26% when we filter to highly-confident predictions.</p></div><p>在评估中,作者证明:只用单个用户的数据训练,LongNAP 就能成功预测未来动作,显著超过监督微调(高 79%)与提示基线(高 39%)。此外,在多个用户上训练的 LongNAP 能泛化到全新用户,同样超过各基线(比最强基线——few-shot 提示的闭源模型——高 13%)。任一时刻用户可能采取的下一动作空间是无界的,横跨数千种可能结果;尽管如此,17.1% 的 LongNAP 预测轨迹与用户实际接下来做的事高度对齐(LLM 评审分在 0-1 尺度上 ≥ 0.5)。过滤到高置信预测时,这一比例升至 26%。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>In our evaluations, we show that LongNAPs successfully predict future actions when trained on data from a single user, significantly outperforming supervised finetuning (by 79%) and prompted baselines (by 39%). In addition, we show that LongNAPs can generalize to entirely new users when trained on multiple users, again outperforming baselines (by 13% over our best baseline—a few-shot prompted, closed-source model). The space of next actions a user might take at any moment is unbounded, spanning thousands of possible outcomes. Despite this, 17.1% of LongNAP&#x27;s predicted trajectories are well-aligned with what a user actually does next (LLM-judge score <span class="math-inline">$\geq 0.5$</span> on a 0–1 scale). This rises to 26% when we filter to highly-confident predictions.</p></div><p>在评估中,作者证明:只用单个用户的数据训练,LongNAP 就能成功预测未来动作,显著超过监督微调(高 79%)与提示基线(高 39%)。此外,在多个用户上训练的 LongNAP 能泛化到全新用户,同样超过各基线(比最强基线——few-shot 提示的闭源模型——高 13%)。任一时刻用户可能采取的下一动作空间是无界的,横跨数千种可能结果;尽管如此,17.1% 的 LongNAP 预测轨迹与用户实际接下来做的事高度对齐(LLM 评审分在 0-1 尺度上 <span class="math-inline">$\geq 0.5$</span>)。过滤到高置信预测时,这一比例升至 26%。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>In sum, we contribute a Long-context Next Action Predictor (LongNAP): a model that retrieves and reasons over rich, multimodal interaction histories to predict what a user will do next. To collect data for LongNAP, we contribute NAPsack: a pipeline that collects and annotates naturalistic behavior traces passively with VLMs, demonstrating that labeled interaction data can be obtained without any active user effort. LongNAPs trained on this data show strong single-user and moderate cross-user generalization. Finally, we discuss applications of LongNAP, along with privacy considerations and implications of deploying personalized predictive models on user devices.</p></div><p>总之,作者贡献了 LongNAP(长上下文下一动作预测器):一个在丰富、多模态的交互历史上检索并推理、以预测用户下一步行为的模型。为给 LongNAP 收集数据,作者贡献了 NAPsack:一条用 VLM 被动收集并标注自然主义行为轨迹的流水线,证明无需用户任何主动付出即可获得带标注的交互数据。在该数据上训练的 LongNAP 展现出强大的单用户泛化与中等的跨用户泛化。最后,作者讨论了 LongNAP 的应用,以及在用户设备上部署个性化预测模型的隐私考量与影响。</p></div>
 <h3 id="2-next-action-prediction">2 Next Action Prediction(下一动作预测)</h3>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>In this section, we formalize the next action prediction task and walk through a concrete example. NAP requires operating over a temporal stream of user interaction events <span class="math-inline">$E = \{e_1, e_2, \ldots, e_T\}$</span>, where each event <span class="math-inline">$e_t = (a_t, I_t)$</span> consists of an action <span class="math-inline">$a_t$</span> and optional visual observations <span class="math-inline">$I_t$</span>. Here, actions are at the granularity of tasks described in natural language that could be delegated to a computer-use agent (Anthropic, 2024; Xie et al., 2024; Wang et al., 2025b). Below is an example of what <span class="math-inline">$E$</span> might look like for a user who needs a NAP:</p></div><p>本节形式化下一动作预测任务,并走查一个具体例子。NAP 要求在用户交互事件的时间流 <span class="math-inline">$E = \{e_1, e_2, \ldots, e_T\}$</span> 上操作,其中每个事件 <span class="math-inline">$e_t = (a_t, I_t)$</span> 由一个动作 <span class="math-inline">$a_t$</span> 与可选的视觉观察 <span class="math-inline">$I_t$</span> 组成。这里,动作的粒度是"可以用自然语言描述、并且可以委托给计算机使用智能体(computer-use agent)执行的任务"(Anthropic, 2024; Xie et al., 2024; Wang et al., 2025b)。下面是一个"需要 NAP 的用户"的 <span class="math-inline">$E$</span> 可能的样子:</p></div>
@@ -75,7 +75,7 @@
 <h3 id="3-labeling-interaction-data-at-scale">3 Labeling Interaction Data At Scale(大规模标注交互数据)</h3>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Success on next action prediction requires large-scale, action-labeled data derived from real computer usage. Such data is scarce due to a high collection cost and practical constraints. It is also impractical to ask individual users to manually segment and annotate everything. We draw inspiration from systems that leverage existing data sources, such as tutorial videos for training computer use agents (Baker et al., 2022; Wang et al., 2025b; Lu et al., 2025) or passive trajectory data for learning world models in robotics (Yang et al., 2023). These approaches often rely on curated datasets, synthetic environments, or narrow task distributions. In our setting, we instead want to collect naturalistic, longitudinal, and open-ended computer use that reflects a particular user&#x27;s behavior. To address this challenge, we introduce NAPsack: a passive tool for labeling interaction data from a user at scale.</p></div><p>下一动作预测的成功需要源自真实计算机使用的大规模、带动作标注的数据。此类数据因高昂的收集成本与现实约束而稀缺;要求个体用户手动分段并标注一切同样不现实。作者从那些利用既有数据源的系统汲取灵感,例如用教学视频训练计算机使用智能体(Baker et al., 2022; Wang et al., 2025b; Lu et al., 2025),或用被动轨迹数据学习机器人世界模型(Yang et al., 2023)。这些方法往往依赖精选数据集、合成环境或狭窄的任务分布。而在本文的场景中,作者要收集的是自然主义、纵向、开放式、且反映<strong>特定用户</strong>行为的计算机使用。为此,作者提出 <strong>NAPsack</strong>:一个被动地大规模标注用户交互数据的工具。</p></div>
 <h4 id="31-napsackbuilding-napsack">3.1 构建 NAPsack(Building NAPsack)</h4>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>NAPsack first continuously records screenshots from computer use; this can include I/O events like mouse clicks, mouse movements, scroll events, and keyboard inputs. I/O events are first grouped into bursts of adjacent interactions of the same type (e.g. if a user clicks twice within ϵ time of each click, it is grouped; see §A.2 for more details). For each burst, NAPsack collects visual context in the form of screenshots of the currently active display before and after the interaction. This serves as a compression strategy; screenshots are only stored when the user actively interacts with the system.</p></div><p>NAPsack 首先持续录制计算机使用的截图;还可以采集 I/O 事件,如鼠标点击、鼠标移动、滚动事件与键盘输入。I/O 事件先被分组成"突发(burst)"——相邻的同类交互(例如,若用户两次点击彼此相隔不超过 ϵ 时间,则归为一组;详见 §A.2)。对每个突发,NAPsack 以"交互前后当前活动显示器的截图"形式采集视觉上下文。这是一种<strong>压缩策略</strong>:只有当用户主动与系统交互时才保存截图。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>NAPsack first continuously records screenshots from computer use; this can include I/O events like mouse clicks, mouse movements, scroll events, and keyboard inputs. I/O events are first grouped into bursts of adjacent interactions of the same type (e.g. if a user clicks twice within <span class="math-inline">$\epsilon$</span> time of each click, it is grouped; see §A.2 for more details). For each burst, NAPsack collects visual context in the form of screenshots of the currently active display before and after the interaction. This serves as a compression strategy; screenshots are only stored when the user actively interacts with the system.</p></div><p>NAPsack 首先持续录制计算机使用的截图;还可以采集 I/O 事件,如鼠标点击、鼠标移动、滚动事件与键盘输入。I/O 事件先被分组成"突发(burst)"——相邻的同类交互(例如,若用户两次点击彼此相隔不超过 <span class="math-inline">$\epsilon$</span> 时间,则归为一组;详见 §A.2)。对每个突发,NAPsack 以"交互前后当前活动显示器的截图"形式采集视觉上下文。这是一种<strong>压缩策略</strong>:只有当用户主动与系统交互时才保存截图。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Because bursts corresponding to different event types may temporally overlap, all input events and screenshots are merged into a single, time-ordered sequence. This sequence is first split into 60-frame chunks, which are provided as input to a VLM. We split to keep context lengths short, since VLMs often forget details as context length increases (Chandrasegaran et al., 2024). The VLM is tasked with aggregating one or more consecutive screenshots, optionally annotated with low-level input events that follow (IO, such as keypresses and mouse movements), into higher-level user actions and generating a natural-language action caption.</p></div><p>由于不同事件类型对应的突发可能在时间上重叠,所有输入事件与截图被合并为一个按时间排序的单一序列。该序列先被<strong>切分(split)</strong>成 60 帧的块,再交给 VLM。之所以切块,是为了保持上下文长度短,因为 VLM 常会随上下文变长而遗忘细节(Chandrasegaran et al., 2024)。VLM 的任务是:把一张或多张连续截图(可选地附带其后发生的低层输入事件,即 IO,如按键与鼠标移动)聚合为更高层的用户动作,并生成自然语言的动作描述(action caption)。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Each resulting data sample consists of a screenshot, a generated action description (e.g., Clicked the &#x27;Downloads&#x27; folder in the sidebar.), and the associated input events recorded after that screenshot and before the next one. We intentionally adopt this level of granularity to describe a user&#x27;s actions because it is better suited for downstream training and directly compatible with prior work on computer-use agents (Wang et al., 2025b). To ensure consistent caption granularity and style, we few-shot prompt the VLM (see §A.3).³<br><br>³ One can change the underlying prompts to target higher levels of abstraction in the labeled actions, but there is a tradeoff: higher-level labels require more longitudinal screenshot data.</p></div><p>每条最终数据样本由一张截图、一条生成的动作描述(如 "Clicked the 'Downloads' folder in the sidebar.",点击了侧栏中的 "Downloads" 文件夹)、以及在该截图之后、下一张截图之前记录的关联输入事件组成。作者有意采用这一粒度来描述用户动作,因为它更适合下游训练,且与计算机使用智能体的既有工作直接兼容(Wang et al., 2025b)。为确保描述粒度与风格一致,作者对 VLM 采用 few-shot 提示(见 §A.3)。³(³ 也可以更换底层提示,把标注动作对准更高的抽象层级,但存在权衡:层级更高的标签需要更多的纵向截图数据。)</p></div>
 <h4 id="32-llm-evaluating-ground-truth-similarity-with-an-llm-judge">3.2 用 LLM 评审评估与真实标注的相似度(Evaluating Ground-Truth Similarity with an LLM Judge)</h4>
@@ -90,9 +90,9 @@
 <tr>
 <th>#</th>
 <th>真值(Ground-Truth)</th>
-<th>预测(Score = 0.72)</th>
-<th>预测(Score = 0.52)</th>
-<th>预测(Score = 0.15)</th>
+<th>预测(<span class="math-inline">$\text{Score} = 0.72$</span>)</th>
+<th>预测(<span class="math-inline">$\text{Score} = 0.52$</span>)</th>
+<th>预测(<span class="math-inline">$\text{Score} = 0.15$</span>)</th>
 </tr>
 </thead>
 <tbody>
@@ -154,7 +154,7 @@
 </tr>
 </tbody>
 </table>
-<p>(表 1 中文说明:第一列为人工真值;三列预测的评审分依次为 0.72、0.52、0.15。0.72 分的预测与真值逐步对应、只有细节偏差;0.52 分保留核心意图(板球视频与 W&amp;B 交替)但具体交互漂移;0.15 分整体意图错误——把工作流预测成了看板球集锦与查赛程。译注:原文表格另有 Score = 1.0 一列,因与真值列内容一致,在 PDF 文本提取中被并入真值列,故此处从略;按定义 1.0 分即完美匹配。)</p>
+<p>(表 1 中文说明:第一列为人工真值;三列预测的评审分依次为 0.72、0.52、0.15。0.72 分的预测与真值逐步对应、只有细节偏差;0.52 分保留核心意图(板球视频与 W&amp;B 交替)但具体交互漂移;0.15 分整体意图错误——把工作流预测成了看板球集锦与查赛程。译注:原文表格另有 <span class="math-inline">$\text{Score} = 1.0$</span> 一列,因与真值列内容一致,在 PDF 文本提取中被并入真值列,故此处从略;按定义 1.0 分即完美匹配。)</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Qualitatively, we observe that LLM judges generate more useful scores compared to embedding based or lexical metrics (Zheng et al., 2023). To get a sense for judge scores, we highlight examples of similarity scores in Tab. 1 across various ground-truth/candidate pairs. The exact judge prompt along with additional scored pairs are provided in §A.3.<br><br>LLM Judge Results For LLM judge results, we first sample a trajectory of 8 ground-truth, human-annotated labels <span class="math-inline">$H^*$</span>, along with a candidate subsequence that covers the same timespan <span class="math-inline">$\hat{E}$</span> from each condition. We generate 45 ground-truth sequences, each with a complementary candidate sequence from each condition. Tab. 2 reports mean LLM-as-a-judge scores comparing each candidate to the ground truth, together with the corresponding data storage requirements.⁴<br><br>⁴ File sizes are computed by concatenating final selected frames into an .mp4 video.<br><br>Our judge shows that splitting input (+ split) substantially improves caption quality compared to providing the entire session at once (naive; 0.48 → 0.57). Using only frames where a user interacts with their computer (+ compress) achieves comparable caption quality while reducing storage by approximately 70% (295 MB → 76 MB). Finally, conditioning on input events further improves scores (IO; 0.60 → 0.70); I/O data may provide complementary supervision beyond visual context alone.</p></div><p>定性上看,作者观察到 LLM 评审比基于嵌入或词法的指标产生更有用的分数(Zheng et al., 2023)。为了让读者对评审分有感觉,表 1 罗列了多组真值/候选对上的相似度分示例。确切的评审提示与更多已评分对见 §A.3。</p></div>
 <p><strong>LLM 评审结果(LLM Judge Results)</strong>:作者先采样一条含 8 条人工标注真值标签的轨迹 <span class="math-inline">$H^*$</span>,并从每个条件各取覆盖同一时间跨度的候选子序列 <span class="math-inline">$\hat{E}$</span>。共生成了 45 条真值序列,每条都配有来自各条件的互补候选序列。表 2 报告了各候选与真值对比的平均 LLM-as-a-judge 分数,以及相应的数据存储需求。⁴(⁴ 文件大小按把最终选出的帧拼接成一段 .mp4 视频计算。)</p>
 <p>评审结果显示:与一次性提供整段会话(naive;0.48 → 0.57)相比,切分输入(+ split)显著提升描述质量;只保留用户与计算机交互的帧(+ compress)可获得相当的描述质量,同时把存储降低约 70%(295 MB → 76 MB);最后,以输入事件条件化进一步提升分数(IO;0.60 → 0.70)——I/O 数据或许能提供视觉上下文之外的互补监督。</p>
@@ -171,26 +171,26 @@
 <tbody>
 <tr>
 <td>naive</td>
-<td>0.48±0.03</td>
-<td>19.2±6.7</td>
+<td><span class="math-inline">$0.48 \pm 0.03$</span></td>
+<td><span class="math-inline">$19.2 \pm 6.7$</span></td>
 <td>295 MB</td>
 </tr>
 <tr>
 <td>+ split</td>
-<td>0.57±0.03</td>
-<td>45.4±8.7</td>
+<td><span class="math-inline">$0.57 \pm 0.03$</span></td>
+<td><span class="math-inline">$45.4 \pm 8.7$</span></td>
 <td>295 MB</td>
 </tr>
 <tr>
 <td>+ split + compress</td>
-<td>0.60±0.03</td>
-<td>49.6±8.9</td>
+<td><span class="math-inline">$0.60 \pm 0.03$</span></td>
+<td><span class="math-inline">$49.6 \pm 8.9$</span></td>
 <td>76 MB</td>
 </tr>
 <tr>
 <td>+ split + compress + IO</td>
-<td>0.70±0.03</td>
-<td>85.8±6.0</td>
+<td><span class="math-inline">$0.70 \pm 0.03$</span></td>
+<td><span class="math-inline">$85.8 \pm 6.0$</span></td>
 <td>76 MB</td>
 </tr>
 </tbody>
@@ -198,18 +198,18 @@
 <p>(表 2 中文说明:四种标注条件逐级提升——naive 即单条提示标注全部输入;+split 先切 60 帧段;+compress 加入基于事件的压缩;+IO 再以输入事件条件化生成。)</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Human Validation To validate our LLM judge, two authors independently labeled pairwise preferences across conditions. For each pair, annotators were shown a ground-truth sequence alongside one sample from each condition and asked to select the better match (ties counted as 0.5 wins for each). Altogether, this results in 240 total comparisons across both annotators. We report aggregate win rates averaged across both annotators (Tab. 2). Human win-rates validate our LLM judge evaluation. Splitting inputs provides a significant improvement over naively providing an entire video session as input (19.2% → 45.4%); compression does not significantly affect quality (45.4% → 49.6%); and adding IO input significantly improves quality (49.6% → 85.8%). We attribute these gains to the ability to capture short, keyboard-heavy interactions (single terminal commands or window switching) when I/O is available, a detail overlooked in purely frame-based variants. Together, our evaluation justifies NAPsack&#x27;s use for future scaling of accurate, action-labeled trajectories.</p></div><p><strong>人工验证(Human Validation)</strong>:为验证 LLM 评审,两位作者独立地对各条件做两两偏好标注。对每一对,标注者会看到一条真值序列与来自各条件的一个样本,并被要求选出更匹配者(平局各计 0.5 胜)。合计两位标注者共进行 240 次比较;表 2 报告了两位标注者的平均总胜率。人工胜率验证了 LLM 评审的结论:切分输入相对"直接提供整段视频会话"有显著提升(19.2% → 45.4%);压缩不显著影响质量(45.4% → 49.6%);加入 IO 输入则显著提升质量(49.6% → 85.8%)。作者把这些增益归因于:I/O 可用时能够捕捉短促、键盘密集的交互(单条终端命令或窗口切换)——这是纯帧方法忽略的细节。综合起来,这一评估证明了用 NAPsack 去规模化产出准确、带动作标注轨迹的正当性。</p></div>
 <h4 id="33-napsack-annotating-a-dataset-with-napsack">3.3 用 NAPsack 标注数据集(Annotating a Dataset with NAPsack)</h4>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>We now turn to annotating a large-scale dataset for training models and experimentation.<br><br>Screenomics Collecting a large scale dataset of real-world computer interaction is challenging. As a starting point, we draw on Screenomics (Reeves et al., 2021), and a study from the Human Screenome Project (Reeves et al., 2020), a repository of ≈ 170M continuous timelapse screenshots collected from 257 adult users&#x27; mobile phone activity over time. Given the highly sensitive nature of the data, collection and annotation of the Screenomics data was first approved by the Stanford Institutional Review Board. All modeling was done on secure servers approved for processing personal data at the first author&#x27;s institution.<br><br>Subsampling Screenomics We begin by sampling a set of 20 users who used their devices for at least an hour every day for a month. Demographic details on the 20 users are in §A.5. Our final sampled time window occurs between March 16, 2021 and April 12, 2021, and consists of 1.9M screenshots, covering 1,837 hours of total screen on-time.</p></div><p>现在转向为模型训练与实验标注一个大规模数据集。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>We now turn to annotating a large-scale dataset for training models and experimentation.<br><br>Screenomics Collecting a large scale dataset of real-world computer interaction is challenging. As a starting point, we draw on Screenomics (Reeves et al., 2021), and a study from the Human Screenome Project (Reeves et al., 2020), a repository of <span class="math-inline">$\approx 170M$</span> continuous timelapse screenshots collected from 257 adult users&#x27; mobile phone activity over time. Given the highly sensitive nature of the data, collection and annotation of the Screenomics data was first approved by the Stanford Institutional Review Board. All modeling was done on secure servers approved for processing personal data at the first author&#x27;s institution.<br><br>Subsampling Screenomics We begin by sampling a set of 20 users who used their devices for at least an hour every day for a month. Demographic details on the 20 users are in §A.5. Our final sampled time window occurs between March 16, 2021 and April 12, 2021, and consists of 1.9M screenshots, covering 1,837 hours of total screen on-time.</p></div><p>现在转向为模型训练与实验标注一个大规模数据集。</p></div>
 <p><strong>Screenomics</strong>:收集大规模的真实世界计算机交互数据集很有挑战。作为起点,作者利用 Screenomics(Reeves et al., 2021)以及"人类屏幕组学计划"(Human Screenome Project;Reeves et al., 2020)的一项研究——一个由 257 名成年用户随时间推移的手机活动收集而来的、约 1.7 亿张连续延时截图的仓库。鉴于数据高度敏感,Screenomics 数据的收集与标注首先获得了斯坦福机构审查委员会(Institutional Review Board, IRB)的批准;所有建模都在第一作者所在机构经批准处理个人数据的安全服务器上完成。</p>
 <p><strong>抽样(Subsampling Screenomics)</strong>:作者先抽取 20 名"一个月内每天至少使用设备一小时"的用户;这 20 名用户的人口统计细节见 §A.5。最终抽样的时间窗口为 2021 年 3 月 16 日至 2021 年 4 月 12 日,包含 190 万张截图,覆盖总计 1837 小时的亮屏时间。</p>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Annotating with NAPsack We feed each user&#x27;s screenshot data into NAPsack, yielding a total of 360K event descriptions. Screenomics does not capture IO data, so we omit this from the input to NAPsack, compressing instead with a difference in image hash (see §A.5). On average, each event description <span class="math-inline">$E_i$</span> covers ≈ 15 seconds of time, yielding a total of 359,219 actions. Events describe a diverse set of activities, from gaming and shopping, to banking, messaging, and social media browsing. Across 20 users over 28 days, average daily screen time was 4h 32m, ranging from 2h 17m (lightest) to 6h 52m (heaviest). While we validate our captioning processes, labels from NAPsack are model-generated, and can still be noisy. Alignment with human ground-truth is not perfect. This may introduce errors later in training; we revisit this in our limitations section (§10).</p></div><p><strong>用 NAPsack 标注(Annotating with NAPsack)</strong>:作者把每位用户的截图数据喂入 NAPsack,共得到 36 万条事件描述。Screenomics 不采集 IO 数据,因此 NAPsack 输入中省略了 IO,改用图像哈希差异做压缩(见 §A.5)。平均而言,每条事件描述 <span class="math-inline">$E_i$</span> 覆盖约 15 秒,总计产出 <strong>359,219 条动作</strong>。事件描述了多样的活动:从游戏、购物到银行、消息与社交媒体浏览。28 天内、20 名用户的平均每日亮屏时间为 4 小时 32 分,最轻 2 小时 17 分、最重 6 小时 52 分。尽管作者验证了标注流程,NAPsack 的标签仍是模型生成的,仍可能有噪声;与人工真值的对齐并不完美,这可能在后续训练中引入误差——作者在局限一节(§10)再作讨论。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Annotating with NAPsack We feed each user&#x27;s screenshot data into NAPsack, yielding a total of 360K event descriptions. Screenomics does not capture IO data, so we omit this from the input to NAPsack, compressing instead with a difference in image hash (see §A.5). On average, each event description <span class="math-inline">$E_i$</span> covers <span class="math-inline">$\approx 15$</span> seconds of time, yielding a total of 359,219 actions. Events describe a diverse set of activities, from gaming and shopping, to banking, messaging, and social media browsing. Across 20 users over 28 days, average daily screen time was 4h 32m, ranging from 2h 17m (lightest) to 6h 52m (heaviest). While we validate our captioning processes, labels from NAPsack are model-generated, and can still be noisy. Alignment with human ground-truth is not perfect. This may introduce errors later in training; we revisit this in our limitations section (§10).</p></div><p><strong>用 NAPsack 标注(Annotating with NAPsack)</strong>:作者把每位用户的截图数据喂入 NAPsack,共得到 36 万条事件描述。Screenomics 不采集 IO 数据,因此 NAPsack 输入中省略了 IO,改用图像哈希差异做压缩(见 §A.5)。平均而言,每条事件描述 <span class="math-inline">$E_i$</span> 覆盖约 15 秒,总计产出 <strong>359,219 条动作</strong>。事件描述了多样的活动:从游戏、购物到银行、消息与社交媒体浏览。28 天内、20 名用户的平均每日亮屏时间为 4 小时 32 分,最轻 2 小时 17 分、最重 6 小时 52 分。尽管作者验证了标注流程,NAPsack 的标签仍是模型生成的,仍可能有噪声;与人工真值的对齐并不完美,这可能在后续训练中引入误差——作者在局限一节(§10)再作讨论。</p></div>
 <h3 id="4-long-context-next-action-predictors-longnap">4 Long-Context Next Action Predictors (LongNAP)(长上下文下一动作预测器)</h3>
 <p>[图 4: Predictions from LongNAP are generated in a two-phase process. In the first phase, LongNAP Reasons to Retrieve: conditioned on what the user sees right now (e.g. a set of paper reviews), LongNAP generates a reasoning trace and uses it to retrieve past traces. Using retrieved traces, LongNAP Reasons to Predict: generating a final reasoning trace, adding it back to memory, and then predicting the next steps a user might take. The predicted trajectory is compared against a ground truth (with an LLM-as-a-judge similarity score), and then LongNAP is optimized with GRPO (Shao et al., 2024b).]</p>
 <p>图 4(中文说明):LongNAP 的预测经两阶段流程生成。第一阶段,LongNAP <strong>为检索而推理</strong>:以用户当前所见(如一批论文评审)为条件,生成一条推理轨迹并用它检索过往轨迹。利用检索到的轨迹,LongNAP 再<strong>为预测而推理</strong>:生成最终推理轨迹、写回记忆,然后预测用户可能采取的后续步骤。预测轨迹与真值对比(得到 LLM-as-a-judge 相似度分),再用 GRPO(Shao et al., 2024b)优化 LongNAP。</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>To predict what a user might do next, we must be able to reason effectively over the entirety of their context—retrieving and re-using specific details or insights across potentially infinite observations. This is challenging with just weight-based learning, as a model must be able to use new information immediately: if a user checks their calendar and sees a 2 P.M. meeting, that detail should inform predictions right away, not after further gradient updates. Our model must learn from a single observation, and many relevant details (a new appointment, a message from a collaborator) appear only once and are never repeated in the training data (Chan et al., 2022).<br><br>We instead exploit the ability of LLMs to quickly adapt via in-context learning (Brown et al., 2020). While it would be ideal for the context window to be unbounded, we are constrained by practical context limitations of LLMs. Thus, we design a learning architecture for LongNAPs and train them with a two phase generation process. They reason to retrieve relevant past context (old observations and reasoning traces); then reason to predict the final set of next actions.</p></div><p>要预测用户接下来可能做什么,我们必须能对其上下文的<strong>整体</strong>进行有效推理——在可能无限的观察中检索并复用具体的细节或洞见。仅靠基于权重的学习很难做到这一点,因为模型必须能<strong>立即</strong>使用新信息:如果用户查了日历、看到下午两点有个会,这一细节应当马上影响预测,而不是等若干次梯度更新之后。模型必须能从单次观察中学习,而许多相关细节(一个新的日程、一条来自合作者的消息)只出现一次,在训练数据中再也不会重复(Chan et al., 2022)。</p></div>
 <p>作者转而利用 LLM 通过上下文学习快速适应的能力(Brown et al., 2020)。虽然上下文窗口最好是无界的,但 LLM 的实际上下文限制摆在那里。因此,作者为 LongNAP 设计了一种学习架构,以两阶段生成流程训练:先<strong>为检索而推理</strong>,找到相关的过往上下文(旧的观察与推理轨迹);再<strong>为预测而推理</strong>,得到最终的下一动作集合。</p>
 <h4 id="41-reasoning-to-retrieve-and-predict">4.1 为检索而推理、为预测而推理(Reasoning to Retrieve and Predict)</h4>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Implementing this generation requires a few prerequisites. First, we need a VLM policy π—we instantiate this VLM using Qwen-2.5-VL-7B (Bai et al., 2025). LongNAP maintains a memory <span class="math-inline">$M_t$</span> of past entries available up to time <span class="math-inline">$t$</span>. Each memory entry pairs a set of observations with a reasoning trace: a chain-of-thought, <span class="math-inline">$z$</span>, generated by the model during a previous prediction (e.g., User received paper reviews; based on past behavior, they tend to procrastinate on writing but eventually coordinate with coauthors via Slack; Fig. 1). To search over this memory, we instantiate a lexical retriever <span class="math-inline">$R$</span>, using BM25 (Robertson et al., 1995). Only entries with timestamps <span class="math-inline">$\tau \leq t$</span> are accessible, preventing access to future information. The policy <span class="math-inline">$\pi$</span> is then tasked with continuously retrieving from and updating this memory as new events occur and new reasoning traces are generated. Below, we walk through how LongNAP processes the example in Fig. 4.</p></div><p>实现这一生成需要一些前置条件。首先需要一个 VLM 策略 <span class="math-inline">$\pi$</span>——作者用 Qwen-2.5-VL-7B 实例化(Bai et al., 2025)。LongNAP 维护一个截至时刻 <span class="math-inline">$t$</span> 可用的过往条目记忆 <span class="math-inline">$M_t$</span>。每个记忆条目把一组观察与一条<strong>推理轨迹(reasoning trace)</strong>配对:<span class="math-inline">$z$</span> 是模型在以往某次预测中生成的思维链(例如:"User received paper reviews; based on past behavior, they tend to procrastinate on writing but eventually coordinate with coauthors via Slack",用户收到了论文评审;根据过去行为,他们倾向于拖延写作,但最终会通过 Slack 与合作者协调;见图 1)。为在这份记忆上检索,作者实例化了一个词法检索器(lexical retriever)<span class="math-inline">$R$</span>,采用 BM25(Robertson et al., 1995)。只有时间戳 <span class="math-inline">$\tau \leq t$</span> 的条目可被访问,以杜绝"偷看未来"信息。策略 <span class="math-inline">$\pi$</span> 的任务是:随着新事件发生、新推理轨迹生成,持续地检索并更新这份记忆。下面走查 LongNAP 如何处理图 4 中的例子。</p></div>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Phase 1: Reasoning to Retrieve. Suppose a user browses aimlessly, receives a notification, checks their email, and reads a set of paper reviews. Given these k recent observations, the model first generates reasoning about what might come next: <span class="math-inline">$z_{\text{retrieve}} \sim p_\theta(\cdot \mid E_{t-k:t})$</span> (Fig. 4; top). Reasoning traces from the model speculate on the user&#x27;s context and stable traits; in our example, the model might reason: Received reviews on paper with collaborators . . . user may revise paper after viewing feedback. This reasoning serves a dual purpose: it makes the model&#x27;s current thinking explicit, and it provides a semantic query for retrieving relevant history. Using <span class="math-inline">$z_{\text{retrieve}}$</span> as a query, we retrieve entries <span class="math-inline">$D = R(z_{\text{retrieve}}, M_t)$</span> from memory. Here, the retriever might surface past (abridged) traces such as Procrastinates heavily on paper writing and figures, Prefers using Slack to collaborate, and Delegates work amongst collaborators.</p></div><p><strong>阶段一:为检索而推理。</strong> 设想一位用户先是漫无目的地浏览,随后收到一条通知、查看邮件、并读了一批论文评审。给定这 <span class="math-inline">$k$</span> 条近期观察,模型先生成关于接下来可能发生什么的推理:<span class="math-inline">$z_{\text{retrieve}} \sim p_\theta(\cdot \mid E_{t-k:t})$</span>(图 4 上)。模型的推理轨迹会对用户的情境与稳定特质进行推测;在本例中,模型可能推理:"Received reviews on paper with collaborators . . . user may revise paper after viewing feedback"(收到了合作论文的评审……用户可能在看完反馈后修改论文)。这段推理一石二鸟:既显式化了模型当前的思考,又为检索相关历史提供了语义查询。以 <span class="math-inline">$z_{\text{retrieve}}$</span> 为查询,从记忆中检索条目 <span class="math-inline">$D = R(z_{\text{retrieve}}, M_t)$</span>。这里,检索器可能命中的过往(节选)轨迹包括:"Procrastinates heavily on paper writing and figures"(在论文写作和图表上严重拖延)、"Prefers using Slack to collaborate"(偏好用 Slack 协作)、"Delegates work amongst collaborators"(在合作者间分派工作)。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Implementing this generation requires a few prerequisites. First, we need a VLM policy <span class="math-inline">$\pi$</span>—we instantiate this VLM using Qwen-2.5-VL-7B (Bai et al., 2025). LongNAP maintains a memory <span class="math-inline">$M_t$</span> of past entries available up to time <span class="math-inline">$t$</span>. Each memory entry pairs a set of observations with a reasoning trace: a chain-of-thought, <span class="math-inline">$z$</span>, generated by the model during a previous prediction (e.g., User received paper reviews; based on past behavior, they tend to procrastinate on writing but eventually coordinate with coauthors via Slack; Fig. 1). To search over this memory, we instantiate a lexical retriever <span class="math-inline">$R$</span>, using BM25 (Robertson et al., 1995). Only entries with timestamps <span class="math-inline">$\tau \leq t$</span> are accessible, preventing access to future information. The policy <span class="math-inline">$\pi$</span> is then tasked with continuously retrieving from and updating this memory as new events occur and new reasoning traces are generated. Below, we walk through how LongNAP processes the example in Fig. 4.</p></div><p>实现这一生成需要一些前置条件。首先需要一个 VLM 策略 <span class="math-inline">$\pi$</span>——作者用 Qwen-2.5-VL-7B 实例化(Bai et al., 2025)。LongNAP 维护一个截至时刻 <span class="math-inline">$t$</span> 可用的过往条目记忆 <span class="math-inline">$M_t$</span>。每个记忆条目把一组观察与一条<strong>推理轨迹(reasoning trace)</strong>配对:<span class="math-inline">$z$</span> 是模型在以往某次预测中生成的思维链(例如:"User received paper reviews; based on past behavior, they tend to procrastinate on writing but eventually coordinate with coauthors via Slack",用户收到了论文评审;根据过去行为,他们倾向于拖延写作,但最终会通过 Slack 与合作者协调;见图 1)。为在这份记忆上检索,作者实例化了一个词法检索器(lexical retriever)<span class="math-inline">$R$</span>,采用 BM25(Robertson et al., 1995)。只有时间戳 <span class="math-inline">$\tau \leq t$</span> 的条目可被访问,以杜绝"偷看未来"信息。策略 <span class="math-inline">$\pi$</span> 的任务是:随着新事件发生、新推理轨迹生成,持续地检索并更新这份记忆。下面走查 LongNAP 如何处理图 4 中的例子。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Phase 1: Reasoning to Retrieve. Suppose a user browses aimlessly, receives a notification, checks their email, and reads a set of paper reviews. Given these <span class="math-inline">$k$</span> recent observations, the model first generates reasoning about what might come next: <span class="math-inline">$z_{\text{retrieve}} \sim p_\theta(\cdot \mid E_{t-k:t})$</span> (Fig. 4; top). Reasoning traces from the model speculate on the user&#x27;s context and stable traits; in our example, the model might reason: Received reviews on paper with collaborators . . . user may revise paper after viewing feedback. This reasoning serves a dual purpose: it makes the model&#x27;s current thinking explicit, and it provides a semantic query for retrieving relevant history. Using <span class="math-inline">$z_{\text{retrieve}}$</span> as a query, we retrieve entries <span class="math-inline">$D = R(z_{\text{retrieve}}, M_t)$</span> from memory. Here, the retriever might surface past (abridged) traces such as Procrastinates heavily on paper writing and figures, Prefers using Slack to collaborate, and Delegates work amongst collaborators.</p></div><p><strong>阶段一:为检索而推理。</strong> 设想一位用户先是漫无目的地浏览,随后收到一条通知、查看邮件、并读了一批论文评审。给定这 <span class="math-inline">$k$</span> 条近期观察,模型先生成关于接下来可能发生什么的推理:<span class="math-inline">$z_{\text{retrieve}} \sim p_\theta(\cdot \mid E_{t-k:t})$</span>(图 4 上)。模型的推理轨迹会对用户的情境与稳定特质进行推测;在本例中,模型可能推理:"Received reviews on paper with collaborators . . . user may revise paper after viewing feedback"(收到了合作论文的评审……用户可能在看完反馈后修改论文)。这段推理一石二鸟:既显式化了模型当前的思考,又为检索相关历史提供了语义查询。以 <span class="math-inline">$z_{\text{retrieve}}$</span> 为查询,从记忆中检索条目 <span class="math-inline">$D = R(z_{\text{retrieve}}, M_t)$</span>。这里,检索器可能命中的过往(节选)轨迹包括:"Procrastinates heavily on paper writing and figures"(在论文写作和图表上严重拖延)、"Prefers using Slack to collaborate"(偏好用 Slack 协作)、"Delegates work amongst collaborators"(在合作者间分派工作)。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Phase 2: Reasoning to Predict. The model then revises its initial prediction by integrating the retrieved context (Fig. 4; bottom): <span class="math-inline">$z_{\text{predict}} \sim p_\theta(\cdot \mid E_{t-k:t}, z_{\text{retrieve}}, D)$</span>. In Phase 1, the model already speculated about what comes next, but it did so without any historical context from the memory about the user. Now, the retrieved traces about this user&#x27;s procrastination habits, preference for Slack, and tendency to delegate allow the model to revise. What started as a generic Received reviews . . . user may revise paper after viewing feedback becomes: Based on past patterns, user will message coauthors to divide tasks, check which experiments have been run. Conditioned on this revised reasoning, the model predicts concrete future actions: <span class="math-inline">$\hat{E}_{t+1:t+h} \sim \pi_\theta(\cdot \mid E_{t-k:t}, D, z_{\text{predict}})$</span>, predicting the user will scroll through Weights &amp; Biases, open Slack and navigate to #research, and message collaborators with outstanding TODOs.</p></div><p><strong>阶段二:为预测而推理。</strong> 模型随后整合检索到的上下文来修订其初始预测(图 4 下):<span class="math-inline">$z_{\text{predict}} \sim p_\theta(\cdot \mid E_{t-k:t}, z_{\text{retrieve}}, D)$</span>。在阶段一,模型已经对"接下来会发生什么"做过推测,但当时没有任何关于该用户的记忆历史可用。现在,检索到的关于该用户拖延习惯、Slack 偏好与分派倾向的轨迹让模型得以修订。最初那句泛泛的 "Received reviews . . . user may revise paper after viewing feedback" 变成了:"Based on past patterns, user will message coauthors to divide tasks, check which experiments have been run"(基于过往模式,用户会联系合作者分派任务、查看哪些实验已经跑过)。以这段修订后的推理为条件,模型预测具体的未来动作:<span class="math-inline">$\hat{E}_{t+1:t+h} \sim \pi_\theta(\cdot \mid E_{t-k:t}, D, z_{\text{predict}})$</span>,预测用户将滚动查看 Weights &amp; Biases、打开 Slack 并进入 #research 频道、给合作者发去尚未完成的 TODO。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>During training, we sample 4 candidate traces for each phase, producing 4 complete retrieve-and-predict rollouts. After prediction, we save the prediction trace with the highest reward back to memory, updating <span class="math-inline">$M_{t+1} = M_t \cup \{(E_{t-k:t}, z^*_{\text{predict}}, t)\}$</span>. This ensures the memory accumulates the model&#x27;s best reasoning over time.</p></div><p>训练时,每个阶段采样 4 条候选轨迹,组成 4 个完整的"检索+预测"展开(rollout)。预测结束后,把<strong>奖励最高</strong>的预测轨迹写回记忆,更新为 <span class="math-inline">$M_{t+1} = M_t \cup \{(E_{t-k:t}, z^*_{\text{predict}}, t)\}$</span>。这确保记忆随时间累积模型的最佳推理。</p></div>
 <h4 id="42-longnapoptimizing-longnaps">4.2 优化 LongNAP(Optimizing LongNAPs)</h4>
@@ -223,7 +223,7 @@
 <p><strong>时间泛化(Generalizing Over Time)</strong>:这里要理解 LongNAP 能否随时间泛化,预测某个用户未来可能做的动作。这需要训练 20 个模型,每位参与者一个。作者在参与者内部按时间切分:前两周数据用于训练(人均 9.1K 条动作),第三周用于验证(4.4K),第四周用于测试(4.4K)。</p>
 <p><strong>泛化到新用户(Generalizing to New Users)</strong>:此设置旨在考察 LongNAP 能否泛化到全新用户:在多个用户上训练单一模型,再在未见过的新用户上评估。为此,作者把 20 名用户的标注数据切分为随机抽取的 10 名训练、5 名验证、5 名测试。虽然只有单一策略 <span class="math-inline">$\pi_\theta$</span>,但记忆不能跨用户共享,因此还要为每名用户实例化独立记忆(例如训练期间维护 10 份独立记忆)。生成过程中,模型只在该特定用户自己的检索器上索引。</p>
 <h4 id="52-automated-metrics-and-human-validation">5.2 自动化指标与人工验证(Automated Metrics and Human Validation)</h4>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>To measure the closeness of our predicted events <span class="math-inline">$\hat{E}_{t+1:t+h}$</span> to the ground truth <span class="math-inline">$E^*_{t+1:t+h}$</span>, we employ two metrics. First, we again re-use our validated LLM-judge for comparing similarity between ground truth and predicted trajectories (§3.2). The LLM judge provides us with a more granular sense for low-level correctness. To understand the upper bound in LongNAP performance, we also report pass@k performance. The pass@k evaluation involves drawing k samples (temp = 1.0) from each model, and scoring an instance &quot;correct&quot; if any of the k samples is deemed close enough to the ground truth. Here, we pick a high cut-off for our LLM judge score (judge &gt; 0.50).<br><br>At a threshold of 0.50, our calibrated judge (§3.2) indicates that the predicted and actual trajectories share the same actions, though some details or ordering may differ. For example, a predicted trajectory of Opens Chrome, navigates to a Weights &amp; Biases dashboard, adjusts a chart slider, inspects training metrics and a ground truth of Opens Chrome, scrolls through the Weights &amp; Biases dashboard, clicks into a specific pipeline chart, switches to the terminal are rated 0.6—the core workflow (examining experiment metrics) overlaps, but specific interactions and subsequent steps differ. In contrast, Opens YouTube, watches music videos, browses recommended content and Opens Chrome, analyzes experiment dashboards, switches to the terminal to debug a pipeline are rated 0.0, with no meaningful overlap in intent or activity. A cutoff of 0.50 for our judge enables us to roughly identify which trajectories are mostly correct.</p></div><p>为度量预测事件 <span class="math-inline">$\hat{E}_{t+1:t+h}$</span> 与真值 <span class="math-inline">$E^*_{t+1:t+h}$</span> 的接近程度,作者采用两个指标。第一,再次复用那个经验证的 LLM 评审来比较真值与预测轨迹的相似度(§3.2);它为我们提供了对底层正确性更细粒度的感知。第二,为理解 LongNAP 性能的上界,作者还报告 <strong>pass@k</strong>。pass@k 评估从每个模型抽取 <span class="math-inline">$k$</span> 个样本(temp = 1.0),若任一样本被认为与真值足够接近,该实例即记"正确"。这里,作者为 LLM 评审分选了一个较高的截断(judge &gt; 0.50)。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>To measure the closeness of our predicted events <span class="math-inline">$\hat{E}_{t+1:t+h}$</span> to the ground truth <span class="math-inline">$E^*_{t+1:t+h}$</span>, we employ two metrics. First, we again re-use our validated LLM-judge for comparing similarity between ground truth and predicted trajectories (§3.2). The LLM judge provides us with a more granular sense for low-level correctness. To understand the upper bound in LongNAP performance, we also report pass@k performance. The pass@k evaluation involves drawing <span class="math-inline">$k$</span> samples (<span class="math-inline">$\text{temp} = 1.0$</span>) from each model, and scoring an instance &quot;correct&quot; if any of the <span class="math-inline">$k$</span> samples is deemed close enough to the ground truth. Here, we pick a high cut-off for our LLM judge score (<span class="math-inline">$\text{judge} &gt; 0.50$</span>).<br><br>At a threshold of 0.50, our calibrated judge (§3.2) indicates that the predicted and actual trajectories share the same actions, though some details or ordering may differ. For example, a predicted trajectory of Opens Chrome, navigates to a Weights &amp; Biases dashboard, adjusts a chart slider, inspects training metrics and a ground truth of Opens Chrome, scrolls through the Weights &amp; Biases dashboard, clicks into a specific pipeline chart, switches to the terminal are rated 0.6—the core workflow (examining experiment metrics) overlaps, but specific interactions and subsequent steps differ. In contrast, Opens YouTube, watches music videos, browses recommended content and Opens Chrome, analyzes experiment dashboards, switches to the terminal to debug a pipeline are rated 0.0, with no meaningful overlap in intent or activity. A cutoff of 0.50 for our judge enables us to roughly identify which trajectories are mostly correct.</p></div><p>为度量预测事件 <span class="math-inline">$\hat{E}_{t+1:t+h}$</span> 与真值 <span class="math-inline">$E^*_{t+1:t+h}$</span> 的接近程度,作者采用两个指标。第一,再次复用那个经验证的 LLM 评审来比较真值与预测轨迹的相似度(§3.2);它为我们提供了对底层正确性更细粒度的感知。第二,为理解 LongNAP 性能的上界,作者还报告 <strong>pass@k</strong>。pass@k 评估从每个模型抽取 <span class="math-inline">$k$</span> 个样本(<span class="math-inline">$\text{temp} = 1.0$</span>),若任一样本被认为与真值足够接近,该实例即记"正确"。这里,作者为 LLM 评审分选了一个较高的截断(<span class="math-inline">$\text{judge} &gt; 0.50$</span>)。</p></div>
 <p>在 0.50 这一阈值下,作者校准过的评审(§3.2)表明:预测轨迹与实际轨迹共享相同的动作,只是某些细节或顺序可能不同。例如,预测轨迹 "Opens Chrome, navigates to a Weights &amp; Biases dashboard, adjusts a chart slider, inspects training metrics"(打开 Chrome、进入 W&amp;B 仪表盘、调整图表滑块、查看训练指标)与真值 "Opens Chrome, scrolls through the Weights &amp; Biases dashboard, clicks into a specific pipeline chart, switches to the terminal"(打开 Chrome、滚动 W&amp;B 仪表盘、点进某个流水线图表、切到终端)被评为 0.6——核心工作流(查看实验指标)重叠,但具体交互与后续步骤不同。相比之下,"Opens YouTube, watches music videos, browses recommended content"(打开 YouTube、看音乐视频、浏览推荐内容)与 "Opens Chrome, analyzes experiment dashboards, switches to the terminal to debug a pipeline"(打开 Chrome、分析实验仪表盘、切到终端调试流水线)被评为 0.0,意图与活动没有任何有意义的重叠。评审的 0.50 截断使我们能粗略识别哪些轨迹大体正确。</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>We also measure model confidence for a given trajectory. We compute the intra-cluster variance of 20 sampled predictions. First, we embed each sample using a sentence transformer (using the all-MiniLM-L6-v2 model; Wang et al. (2020); Reimers &amp; Gurevych (2019)). We then compute the average squared Euclidean distance from each embedding to their centroid (similar to Farquhar et al. (2024)). Lower variance indicates higher agreement among samples, which we interpret as higher model confidence. We convert these values to per-user percentile ranks to account for individual differences in baseline spread.<br><br>Finally, we conduct a small-scale human eval to validate our LLM judge. Two authors independently labeled pairwise preferences across methods, resulting in 300 total comparisons. For each pair, annotators were shown a ground-truth sequence alongside one output from each method and asked to select the better match based on overall quality (ties counted as 0.5 wins for each). Pairs were sampled in a stratified fashion across users to ensure each user is well-represented. We report aggregate win rates averaged across both annotators.</p></div><p>作者还为每条轨迹度量<strong>模型置信度(model confidence)</strong>:计算 20 次采样预测的簇内方差。首先用句向量转换器(all-MiniLM-L6-v2 模型;Wang et al. (2020); Reimers &amp; Gurevych (2019))嵌入每个样本;然后计算各嵌入到其质心的平均平方欧氏距离(类似 Farquhar et al. (2024))。方差越低说明样本间一致性越高,作者将其解释为模型置信度越高。再把这些值转换为用户内百分位排名,以消除个体间基线离散度的差异。</p></div>
 <p>最后,作者做了一次小规模<strong>人工评估</strong>来验证 LLM 评审。两位作者独立地对各方法做两两偏好标注,合计 300 次比较。对每一对,标注者会看到一条真值序列与来自每种方法的各一条输出,并被要求按总体质量选出更匹配者(平局各计 0.5 胜)。样本对跨用户分层抽样,以确保每名用户都被充分代表。作者报告两位标注者的平均总胜率。</p>
@@ -248,7 +248,7 @@
 </thead>
 <tbody>
 <tr>
-<td>u1</td>
+<td><span class="math-inline">$u_1$</span></td>
 <td>0.28</td>
 <td>0.29</td>
 <td>0.21</td>
@@ -257,7 +257,7 @@
 <td><strong>0.41</strong></td>
 </tr>
 <tr>
-<td>u2</td>
+<td><span class="math-inline">$u_2$</span></td>
 <td>0.21</td>
 <td>0.22</td>
 <td>0.15</td>
@@ -266,7 +266,7 @@
 <td><strong>0.34</strong></td>
 </tr>
 <tr>
-<td>u3</td>
+<td><span class="math-inline">$u_3$</span></td>
 <td>0.23</td>
 <td>0.23</td>
 <td>0.19</td>
@@ -275,7 +275,7 @@
 <td><strong>0.33</strong></td>
 </tr>
 <tr>
-<td>u4</td>
+<td><span class="math-inline">$u_4$</span></td>
 <td>0.24</td>
 <td>0.23</td>
 <td>0.14</td>
@@ -284,7 +284,7 @@
 <td><strong>0.32</strong></td>
 </tr>
 <tr>
-<td>u5</td>
+<td><span class="math-inline">$u_5$</span></td>
 <td>0.23</td>
 <td>0.24</td>
 <td>0.18</td>
@@ -293,7 +293,7 @@
 <td><strong>0.34</strong></td>
 </tr>
 <tr>
-<td>u6</td>
+<td><span class="math-inline">$u_6$</span></td>
 <td>0.24</td>
 <td>0.25</td>
 <td>0.16</td>
@@ -302,7 +302,7 @@
 <td><strong>0.37</strong></td>
 </tr>
 <tr>
-<td>u7</td>
+<td><span class="math-inline">$u_7$</span></td>
 <td>0.40</td>
 <td>0.42</td>
 <td>0.20</td>
@@ -311,7 +311,7 @@
 <td><strong>0.46</strong></td>
 </tr>
 <tr>
-<td>u8</td>
+<td><span class="math-inline">$u_8$</span></td>
 <td>0.23</td>
 <td>0.24</td>
 <td>0.15</td>
@@ -320,7 +320,7 @@
 <td><strong>0.39</strong></td>
 </tr>
 <tr>
-<td>u9</td>
+<td><span class="math-inline">$u_9$</span></td>
 <td>0.25</td>
 <td>0.25</td>
 <td>0.18</td>
@@ -329,7 +329,7 @@
 <td><strong>0.37</strong></td>
 </tr>
 <tr>
-<td>u10</td>
+<td><span class="math-inline">$u_{10}$</span></td>
 <td>0.29</td>
 <td>0.29</td>
 <td>0.24</td>
@@ -338,7 +338,7 @@
 <td><strong>0.39</strong></td>
 </tr>
 <tr>
-<td>u11</td>
+<td><span class="math-inline">$u_{11}$</span></td>
 <td>0.26</td>
 <td>0.26</td>
 <td>0.17</td>
@@ -347,7 +347,7 @@
 <td><strong>0.30</strong></td>
 </tr>
 <tr>
-<td>u12</td>
+<td><span class="math-inline">$u_{12}$</span></td>
 <td>0.25</td>
 <td>0.27</td>
 <td>0.18</td>
@@ -356,7 +356,7 @@
 <td><strong>0.40</strong></td>
 </tr>
 <tr>
-<td>u13</td>
+<td><span class="math-inline">$u_{13}$</span></td>
 <td>0.26</td>
 <td>0.26</td>
 <td>0.18</td>
@@ -365,7 +365,7 @@
 <td><strong>0.37</strong></td>
 </tr>
 <tr>
-<td>u14</td>
+<td><span class="math-inline">$u_{14}$</span></td>
 <td>0.27</td>
 <td>0.28</td>
 <td>0.20</td>
@@ -374,7 +374,7 @@
 <td><strong>0.36</strong></td>
 </tr>
 <tr>
-<td>u15</td>
+<td><span class="math-inline">$u_{15}$</span></td>
 <td>0.23</td>
 <td>0.25</td>
 <td>0.17</td>
@@ -383,7 +383,7 @@
 <td><strong>0.36</strong></td>
 </tr>
 <tr>
-<td>u16</td>
+<td><span class="math-inline">$u_{16}$</span></td>
 <td>0.24</td>
 <td>0.24</td>
 <td>0.17</td>
@@ -392,7 +392,7 @@
 <td><strong>0.41</strong></td>
 </tr>
 <tr>
-<td>u17</td>
+<td><span class="math-inline">$u_{17}$</span></td>
 <td>0.25</td>
 <td>0.25</td>
 <td>0.17</td>
@@ -401,7 +401,7 @@
 <td><strong>0.34</strong></td>
 </tr>
 <tr>
-<td>u18</td>
+<td><span class="math-inline">$u_{18}$</span></td>
 <td>0.27</td>
 <td>0.27</td>
 <td>0.17</td>
@@ -410,7 +410,7 @@
 <td><strong>0.38</strong></td>
 </tr>
 <tr>
-<td>u19</td>
+<td><span class="math-inline">$u_{19}$</span></td>
 <td>0.41</td>
 <td>0.41</td>
 <td>0.28</td>
@@ -419,7 +419,7 @@
 <td><strong>0.46</strong></td>
 </tr>
 <tr>
-<td>u20</td>
+<td><span class="math-inline">$u_{20}$</span></td>
 <td>0.24</td>
 <td>0.26</td>
 <td>0.15</td>
@@ -428,7 +428,7 @@
 <td><strong>0.41</strong></td>
 </tr>
 <tr>
-<td>uµ</td>
+<td><span class="math-inline">$u_{\mu}$</span></td>
 <td>0.26</td>
 <td>0.27</td>
 <td>0.18</td>
@@ -452,32 +452,32 @@
 <tr>
 <td>Qwen 2.5 VL</td>
 <td>LongNAP</td>
-<td><strong>79.0±6.6</strong></td>
+<td><strong><span class="math-inline">$79.0 \pm 6.6$</span></strong></td>
 </tr>
 <tr>
 <td></td>
 <td>SFT</td>
-<td>29.5±6.9</td>
+<td><span class="math-inline">$29.5 \pm 6.9$</span></td>
 </tr>
 <tr>
 <td></td>
 <td>Few-shot RAG</td>
-<td>45.0±7.6</td>
+<td><span class="math-inline">$45.0 \pm 7.6$</span></td>
 </tr>
 <tr>
 <td></td>
 <td>Zero-shot</td>
-<td>33.0±7.2</td>
+<td><span class="math-inline">$33.0 \pm 7.2$</span></td>
 </tr>
 <tr>
 <td>Gemini</td>
 <td>Few-shot RAG</td>
-<td>58.5±6.8</td>
+<td><span class="math-inline">$58.5 \pm 6.8$</span></td>
 </tr>
 <tr>
 <td></td>
 <td>Zero-shot</td>
-<td>55.0±7.7</td>
+<td><span class="math-inline">$55.0 \pm 7.7$</span></td>
 </tr>
 </tbody>
 </table>
@@ -492,11 +492,11 @@
 <th>模型</th>
 <th>方法</th>
 <th><span class="math-inline">$u_\mu$</span></th>
-<th>u2</th>
-<th>u6</th>
-<th>u12</th>
-<th>u14</th>
-<th>u16</th>
+<th><span class="math-inline">$u_2$</span></th>
+<th><span class="math-inline">$u_6$</span></th>
+<th><span class="math-inline">$u_{12}$</span></th>
+<th><span class="math-inline">$u_{14}$</span></th>
+<th><span class="math-inline">$u_{16}$</span></th>
 </tr>
 </thead>
 <tbody>
@@ -562,12 +562,12 @@
 </tr>
 </tbody>
 </table>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>LongNAP&#x27;s most confident predictions are aligned with what users actually do 26% of the time. To provide a more interpretable measure of performance, we report pass@k: the probability that at least one of k independent samples from a model exceeds a similarity threshold against the ground truth future trajectory. We selected an LLM-judge threshold of 0.5; trajectories that get this score are often well aligned with the actual intent of the user, but miss details or skip a few actions (see §5.2 for an example). At this threshold, LongNAP achieves 17.1% at pass@1 across users, rising to 36.3% at pass@20 (Fig. 9). In addition, we observe that model confidence, measured as intra-cluster variance among the 20 sampled trajectories, is correlated with accuracy (Fig. 10). For prompts in the 90th percentile of confidence (lowest variance), pass@1 rises to 25.9%.</p></div><p><strong>LongNAP 最高置信的预测有 26% 的时间与用户实际行为对齐。</strong> 为给出更可解释的性能度量,作者报告 pass@k:模型 <span class="math-inline">$k$</span> 次独立采样中至少有一次超过与真值未来轨迹的相似度阈值的概率。作者选取 LLM 评审阈值 0.5;得到该分的轨迹往往与用户实际意图高度对齐,只是漏掉细节或跳过个别动作(示例见 §5.2)。在该阈值下,LongNAP 跨用户的 pass@1 为 <strong>17.1%</strong>,pass@20 升至 <strong>36.3%</strong>(图 9)。此外,作者观察到以 20 条采样轨迹簇内方差度量的模型置信度与准确率相关(图 10):在置信度第 90 百分位(方差最低)的提示上,pass@1 升至 <strong>25.9%</strong>。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>LongNAP&#x27;s most confident predictions are aligned with what users actually do 26% of the time. To provide a more interpretable measure of performance, we report pass@k: the probability that at least one of <span class="math-inline">$k$</span> independent samples from a model exceeds a similarity threshold against the ground truth future trajectory. We selected an LLM-judge threshold of 0.5; trajectories that get this score are often well aligned with the actual intent of the user, but miss details or skip a few actions (see §5.2 for an example). At this threshold, LongNAP achieves 17.1% at pass@1 across users, rising to 36.3% at pass@20 (Fig. 9). In addition, we observe that model confidence, measured as intra-cluster variance among the 20 sampled trajectories, is correlated with accuracy (Fig. 10). For prompts in the 90th percentile of confidence (lowest variance), pass@1 rises to 25.9%.</p></div><p><strong>LongNAP 最高置信的预测有 26% 的时间与用户实际行为对齐。</strong> 为给出更可解释的性能度量,作者报告 pass@k:模型 <span class="math-inline">$k$</span> 次独立采样中至少有一次超过与真值未来轨迹的相似度阈值的概率。作者选取 LLM 评审阈值 0.5;得到该分的轨迹往往与用户实际意图高度对齐,只是漏掉细节或跳过个别动作(示例见 §5.2)。在该阈值下,LongNAP 跨用户的 pass@1 为 <strong>17.1%</strong>,pass@20 升至 <strong>36.3%</strong>(图 9)。此外,作者观察到以 20 条采样轨迹簇内方差度量的模型置信度与准确率相关(图 10):在置信度第 90 百分位(方差最低)的提示上,pass@1 升至 <strong>25.9%</strong>。</p></div>
 <p>[图 9: Pass@k scores for LongNAP. To count as a "pass," we selected an LLM-judge threshold of 0.5; trajectories that get this score are often well aligned with the actual intent of the user, but miss minor details or skip a few actions (see §5.2 for an example). At this threshold, LongNAP achieves 17.1% at pass@1 across users, rising to 36.3% at pass@20.]</p>
 <p>图 9(中文说明):LongNAP 的 pass@k 分数。记为"通过(pass)"的标准取 LLM 评审阈值 0.5;得到该分的轨迹往往与用户实际意图高度对齐,只是漏掉次要细节或跳过个别动作(示例见 §5.2)。在该阈值下,LongNAP 跨用户的 pass@1 为 17.1%,pass@20 升至 36.3%。</p>
 <p>[图 10: Empirical calibration of LongNAP. Confidence percentiles are computed per-user from intra-cluster variance of 20 sampled trajectories. Higher confidence prompts yield substantially higher pass@1 accuracy (25.9% vs. 10.3%).]</p>
 <p>图 10(中文说明):LongNAP 的经验校准(empirical calibration)。置信度百分位按用户分别计算,依据是 20 条采样轨迹的簇内方差。置信度更高的提示带来显著更高的 pass@1 准确率(25.9% 对 10.3%)。</p>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Predictability across users and generalization. While LongNAP results are on average better than our baselines, there is still substantial variability across users. For some users, relative improvement against the strongest baseline is limited, while for others, improvement is substantial. On u11, for example, the strongest baseline is Gemini (few-shot), which achieves a score of 0.26 with the LLM judge; LongNAP improves modestly to 0.30 – an absolute gain of 4 points (15% relative improvement). In contrast, on u8, the strongest baseline is Gemini few-shot (0.24), and LongNAP reaches 0.39, corresponding to a 15-point absolute gain (63% relative improvement). We suspect that some users are inherently more predictable. They repeat similar tasks each day, making them easier to model with finetuning or prompting alone, limiting the additional benefit of RL (Chu et al., 2025).</p></div><p><strong>跨用户的可预测性与泛化。</strong> 虽然 LongNAP 平均优于基线,用户间仍存在显著差异:有些用户相对最强基线的提升有限,有些则提升巨大。例如 u11,最强基线是 Gemini(few-shot),LLM 评审分 0.26;LongNAP 温和地提升到 0.30——绝对增益 4 个点(相对提升 15%)。相比之下,u8 的最强基线是 Gemini few-shot(0.24),LongNAP 达到 0.39,相当于绝对增益 15 个点(相对提升 63%)。作者怀疑部分用户<strong>本质上更可预测</strong>:他们每天重复相似的任务,仅靠微调或提示就易于建模,从而限制了 RL 的额外收益(Chu et al., 2025)。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Predictability across users and generalization. While LongNAP results are on average better than our baselines, there is still substantial variability across users. For some users, relative improvement against the strongest baseline is limited, while for others, improvement is substantial. On <span class="math-inline">$u_{11}$</span>, for example, the strongest baseline is Gemini (few-shot), which achieves a score of 0.26 with the LLM judge; LongNAP improves modestly to 0.30 – an absolute gain of 4 points (15% relative improvement). In contrast, on <span class="math-inline">$u_8$</span>, the strongest baseline is Gemini few-shot (0.24), and LongNAP reaches 0.39, corresponding to a 15-point absolute gain (63% relative improvement). We suspect that some users are inherently more predictable. They repeat similar tasks each day, making them easier to model with finetuning or prompting alone, limiting the additional benefit of RL (Chu et al., 2025).</p></div><p><strong>跨用户的可预测性与泛化。</strong> 虽然 LongNAP 平均优于基线,用户间仍存在显著差异:有些用户相对最强基线的提升有限,有些则提升巨大。例如 <span class="math-inline">$u_{11}$</span>,最强基线是 Gemini(few-shot),LLM 评审分 0.26;LongNAP 温和地提升到 0.30——绝对增益 4 个点(相对提升 15%)。相比之下,<span class="math-inline">$u_8$</span> 的最强基线是 Gemini few-shot(0.24),LongNAP 达到 0.39,相当于绝对增益 15 个点(相对提升 63%)。作者怀疑部分用户<strong>本质上更可预测</strong>:他们每天重复相似的任务,仅靠微调或提示就易于建模,从而限制了 RL 的额外收益(Chu et al., 2025)。</p></div>
 <h3 id="7-what-makes-longnap-work-longnap">7 What Makes LongNAP Work?(什么让 LongNAP 生效?)</h3>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>In this section, we analyze the impact of various decisions in designing LongNAP (§7.1) and analyze how reasoning traces evolve over the course of training and across users (§7.2).</p></div><p>本节分析设计 LongNAP 时的各项决策的影响(§7.1),并分析推理轨迹在训练过程中与跨用户的演变(§7.2)。</p></div>
 <h4 id="71-algorithm-ablations">7.1 算法消融(Algorithm Ablations)</h4>
@@ -582,11 +582,11 @@
 <th>模型</th>
 <th></th>
 <th><span class="math-inline">$u_\mu$</span></th>
-<th>u2</th>
-<th>u6</th>
-<th>u12</th>
-<th>u14</th>
-<th>u16</th>
+<th><span class="math-inline">$u_2$</span></th>
+<th><span class="math-inline">$u_6$</span></th>
+<th><span class="math-inline">$u_{12}$</span></th>
+<th><span class="math-inline">$u_{14}$</span></th>
+<th><span class="math-inline">$u_{16}$</span></th>
 </tr>
 </thead>
 <tbody>
@@ -639,11 +639,11 @@
 <p>[图 8: Reasoning traces grow shorter across model training. Traces for the retrieve phase grow far shorter than queries for the predict phase (avg. 10.11 retrieval tokens v.s. 85.34 prediction). Qualitatively, we find that reasoning for the retrieve phase resembles queries to a retriever; while reasoning for the prediction phase resembles higher order descriptions of a user's behavior.]</p>
 <p>图 8(中文说明):推理轨迹随模型训练推进而变短。检索阶段的轨迹远短于预测阶段的查询(平均检索 10.11 个 token,预测 85.34 个)。定性来看,检索阶段的推理近似于发给检索器的查询,而预测阶段的推理近似于对用户行为的更高阶描述。</p>
 <p>分析预测轨迹本身的内容,作者发现轨迹在用户之间、甚至常常在用户内部都差异巨大。定性地说,许多轨迹描述了用户的习惯与偏好。为获得直观感受,作者用句向量转换器(all-MiniLM-L6-v2 模型;Wang et al. (2020); Reimers &amp; Gurevych (2019))嵌入推理轨迹,并可视化嵌入(图 7)。</p>
-<p>[图 7: LongNAP learns diverse reasoning strategies when trained on different users. Different colors correspond to different users. We embed (using the all-MiniLM-L6-v2 model; Wang et al. (2020); Reimers &amp; Gurevych (2019)) and visualize traces from the reasoning to predict phase across a subset of users with tSNE. For some users (e.g. u7, blue, almost exclusively takes online surveys), reasoning strategies are homogenous. For others, LongNAP generates a library of reasoning patterns for specific contexts (u8; in orange).]</p>
-<p>图 7(中文说明):在不同用户上训练时,LongNAP 学到多样的推理策略。不同颜色对应不同用户。作者嵌入(all-MiniLM-L6-v2 模型)并用 tSNE 可视化一部分用户"为预测而推理"阶段的轨迹。对某些用户(如 u7,蓝色,几乎只做在线问卷),推理策略是同质的;对另一些用户,LongNAP 则生成针对特定情境的推理模式库(u8,橙色)。</p>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Some users have limited spread in reasoning traces. As a measure of spread, we compute the mean distance of all the user&#x27;s embedded traces to the user centroid (<span class="math-inline">$r_{\text{avg}}$</span>). Consider the following trace from u7, a user who uses their phone almost exclusively to complete surveys online (<span class="math-inline">$r_{\text{avg}}$</span> = 4.94):<br><br>The user&#x27;s actions suggest a habitual and possibly patterned behavior of completing surveys and managing their Yahoo Mail inbox. This could involve clicking &quot;Next&quot; on a survey to &quot;Continue,&quot; possibly indicating the completion of a set of survey questions...<br><br>Many of this user&#x27;s traces are similar in content and style. In contrast, other users have models that produce more diverse traces, capturing variance in their behavior. u8 (<span class="math-inline">$r_{\text{avg}}$</span> = 16.26) regularly goes house-hunting during the day:<br><br>The user systematically goes through an interactive map, view detailed photos of houses on the listing details page, and then pan again through the [ANONYMIZED] area properties.<br><br>and switches between various social media apps at night:<br><br>Since communication on personal social media platforms is a common activity, following the successful completion of Instagram Stories, the user may turn to other notifications to check for any incoming emails, messages from their list of contacts, or potential bottom notifications from social media apps.<br><br>While reasoning improves our models&#x27; predictive power, exploring if the reasoning itself is indeed faithful or accurate is an avenue for future work.</p></div><p>有些用户的推理轨迹离散度有限。作为离散度的度量,作者计算该用户全部嵌入轨迹到用户质心的平均距离(<span class="math-inline">$r_{\text{avg}}$</span>)。看 u7(一个几乎只用手机完成在线问卷的用户,<span class="math-inline">$r_{\text{avg}}$</span> = 4.94)的如下轨迹:</p></div>
+<p>[图 7: LongNAP learns diverse reasoning strategies when trained on different users. Different colors correspond to different users. We embed (using the all-MiniLM-L6-v2 model; Wang et al. (2020); Reimers &amp; Gurevych (2019)) and visualize traces from the reasoning to predict phase across a subset of users with tSNE. For some users (e.g. <span class="math-inline">$u_7$</span>, blue, almost exclusively takes online surveys), reasoning strategies are homogenous. For others, LongNAP generates a library of reasoning patterns for specific contexts (<span class="math-inline">$u_8$</span>; in orange).]</p>
+<p>图 7(中文说明):在不同用户上训练时,LongNAP 学到多样的推理策略。不同颜色对应不同用户。作者嵌入(all-MiniLM-L6-v2 模型)并用 tSNE 可视化一部分用户"为预测而推理"阶段的轨迹。对某些用户(如 <span class="math-inline">$u_7$</span>,蓝色,几乎只做在线问卷),推理策略是同质的;对另一些用户,LongNAP 则生成针对特定情境的推理模式库(<span class="math-inline">$u_8$</span>,橙色)。</p>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Some users have limited spread in reasoning traces. As a measure of spread, we compute the mean distance of all the user&#x27;s embedded traces to the user centroid (<span class="math-inline">$r_{\text{avg}}$</span>). Consider the following trace from <span class="math-inline">$u_7$</span>, a user who uses their phone almost exclusively to complete surveys online (<span class="math-inline">$r_{\text{avg}} = 4.94$</span>):<br><br>The user&#x27;s actions suggest a habitual and possibly patterned behavior of completing surveys and managing their Yahoo Mail inbox. This could involve clicking &quot;Next&quot; on a survey to &quot;Continue,&quot; possibly indicating the completion of a set of survey questions...<br><br>Many of this user&#x27;s traces are similar in content and style. In contrast, other users have models that produce more diverse traces, capturing variance in their behavior. <span class="math-inline">$u_8$</span> (<span class="math-inline">$r_{\text{avg}} = 16.26$</span>) regularly goes house-hunting during the day:<br><br>The user systematically goes through an interactive map, view detailed photos of houses on the listing details page, and then pan again through the [ANONYMIZED] area properties.<br><br>and switches between various social media apps at night:<br><br>Since communication on personal social media platforms is a common activity, following the successful completion of Instagram Stories, the user may turn to other notifications to check for any incoming emails, messages from their list of contacts, or potential bottom notifications from social media apps.<br><br>While reasoning improves our models&#x27; predictive power, exploring if the reasoning itself is indeed faithful or accurate is an avenue for future work.</p></div><p>有些用户的推理轨迹离散度有限。作为离散度的度量,作者计算该用户全部嵌入轨迹到用户质心的平均距离(<span class="math-inline">$r_{\text{avg}}$</span>)。看 <span class="math-inline">$u_7$</span>(一个几乎只用手机完成在线问卷的用户,<span class="math-inline">$r_{\text{avg}} = 4.94$</span>)的如下轨迹:</p></div>
 <p>"该用户的行为提示了一种完成问卷并管理其 Yahoo 邮箱的习惯性、可能模式化的行为。这可能包括在问卷上点击 'Next' 到 'Continue',或表明一组问卷问题的完成……"</p>
-<p>该用户的许多轨迹在内容与风格上都相似。相比之下,另一些用户的模型会产生更多样的轨迹,捕捉其行为中的方差。u8(<span class="math-inline">$r_{\text{avg}}$</span> = 16.26)白天定期看房:</p>
+<p>该用户的许多轨迹在内容与风格上都相似。相比之下,另一些用户的模型会产生更多样的轨迹,捕捉其行为中的方差。<span class="math-inline">$u_8$</span>(<span class="math-inline">$r_{\text{avg}} = 16.26$</span>)白天定期看房:</p>
 <p>"该用户系统性地遍历一幅交互式地图,在房源详情页查看房屋照片,然后继续平移浏览 [匿名化] 区域的房源。"</p>
 <p>夜间则在各种社交媒体应用之间切换:</p>
 <p>"由于在个人社交媒体平台上交流是常见活动,在成功看完 Instagram Stories 之后,用户可能转向其他通知,查看是否有新邮件、联系人列表发来的消息、或社交媒体应用底部的通知。"</p>
@@ -719,8 +719,8 @@
 <h4 id="a4-napsack-a4-annotating-ground-truth-labels-for-napsack">A.4 为 NAPsack 标注真值标签(A.4 Annotating Ground Truth Labels for NAPsack)</h4>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Both authors verified ground truth labels recorded from personal screen recordings. To construct ground truth labels, the authors selected the best outputs generated from each NAPsack condition, and manually corrected the trajectories to match ground truth. Both authors reviewed the ground truth trajectories and preference annotations for errors over discussion. The author from whom the recordings were sourced resolved mistakes in ground truth labels during annotation.</p></div><p>两位作者都对来自个人录屏的真值标签进行了核验。构造真值标签时,作者先选出各 NAPsack 条件下生成的最佳输出,再人工修正轨迹使其与真值吻合;随后两位作者在讨论中共同复核真值轨迹与偏好标注有无错误。录屏来源的那位作者在标注过程中裁决真值标签中的错谬。</p></div>
 <h4 id="a5-screenomicsa5-annotating-screenomics">A.5 标注 Screenomics(A.5 Annotating Screenomics)</h4>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Demographics The Screenomics dataset we use comes from Reeves et al. (2021). We subsampled 20 participants, of which one had no demographic data. The remaining 19 participants (14 female, 5 male) were located across the United States and ranged in age from 22 to 70, with a mean of 44 and a median of 39. The majority identified as White (16/19), with 2 identifying as Asian and 1 as Black; 6 identified as Hispanic. Education levels varied across participants. 2 held a high school diploma, 7 had some college, 1 an associate&#x27;s degree, 5 a bachelor&#x27;s, and 4 a graduate degree.<br><br>Deduplicating Images Many images in the Screenomics dataset are duplicates. To identify and remove screenshots where screen content is unchanged, we compute a perceptual difference hash for each image (Krawetz, 2011). This works by resizing the image to a small fixed size, comparing adjacent pixel intensities to produce a fingerprint, and then measuring Hamming distance between fingerprints of consecutive screenshots. Qualitatively, pairs with a distance at or below a threshold of 5 (out of a 16x16 = 256-bit hash) are near-duplicates; so we filter these images.</p></div><p><strong>人口统计(Demographics)</strong>:作者使用的 Screenomics 数据集来自 Reeves et al. (2021)。作者子抽样出 20 名参与者,其中 1 人没有人口统计数据;其余 19 人(14 女、5 男)分布在美国各地,年龄从 22 岁到 70 岁,均值 44 岁、中位数 39 岁。多数自认为是白人(16/19),2 人自认为亚裔、1 人自认为黑人;6 人自认为拉美裔(Hispanic)。参与者受教育程度各异:2 人持高中文凭、7 人读过一些大学、1 人副学士、5 人学士、4 人研究生学位。</p></div>
-<p><strong>图像去重(Deduplicating Images)</strong>:Screenomics 数据集中许多图像是重复的。为识别并删除屏幕内容未变的截图,作者为每张图像计算<strong>感知差异哈希(perceptual difference hash)</strong>(Krawetz, 2011):把图像缩放到一个固定的小尺寸,比较相邻像素强度得到指纹,再度量连续截图指纹之间的汉明距离。定性来看,距离不超过阈值 5(16×16 = 256 位哈希)的图像对近似重复,因此把这些图像过滤掉。</p>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Demographics The Screenomics dataset we use comes from Reeves et al. (2021). We subsampled 20 participants, of which one had no demographic data. The remaining 19 participants (14 female, 5 male) were located across the United States and ranged in age from 22 to 70, with a mean of 44 and a median of 39. The majority identified as White (16/19), with 2 identifying as Asian and 1 as Black; 6 identified as Hispanic. Education levels varied across participants. 2 held a high school diploma, 7 had some college, 1 an associate&#x27;s degree, 5 a bachelor&#x27;s, and 4 a graduate degree.<br><br>Deduplicating Images Many images in the Screenomics dataset are duplicates. To identify and remove screenshots where screen content is unchanged, we compute a perceptual difference hash for each image (Krawetz, 2011). This works by resizing the image to a small fixed size, comparing adjacent pixel intensities to produce a fingerprint, and then measuring Hamming distance between fingerprints of consecutive screenshots. Qualitatively, pairs with a distance at or below a threshold of 5 (out of a <span class="math-inline">$16x16 = 256$</span>-bit hash) are near-duplicates; so we filter these images.</p></div><p><strong>人口统计(Demographics)</strong>:作者使用的 Screenomics 数据集来自 Reeves et al. (2021)。作者子抽样出 20 名参与者,其中 1 人没有人口统计数据;其余 19 人(14 女、5 男)分布在美国各地,年龄从 22 岁到 70 岁,均值 44 岁、中位数 39 岁。多数自认为是白人(16/19),2 人自认为亚裔、1 人自认为黑人;6 人自认为拉美裔(Hispanic)。参与者受教育程度各异:2 人持高中文凭、7 人读过一些大学、1 人副学士、5 人学士、4 人研究生学位。</p></div>
+<p><strong>图像去重(Deduplicating Images)</strong>:Screenomics 数据集中许多图像是重复的。为识别并删除屏幕内容未变的截图,作者为每张图像计算<strong>感知差异哈希(perceptual difference hash)</strong>(Krawetz, 2011):把图像缩放到一个固定的小尺寸,比较相邻像素强度得到指纹,再度量连续截图指纹之间的汉明距离。定性来看,距离不超过阈值 5(<span class="math-inline">$16 \times 16 = 256$</span> 位哈希)的图像对近似重复,因此把这些图像过滤掉。</p>
 <h4 id="a6-a6-judge-prompt">A.6 评审提示(A.6 Judge Prompt)</h4>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>We include our judge prompt for training here: https://github.com/GeneralUserModels/powernap/blob/main/src/powernap/longnap/verifiers/accuracy.txt</p></div><p>训练所用的评审提示见:https://github.com/GeneralUserModels/powernap/blob/main/src/powernap/longnap/verifiers/accuracy.txt 。(译注:同 A.3,提示词本体见链接,不在此照录。)</p></div>
 <h3 id="b-longnap-appendix-b-longnap-details">附录 B LongNAP 细节(Appendix B: LongNAP details)</h3>
@@ -795,7 +795,7 @@
 </tbody>
 </table>
 <p>(表 8 中文说明:LongNAP 与 SFT 的大部分设置一致;区别主要在学习率——SFT 用大一个数量级的 1e-4——以及 GRPO 所需的组大小 4,后者为 SFT 所无。)</p>
-<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Retriever LongNAP uses an in-memory BM25 retriever to retrieve old reasoning traces and observations. To start, we use standard BM25 parameters k1 = 1.5 and b = 0.75. In addition, we apply a temporal decay. At query time, each candidate&#x27;s BM25 score is multiplied by exp(−λ·age), where age is the time difference between the query and the document&#x27;s event measured in days. We set λ = 0.5, which strongly favors recent context over older history. We also apply a constraint to make sure that retrieved items are diverse. We first retrieve the top-k = 10 candidates from BM25, then apply Maximal Marginal Relevance (MMR) reranking to select kmmr = 5 results with diversity parameter α = 0.5, balancing relevance and diversity equally (Carbonell &amp; Goldstein, 1998). Finally, to avoid redundancy in the retriever&#x27;s memory, we deduplicate when we insert. We use trigram Jaccard similarity (threshold of 0.8), replacing older near-duplicate entries with newer ones.</p></div><p><strong>检索器(Retriever)</strong>:LongNAP 使用一个内存中的 BM25 检索器来检索旧的推理轨迹与观察。起步采用标准 BM25 参数 <span class="math-inline">$k_1 = 1.5$</span>、<span class="math-inline">$b = 0.75$</span>;此外还施加<strong>时间衰减(temporal decay)</strong>:查询时,每个候选的 BM25 分数乘以 <span class="math-inline">$\exp(-\lambda \cdot \text{age})$</span>,其中 age 是查询与文档事件之间的时间差(以天计)。取 <span class="math-inline">$\lambda = 0.5$</span>,强烈偏向较新的上下文而非更久远的历史。作者还施加约束以保证检索条目的<strong>多样性</strong>:先从 BM25 检索 top-<span class="math-inline">$k = 10$</span> 个候选,再用<strong>最大边际相关(Maximal Marginal Relevance, MMR)</strong>重排选出 <span class="math-inline">$k_{\text{mmr}} = 5$</span> 条结果,多样性参数 <span class="math-inline">$\alpha = 0.5$</span>,即相关性与多样性均等权衡(Carbonell &amp; Goldstein, 1998)。最后,为避免检索器记忆冗余,插入时做去重:用三元组 Jaccard 相似度(阈值 0.8),以新条目替换较旧的近似重复条目。</p></div>
+<div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Retriever LongNAP uses an in-memory BM25 retriever to retrieve old reasoning traces and observations. To start, we use standard BM25 parameters <span class="math-inline">$k_1 = 1.5$</span> and <span class="math-inline">$b = 0.75$</span>. In addition, we apply a temporal decay. At query time, each candidate&#x27;s BM25 score is multiplied by <span class="math-inline">$\exp(-\lambda \cdot \text{age})$</span>, where age is the time difference between the query and the document&#x27;s event measured in days. We set <span class="math-inline">$\lambda = 0.5$</span>, which strongly favors recent context over older history. We also apply a constraint to make sure that retrieved items are diverse. We first retrieve the top-<span class="math-inline">$k = 10$</span> candidates from BM25, then apply Maximal Marginal Relevance (MMR) reranking to select <span class="math-inline">$k_{\text{mmr}} = 5$</span> results with diversity parameter <span class="math-inline">$\alpha = 0.5$</span>, balancing relevance and diversity equally (Carbonell &amp; Goldstein, 1998). Finally, to avoid redundancy in the retriever&#x27;s memory, we deduplicate when we insert. We use trigram Jaccard similarity (threshold of 0.8), replacing older near-duplicate entries with newer ones.</p></div><p><strong>检索器(Retriever)</strong>:LongNAP 使用一个内存中的 BM25 检索器来检索旧的推理轨迹与观察。起步采用标准 BM25 参数 <span class="math-inline">$k_1 = 1.5$</span>、<span class="math-inline">$b = 0.75$</span>;此外还施加<strong>时间衰减(temporal decay)</strong>:查询时,每个候选的 BM25 分数乘以 <span class="math-inline">$\exp(-\lambda \cdot \text{age})$</span>,其中 age 是查询与文档事件之间的时间差(以天计)。取 <span class="math-inline">$\lambda = 0.5$</span>,强烈偏向较新的上下文而非更久远的历史。作者还施加约束以保证检索条目的<strong>多样性</strong>:先从 BM25 检索 top-<span class="math-inline">$k = 10$</span> 个候选,再用<strong>最大边际相关(Maximal Marginal Relevance, MMR)</strong>重排选出 <span class="math-inline">$k_{\text{mmr}} = 5$</span> 条结果,多样性参数 <span class="math-inline">$\alpha = 0.5$</span>,即相关性与多样性均等权衡(Carbonell &amp; Goldstein, 1998)。最后,为避免检索器记忆冗余,插入时做去重:用三元组 Jaccard 相似度(阈值 0.8),以新条目替换较旧的近似重复条目。</p></div>
 <h4 id="b2-b2-prompting-baselines">B.2 提示基线(B.2 Prompting Baselines)</h4>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>For prompting baselines, we try zero-shot and few-shot prompting. Few-shot prompts use our retriever (see details in §B.1) to retrieve and place relevant few-shot examples in-context. Below, we outline our prompt (few-shot additions are highlighted in red), used for both closed and open source models:<br><br>Prompt<br><br>You are an expert at analyzing user behavior patterns and predicting future actions based on historical context.<br><br>## Task<br><br>Analyze the following sequence of user actions and predict what they will do next. Pay attention to:<br><br>- The temporal patterns and timing of actions<br>- The logical flow and context of the user&#x27;s workflow<br>- Common behavioral patterns that might indicate intent<br><br>## Previous Actions<br><br>&lt;actions&gt;<br>{past 16 actions}<br>&lt;/actions&gt;<br><br>## Relevant Retrieved Actions<br><br>&lt;actions&gt;<br>{retrieved actions}<br>&lt;/actions&gt;<br><br>## Instructions<br><br>Based on the actions above, predict the most likely next **8** actions the user will take. Output your predictions in the following format:<br><br>&lt;actions&gt;<br>{example actions}<br>&lt;/actions&gt;<br><br>Be specific and realistic in your predictions. Consider the user&#x27;s apparent goals and typical workflows. You MUST output exactly 8 actions.</p></div><p>提示基线尝试 zero-shot 与 few-shot 两种提示。Few-shot 提示使用本文的检索器(细节见 §B.1)检索相关示例并放入上下文。以下是作者所用的提示(few-shot 增补部分原文以红色标出),闭源与开源模型通用:</p></div>
 <p><strong>提示词(Prompt)</strong>:</p>
@@ -848,7 +848,7 @@
 </tr>
 <tr>
 <td>0.20</td>
-<td>1) 点击地图上的紫色房源图钉;2) 点击 "$3.5k+" 房源图钉;3) 点击 "$2.8k" 房源图钉;4) 点击 "$3.5k+" 房源图钉;5) 点击 "$3.3k" 房源图钉;6) 点击 "$3.9k" 房源图钉;7) 点击 "$5.3k" 房源图钉;8) 点击 "$2.8k" 房源图钉</td>
+<td>1) 点击地图上的紫色房源图钉;2) 点击 "&#36;3.5k+" 房源图钉;3) 点击 "&#36;2.8k" 房源图钉;4) 点击 "&#36;3.5k+" 房源图钉;5) 点击 "&#36;3.3k" 房源图钉;6) 点击 "&#36;3.9k" 房源图钉;7) 点击 "&#36;5.3k" 房源图钉;8) 点击 "&#36;2.8k" 房源图钉</td>
 <td>1) 在 Zillow 上滚动浏览搜索结果与地图;2) 点击 Zillow 地图上的房源标记;3) 点击 "Down" 箭头展开价格筛选;4) 点击 "OK" 应用价格筛选设置;5) 滚动浏览筛选后的搜索结果;6) 从结果中选中一张房源卡片;7) 在房源页点击 "Show on map";8) 在 Zillow 地图上滚动浏览租房列表</td>
 </tr>
 <tr>
@@ -886,8 +886,8 @@
 </tr>
 <tr>
 <td>0.78</td>
-<td>1) 点击地图上的紫色房源图钉;2) 点击 "$3.5k+" 房源图钉;3) 点击 "$2.8k" 房源图钉;4) 点击 "$3.5k+" 房源图钉;5) 点击 "$3.3k" 房源图钉;6) 点击 "$3.9k" 房源图钉;7) 点击 "$5.3k" 房源图钉;8) 点击 "$2.8k" 房源图钉</td>
-<td>1) 点击地图上的紫色房源图钉;2) 点击 "$3.5k+" 房源图钉;3) 点击 "$2.8k" 房源图钉;4) 点击 "$3.5k+" 房源图钉;5) 点击 "$3.3k" 房源图钉;6) 点击 "$3.9k" 房源图钉;7) 点击 "$4.2k" 房源图钉;8) 点击 "$3.1k" 房源图钉</td>
+<td>1) 点击地图上的紫色房源图钉;2) 点击 "&#36;3.5k+" 房源图钉;3) 点击 "&#36;2.8k" 房源图钉;4) 点击 "&#36;3.5k+" 房源图钉;5) 点击 "&#36;3.3k" 房源图钉;6) 点击 "&#36;3.9k" 房源图钉;7) 点击 "&#36;5.3k" 房源图钉;8) 点击 "&#36;2.8k" 房源图钉</td>
+<td>1) 点击地图上的紫色房源图钉;2) 点击 "&#36;3.5k+" 房源图钉;3) 点击 "&#36;2.8k" 房源图钉;4) 点击 "&#36;3.5k+" 房源图钉;5) 点击 "&#36;3.3k" 房源图钉;6) 点击 "&#36;3.9k" 房源图钉;7) 点击 "&#36;4.2k" 房源图钉;8) 点击 "&#36;3.1k" 房源图钉</td>
 </tr>
 <tr>
 <td>0.82</td>
@@ -904,15 +904,15 @@
 <p>(表 10 中文说明:高分段的五组对比——0.52 分核心意图(看板球与查 W&amp;B 交替)保留但具体交互与收尾漂移;0.72 分逐步对应、仅细节偏差;0.78 分几乎逐条一致、只有最后两个价格点不同;0.82 分仅把 "SL" 换成 "IND"、"train/entropy" 换成 "train/loss";0.98 分除训练命令的参数细节外与真值完全一致。表 9、表 10 的真值轨迹与正文表 1 一致,可对照阅读。)</p>
 <h2 id="_4">要点速览</h2>
 <ul>
-<li><strong>任务形式化</strong>:NAP = 给定多模态交互事件流(动作+截图),以 k 个近期事件为上下文预测未来 h 个事件;论文固定 k=16、h=8;动作粒度对齐"可委托给计算机使用智能体"的自然语言任务。</li>
+<li><strong>任务形式化</strong>:NAP = 给定多模态交互事件流(动作+截图),以 <span class="math-inline">$k$</span> 个近期事件为上下文预测未来 <span class="math-inline">$h$</span> 个事件;论文固定 <span class="math-inline">$k = 16$</span>、<span class="math-inline">$h = 8$</span>;动作粒度对齐"可委托给计算机使用智能体"的自然语言任务。</li>
 <li><strong>被动监督</strong>:不派任务、不让人标注,观察自然使用后用 VLM 事后标注——看到"人们实际做什么"而非"人们说自己做什么";NAPsack 以开源包发布,可在私有基础设施运行。</li>
-<li><strong>NAPsack 关键设计</strong>:I/O 事件按 ε 时间聚类成 burst、只在交互时存截图(压缩约 70% 存储:295MB→76MB);60 帧切块保上下文短;few-shot 提示保持描述粒度一致;四种条件评审分 0.48/0.57/0.60/0.70,人工胜率 19.2%/45.4%/49.6%/85.8%。</li>
+<li><strong>NAPsack 关键设计</strong>:I/O 事件按 <span class="math-inline">$\varepsilon$</span> 时间聚类成 burst、只在交互时存截图(压缩约 70% 存储:295MB→76MB);60 帧切块保上下文短;few-shot 提示保持描述粒度一致;四种条件评审分 0.48/0.57/0.60/0.70,人工胜率 19.2%/45.4%/49.6%/85.8%。</li>
 <li><strong>数据集</strong>:基于 Screenomics(总量约 1.7 亿截图/257 人),抽样 20 人一个月(2021-03-16 至 04-12):190 万截图、1837 小时亮屏、359,219 条动作,事件平均覆盖约 15 秒;人均日亮屏 4h32m(最轻 2h17m、最重 6h52m)。</li>
 <li><strong>LongNAP 架构</strong>:Qwen-2.5-VL-7B + BM25 记忆检索;两阶段生成——reason to retrieve(推理即查询)→ reason to predict(整合检索修订推理再预测);最高奖励轨迹写回记忆;GRPO(组大小 4)+ LoRA 端到端训练。</li>
 <li><strong>训练技巧</strong>:时间性奖励 = 与真实未来的 LLM 评审相似度;按时间顺序训练、每 epoch 重置记忆;检索 token 掩码;检索器 dropout(丢 10%/乱序 10%/空 10%)稳定训练。</li>
 <li><strong>单用户结果</strong>:平均评审分 0.38,比 SFT(0.21)高 79%、比 zero-shot/few-shot Qwen(0.18/0.20)高 106%/88%、比 Gemini zero-shot/few-shot(0.26/0.27)高 43%/39%;人工评估胜率 79.0%。</li>
 <li><strong>跨用户结果</strong>:10 训练/5 验证/5 测试,平均 0.26,仅比最强基线(few-shot Gemini 0.23)高 13%——用户专属权重对 NAP 尤其有效,跨用户泛化仍待扩展。</li>
-<li><strong>可解释性能</strong>:pass@1 = 17.1%、pass@20 = 36.3%(阈值 0.5);置信度前 10% 的样本 pass@1 = 25.9%;用户间差异大(u8 相对提升 63%,u11 仅 15%)。</li>
+<li><strong>可解释性能</strong>:<span class="math-inline">$\text{pass@1} = 17.1\%$</span>、<span class="math-inline">$\text{pass@20} = 36.3\%$</span>(阈值 0.5);置信度前 10% 的样本 <span class="math-inline">$\text{pass@1} = 25.9\%$</span>;用户间差异大(<span class="math-inline">$u_8$</span> 相对提升 63%,<span class="math-inline">$u_{11}$</span> 仅 15%)。</li>
 <li><strong>消融</strong>:去推理 −19.2%(0.38→0.30)、去检索器 −15.2%(→0.32)、打乱时序 −9.3%(→0.34);检索轨迹平均仅 10.11 token 且被优化成 BM25 查询风格,预测轨迹平均 85.34 token。</li>
 <li><strong>延伸系统</strong>:powerNAP(在线版:NAPsack 异步标注入队、LongNAP 单遍消费、记忆永不重置)与 SleepWalk(用现成计算机使用智能体执行 LongNAP 预测)。</li>
 <li><strong>开放问题</strong>:屏幕仍是情境窄代理、VLM 标注噪声级联、LLM 评审可能被奖励黑客攻破、为每用户训权重难以规模化、以及"预测用户行为 ≠ 帮助用户"的对齐问题(拖延/谄媚/过滤气泡的同构难题)。</li>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture13.html">L13</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第十三讲配套实验:用零依赖的 Python 把「评测与基准设计」做一遍</h1>
+<p>一个 240 行的脚本 <code>benchmark_mini.py</code>,把第十三讲的五个核心概念各实现一次:arena 对局与 Elo 排名、基准的区分度(Discriminative)、透明报告(误差棒与「挑最好的一次」)、古德哈特定律、以及验证的 2×2(二元 vs. 部分得分)与尝试次数对分数的影响。「模型」「智能体」「写作者」全部用手写规则和概率采样模拟——三个 arena 智能体是「实力 + 高斯噪声」的骰子机器,五个参加考试的模型是伯努利采样的答题机器,写作的智能体是查表拼词的机器;<strong>全程不调用任何 LLM</strong>,结论看的是评测统计层的算法,而不是模型行为。没有语料需要下载:第 5 部分内置了一个 12 件商品的迷你商店目录。固定随机种子 <code>random.seed(13)</code>,任何装了 Python 3 的机器直接跑,几秒完成,输出可复现。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 benchmark_mini.py
+</code></pre>
+<p>只用 Python 标准库(<code>math</code>、<code>random</code>),不联网、不需要 API Key。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】arena:胜率与 Elo</td>
+<td>聊天基准用胜率 / Elo 当主指标(p19–20);CodeClash 各竞技场汇总成 Elo(p47)</td>
+<td>只记录「谁赢谁」,在线 Elo 更新就能重建出与真实实力一致的排名(alpha 1232 &gt; bravo 985 &gt; charlie 783)</td>
+</tr>
+<tr>
+<td>【2】区分度</td>
+<td>Discriminative:扎堆 89–92 vs. 拉开 18–78(p56);挑战性的「有效窗口」(p54)</td>
+<td>1,000 道题下,扎堆和饱和基准的相邻误差棒互相重叠、名次分不出;拉开的基准误差棒完全分开、排名可信</td>
+</tr>
+<tr>
+<td>【3】透明报告</td>
+<td>Transparent:70% ±4% vs 67% ±6%,差距在误差棒内(p67);Honest:不要挑最好的一次(p68)</td>
+<td>71.0% vs 67.5% 的差距落在 bootstrap 置信区间内;真实通过率 0.30 的模型,每任务挑 10 次里最好的一次再报,分数虚高到 96.0%</td>
+</tr>
+<tr>
+<td>【4】古德哈特定律</td>
+<td>按长度给作文打分,得到的是长作文而非好作文(p28)</td>
+<td>判分器只看词数时,刷分者(2 个内容词 + 198 个填充词)得分最高、真实质量最低;迭代加填充词,分数一路涨、质量纹丝不动</td>
+</tr>
+<tr>
+<td>【5】验证的 2×2 与尝试次数</td>
+<td>静态二元 vs. 静态连续(p36);Fair:每任务尝试次数也是协议(p65)</td>
+<td>同一份轨迹,二元判分 1/0/0,部分得分 1.00/0.67/0.33;把「1 次尝试」放宽成「5 次取最佳」,同一智能体从 50.7% 涨到 97.0%</td>
+</tr>
+</tbody>
+</table>
+<h2 id="_3">哪里用了简化(诚实说明)</h2>
+<ul>
+<li><strong>没有模型</strong>:第 1 部分的「智能体」是 <code>实力 + 高斯噪声</code> 的对局模拟器,第 2、3 部分的「模型作答」是伯努利采样,第 4 部分的「写作」是从两个小词表里拼词。它们只模拟「输入—输出」的统计行为,不模拟任何推理过程;讲义里真实模型的成绩(MMLU、WebShop 人类专家 82.1 等)一律没有被脚本重新计算。</li>
+<li><strong>判分器是真实的算法</strong>:Elo 更新公式、<span class="math-inline">$1.96\sqrt{\hat{p}(1-\hat{p})/n}$</span> 的正态近似置信区间、任务级 bootstrap(重采样 1,000 次)、以及 best-of-k 通过率 <span class="math-inline">$1-(1-p)^k$</span>,都是实打实算出来的,不是编的数字。</li>
+<li><strong>规模是玩具级的</strong>:300 场对局、1,000 道题、50 个任务、12 件商品,都远小于真实基准;数字只用于看懂机制,不能外推。</li>
+<li><strong>Elo 从 0 开始学</strong>:脚本里三个智能体初始都是 1000 分、按固定顺序对局;真实 arena 的对局顺序、K 值和对手池都更复杂。</li>
+</ul>
+<h2 id="_4">运行输出(节选)</h2>
+<p>以下为 <code>python3 benchmark_mini.py</code> 的完整输出(种子固定,逐行可复现):</p>
+<pre><code>========================================================================
+第十三讲配套实验:评测基础与基准设计(全程模拟,无 LLM)
+========================================================================
+
+【1】arena:从对局记录重建排名(胜率 + Elo)
+  每对共 300 场,对局规则:实力 + 噪声,分高者胜(实力:alpha 0.80、bravo 0.65、charlie 0.50)
+  alpha vs bravo: alpha 胜 226 场 / bravo 胜 74 场  → alpha 胜率 0.75
+  alpha vs charlie: alpha 胜 274 场 / charlie 胜 26 场  → alpha 胜率 0.91
+  bravo vs charlie: bravo 胜 215 场 / charlie 胜 85 场  → bravo 胜率 0.72
+  学到的 Elo(初始都是 1000,K=32):
+    alpha    1232
+    bravo    985
+    charlie  783
+  结论:只看『谁赢谁』,Elo 就能重建出与真实实力一致的排名——
+        这就是 ChatbotArena / CodeClash 这类对局式基准的全部原料。
+
+【2】区分度:扎堆的基准 vs. 拉开的基准(1,000 道题)
+
+  扎堆:五个模型都在 0.89–0.92(题量 1000)
+    第1名 模型C  真实 0.91  →  实测 91.9%  ±1.7%
+    第2名 模型E  真实 0.92  →  实测 91.5%  ±1.7%
+    第3名 模型D  真实 0.90  →  实测 90.2%  ±1.8%
+    第4名 模型A  真实 0.89  →  实测 89.3%  ±1.9%
+    第5名 模型B  真实 0.90  →  实测 89.3%  ±1.9%
+    相邻名次误差棒互相重叠 → 名次分不出高低
+
+  拉开:五个模型分布在 0.18–0.78(题量 1000)
+    第1名 模型E  真实 0.78  →  实测 77.2%  ±2.6%
+    第2名 模型D  真实 0.61  →  实测 59.9%  ±3.0%
+    第3名 模型C  真实 0.47  →  实测 46.0%  ±3.1%
+    第4名 模型B  真实 0.34  →  实测 33.3%  ±2.9%
+    第5名 模型A  真实 0.18  →  实测 16.7%  ±2.3%
+    相邻名次误差棒完全不重叠 → 排名可信
+
+  饱和:模型进步后同一基准被推到 0.94–0.98(题量 1000)
+    第1名 模型E  真实 0.98  →  实测 97.8%  ±0.9%
+    第2名 模型D  真实 0.97  →  实测 96.4%  ±1.2%
+    第3名 模型B  真实 0.95  →  实测 96.1%  ±1.2%
+    第4名 模型C  真实 0.96  →  实测 96.1%  ±1.2%
+    第5名 模型A  真实 0.94  →  实测 93.4%  ±1.5%
+    相邻名次误差棒互相重叠 → 名次分不出高低
+  结论:只有『拉开』的基准能给出可信名次;扎堆和饱和的基准都测不出差别——
+        『有效窗口』只在中间,今天的『拉开』就是明天的『扎堆』,基准需要不断更换。
+
+【3】透明报告:pass@1 的误差棒,与『挑最好的一次』的虚高
+  两个『模型』在 50 个任务上各跑 4 次/任务(真实单次通过率 A=0.70、B=0.67):
+    模型A: pass@1 = 71.0%   95% bootstrap CI [64.0%, 77.5%]
+    模型B: pass@1 = 67.5%   95% bootstrap CI [61.5%, 74.0%]
+    两个模型的区间重叠:3.5% 的差距落在误差棒之内,名次不能下结论
+  再看『Honest』一戒——不要挑运行结果。模型 C 真实单次通过率只有 0.30,10 次/任务:
+    老实报平均 pass@1: 29.0%
+    每任务挑最好的一次再报: 96.0%  ← 白涨了这么多,全是抽样运气
+  结论:只报一个数容易被误读;误差棒和运行次数必须一起报,而且不许挑最好的一次。
+
+【4】古德哈特定律:判分器只看长度,会发生什么(p28)
+  三个『写作者』各交一篇作文;判分器 = 词数,真实质量 = 去重后的内容词数:
+    诚实作者   词数(判分分)= 10   内容词数(真实质量)=10
+    掺水作者   词数(判分分)= 60   内容词数(真实质量)= 6
+    刷分者    词数(判分分)=200   内容词数(真实质量)= 2
+  判分排序:刷分者 &gt; 掺水作者 &gt; 诚实作者;真实排序恰好相反。
+  再看『训练迭代』:刷分者每轮多塞 40 个填充词,分数一路涨,质量纹丝不动:
+    第 1 轮:词数  42(判分分)   真实质量仍是 2
+    第 2 轮:词数  82(判分分)   真实质量仍是 2
+    第 3 轮:词数 122(判分分)   真实质量仍是 2
+    第 4 轮:词数 162(判分分)   真实质量仍是 2
+    第 5 轮:词数 202(判分分)   真实质量仍是 2
+  结论:『按长度给作文打分,你会得到长的作文,而不一定是好的作文』——
+        度量一旦变成目标,它就不再是好的度量(p28)。
+
+【5】验证的 2×2:同一个『购买轨迹』,两种判分(p36)
+  指令:买一个键盘:颜色黑色、价格低于 40(目录共 12 件商品)
+    智能体 1(全中)    买了 机械键盘 K1     二元=1   部分得分=1.00
+    智能体 2(差一点)   买了 机械键盘 K2     二元=0   部分得分=0.67
+    智能体 3(离谱)    买了 办公椅 C1      二元=0   部分得分=0.33
+  结论:二元判分把『差一点』和『离谱』都记 0;部分得分能区分它们——
+        这正是讲义验证 2×2 里『静态连续』存在的理由(p36)。
+
+  同一个『智能体』,协议只改『每任务尝试几次』(p65):
+    1 次尝试的通过率: 50.7%
+    5 次取最佳:       97.0%   (理论值 1-(1-p)^5 = 97.1%)
+  结论:模型没变,只把『尝试次数』从 1 放宽到 5,分数就大幅上涨——
+        所以评测协议必须固定每任务的尝试次数,偏离必须声明(p65)。
+
+(以上数字均由固定种子 random.seed(13) 生成,可复现)
+</code></pre>
+<h2 id="_5">可以动手改的地方</h2>
+<ol>
+<li><strong>调 Elo 的 K 值和对局数</strong>:把 <code>K = 32</code> 改成 4 或 64,把 <code>rounds = 300</code> 改成 30,看排行榜什么时候开始「排错人」——对局越少、K 越小,学到的 Elo 越偏离真实实力(这正是 ChatbotArena 需要海量投票的原因,p20)。</li>
+<li><strong>做一个「伪装者」</strong>:把第 2 部分扎堆榜的真实正确率改成 <code>[0.890, 0.895, 0.900, 0.905, 0.910]</code>,再加一道「配对检验」——对每对模型直接算 <code>P(A 比 B 答对的多)</code>,看能不能在误差棒重叠时仍分辨出名次;体会「基准题量要多大才够区分」。</li>
+<li><strong>把判分器换成「长度 + 内容词」</strong>:给第 4 部分的 <code>write_essay</code> 判分加一项内容词奖励,再观察刷分者还能不能登顶;然后在填充词表里混入内容词表的词,看新判分器被怎么钻空子——这是「稳健判分器」一节(p60)的攻防演习。</li>
+<li><strong>改 best-of-k 的尝试次数</strong>:把第 5 部分的 <code>range(5)</code> 改成 2 或 10,对照理论值 <span class="math-inline">$1-(1-p)^k$</span>,看协议从「1 次尝试」放宽到「10 次取最佳」能把 50.7% 推到多高——再想想为什么排行榜必须固定尝试次数(p65)。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十三讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="benchmark_mini.py" target="_blank" rel="noopener"><code>benchmark_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>

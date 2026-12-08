@@ -516,7 +516,7 @@
 <th>智能体</th>
 <th>模型</th>
 <th>成功率 (%)</th>
-<th>$ 平均成本</th>
+<th>&#36; 平均成本</th>
 </tr>
 </thead>
 <tbody>
@@ -829,7 +829,7 @@
 <th>智能体</th>
 <th>模型</th>
 <th>成功率 (%)</th>
-<th>$ 平均成本</th>
+<th>&#36; 平均成本</th>
 </tr>
 </thead>
 <tbody>
@@ -954,7 +954,7 @@
 <h4 id="44">4.4 杂项辅助</h4>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>Results for miscellaneous assistance benchmarks are reported in Tab. 6.</p></div><p>杂项辅助基准的结果报告于表 6。</p></div>
 <p>[表 6: OpenHands miscellaneous assistance evaluation results (§4.4).]</p>
-<p>表 6 中文说明:OpenHands 杂项辅助评测结果(§4.4)。要点数据:GAIA(L1 验证集 53 例)上 OH GPTSwarm v1.0 + gpt-4o 达 <strong>32.1%</strong>(gpt-4-0125-preview 30.2%),远超 AutoGPT 的 13.2%;GPQA(diamond 集 198 例)上 CodeActAgent v1.8 + claude-3-5-sonnet 达 <strong>52.0%</strong>(人类专家 81.3%、非专家 21.9%;少样本 + CoT 的 gpt-4 为 38.8%);AgentBench OS(bash)子集 144 例上 CodeActAgent v1.5 + gpt-4o 达 <strong>57.6%</strong>(基线 gpt-4 为 42.4%);MINT 数学子集 225 例上 CodeActAgent v1.5 + gpt-4o 达 <strong>77.3%</strong>(基线 65.8%),代码子集 136 例为 50.0%(基线 59.6%);ProofWriter(600 例 5-hop)上 CodeActAgent v1.5 + gpt-4o 达 <strong>78.8%</strong>,与 Logic-LM(gpt-4 + 符号求解器,79.6%)相当;Entity Deduction Arena(200 例)上 CodeActAgent v1.5 + gpt-4o 为 38.0%(零样本 gpt-4-0314 为 40.0%)。各任务每例成本多在 $0.006-$0.11 之间。</p>
+<p>表 6 中文说明:OpenHands 杂项辅助评测结果(§4.4)。要点数据:GAIA(L1 验证集 53 例)上 OH GPTSwarm v1.0 + gpt-4o 达 <strong>32.1%</strong>(gpt-4-0125-preview 30.2%),远超 AutoGPT 的 13.2%;GPQA(diamond 集 198 例)上 CodeActAgent v1.8 + claude-3-5-sonnet 达 <strong>52.0%</strong>(人类专家 81.3%、非专家 21.9%;少样本 + CoT 的 gpt-4 为 38.8%);AgentBench OS(bash)子集 144 例上 CodeActAgent v1.5 + gpt-4o 达 <strong>57.6%</strong>(基线 gpt-4 为 42.4%);MINT 数学子集 225 例上 CodeActAgent v1.5 + gpt-4o 达 <strong>77.3%</strong>(基线 65.8%),代码子集 136 例为 50.0%(基线 59.6%);ProofWriter(600 例 5-hop)上 CodeActAgent v1.5 + gpt-4o 达 <strong>78.8%</strong>,与 Logic-LM(gpt-4 + 符号求解器,79.6%)相当;Entity Deduction Arena(200 例)上 CodeActAgent v1.5 + gpt-4o 为 38.0%(零样本 gpt-4-0314 为 40.0%)。各任务每例成本多在 &#36;0.006-&#36;0.11 之间。</p>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>GAIA (Mialon et al., 2023) evaluates agents&#x27; general task-solving skills, covering different real-world scenarios. It requires various agent capabilities, including reasoning, multi-modal understanding, web browsing, and coding. GAIA consists of 466 curated tasks across three levels. Setting up GAIA is traditionally challenging due to the complexity of integrating various tools with the agent, but OpenHands&#x27;s infrastructure (e.g., runtime §2.2, tools §2.3) simplifies the integration significantly.</p></div><p><strong>GAIA</strong>(Mialon et al., 2023)评估智能体的通用任务解决能力,覆盖不同的真实世界场景。它需要多种智能体能力,包括推理、多模态理解、网页浏览与编程。GAIA 由跨三个难度的 466 个精选任务组成。传统上,由于要把多种工具与智能体集成、复杂度高,GAIA 的搭建颇具挑战,而 OpenHands 的基础设施(如运行时 §2.2、工具 §2.3)显著简化了这一集成。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>GPQA (Rein et al., 2023) evaluates agents&#x27; ability for coordinated tool use when solving challenging graduate-level problems. Tool use (e.g., python) and web search are often useful to assist agents in answering these questions since they provide accurate calculations that LLMs are often incapable of and access to information outside the LLM&#x27;s parametric knowledge base.</p></div><p><strong>GPQA</strong>(Rein et al., 2023)评估智能体在求解有挑战性的研究生级别问题时<strong>协同使用工具</strong>的能力。工具使用(如 Python)与网页搜索通常有助于智能体回答这些问题:它们既能提供 LLM 往往无力完成的精确计算,也能提供 LLM 参数化知识库之外的信息。</p></div>
 <div class="pair"><div class="en-orig"><span class="en-tag">EN</span><p>AgentBench (Liu et al., 2023) evaluates agents&#x27; reasoning and decision-making abilities in a multi-turn, open-ended generation setting. We selected the code-grounded operating system (OS) subset with 144 tasks. Agents from OpenHands interact directly with the task-specific OS using bash commands in a multi-turn manner, combining interaction and reasoning to automate task completion.</p></div><p><strong>AgentBench</strong>(Liu et al., 2023)在多轮、开放式生成设定下评估智能体的推理与决策能力。我们选取了以代码为根基的操作系统(OS)子集,共 144 个任务。OpenHands 的智能体以多轮方式用 bash 命令直接与任务专属的 OS 交互,把交互与推理结合起来,自动化地完成任务。</p></div>

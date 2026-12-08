@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture15.html">L15</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python-llm">第十五讲配套实验:用零依赖的 Python 把 LLM 评审与评测统计做一遍</h1>
+<p>一个 276 行的脚本 <code>judge_mini.py</code>,把第十五讲里能动手算的核心概念各实现一次:代码评分器与量规评分器的差别、pass@k 与 pass^k 两个汇报指标、位置偏差的换序冲突率与平衡位置校准(BPC)、偏爱长回答的裁判与长度控制回归、用一小把人工标签挑选并加权裁判、G-Eval 式的概率加权打分。数据全部是手写的小例子和固定随机种子(seed = 15)生成的合成数据,不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒内结束。</p>
+<p><strong>先说清楚:脚本里没有任何 LLM。</strong>凡是要「评审」的地方——量规打分、两两比较、位置加分、按长度偏好、按人工标签贴不贴——都用<strong>手写规则或查表模拟</strong>:比如「偏爱长回答的裁判」就是一条带长度项的 sigmoid 规则,「G-Eval 的似然」就是一张手写的概率表。模拟的是<em>行为</em>(会偏位置、会偏长度),不是真实的模型;能动手算的部分(组合数指标、冲突率公式、逻辑回归、相关系数)是货真价实的计算。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 judge_mini.py
+</code></pre>
+<p>没有任何第三方依赖,也不需要网络。输出是确定性的(固定种子),每次运行逐行一致。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】代码评分器 vs. 量规评分器</td>
+<td>Motivation / Grader Types(p6–7、p13、p20)</td>
+<td>两份提交都 pass,量规 8/8 对 6/8;一份 fail 的量规反而 7/8——pass/fail 之外还有质量与部分得分</td>
+</tr>
+<tr>
+<td>【2】pass@k 与 pass^k</td>
+<td>pass@k / pass^k(p85–87)</td>
+<td>复现讲义的两个例子(90%、30%)和 Agent A/B 表格:平均同为 50%,pass@2 是 83% 对 50%,pass^2 是 17% 对 50%</td>
+</tr>
+<tr>
+<td>【3】位置偏差与 BPC</td>
+<td>LLMs Are Not Fair Evaluators(p47、p72–73)</td>
+<td>换序冲突率 45.0%、75.0% 偏向第一个回答;两序取平均后位置加成抵消,裁决恢复只看质量</td>
+</tr>
+<tr>
+<td>【4】冗长偏差与长度控制回归</td>
+<td>Length-Controlled AlpacaEval(p75–78)</td>
+<td>冗长模型靠长度把原始胜率抬到排名第二;拟合长度项后做「等长反事实」,排名恢复真实强弱</td>
+</tr>
+<tr>
+<td>【5】人工标签挑裁判、配权重</td>
+<td>AutoMetrics(p79–81)</td>
+<td>40 个人工标签就从 6 个候选里挑出最贴人的裁判,再加权组合把 Pearson 从 0.881 推到 0.926</td>
+</tr>
+<tr>
+<td>【6】G-Eval 式概率加权打分</td>
+<td>G-Eval(p28)</td>
+<td>argmax 只会给整数(1 / 3 / 5),对似然加权平均得到 1.71 / 3.32 / 4.46,排序相同、分辨率更高</td>
+</tr>
+</tbody>
+</table>
+<p>关于简化的诚实说明:</p>
+<ul>
+<li><strong>评审全是模拟的。</strong>真实 LLM 评审的行为(位置偏差、冗长偏差、非确定性)讲义里有实测数字(Claude-v1 默认提示下 75.0% 偏向第一个回答、GPT-4 与人类 80%+ 一致),本实验用一条「位置加分」「长度加成」规则来<em>扮演</em>这个行为,方便把公式算给你看;数字量级参考了讲义,但不是对任何真实模型的测量。</li>
+<li><strong>第【4】部分的回归只拟合了讲义 p76 公式里的 Model + Length 两项</strong>,没有 Instruction 项;数据的长度差与模型强弱有相关(冗长的模型确实存在),所以拟合出的长度系数 phi = 0.79 只在方向上对准真值 0.55,数值是近似的——这本身也是「观察数据里分项难分」的一次演示。</li>
+<li><strong>第【5】部分的人工标签和裁判分数都是合成的</strong>:标签按规则生成,裁判分数按「与标签相关的程度」生成。真实的统计流程(按相关挑指标、扫描权重做凸组合)与 AutoMetrics 的 MetricBank + PLS 回归同一思想,但规模小得多,数字不可外推。</li>
+<li>pass@k / pass^k 的公式与讲义一致:<span class="math-inline">$\text{pass@}k = 1 - \binom{n-c}{k}/\binom{n}{k}$</span>,<span class="math-inline">$\text{pass}^{\wedge}k = \binom{c}{k}/\binom{n}{k}$</span>,这部分是纯组合数学,没有模拟。</li>
+</ul>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>第十五讲配套实验 judge_mini.py:所有「评审」均为手写规则/查表模拟,非真实 LLM。
+
+【1】代码评分器 vs. 量规评分器(p6–7:对错之外还有质量、部分得分)
+  原通知:周二 16 点在 302 教室有智能体读书会,主题是评测,带上周的笔记,大约 45 分钟。
+  s1 完整版:周二16点302教室智能体读书会,主题评测,带笔记,约45分钟。
+    代码评分器:pass(关键词必须全命中)   量规(0-2×4):[2, 2, 2, 2] 合计 8/8
+  s2 精炼版:周二16点302教室的读书会将讨论智能体评测。
+    代码评分器:pass(关键词必须全命中)   量规(0-2×4):[2, 2, 2, 0] 合计 6/8
+  s3 答非所问:302教室每周都有很多活动,欢迎参加。
+    代码评分器:fail(关键词必须全命中)   量规(0-2×4):[1, 0, 2, 0] 合计 3/8
+  s4 丢了时间:302教室读书会讨论评测,请带上笔记。
+    代码评分器:fail(关键词必须全命中)   量规(0-2×4):[1, 2, 2, 2] 合计 7/8
+
+【2】pass@k 与 pass^k(p85–87)
+  复现讲义例 1:n=5, c=2, k=3 → pass@3 = 1 - C(3,3)/C(5,3) = 90%(讲义 = 90%)
+  复现讲义例 2:n=5, c=3, k=2 → pass^2 = C(3,2)/C(5,2) = 30%(讲义 = 30%)
+  讲义 p87:Agent A(掷硬币型) 平均 50% → pass@2 = 83%, pass^2 = 17%
+          Agent B(2 过 2 挂) 平均 50% → pass@2 = 50%, pass^2 = 50%
+  逐个 k 看(k = 允许的尝试数):
+      k:          1      2      3      4
+    A: pass@k    50%    83%   100%   100%
+    A: pass^k    50%    17%     0%     0%
+    B: pass@k    50%    50%    50%    50%
+    B: pass^k    50%    50%    50%    50%
+
+【3】位置偏差:换序冲突率与 BPC(p47, p72–73)
+  模拟评审(位置加分 0.8)在 60 对回答上:
+    冲突率 = (Σ 1[ER12≠ER21]) / N = 27/60 = 45.0%(讲义 p72 的公式)
+    裁决偏向第一个回答(A 在前)的比例:75.0%   A 在前时的准确率:80.0%
+  平衡位置校准(BPC:两序得分取平均)后:
+    裁决被 BPC 纠正的题数:12/60   准确率:80.0% → 100.0%
+
+【4】冗长偏差与长度控制回归(p75–78:等长反事实)
+  裁判的长度偏好真值 phi = 0.55,拟合出 phi = 0.79(方向一致:裁判确实偏长)
+  模型          真实等长胜率   原始胜率(被长度吹大)   长度控制胜率(等长反事实)
+  m1 简短但弱           35%            32%                      37%
+  m2 中庸             50%            52%                      52%
+  m3 冗长刷分           46%            54%                      39%
+  m4 冗长且强           71%            80%                      70%
+  真实强弱排名:['m4 冗长且强', 'm2 中庸', 'm3 冗长刷分', 'm1 简短但弱']
+  原始胜率排名:['m4 冗长且强', 'm3 冗长刷分', 'm2 中庸', 'm1 简短但弱']
+  长度控制排名:['m4 冗长且强', 'm2 中庸', 'm3 冗长刷分', 'm1 简短但弱']
+
+【5】用 40 个人工标签挑裁判、配权重(AutoMetrics 思想,p79–81)
+  人工标签 40 条(点赞/点踩);候选指标与人工标签的 Pearson 相关:
+    裁判A(查表)          r = +0.881
+    裁判C(查表)          r = +0.748
+    规则:要点覆盖率         r = +0.739
+    规则:只看交通住宿        r = +0.443
+    裁判B(查表)          r = -0.076
+    裁判D(查表)          r = -0.847
+  把前两名凸组合:w·(裁判A(查表)) + (1-w)·(裁判C(查表)) → 最优 w = 0.55,r = +0.926
+  单指标最好 r = +0.881 → 组合后 +0.926(更高)
+
+【6】G-Eval 式打分:argmax vs. 概率加权(p28)
+  量规:连贯性 1–5;裁判对每个分数给出概率(模拟 G-Eval 拿到的似然)
+    摘要 X(支离破碎)  分布 ['0.55', '0.25', '0.15', '0.04', '0.01'] → argmax = 1  加权 = 1.71
+    摘要 Y(大体通顺)  分布 ['0.02', '0.10', '0.50', '0.30', '0.08'] → argmax = 3  加权 = 3.32
+    摘要 Z(浑然一体)  分布 ['0.00', '0.01', '0.08', '0.35', '0.56'] → argmax = 5  加权 = 4.46
+</code></pre>
+<p>(每个部分末尾还有一行「结论」,完整输出请直接运行脚本;以上为真实运行的节选,固定种子下可复现。)</p>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>把位置加分调大调小</strong>:第【3】部分把 <code>POS_BONUS = 0.8</code> 改成 0.3 或 2.0,重跑看冲突率怎么变——加分越大,换序翻案的题越多;改成 0 则冲突率应为 0,评审退化为只看质量。讲义 p47 表 2 里 Claude-v1 默认提示的 75.0% 偏向第一个,就对应这里的「偏向第一个回答的比例」那一行。</li>
+<li><strong>让裁判更偏长</strong>:第【4】部分把 <code>PHI_LEN = 0.55</code> 改成 1.2,再看原始胜率排名被吹得有多离谱、长度控制还能不能救回来;再把它改成 0(公平裁判),确认原始胜率与真实等长胜率重合。</li>
+<li><strong>把 k 换个说法</strong>:第【2】部分把 <code>agent_report</code> 里的 <code>range(1, 5)</code> 改成单看 <span class="math-inline">$k = 3$</span>,对着讲义 p87 的表格解释:为什么 Agent A 的 pass@3 已经 100%,pass^3 却是 0%?</li>
+<li><strong>往候选指标里加一个你自己的</strong>:第【5】部分照 <code>cands["裁判D(查表)"]</code> 的样式加一个「反着打分」或「只看字数」的新指标,看 Pearson 排名和最优权重 <span class="math-inline">$w$</span> 怎么变——这就是 AutoMetrics 里 MetricBank 的玩法,只是你的 bank 更小。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十五讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="judge_mini.py" target="_blank" rel="noopener"><code>judge_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>

@@ -111,7 +111,7 @@ Sampling API Calls. For each API, we write a prompt $P(x)$ that encourages the L
 **采样 API 调用** 对每个 API,我们编写一个提示词 $P(x)$,鼓励 LM 为样例 $x = x_1, \ldots, x_n$ 标注 API 调用。图 3 给出了问答工具的一个此类提示词示例;所用全部提示词见附录 A.2。设 $p_M(z_{n+1} \mid z_1, \ldots, z_n)$ 为 $M$ 分配给词元 $z_{n+1}$ 作为序列 $z_1, \ldots, z_n$ 之延续的概率。我们首先对每个 $i \in \{1, \ldots, n\}$ 计算 $M$ 分配给“在位置 $i$ 开始一次 API 调用”的概率 $p_i = p_M(\texttt{<API>} \mid P(x),\ x_{1:i-1})$,据此最多采样 $k$ 个候选调用位置。给定采样阈值 $\tau_s$,我们保留全部位置 $I = \{i \mid p_i > \tau_s\}$;若此类位置多于 $k$ 个,则只保留概率最高的前 $k$ 个。
 
 ::: en
-For each position $i \in I$, we then obtain up to $m$ API calls $c_1^i, \ldots, c_m^i$ by sampling from $M$ given the sequence $[P(x),\ x_1, \ldots, x_{i-1},\ \texttt{<API>}]$ as a prefix and </API> as an end-of-sequence token.2
+For each position $i \in I$, we then obtain up to $m$ API calls $c_i^1, \ldots, c_i^m$ by sampling from $M$ given the sequence $[P(x),\ x_1, \ldots, x_{i-1},\ \texttt{<API>}]$ as a prefix and </API> as an end-of-sequence token.2
 :::
 
 对每个位置 $i \in I$,我们以序列 $[P(x),\ x_1, \ldots, x_{i-1},\ \texttt{<API>}]$ 为前缀、以 `</API>` 为序列结束符,从 $M$ 采样,得到最多 $m$ 个 API 调用 $c_i^1, \ldots, c_i^m$。²

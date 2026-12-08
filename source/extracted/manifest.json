@@ -560,7 +560,7 @@
     "pages": 17,
     "chars": 5116,
     "extracted": "extracted/batch2/Katharopoulos2020_Transformers_are_RNNs_ICML2020.paras.json",
-    "gen_md5": "864196c534bfd6a41ab99d893b0331e0"
+    "gen_md5": "5139abc11cfdb1619ab2c221f6c02daa"
   },
   {
     "week": "week01_introduction",
@@ -572,7 +572,7 @@
     "pages": 33,
     "chars": 7187,
     "extracted": "extracted/batch2/Kapoor2024_AI_Agents_That_Matter_TMLR2025.paras.json",
-    "gen_md5": "528d935160c7220a3a7e6fb5fd0509c4"
+    "gen_md5": "13c220f1bc8de7ff947fbd4329939653"
   },
   {
     "week": "week03a_tool_use_mcp",
@@ -584,7 +584,7 @@
     "pages": 17,
     "chars": 6618,
     "extracted": "extracted/batch2/Schick2023_Toolformer_NeurIPS2023.paras.json",
-    "gen_md5": "4096a888032ecb85ec0ffd7fc57c1b13"
+    "gen_md5": "3a8bdd3059e7d8fe241a7cfd33bc276f"
   },
   {
     "week": "week03a_tool_use_mcp",
@@ -644,7 +644,7 @@
     "pages": 25,
     "chars": 5804,
     "extracted": "extracted/batch2/Wang2024_CodeAct_ICML2024.paras.json",
-    "gen_md5": "34d69d597b194223b7a8832035104e20"
+    "gen_md5": "23f28bafdab09eb9e5a31f9e454b4af4"
   },
   {
     "week": "week05b_optimization",
@@ -668,7 +668,7 @@
     "pages": 84,
     "chars": 4535,
     "extracted": "extracted/batch2/Merrill2026_Terminal-Bench.paras.json",
-    "gen_md5": "004ac10882b8a9b5aab03bf7717f6a17"
+    "gen_md5": "8e301c24cdd6d94a498def5ac43d6e56"
   },
   {
     "week": "week03b_frameworks",

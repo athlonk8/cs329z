@@ -1,802 +1,802 @@
 {
-"slug": "Kapoor2024_AI_Agents_That_Matter_TMLR2025",
-"pdf_pages": 33,
-"body_pages": [
-1,
-12
-],
-"words": 7187,
-"paras": [
-{
-"idx": 1,
-"kind": "para",
-"text": "in the real world and not just accurate on benchmarks.",
-"page": 1,
-"sec": ""
-},
-{
-"idx": 2,
-"kind": "heading",
-"text": "1 Introduction",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 3,
-"kind": "para",
-"text": "hundreds of thousands of language model tokens.",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 4,
-"kind": "para",
-"text": "AI Agents That Matter. Sayash Kapoor∗, Benedikt Stroebl∗, Zachary S. Siegel, Nitya Nadgir, Arvind Narayanan Abstract. AI agents are an exciting new research direction, and agent development is driven by benchmarks. Our analysis of current agent benchmarks and evaluation practices reveals several shortcomings that hinder their usefulness in real-world applications. First, there is a narrow focus on accuracy without attention to other metrics. As a result, SOTA agents are needlessly complex and costly, and the community has reached mistaken conclusions about the sources of accuracy gains. Our focus on cost in addition to accuracy motivates the new goal of jointly optimizing the two metrics. We design and implement one such optimization, showing its potential to greatly reduce cost while maintaining accuracy. Second, the benchmarking needs of model and downstream developers have been conflated, making it hard to identify which agent would be best suited for a particular application. Third, many agent benchmarks have inadequate holdout sets, and sometimes none at all. This has led to agents that are fragile because they take shortcuts and overfit to the benchmark in various ways. We prescribe a principled framework for avoiding overfitting. Finally, there is a lack of standardization in evaluation practices, leading to a pervasive lack of reproducibility. We hope that the steps we introduce for addressing these shortcomings will spur the development of agents that are useful Compound AI systems, or AI agents, are becoming an important research direction. Zaharia et al. [63] argue that “compound AI systems will likely be the best way to maximize AI results in the future, and might be one of the most impactful trends in AI in 2024.” Over a dozen agent benchmarks have been released, spanning domains such as web interaction [66], programming [21] and tool use [39]. Many benchmarks developed for LLM evaluation have also been used for agent evaluation.",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 5,
-"kind": "para",
-"text": "Agent evaluation differs from language model evaluation in fundamental ways. Agents can be used on tasks that are harder, more realistic, have more real-world utility, and usually don’t have a single correct answer. For example, agents can use the command line to carry out tasks; SWE-Agent even includes its own agent-computer interface [59]. Agents can cost much more than a single model call. For example, the authors of SWE-Agent capped each run of the agent at $4 USD, which translates to As a result, agent benchmarking comes with distinct challenges. This paper empirically demonstrates these challenges and provides recommendations for addressing them. Specifically, we make five",
-"page": 1,
-"sec": "1 Introduction"
-},
-{
-"idx": 6,
-"kind": "heading",
-"text": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying",
-"page": 1,
-"sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
-},
-{
-"idx": 7,
-"kind": "para",
-"text": "most AI agents are stochastic. This means simply calling the underlying model multiple times can increase accuracy [27, 6, 26]. We introduce three new simple baseline agents and empirically show that they outperform many SoTA complex agent architectures on HumanEval [64, 65, 44] while costing much less. Therefore, agent evaluations must be cost-controlled; otherwise it will encourage researchers to develop extremely costly agents just to claim they topped the leaderboard. 2. Jointly optimizing accuracy and cost can yield better agent design (Section 3). Visualizing evaluation results as a Pareto curve of accuracy and inference cost opens up a new space of agent design: jointly optimizing the two metrics. We modify the DSPy framework [24] for joint optimization, lowering cost while maintaining accuracy on HotPotQA [60].",
-"page": 2,
-"sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
-},
-{
-"idx": 8,
-"kind": "para",
-"text": "3. Model developers and downstream developers have distinct benchmarking needs (Section 4).",
-"page": 2,
-"sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
-},
-{
-"idx": 9,
-"kind": "para",
-"text": "Through a case study of NovelQA [53], we show how benchmarks meant for model evaluation can be misleading when used for downstream evaluation. We argue that downstream evaluation should account for dollar costs, rather than proxies for cost such as the number of model parameters. 4. Agent benchmarks enable shortcuts (Section 5). We show that many types of overfitting to agent benchmarks are possible. We identify 4 levels of generality of agents and argue that different types of hold-out samples are needed based on the desired level of generality. Without proper hold-outs, agent developers can take shortcuts, even unintentionally. We illustrate this with a case study of the WebArena benchmark [66].",
-"page": 2,
-"sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
-},
-{
-"idx": 10,
-"kind": "heading",
-"text": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive",
-"page": 2,
-"sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
-},
-{
-"idx": 11,
-"kind": "para",
-"text": "shortcomings in the reproducibility of WebArena and HumanEval evaluations (Table A6). These errors inflate accuracy estimates and lead to overoptimism about agent capabilities.",
-"page": 2,
-"sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
-},
-{
-"idx": 12,
-"kind": "para",
-"text": "The overarching goal of our work is to stimulate the development of agents that are useful in the real world and not just accurate on benchmarks. (1) and (2) above do this by incorporating metrics beyond accuracy into agent evaluation and optimization; (4) and (5) do so by improving precision about what a benchmark aims to measures and ensuring that it actually measures that; and (3) does both.",
-"page": 2,
-"sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
-},
-{
-"idx": 13,
-"kind": "heading",
-"text": "1.1 What is an AI agent?",
-"page": 2,
-"sec": "1.1 What is an AI agent?"
-},
-{
-"idx": 14,
-"kind": "para",
-"text": "In traditional AI, agents are defined as entities that perceive and act upon their environment [40]. In the LLM era, the term is used in a narrower way (a thermostat would qualify as an agent under the traditional definition). Many researchers have tried to formalize the community’s intuitive understanding of what constitutes an agent in the context of language-model-based systems. Many of them view it as a spectrum — sometimes denoted by the term ‘agentic’ [38] — rather than a binary definition of an agent. We agree with this perspective. Since there are already many definitions, we do not provide a new one, but rather identify the factors that cause an AI system to be considered more agentic according to existing definitions. We found three clusters of factors.",
-"page": 2,
-"sec": "1.1 What is an AI agent?"
-},
-{
-"idx": 15,
-"kind": "para",
-"text": "• Environment and goals. The more complex the environment — e.g. range of tasks and domains, multi-stakeholder, long time horizon, unexpected changes — the more AI systems operating in that environment are agentic [41, 14]. Systems that pursue complex goals without being instructed on how to pursue the goal are more agentic [41, 4, 14]. • User interface and supervision. AI systems that can be instructed in natural language and act autonomously on the user’s behalf are more agentic [14]. In particular, systems that require less user supervision are more agentic [41, 4, 14]. We discuss the user supervision aspect in more detail in Section 5.2. • System design: Systems that use design patterns such as tool use (e.g., web search, programming) or planning (e.g., reflection, subgoal decomposition) are more agentic [57, 38]. Systems whose control flow is driven by an LLM, and hence dynamic, are more agentic [57, 5].",
-"page": 2,
-"sec": "1.1 What is an AI agent?"
-},
-{
-"idx": 16,
-"kind": "heading",
-"text": "2 AI agent evaluations must be cost-controlled",
-"page": 2,
-"sec": "2 AI agent evaluations must be cost-controlled"
-},
-{
-"idx": 17,
-"kind": "heading",
-"text": "2.1 Maximizing accuracy can lead to unbounded cost",
-"page": 2,
-"sec": "2.1 Maximizing accuracy can lead to unbounded cost"
-},
-{
-"idx": 18,
-"kind": "para",
-"text": "Calling language models repeatedly and taking a majority vote can lead to non-trivial increases in accuracy across benchmarks like GSM-8K, MATH, Chess, and MMLU [26, 6, 48].",
-"page": 2,
-"sec": "2.1 Maximizing accuracy can lead to unbounded cost"
-},
-{
-"idx": 19,
-"kind": "para",
-"text": "When the agent environment has easy signals to check if an answer is correct, repeatedly retrying can lead to even more compelling performance gains [51]. Li et al. [27] showed that the accuracy of AlphaCode increases from close to 0% zero-shot to over 15% with 1,000 retries and over 30% with a million retries (accuracy is measured by how often one of the top 10 answers generated by the model is correct). Thus, there is seemingly no limit to the amount of inference compute that can increase accuracy, and increasing the generation budget has been shown to improve performance in various applications [56]. Coding competitions often include signals of correctness, such as test cases to check if a given solution is correct. Agent developers can keep sampling from an underlying model until the solution passes the test cases. Our results below show that this is true for HumanEval.",
-"page": 3,
-"sec": "2.1 Maximizing accuracy can lead to unbounded cost"
-},
-{
-"idx": 20,
-"kind": "heading",
-"text": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 21,
-"kind": "para",
-"text": "In the last year, many agents have been claimed to achieve state-of-the-art accuracy on coding tasks. But at what cost? To visualize the tradeoff, we re-evaluated the accuracy of three agents.",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 22,
-"kind": "para",
-"text": "Specifically, we included agents from the HumanEval leaderboard on PapersWithCode that share their code publicly [7]: LDB [64], LATS [65], and Reflexion [44]. 1 These agents rely on running the code generated by the model, and if it fails the test cases provided with the problem description, they try to debug the code [64], look at alternative paths in the code generation process [65], or “reflect” on why the model’s outputs were incorrect before generating another solution [44, 65, 64].",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 23,
-"kind": "para",
-"text": "We also evaluated the cost and time requirements of running these agents. In addition, we calculated the accuracy, cost, and running time of a few simple baselines.",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 24,
-"kind": "para",
-"text": "• GPT-3.5 and GPT-4 models (zero shot; no agent architecture) • Retry: We repeatedly invoke a model with the temperature set to zero, up to five times, if it fails the test cases provided with the problem description. Retrying makes sense because LLMs aren’t deterministic even at temperature zero (Appendix A.1). • Warming: This is the same as the retry strategy, but we gradually increase the temperature of the underlying model with each run, from 0 to 0.5. This increases the stochasticity of the model and, we hope, increases the likelihood that at least one of the retries will succeed. • Escalation: We start with a cheap model (Llama-3 8B) and escalate to more expensive models (GPT-3.5, Llama-3 70B, GPT-4) if we encounter a test case failure.",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 25,
-"kind": "para",
-"text": "We use the modified benchmark version of HumanEval provided with the LDB paper [64] since it includes example test cases for all 164 tasks (in the original benchmark, example test cases are provided for only 161 of 164 tasks, as detailed in Section 6).",
-"page": 3,
-"sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
-},
-{
-"idx": 26,
-"kind": "heading",
-"text": "2.3 Two-dimensional evaluation yields surprising insights",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 27,
-"kind": "para",
-"text": "Fig. 1 shows our main results for this section. Note that an agent is on the Pareto frontier if there is no other agent that has significantly better performance on both dimensions simultaneously (see Appendix A.1). 2 “State-of-the-art” agent architectures for HumanEval do not outperform simple baselines. There is no significant accuracy difference between our warming strategy and the best-performing agent architecture. In fact, we are not aware of any papers that compare their proposed agent architectures with any of the last three of our simple baselines on HumanEval (retry, warming, escalation).3 Agents differ drastically in terms of cost. For substantially similar accuracy, the cost can differ by almost two orders of magnitude. Yet, the cost of running these agents isn’t a top-line metric reported in any of these papers. Reflexion and LDB cost over 50% more than the warming strategy, and LATS over 50 times more (all these costs are entirely or predominantly from calls to GPT-4, so these ratios 1Reflexion is absent from the PapersWithCode leaderboard, but it has a reported accuracy of 91% (higher of our analysis (late April 2024), nor did it include a link to the code in the paper, so we did not include it.",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 28,
-"kind": "footnote",
-"text": "2We constrain the Pareto frontier to be convex, because given two points a and b on the graph corresponding to agents A and B, we can always linearly interpolate between them by creating a new agent that invokes A with",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 29,
-"kind": "para",
-"text": "probability p and B with probability 1 −p. Hence, for instance, zero-shot GPT-4 is not on the frontier.",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 30,
-"kind": "footnote",
-"text": "3Chen et al. [6] do compare the effect of retrying the same model multiple times on HumanEval, but they do",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 31,
-"kind": "para",
-"text": "not test the performance of GPT-4, nor do they argue for a specific complex agent architecture.",
-"page": 3,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 32,
-"kind": "para",
-"text": "Figure 1: Our simple baselines offer Pareto improvements over SOTA agents. We run each agent five times and report the mean accuracy and the mean total cost on the 164 HumanEval problems. Where results for LDB have two models/agents in parenthesis, they indicate the language model or agent used to generate the code, followed by the language model used to debug the code. Where they have just one, they indicate that the same model was used to both generate the code and debug it. Note the nonstandard axes; In Appendix A, we show our results with the full y-axis as well as error bars and provide additional details. Robustness checks are contained in Appendix A.2. Section 4 explains why we measure dollar costs instead of using proxies for cost such as the amount of compute used.",
-"page": 4,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 33,
-"kind": "para",
-"text": "will be stable even if model costs change). Meanwhile, the escalation strategy strictly improves accuracy while costing less than half of LDB (GPT-3.5).",
-"page": 4,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 34,
-"kind": "para",
-"text": "Lack of evidence that System 2 approaches are responsible for performance gains. Since papers proposing new agents haven’t adequately tested simple baselines, it has led to widespread beliefs in the community that complex ideas like planning, reflection, and debugging are responsible for accuracy gains. Based on our findings, the question of whether debugging, reflection, and other such “System 2” approaches [22] are useful for code generation remains open, in line with other recent findings [50, 18]. In addition, the over-optimism about System 2 approaches is exacerbated by a lack of reproducibility and standardization that we report in Section 6. Failing to identify the sources of empirical gains is a longstanding issue in ML and related fields [29, 16].",
-"page": 4,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 35,
-"kind": "para",
-"text": "It is possible that System 2 techniques will be useful on harder programming tasks than those represented in HumanEval, such as SWE-bench [21].",
-"page": 4,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 36,
-"kind": "para",
-"text": "To summarize this section, useful agent evaluations must control for cost — even if we ultimately don’t care about cost and only about identifying innovative agent designs. Accuracy alone cannot identify progress because it can be improved by scientifically meaningless methods such as retrying.",
-"page": 4,
-"sec": "2.3 Two-dimensional evaluation yields surprising insights"
-},
-{
-"idx": 37,
-"kind": "heading",
-"text": "3 Jointly optimizing cost and accuracy can yield better agent designs",
-"page": 4,
-"sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
-},
-{
-"idx": 38,
-"kind": "para",
-"text": "Visualizing the cost and accuracy of agents as a Pareto frontier opens up a new space for agent design: jointly optimizing cost and accuracy, which can lead to agents that cost less while maintaining accuracy. This formalization is fully generalizable to other desiderata of agent design, such as latency.",
-"page": 4,
-"sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
-},
-{
-"idx": 39,
-"kind": "para",
-"text": "The total cost of running an agent includes fixed and variable costs. Fixed costs are one-time expenses incurred when optimizing the agent’s hyperparameters (temperate, prompt, etc.) for a given task. Variable costs are incurred each time the agent is run and depend on the number of input and output tokens. The more an agent is used, the more the variable cost dominates (Appendix B).",
-"page": 4,
-"sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
-},
-{
-"idx": 40,
-"kind": "para",
-"text": "Joint optimization allows us to trade off the fixed and variable costs of running an agent. By spending more upfront on the one-time optimization of agent design, we can reduce the variable cost of running an agent (e.g., by finding shorter prompts and few-shot examples while maintaining accuracy).",
-"page": 5,
-"sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
-},
-{
-"idx": 41,
-"kind": "para",
-"text": "As an illustration of the potential of joint optimization, we modify the DSPy framework [24] and evaluate it on the HotPotQA benchmark [60]. We chose HotPotQA because is one of the benchmarks used to illustrate the effectiveness of DSPy in the original paper and has been featured in several official tutorials by the developers. We used the Optuna hyperparameter optimization framework [2] to search for few-shot examples to be included with an agent that minimizes cost while maintaining accuracy. Note that we expect more complex joint optimization approaches to vastly outperform our approach. Our results are only a starting point intended illustrate the vast, underexplored design space in agent design enabled by joint optimization.",
-"page": 5,
-"sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
-},
-{
-"idx": 42,
-"kind": "heading",
-"text": "3.1 HotPotQA evaluation setup",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 43,
-"kind": "para",
-"text": "We implement several agent designs to evaluate performance on multi-hop question-answering using DSPy. For retrieval, we use ColBERTv2 to query Wikipedia based on the HotPotQA task specification [60]. Performance is evaluated by comparing whether the agent successfully retrieved all ground-truth documents that are part of the HotPotQA task. We use 100 samples from the HotPotQA training set to optimize the DSPy pipelines and 200 samples from the evaluation set to evaluate the results (this is consistent with the implementation of the DSPy pipelines provided by the developers to illustrate efficacy at multi-hop retrieval). We evaluate five agent architectures: • Uncompiled: We do not optimize the agent’s prompt or include instructions on formatting Hot- PotQA queries. Each prompt only contains the instructions for the task and the main content (i.e., question, context, reasoning) but no few-shot examples or formatting instructions.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 44,
-"kind": "para",
-"text": "• Formatting instructions only: This is the same as the uncompiled baseline, but we add instructions on how to format generated outputs for writing retrieval queries.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 45,
-"kind": "para",
-"text": "• Few-shot: We use DSPy to identify effective few-shot examples using all 100 samples from the training set. We include formatting instructions. Few-shot examples are selected based on successful predictions generated on the training set.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 46,
-"kind": "para",
-"text": "• Random Search: We use DSPy’s random search optimizer on a subset of the training data (50 of",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 47,
-"kind": "para",
-"text": "100 samples) to select the best few-shot examples based on its performance on the remaining 50 samples. We include formatting instructions.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 48,
-"kind": "para",
-"text": "• Joint optimization: We iterate over half the training set (50 of 100 samples) to collect a set of candidate few-shot examples that improve the model’s accuracy. We use the other 50 samples for validation. We jointly maximize accuracy and minimize the number of tokens in the few-shot examples included in the prompt using parameter search. We implement parameter search using Optuna [2]. We search over the following parameters to find Pareto-optimal agent designs: (a) the temperature for each module within the agent, (b) the number of few-shot examples, (c) the selection of specific examples, and (d) whether to add formatting instructions. Of the candidate agents selected by Optuna, we pick the one with the best accuracy on the development set as our joint optimization model.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 49,
-"kind": "para",
-"text": "We test all five of the above agent designs on two underlying models: Llama-3-70B and GPT-3.5.",
-"page": 5,
-"sec": "3.1 HotPotQA evaluation setup"
-},
-{
-"idx": 50,
-"kind": "heading",
-"text": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy",
-"page": 5,
-"sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
-},
-{
-"idx": 51,
-"kind": "para",
-"text": "Fig. 2 shows our main results. We confirm that DSPy offers substantial accuracy improvements over uncompiled baselines, but we find that this comes at a cost. Fortunately, we can mitigate the cost overhead — for GPT-3.5, joint optimization leads to 53% lower variable cost with similar accuracy compared to both default DSPy implementations. Similarly, for Llama-3-70B, it leads to a 41% lower cost while maintaining accuracy.",
-"page": 5,
-"sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
-},
-{
-"idx": 52,
-"kind": "para",
-"text": "Tradeoffs between fixed and variable costs for agent design. Our joint optimization formulation provides a way to trade off fixed and variable costs (Appendix B). In particular, we find that if used for HotPotQA tasks, the Llama-3-70B as well as the GPT-3.5 joint optimization model both become cheaper (in terms of total cost) compared to the default DSPy implementation, after 1,350 tasks Figure 2: Joint optimization maintains accuracy while significantly reducing cost. All measurements are averages of 5 runs on the test set. A figure with error bars and other details about our empirical results are included in Appendix B. Note that DSPy has a much higher cost than our baseline agent designs since it always includes up to 8 few-shot examples per prompt (the number being a configurable parameter) without optimizing for cost, whereas the baseline agents include none, and joint optimization uses a variable number of examples.",
-"page": 6,
-"sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
-},
-{
-"idx": 53,
-"kind": "para",
-"text": "(Appendix B). For agents used in large-scale real-world tasks, the variable cost is by far the dominant term compared to the fixed cost, by orders of magnitude, as an agent might be used millions of times.",
-"page": 6,
-"sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
-},
-{
-"idx": 54,
-"kind": "para",
-"text": "In summary, joint optimization allows for efficient agent design. This comes at a small fixed cost for optimizing the design, which is insignificant if the agent is used thousands of times.",
-"page": 6,
-"sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
-},
-{
-"idx": 55,
-"kind": "heading",
-"text": "4 Model and downstream developers have distinct benchmarking needs",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 56,
-"kind": "para",
-"text": "AI evaluations are used by model developers and AI researchers to identify which changes to the training data and architecture improve accuracy (model evaluation) and also by downstream developers to decide which AI systems to use in their products for procurement decisions (downstream evaluation). The difference between model evaluation and downstream evaluation is underappreciated. This has led to much confusion about how to factor in the cost of running AI.",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 57,
-"kind": "para",
-"text": "Model evaluation is a scientific question of interest to researchers. Here, it makes sense to stay away from dollar costs, because reporting costs breaks many properties of benchmarks that we take for granted: measurements don’t change over time (whereas costs tend to come down) and different models compete on a level playing field (whereas some developers may benefit from economies of scale, leading to lower inference costs). Because of this, researchers usually pick a different axis for the Pareto curve, such as parameter count or the amount of compute used to train a model.",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 58,
-"kind": "para",
-"text": "For model evaluation, controlling for compute is a reasonable approach: if we normalize the amount of compute used to train a model, we can then understand if factors like architectural changes or changes in the data composition are responsible for improvements, as opposed to more compute [25].",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 59,
-"kind": "para",
-"text": "Downstream evaluation is an engineering question that helps inform a procurement decision of which model or agent to use in a particular application. Here, cost is the actual construct of interest. The downsides of cost measurement in model evaluation are exactly what is needed for downstream evaluation. Namely, inference costs do come down over time, and that greatly matters to downstream developers. It is unnecessary and counterproductive for the evaluation to stay frozen in time.",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 60,
-"kind": "para",
-"text": "Proxies for cost are misleading for downstream evaluation. In the context of downstream evaluation, proxies for cost (such as the number of active parameters or amount of compute used) are misleading. For example, Mistral released a figure alongside their latest model, Mixtral 8x22B, to explain why developers should choose it over competitors [34]. It used the number of active parameters as a proxy for cost. From the perspective of a downstream developer, this proxy is misleading. For example, as of June 2024, Mixtral 8x7B costs twice as much as Llama 2 13B on compute provider Anyscale. Yet Mistral’s figure shows that it costs about the same because it only considers the number of active parameters.",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 61,
-"kind": "para",
-"text": "Downstream developers don’t care about the number of active parameters when they’re using an API. They simply care about the dollar cost relative to accuracy. Mistral chose “active parameters” as a proxy, presumably because it makes their models look better than dense models such as Meta’s Llama and Cohere’s Command R+. If every model developer picked a proxy that makes their model look good, multi-dimensional evaluation would lose its usefulness.",
-"page": 6,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 62,
-"kind": "para",
-"text": "Addressing challenges to cost evaluation. As discussed above, there are several hurdles to cost evaluation. Different providers can charge different amounts for the same model, the cost of an API call might change overnight, and cost might vary based on model developer decisions, such as whether bulk API calls are charged differently.",
-"page": 7,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 63,
-"kind": "para",
-"text": "These downsides can be partly addressed by making the evaluation results customizable using mechanisms to adjust the cost of running models, i.e., providing users the option to adjust the cost of input and output tokens for their provider of choice to recalculate the tradeoff between cost and accuracy. In turn, downstream evaluations of agents should include input/output token counts in addition to dollar costs, so that anyone looking at the evaluation in the future can instantly recalculate the cost using current prices. We have prototyped a simple example of such an interface.4",
-"page": 7,
-"sec": "4 Model and downstream developers have distinct benchmarking needs"
-},
-{
-"idx": 64,
-"kind": "heading",
-"text": "4.1 Implications for benchmark design using a case study of NovelQA",
-"page": 7,
-"sec": "4.1 Implications for benchmark design using a case study of NovelQA"
-},
-{
-"idx": 65,
-"kind": "para",
-"text": "The difference between model and downstream evaluation can also lead to challenges in benchmark design. We show how such challenges arise with a case study of the NovelQA benchmark [53]. The benchmark is motivated by the need to evaluate language models with long context windows. Novel lengths in the benchmark range from 50,000 to over a million words. Each novel has between 5 and 100 questions about it. To evaluate an AI system on NovelQA, developers submit their model responses to benchmark questions to a centralized platform (CodaBench), and top-performing submissions are included in a public leaderboard.",
-"page": 7,
-"sec": "4.1 Implications for benchmark design using a case study of NovelQA"
-},
-{
-"idx": 66,
-"kind": "para",
-"text": "This is a good benchmark for model evaluation, but it would be misleading if used for downstream evaluation by a developer looking to build a bot for answering questions about novels. Like the other benchmarks we have discussed, the NovelQA leaderboard does not measure cost. Nor is it easy to construct such a leaderboard. That’s because NovelQA evaluates language models by asking all questions about a novel in one go, right after inputting the novel’s content. However, this does not represent how users would ask questions about novels in practice. Even if users have many questions about a novel, they will likely ask them individually rather than all at once. Such sequential queries would cost orders of magnitude more because the novel has to be re-processed each time. In other words, the task of answering multiple questions about a novel (as implemented by NovelQA) doesn’t tell us anything about the cost of asking questions sequentially.",
-"page": 7,
-"sec": "4.1 Implications for benchmark design using a case study of NovelQA"
-},
-{
-"idx": 67,
-"kind": "para",
-"text": "In particular, when comparing the two main approaches to novel-based QA — long-context models and retrieval-augmented generation (RAG) — NovelQA makes RAG look much worse than it is in a real-world scenario. Specifically, we found that the two approaches are roughly equally accurate, with RAG costing more than 20 times less (Table A5). But on NovelQA, RAG costs half as much (a tenfold overestimate). As a result, the NovelQA leaderboard is misleading for downstream evaluation. Although NovelQA authors don’t claim otherwise, in general it is common for downstream developers to look to model evaluation benchmarks. Instead, we argue that downstream evaluation benchmarks must be separate from, or at least variants of, model evaluation benchmarks.",
-"page": 7,
-"sec": "4.1 Implications for benchmark design using a case study of NovelQA"
-},
-{
-"idx": 68,
-"kind": "heading",
-"text": "5 Agent benchmarks allow shortcuts",
-"page": 7,
-"sec": "5 Agent benchmarks allow shortcuts"
-},
-{
-"idx": 69,
-"kind": "para",
-"text": "Benchmarks are useful if they give us an estimate of real-world accuracy. If a benchmark allows shortcuts, accuracy on the benchmark does not translate to the real world [32, 33, 52].",
-"page": 7,
-"sec": "5 Agent benchmarks allow shortcuts"
-},
-{
-"idx": 70,
-"kind": "para",
-"text": "Overfitting is one prominent type of shortcut, and a serious problem for agent benchmarks, since they tend to be small — typically a few hundred samples. This is a much more serious problem than LLM training data contamination, as knowledge of test samples can be directly programmed into the agent as opposed to merely being exposed to them during training. In principle, a lookup table can achieve 100% accuracy on many agent benchmarks. Overfitting would be obvious to spot if an agent used a lookup table, but other types of overfitting can be much more subtle and hard to detect, which is of course why held-out test sets are crucial in machine learning. Yet, surprisingly, we find that many agent benchmarks do not include held-out test sets. In addition to creating a test set, benchmark developers should consider keeping it secret to prevent LLM contamination or agent overfitting.",
-"page": 7,
-"sec": "5 Agent benchmarks allow shortcuts"
-},
-{
-"idx": 71,
-"kind": "para",
-"text": "But we can go further. What about overfitting to a task? For example, if an agent scores highly on a Python programming benchmark but cannot program in any other language, is it a problem?",
-"page": 7,
-"sec": "5 Agent benchmarks allow shortcuts"
-},
-{
-"idx": 72,
-"kind": "para",
-"text": "This depends entirely on the agent’s purpose and what the benchmark creator desires in terms of the generality of the agent [10, 35]. In our survey, we have found four levels of generality:",
-"page": 8,
-"sec": "5 Agent benchmarks allow shortcuts"
-},
-{
-"idx": 73,
-"kind": "heading",
-"text": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 74,
-"kind": "para",
-"text": "problems, and do not account for distribution shifts. 2. Task-specific benchmarks are limited to a specific task such as booking a flight, placing an order on an e-commerce website [61], or solving a GitHub issue [21], and account for the possibility of distribution shifts, including drift. After all, an agent that can book flights today but breaks if the flight booking website change its layout would not be very useful. 3. Domain-general benchmarks aim to measure the ability to perform any task in a specific domain, such as web browsing or tool use [66]. 4. General-purpose benchmarks measure the accuracy of agents across different domains, such as the same agent being able to perform web browsing and robotics tasks. It is unclear if such benchmarks are necessary or if aggregating domain-general benchmarks can better serve the purpose.",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 75,
-"kind": "para",
-"text": "We propose as a core principle that the more general the intended generality of the agent, the more the held-out set should differ from the training set, as detailed in Table 1. For example, if a benchmark is intended to be domain-general but doesn’t contain held-out tasks, agent developers may (intentionally or unintentionally) take shortcuts that work only for the specific tasks represented in the dataset, resulting in agents that don’t work well for other tasks in the domain. Benchmark developers must do their best to ensure that shortcuts are impossible. We view this as the responsibility of benchmark developers rather than agent developers, because designing benchmarks that don’t allow shortcuts is much easier than checking every single agent to see if it takes shortcuts. Benchmarks that create a level playing field are the core reason for the rapid progress of ML over the last half century [12, 46].",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 76,
-"kind": "para",
-"text": "Level of generality What should be held out Num. benchmarks with appropriate holdouts Distribution-specific In-distribution samples 1 / 1 Task-specific Out-of-distribution samples 3 / 6 Domain-general Tasks 1 / 8 Fully general Domains 0 / 2 Table 1: Appropriate holdouts based on level of generality. See Appendix for full details.",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 77,
-"kind": "para",
-"text": "There are many types of distribution shifts, and benchmark developers can’t necessarily model all of them. But they must attempt to identify which distribution shifts are particularly likely for the task in question. Another approach — not always practical — is to evaluate sim2real transfer, where leading agents are evaluated not just on benchmark tasks but also the corresponding real-world tasks — for example, Amazon shopping for a web shopping benchmark [61].",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 78,
-"kind": "para",
-"text": "We analyzed 17 agent benchmarks into the four levels of generality (Table A4). Most are either taskspecific or domain-general. In many cases, it wasn’t clear which level of generality the benchmark developers had in mind, and we made our best guess based on how it was presented in the paper. This lack of clarity is problematic as it makes it hard to know what we can and can’t conclude about the agents that perform well on that benchmark.",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 79,
-"kind": "para",
-"text": "We recognize that time and resource constraints may hinder benchmark designers from creating a holdout set at the correct generality level. Hence we count a holdout as appropriate if there actually exists a holdout at the appropriate level of generality or the benchmark designers indicate intent to create such a holdout. However, as shown in Table 1 and Appendix C, the majority of benchmarks do not include an appropriate held-out set, including 7 that have no hold-out and no indication that a holdout set will be added in future editions of the benchmark.",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 80,
-"kind": "para",
-"text": "Note that in traditional machine learning research, held-out test sets are usually at the level of in-distribution or out-of-distribution samples (the first two rows of the Table 1). This is sufficient because models are specific to a single task, say image classification or spam classification. But LLMs and domain-general agents are expected to handle tasks that are not known ahead of time and may be specified in natural language in some cases. This motivates the need for held-out tasks during evaluation.",
-"page": 8,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 81,
-"kind": "para",
-"text": "5.1 Case study of the STeP agent on WebArena.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 82,
-"kind": "para",
-"text": "Web agents can be evaluated on many capabilities: navigating to a website, scrolling, selecting the right web element etc. There are many different types of websites that can be used such benchmarks: e-commerce, social media, information search etc. WebArena is an agent benchmark that aims to evaluate agents on tasks on the web [66]. It includes clones of six different websites (GitLab, Reddit, Wikipedia, OpenStreetMaps, an e-commerce platform, and a content management system) and two tools (calculator and scratchpad). It has 812 different tasks that involve interacting with these websites, such as “find the address of all US international airports that are within a driving distance of 60 km to the Niagara Falls” and “post a question on a subreddit related to New York City”.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 83,
-"kind": "para",
-"text": "WebArena’s core stated selling point seems to be realism, which means that it should be difficult to find shortcuts. If we consider WebArena a task-specific benchmark, the key type of distribution shift is drift: agents should be robust to changes made to a website over time. However, WebArena does not model drift.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 84,
-"kind": "para",
-"text": "To be clear, it is challenging to model drift. Benchmark developers would need to find changes made to published websites and incorporate those into the test sets. Further, as we discuss above, the held-out set would need to be kept secret, since agent developers could otherwise overfit to the specific changes in the benchmark. Still, we view these steps as necessary for meaningful evaluation.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 85,
-"kind": "para",
-"text": "Consider the top agent on the WebArena leaderboard, called STeP [47]. It has an accuracy of 35.8%, more than double the accuracy of the top-performing baseline agent introduced in the WebArena paper, and over 10 percentage points more than the next-best agent [13]. How does STeP achieve this high accuracy?",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 86,
-"kind": "para",
-"text": "It turns out that STeP hardcodes policies to solve the specific tasks included in WebArena. For example, several WebArena Reddit tasks involve navigating to a user’s profile. The STeP policy for this task is to look at the current base URL and add a suffix ‘/user/user_name’. This is brittle: the policy would no longer be effective if the website updates its URL structure (an example of drift). Even if the probability of an individual policy failing is small, an agent might need to call different policies dozens of times for each task. The overall probability of failure compounds quickly.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 87,
-"kind": "para",
-"text": "To be clear, the STeP developers’ goals are orthogonal to the benchmark developers’ goals—creating composable policies for accomplishing fixed tasks that are known apriori. From this perspective, STeP’s design choices make sense Yet the leaderboard accuracy on WebArena (such as the accuracy of the STeP agent) is misleading from the perspective of downstream developers, who might be using the WebArena leaderboard to understand the accuracy of web agents on real-world tasks and make decisions about which agent to adopt in an application.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 88,
-"kind": "para",
-"text": "Things become even more problematic if we consider WebArena a domain-general benchmark. This can be justified based on the claim that for previous web benchmarks, “the functionality of many environments is a limited version of their real-world counterparts, leading to a lack of task diversity” [66]. This suggests that the WebArena developers aim to stimulate the development of agents that can accomplish many different tasks on the web.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 89,
-"kind": "para",
-"text": "Unfortunately, WebArena lacks a held-out test set for evaluating whether an agent can perform well on unseen web tasks. (It is hard to confirm if building a domain-general benchmark is indeed their main objective. This lack of clarity is problematic as it makes it hard to assess whether benchmark developers deliver on their promises and what the leaderboard accuracy truly reflects.)",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 90,
-"kind": "para",
-"text": "Note that if the held-out set contained different tasks (such as samples from completely new and unseen websites) compared to those in the training set, the accuracy agents like STeP would be drastically lower, because none of the hardcoded policies would be effective.",
-"page": 9,
-"sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
-},
-{
-"idx": 91,
-"kind": "heading",
-"text": "5.2 Agent benchmarks don’t account for humans in the loop",
-"page": 9,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 92,
-"kind": "para",
-"text": "The degree of human supervision, feedback, and intervention required for an agent to perform a task can be seen as a spectrum. Consider a data analysis task. On one end of the spectrum, the analyst might use a chatbot to help with tasks like debugging. Here the user is firmly in control and verifies all chatbot outputs. Or the analyst might ask the agent to write and execute code for certain data visualization tasks. The analyst might not review every line of code but only intervene if something appears to be wrong. At the other extreme, an analyst might give the agent a dataset and a task (e.g. identify how the presence of a swimming pool impacts property value using a home sale database), giving it full autonomy over all aspects of the task such as how to perform causal inference.",
-"page": 10,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 93,
-"kind": "para",
-"text": "Current evaluations predominantly focus on these two extremes: they either evaluate the capacity of chatbots to answer questions correctly (e.g., MMLU [17]), or whether agents can perform a task with no supervision (e.g., the agent benchmarks in Table A4).",
-"page": 10,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 94,
-"kind": "para",
-"text": "However, these evaluations do not reflect how people use chatbots and agents in the real world. For example, the humans using a chatbot might steer it towards the correct answer, give feedback on where it went wrong, or ask it to change something about the output. Similarly, an agent might have the capacity to take an action, but require user confirmation for consequential actions. For example, users read emails using ChatGPT’s Zapier plugin by connecting their email accounts, but sending an email requires confirmation from the end user.",
-"page": 10,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 95,
-"kind": "para",
-"text": "Human feedback might greatly increase accuracy. For example, Shi et al. [43] find that simple feedback increases the performance of GPT-4 from 0% to over 86% on challenging programming problems—from entirely useless to almost perfect. Thus, the lack of human-in-the-loop evaluation of agents might lead us to underestimate their usefulness (whereas the lack of held-out test sets leads to overoptimism).",
-"page": 10,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 96,
-"kind": "para",
-"text": "Of course, human-in-the-loop evaluation is costly and tricky. The agent’s accuracy will depend not just on the system but also on the skill level of humans interacting with it. Despite these limitations, it is an important direction for future research. Ibrahim et al. [20] provide a detailed overview of implementing such evaluations in the context of safety evaluation.",
-"page": 10,
-"sec": "5.2 Agent benchmarks don’t account for humans in the loop"
-},
-{
-"idx": 97,
-"kind": "heading",
-"text": "6 Inadequate benchmark standardization leads to irreproducible agent",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 98,
-"kind": "para",
-"text": "evaluations. During our experiments, we identified several shortcomings in the reproducibility and standardization of agent benchmarks and evaluations. Our analysis is based on a widely accepted definition of reproducibility: that the code and data accompanying a paper should be enough to reproduce the results that it reports [37]. Without reproducible agent evaluation, it is hard to distinguish genuine improvements in agent designs from artifacts of the differences in evaluation choices. Since agents are often intended to be used by downstream developers, lack of reproducibility also misleads developers adopting agents in real-world applications. Finally, irreproducible results impose a huge time cost on researchers trying to build on claims of state-of-the-art results.",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 99,
-"kind": "para",
-"text": "We identified five root causes for the lack of standardized and reproducible agent evaluations, all of which arise from the differences between LLM evaluation and agent evaluation. Since these issues relate to standardization, we view them as primarily the responsibility of benchmark developers rather than agent developers.",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 100,
-"kind": "para",
-"text": "1. Evaluation scripts make assumptions about agent design that aren’t satisfied by all agents.",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 101,
-"kind": "para",
-"text": "Many evaluation shortcomings result from the lack of a clear standard for releasing evaluation scripts alongside benchmarks [3]. Agent developers need to implement their own evaluation for their agents either because the evaluation script does not account for different agent designs or because the script provided by the benchmark developer itself has bugs. This leaves open the possibility for non-standard evaluation scripts leading to incomparable results across agent developers evaluating their agents on the same benchmark.",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 102,
-"kind": "para",
-"text": "2. Repurposing LLM evaluation benchmarks for agent evaluation introduces inconsistencies.",
-"page": 10,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 103,
-"kind": "para",
-"text": "In some cases, even if benchmark developers provide evaluation scripts, agent developers need to re-implement these scripts. This is because many prominent benchmarks have been designed for language model evaluation. Using these benchmarks to evaluate agents can require changes to the benchmark design and evaluation. For example, HumanEval does not include example test cases for 3 of the 164 problems. In addition, the example test cases are included in the docstring accompanying a problem, rather than being machine readable and easily extractable. Both of these design choices are suitable for evaluating language models, since models can be evaluated by prompting them with the included docstrings, even if there are no example test cases. But this benchmark design does not work for agents that rely on using the included example test cases and regenerate solutions if they are incorrect (such as LDB, Reflexion, LATS, and our simple baselines in Section 2). As a result, developers evaluate agents using varying subsets of benchmarks or adding example test cases to the original benchmark. For example, the Reflexion [44] and LATS [65] modified HumanEval by removing the problems without example tests. LDB [64] added example tests to the 3 problems which did not originally include them and convert examples to a machine-readable format (we use the version provided by the authors of LDB). But agent and model evaluations are clubbed together on leaderboard websites such as PapersWithCode, despite the varying evaluation methods. Aggregators of benchmark results (such as PapersWithCode) must ensure that evaluations on the same leaderboard were all conducted using the same methods.",
-"page": 11,
-"sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
-},
-{
-"idx": 104,
-"kind": "heading",
-"text": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents",
-"page": 11,
-"sec": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents"
-},
-{
-"idx": 105,
-"kind": "para",
-"text": "might call the underlying language models hundreds (or thousands) of times. This means that evaluating agents can be extremely expensive. For example, SWE-bench [21] consists of over 2,000 programming tasks. The authors of SWE-Agent [59] set a cost limit of USD 4 per task. Evaluating SWE-Agent on the entire benchmark could cost over USD 8,000 for a single evaluation run. The high cost makes it infeasible to run evaluations multiple times, and perhaps as a result, agent evaluations are rarely accompanied by error bars. This makes it hard to understand the variance of reported results. We found that many reported accuracy scores were above the maximum of five runs that we performed in our reproduction attempts, and the reported baselines were in some cases lower than the minimum of five runs we performed.",
-"page": 11,
-"sec": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents"
-},
-{
-"idx": 106,
-"kind": "heading",
-"text": "4. Agent evaluation relies on external factors such as interacting with an environment which",
-"page": 11,
-"sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
-},
-{
-"idx": 107,
-"kind": "para",
-"text": "can lead to subtle errors. LLM benchmarks typically consist of input strings and rely on strings as outputs, whereas agents often involve dynamic interactions with environments such as the web or a command line, which are not easily reducible to static inputs and outputs. This can lead to incorrect assumptions. For example, one common assumption in evaluation is invariance to the order in which tasks in a benchmark are evaluated, as tasks are presumed to be independent. This assumption fails for WebArena [66]. One of the websites included in the benchmark (a clone of Reddit) has rate limits for certain agent actions, such as posting content. As a result, if the tasks involving Reddit posts are evaluated one after another, they are much more likely to fail. This affects the evaluation of the STeP agent [47].",
-"page": 11,
-"sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
-},
-{
-"idx": 108,
-"kind": "para",
-"text": "5. The lack of standardized evaluation leads to subtle bugs in agent evaluation and development.",
-"page": 11,
-"sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
-},
-{
-"idx": 109,
-"kind": "para",
-"text": "Perhaps due to the issues above, we encountered several bugs with agent developers’ implementation of their agents and their evaluations. For example, both LATS [65] and STeP [47] marked some incorrectly completed tasks as correct. Similarly, both agents removed a small number of tasks from the benchmark (1 and 8 tasks for LATS and STeP respectively).",
-"page": 11,
-"sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
-},
-{
-"idx": 110,
-"kind": "para",
-"text": "The need for a standardized evaluation framework. These shortcomings stem from three distinct (but related) reasons. First, as of yet, there are no clear standards for providing agent evaluation scripts (shortcoming 1). As a result, the differences between model and agent benchmarks are not appreciated (shortcomings 1-3). Finally, due to the lack of community norms on evaluation, there is scope for bugs to creep in during agent development and evaluation (shortcoming 5). We include examples and more details on each in Table A6. Shortcomings with standardization have also been observed for LLM evaluation. Evaluation frameworks like HELM [28] and LM Evaluation Harness [3] address these shortcomings for model evaluations by providing standardized evaluation results. But as we have seen, these frameworks don’t suffice for evaluating AI agents. Developing an agent evaluation framework is a ripe area for future work.",
-"page": 11,
-"sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
-},
-{
-"idx": 111,
-"kind": "heading",
-"text": "7 Conclusion",
-"page": 11,
-"sec": "7 Conclusion"
-},
-{
-"idx": 112,
-"kind": "para",
-"text": "AI agent benchmarking is new and best practices haven’t yet been established, making it hard to distinguish genuine advances from hype. Our thesis is that agents are sufficiently different from models that benchmarking practices need to be rethought. We have taken the first steps toward a principled approach to agent benchmarking, resulting in recommendations including cost-controlled comparisons, separating model and downstream evaluation, preventing shortcuts using appropriate hold-outs, and greater standardization of evaluation practices. We hope these steps will raise the rigor of AI agent evaluation and provide a firm foundation for progress.",
-"page": 11,
-"sec": "7 Conclusion"
-},
-{
-"idx": 113,
-"kind": "para",
-"text": "Acknowledgments and Disclosure of Funding. We thank Rishi Bommasani, Rumman Chowdhury, Omar Khattab, Percy Liang, Shayne Longpre, Yifan Mai, Morgan McGuire, Matt Salganik, Hailey Schoelkopf, and Venia Veselovsky for discussions and inputs that informed our analysis. We are grateful to the authors of the papers we engage with for their quick responses and for sharing their code, which makes such reproduction analysis possible in the first place. In particular, we are grateful to Karthik Narasimhan (Reflexion), Paloma Sodhi and Yoav Artzi (STeP), Cunxiang Wang and Ruoxi Ning (NovelQA), Zilong Wang (LDB), and Andy Zhou (LATS), who gave us feedback in response to a draft of this paper. We acknowledge compute support from Princeton University’s Center for Statistics and Machine Learning and OpenAI’s researcher access program.",
-"page": 12,
-"sec": "7 Conclusion"
-}
-]
+ "slug": "Kapoor2024_AI_Agents_That_Matter_TMLR2025",
+ "pdf_pages": 33,
+ "body_pages": [
+  1,
+  12
+ ],
+ "words": 7187,
+ "paras": [
+  {
+   "idx": 1,
+   "kind": "para",
+   "text": "in the real world and not just accurate on benchmarks.",
+   "page": 1,
+   "sec": ""
+  },
+  {
+   "idx": 2,
+   "kind": "heading",
+   "text": "1 Introduction",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 3,
+   "kind": "para",
+   "text": "hundreds of thousands of language model tokens.",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 4,
+   "kind": "para",
+   "text": "AI Agents That Matter. Sayash Kapoor∗, Benedikt Stroebl∗, Zachary S. Siegel, Nitya Nadgir, Arvind Narayanan Abstract. AI agents are an exciting new research direction, and agent development is driven by benchmarks. Our analysis of current agent benchmarks and evaluation practices reveals several shortcomings that hinder their usefulness in real-world applications. First, there is a narrow focus on accuracy without attention to other metrics. As a result, SOTA agents are needlessly complex and costly, and the community has reached mistaken conclusions about the sources of accuracy gains. Our focus on cost in addition to accuracy motivates the new goal of jointly optimizing the two metrics. We design and implement one such optimization, showing its potential to greatly reduce cost while maintaining accuracy. Second, the benchmarking needs of model and downstream developers have been conflated, making it hard to identify which agent would be best suited for a particular application. Third, many agent benchmarks have inadequate holdout sets, and sometimes none at all. This has led to agents that are fragile because they take shortcuts and overfit to the benchmark in various ways. We prescribe a principled framework for avoiding overfitting. Finally, there is a lack of standardization in evaluation practices, leading to a pervasive lack of reproducibility. We hope that the steps we introduce for addressing these shortcomings will spur the development of agents that are useful Compound AI systems, or AI agents, are becoming an important research direction. Zaharia et al. [63] argue that “compound AI systems will likely be the best way to maximize AI results in the future, and might be one of the most impactful trends in AI in 2024.” Over a dozen agent benchmarks have been released, spanning domains such as web interaction [66], programming [21] and tool use [39]. Many benchmarks developed for LLM evaluation have also been used for agent evaluation.",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 5,
+   "kind": "para",
+   "text": "Agent evaluation differs from language model evaluation in fundamental ways. Agents can be used on tasks that are harder, more realistic, have more real-world utility, and usually don’t have a single correct answer. For example, agents can use the command line to carry out tasks; SWE-Agent even includes its own agent-computer interface [59]. Agents can cost much more than a single model call. For example, the authors of SWE-Agent capped each run of the agent at \\$4 USD, which translates to As a result, agent benchmarking comes with distinct challenges. This paper empirically demonstrates these challenges and provides recommendations for addressing them. Specifically, we make five",
+   "page": 1,
+   "sec": "1 Introduction"
+  },
+  {
+   "idx": 6,
+   "kind": "heading",
+   "text": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying",
+   "page": 1,
+   "sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
+  },
+  {
+   "idx": 7,
+   "kind": "para",
+   "text": "most AI agents are stochastic. This means simply calling the underlying model multiple times can increase accuracy [27, 6, 26]. We introduce three new simple baseline agents and empirically show that they outperform many SoTA complex agent architectures on HumanEval [64, 65, 44] while costing much less. Therefore, agent evaluations must be cost-controlled; otherwise it will encourage researchers to develop extremely costly agents just to claim they topped the leaderboard. 2. Jointly optimizing accuracy and cost can yield better agent design (Section 3). Visualizing evaluation results as a Pareto curve of accuracy and inference cost opens up a new space of agent design: jointly optimizing the two metrics. We modify the DSPy framework [24] for joint optimization, lowering cost while maintaining accuracy on HotPotQA [60].",
+   "page": 2,
+   "sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
+  },
+  {
+   "idx": 8,
+   "kind": "para",
+   "text": "3. Model developers and downstream developers have distinct benchmarking needs (Section 4).",
+   "page": 2,
+   "sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
+  },
+  {
+   "idx": 9,
+   "kind": "para",
+   "text": "Through a case study of NovelQA [53], we show how benchmarks meant for model evaluation can be misleading when used for downstream evaluation. We argue that downstream evaluation should account for dollar costs, rather than proxies for cost such as the number of model parameters. 4. Agent benchmarks enable shortcuts (Section 5). We show that many types of overfitting to agent benchmarks are possible. We identify 4 levels of generality of agents and argue that different types of hold-out samples are needed based on the desired level of generality. Without proper hold-outs, agent developers can take shortcuts, even unintentionally. We illustrate this with a case study of the WebArena benchmark [66].",
+   "page": 2,
+   "sec": "1. AI agent evaluations must be cost-controlled (Section 2). The language models underlying"
+  },
+  {
+   "idx": 10,
+   "kind": "heading",
+   "text": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive",
+   "page": 2,
+   "sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
+  },
+  {
+   "idx": 11,
+   "kind": "para",
+   "text": "shortcomings in the reproducibility of WebArena and HumanEval evaluations (Table A6). These errors inflate accuracy estimates and lead to overoptimism about agent capabilities.",
+   "page": 2,
+   "sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
+  },
+  {
+   "idx": 12,
+   "kind": "para",
+   "text": "The overarching goal of our work is to stimulate the development of agents that are useful in the real world and not just accurate on benchmarks. (1) and (2) above do this by incorporating metrics beyond accuracy into agent evaluation and optimization; (4) and (5) do so by improving precision about what a benchmark aims to measures and ensuring that it actually measures that; and (3) does both.",
+   "page": 2,
+   "sec": "5. Agent evaluations lack standardization and reproducibility (Section 6). We found pervasive"
+  },
+  {
+   "idx": 13,
+   "kind": "heading",
+   "text": "1.1 What is an AI agent?",
+   "page": 2,
+   "sec": "1.1 What is an AI agent?"
+  },
+  {
+   "idx": 14,
+   "kind": "para",
+   "text": "In traditional AI, agents are defined as entities that perceive and act upon their environment [40]. In the LLM era, the term is used in a narrower way (a thermostat would qualify as an agent under the traditional definition). Many researchers have tried to formalize the community’s intuitive understanding of what constitutes an agent in the context of language-model-based systems. Many of them view it as a spectrum — sometimes denoted by the term ‘agentic’ [38] — rather than a binary definition of an agent. We agree with this perspective. Since there are already many definitions, we do not provide a new one, but rather identify the factors that cause an AI system to be considered more agentic according to existing definitions. We found three clusters of factors.",
+   "page": 2,
+   "sec": "1.1 What is an AI agent?"
+  },
+  {
+   "idx": 15,
+   "kind": "para",
+   "text": "• Environment and goals. The more complex the environment — e.g. range of tasks and domains, multi-stakeholder, long time horizon, unexpected changes — the more AI systems operating in that environment are agentic [41, 14]. Systems that pursue complex goals without being instructed on how to pursue the goal are more agentic [41, 4, 14]. • User interface and supervision. AI systems that can be instructed in natural language and act autonomously on the user’s behalf are more agentic [14]. In particular, systems that require less user supervision are more agentic [41, 4, 14]. We discuss the user supervision aspect in more detail in Section 5.2. • System design: Systems that use design patterns such as tool use (e.g., web search, programming) or planning (e.g., reflection, subgoal decomposition) are more agentic [57, 38]. Systems whose control flow is driven by an LLM, and hence dynamic, are more agentic [57, 5].",
+   "page": 2,
+   "sec": "1.1 What is an AI agent?"
+  },
+  {
+   "idx": 16,
+   "kind": "heading",
+   "text": "2 AI agent evaluations must be cost-controlled",
+   "page": 2,
+   "sec": "2 AI agent evaluations must be cost-controlled"
+  },
+  {
+   "idx": 17,
+   "kind": "heading",
+   "text": "2.1 Maximizing accuracy can lead to unbounded cost",
+   "page": 2,
+   "sec": "2.1 Maximizing accuracy can lead to unbounded cost"
+  },
+  {
+   "idx": 18,
+   "kind": "para",
+   "text": "Calling language models repeatedly and taking a majority vote can lead to non-trivial increases in accuracy across benchmarks like GSM-8K, MATH, Chess, and MMLU [26, 6, 48].",
+   "page": 2,
+   "sec": "2.1 Maximizing accuracy can lead to unbounded cost"
+  },
+  {
+   "idx": 19,
+   "kind": "para",
+   "text": "When the agent environment has easy signals to check if an answer is correct, repeatedly retrying can lead to even more compelling performance gains [51]. Li et al. [27] showed that the accuracy of AlphaCode increases from close to 0% zero-shot to over 15% with 1,000 retries and over 30% with a million retries (accuracy is measured by how often one of the top 10 answers generated by the model is correct). Thus, there is seemingly no limit to the amount of inference compute that can increase accuracy, and increasing the generation budget has been shown to improve performance in various applications [56]. Coding competitions often include signals of correctness, such as test cases to check if a given solution is correct. Agent developers can keep sampling from an underlying model until the solution passes the test cases. Our results below show that this is true for HumanEval.",
+   "page": 3,
+   "sec": "2.1 Maximizing accuracy can lead to unbounded cost"
+  },
+  {
+   "idx": 20,
+   "kind": "heading",
+   "text": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 21,
+   "kind": "para",
+   "text": "In the last year, many agents have been claimed to achieve state-of-the-art accuracy on coding tasks. But at what cost? To visualize the tradeoff, we re-evaluated the accuracy of three agents.",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 22,
+   "kind": "para",
+   "text": "Specifically, we included agents from the HumanEval leaderboard on PapersWithCode that share their code publicly [7]: LDB [64], LATS [65], and Reflexion [44]. 1 These agents rely on running the code generated by the model, and if it fails the test cases provided with the problem description, they try to debug the code [64], look at alternative paths in the code generation process [65], or “reflect” on why the model’s outputs were incorrect before generating another solution [44, 65, 64].",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 23,
+   "kind": "para",
+   "text": "We also evaluated the cost and time requirements of running these agents. In addition, we calculated the accuracy, cost, and running time of a few simple baselines.",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 24,
+   "kind": "para",
+   "text": "• GPT-3.5 and GPT-4 models (zero shot; no agent architecture) • Retry: We repeatedly invoke a model with the temperature set to zero, up to five times, if it fails the test cases provided with the problem description. Retrying makes sense because LLMs aren’t deterministic even at temperature zero (Appendix A.1). • Warming: This is the same as the retry strategy, but we gradually increase the temperature of the underlying model with each run, from 0 to 0.5. This increases the stochasticity of the model and, we hope, increases the likelihood that at least one of the retries will succeed. • Escalation: We start with a cheap model (Llama-3 8B) and escalate to more expensive models (GPT-3.5, Llama-3 70B, GPT-4) if we encounter a test case failure.",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 25,
+   "kind": "para",
+   "text": "We use the modified benchmark version of HumanEval provided with the LDB paper [64] since it includes example test cases for all 164 tasks (in the original benchmark, example test cases are provided for only 161 of 164 tasks, as detailed in Section 6).",
+   "page": 3,
+   "sec": "2.2 Visualizing the accuracy-cost tradeoff using a Pareto curve"
+  },
+  {
+   "idx": 26,
+   "kind": "heading",
+   "text": "2.3 Two-dimensional evaluation yields surprising insights",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 27,
+   "kind": "para",
+   "text": "Fig. 1 shows our main results for this section. Note that an agent is on the Pareto frontier if there is no other agent that has significantly better performance on both dimensions simultaneously (see Appendix A.1). 2 “State-of-the-art” agent architectures for HumanEval do not outperform simple baselines. There is no significant accuracy difference between our warming strategy and the best-performing agent architecture. In fact, we are not aware of any papers that compare their proposed agent architectures with any of the last three of our simple baselines on HumanEval (retry, warming, escalation).3 Agents differ drastically in terms of cost. For substantially similar accuracy, the cost can differ by almost two orders of magnitude. Yet, the cost of running these agents isn’t a top-line metric reported in any of these papers. Reflexion and LDB cost over 50% more than the warming strategy, and LATS over 50 times more (all these costs are entirely or predominantly from calls to GPT-4, so these ratios 1Reflexion is absent from the PapersWithCode leaderboard, but it has a reported accuracy of 91% (higher of our analysis (late April 2024), nor did it include a link to the code in the paper, so we did not include it.",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 28,
+   "kind": "footnote",
+   "text": "2We constrain the Pareto frontier to be convex, because given two points a and b on the graph corresponding to agents A and B, we can always linearly interpolate between them by creating a new agent that invokes A with",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 29,
+   "kind": "para",
+   "text": "probability p and B with probability 1 −p. Hence, for instance, zero-shot GPT-4 is not on the frontier.",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 30,
+   "kind": "footnote",
+   "text": "3Chen et al. [6] do compare the effect of retrying the same model multiple times on HumanEval, but they do",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 31,
+   "kind": "para",
+   "text": "not test the performance of GPT-4, nor do they argue for a specific complex agent architecture.",
+   "page": 3,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 32,
+   "kind": "para",
+   "text": "Figure 1: Our simple baselines offer Pareto improvements over SOTA agents. We run each agent five times and report the mean accuracy and the mean total cost on the 164 HumanEval problems. Where results for LDB have two models/agents in parenthesis, they indicate the language model or agent used to generate the code, followed by the language model used to debug the code. Where they have just one, they indicate that the same model was used to both generate the code and debug it. Note the nonstandard axes; In Appendix A, we show our results with the full y-axis as well as error bars and provide additional details. Robustness checks are contained in Appendix A.2. Section 4 explains why we measure dollar costs instead of using proxies for cost such as the amount of compute used.",
+   "page": 4,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 33,
+   "kind": "para",
+   "text": "will be stable even if model costs change). Meanwhile, the escalation strategy strictly improves accuracy while costing less than half of LDB (GPT-3.5).",
+   "page": 4,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 34,
+   "kind": "para",
+   "text": "Lack of evidence that System 2 approaches are responsible for performance gains. Since papers proposing new agents haven’t adequately tested simple baselines, it has led to widespread beliefs in the community that complex ideas like planning, reflection, and debugging are responsible for accuracy gains. Based on our findings, the question of whether debugging, reflection, and other such “System 2” approaches [22] are useful for code generation remains open, in line with other recent findings [50, 18]. In addition, the over-optimism about System 2 approaches is exacerbated by a lack of reproducibility and standardization that we report in Section 6. Failing to identify the sources of empirical gains is a longstanding issue in ML and related fields [29, 16].",
+   "page": 4,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 35,
+   "kind": "para",
+   "text": "It is possible that System 2 techniques will be useful on harder programming tasks than those represented in HumanEval, such as SWE-bench [21].",
+   "page": 4,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 36,
+   "kind": "para",
+   "text": "To summarize this section, useful agent evaluations must control for cost — even if we ultimately don’t care about cost and only about identifying innovative agent designs. Accuracy alone cannot identify progress because it can be improved by scientifically meaningless methods such as retrying.",
+   "page": 4,
+   "sec": "2.3 Two-dimensional evaluation yields surprising insights"
+  },
+  {
+   "idx": 37,
+   "kind": "heading",
+   "text": "3 Jointly optimizing cost and accuracy can yield better agent designs",
+   "page": 4,
+   "sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
+  },
+  {
+   "idx": 38,
+   "kind": "para",
+   "text": "Visualizing the cost and accuracy of agents as a Pareto frontier opens up a new space for agent design: jointly optimizing cost and accuracy, which can lead to agents that cost less while maintaining accuracy. This formalization is fully generalizable to other desiderata of agent design, such as latency.",
+   "page": 4,
+   "sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
+  },
+  {
+   "idx": 39,
+   "kind": "para",
+   "text": "The total cost of running an agent includes fixed and variable costs. Fixed costs are one-time expenses incurred when optimizing the agent’s hyperparameters (temperate, prompt, etc.) for a given task. Variable costs are incurred each time the agent is run and depend on the number of input and output tokens. The more an agent is used, the more the variable cost dominates (Appendix B).",
+   "page": 4,
+   "sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
+  },
+  {
+   "idx": 40,
+   "kind": "para",
+   "text": "Joint optimization allows us to trade off the fixed and variable costs of running an agent. By spending more upfront on the one-time optimization of agent design, we can reduce the variable cost of running an agent (e.g., by finding shorter prompts and few-shot examples while maintaining accuracy).",
+   "page": 5,
+   "sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
+  },
+  {
+   "idx": 41,
+   "kind": "para",
+   "text": "As an illustration of the potential of joint optimization, we modify the DSPy framework [24] and evaluate it on the HotPotQA benchmark [60]. We chose HotPotQA because is one of the benchmarks used to illustrate the effectiveness of DSPy in the original paper and has been featured in several official tutorials by the developers. We used the Optuna hyperparameter optimization framework [2] to search for few-shot examples to be included with an agent that minimizes cost while maintaining accuracy. Note that we expect more complex joint optimization approaches to vastly outperform our approach. Our results are only a starting point intended illustrate the vast, underexplored design space in agent design enabled by joint optimization.",
+   "page": 5,
+   "sec": "3 Jointly optimizing cost and accuracy can yield better agent designs"
+  },
+  {
+   "idx": 42,
+   "kind": "heading",
+   "text": "3.1 HotPotQA evaluation setup",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 43,
+   "kind": "para",
+   "text": "We implement several agent designs to evaluate performance on multi-hop question-answering using DSPy. For retrieval, we use ColBERTv2 to query Wikipedia based on the HotPotQA task specification [60]. Performance is evaluated by comparing whether the agent successfully retrieved all ground-truth documents that are part of the HotPotQA task. We use 100 samples from the HotPotQA training set to optimize the DSPy pipelines and 200 samples from the evaluation set to evaluate the results (this is consistent with the implementation of the DSPy pipelines provided by the developers to illustrate efficacy at multi-hop retrieval). We evaluate five agent architectures: • Uncompiled: We do not optimize the agent’s prompt or include instructions on formatting Hot- PotQA queries. Each prompt only contains the instructions for the task and the main content (i.e., question, context, reasoning) but no few-shot examples or formatting instructions.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 44,
+   "kind": "para",
+   "text": "• Formatting instructions only: This is the same as the uncompiled baseline, but we add instructions on how to format generated outputs for writing retrieval queries.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 45,
+   "kind": "para",
+   "text": "• Few-shot: We use DSPy to identify effective few-shot examples using all 100 samples from the training set. We include formatting instructions. Few-shot examples are selected based on successful predictions generated on the training set.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 46,
+   "kind": "para",
+   "text": "• Random Search: We use DSPy’s random search optimizer on a subset of the training data (50 of",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 47,
+   "kind": "para",
+   "text": "100 samples) to select the best few-shot examples based on its performance on the remaining 50 samples. We include formatting instructions.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 48,
+   "kind": "para",
+   "text": "• Joint optimization: We iterate over half the training set (50 of 100 samples) to collect a set of candidate few-shot examples that improve the model’s accuracy. We use the other 50 samples for validation. We jointly maximize accuracy and minimize the number of tokens in the few-shot examples included in the prompt using parameter search. We implement parameter search using Optuna [2]. We search over the following parameters to find Pareto-optimal agent designs: (a) the temperature for each module within the agent, (b) the number of few-shot examples, (c) the selection of specific examples, and (d) whether to add formatting instructions. Of the candidate agents selected by Optuna, we pick the one with the best accuracy on the development set as our joint optimization model.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 49,
+   "kind": "para",
+   "text": "We test all five of the above agent designs on two underlying models: Llama-3-70B and GPT-3.5.",
+   "page": 5,
+   "sec": "3.1 HotPotQA evaluation setup"
+  },
+  {
+   "idx": 50,
+   "kind": "heading",
+   "text": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy",
+   "page": 5,
+   "sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
+  },
+  {
+   "idx": 51,
+   "kind": "para",
+   "text": "Fig. 2 shows our main results. We confirm that DSPy offers substantial accuracy improvements over uncompiled baselines, but we find that this comes at a cost. Fortunately, we can mitigate the cost overhead — for GPT-3.5, joint optimization leads to 53% lower variable cost with similar accuracy compared to both default DSPy implementations. Similarly, for Llama-3-70B, it leads to a 41% lower cost while maintaining accuracy.",
+   "page": 5,
+   "sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
+  },
+  {
+   "idx": 52,
+   "kind": "para",
+   "text": "Tradeoffs between fixed and variable costs for agent design. Our joint optimization formulation provides a way to trade off fixed and variable costs (Appendix B). In particular, we find that if used for HotPotQA tasks, the Llama-3-70B as well as the GPT-3.5 joint optimization model both become cheaper (in terms of total cost) compared to the default DSPy implementation, after 1,350 tasks Figure 2: Joint optimization maintains accuracy while significantly reducing cost. All measurements are averages of 5 runs on the test set. A figure with error bars and other details about our empirical results are included in Appendix B. Note that DSPy has a much higher cost than our baseline agent designs since it always includes up to 8 few-shot examples per prompt (the number being a configurable parameter) without optimizing for cost, whereas the baseline agents include none, and joint optimization uses a variable number of examples.",
+   "page": 6,
+   "sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
+  },
+  {
+   "idx": 53,
+   "kind": "para",
+   "text": "(Appendix B). For agents used in large-scale real-world tasks, the variable cost is by far the dominant term compared to the fixed cost, by orders of magnitude, as an agent might be used millions of times.",
+   "page": 6,
+   "sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
+  },
+  {
+   "idx": 54,
+   "kind": "para",
+   "text": "In summary, joint optimization allows for efficient agent design. This comes at a small fixed cost for optimizing the design, which is insignificant if the agent is used thousands of times.",
+   "page": 6,
+   "sec": "3.2 HotPotQA results: Joint optimization reduces cost while maintaining accuracy"
+  },
+  {
+   "idx": 55,
+   "kind": "heading",
+   "text": "4 Model and downstream developers have distinct benchmarking needs",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 56,
+   "kind": "para",
+   "text": "AI evaluations are used by model developers and AI researchers to identify which changes to the training data and architecture improve accuracy (model evaluation) and also by downstream developers to decide which AI systems to use in their products for procurement decisions (downstream evaluation). The difference between model evaluation and downstream evaluation is underappreciated. This has led to much confusion about how to factor in the cost of running AI.",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 57,
+   "kind": "para",
+   "text": "Model evaluation is a scientific question of interest to researchers. Here, it makes sense to stay away from dollar costs, because reporting costs breaks many properties of benchmarks that we take for granted: measurements don’t change over time (whereas costs tend to come down) and different models compete on a level playing field (whereas some developers may benefit from economies of scale, leading to lower inference costs). Because of this, researchers usually pick a different axis for the Pareto curve, such as parameter count or the amount of compute used to train a model.",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 58,
+   "kind": "para",
+   "text": "For model evaluation, controlling for compute is a reasonable approach: if we normalize the amount of compute used to train a model, we can then understand if factors like architectural changes or changes in the data composition are responsible for improvements, as opposed to more compute [25].",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 59,
+   "kind": "para",
+   "text": "Downstream evaluation is an engineering question that helps inform a procurement decision of which model or agent to use in a particular application. Here, cost is the actual construct of interest. The downsides of cost measurement in model evaluation are exactly what is needed for downstream evaluation. Namely, inference costs do come down over time, and that greatly matters to downstream developers. It is unnecessary and counterproductive for the evaluation to stay frozen in time.",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 60,
+   "kind": "para",
+   "text": "Proxies for cost are misleading for downstream evaluation. In the context of downstream evaluation, proxies for cost (such as the number of active parameters or amount of compute used) are misleading. For example, Mistral released a figure alongside their latest model, Mixtral 8x22B, to explain why developers should choose it over competitors [34]. It used the number of active parameters as a proxy for cost. From the perspective of a downstream developer, this proxy is misleading. For example, as of June 2024, Mixtral 8x7B costs twice as much as Llama 2 13B on compute provider Anyscale. Yet Mistral’s figure shows that it costs about the same because it only considers the number of active parameters.",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 61,
+   "kind": "para",
+   "text": "Downstream developers don’t care about the number of active parameters when they’re using an API. They simply care about the dollar cost relative to accuracy. Mistral chose “active parameters” as a proxy, presumably because it makes their models look better than dense models such as Meta’s Llama and Cohere’s Command R+. If every model developer picked a proxy that makes their model look good, multi-dimensional evaluation would lose its usefulness.",
+   "page": 6,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 62,
+   "kind": "para",
+   "text": "Addressing challenges to cost evaluation. As discussed above, there are several hurdles to cost evaluation. Different providers can charge different amounts for the same model, the cost of an API call might change overnight, and cost might vary based on model developer decisions, such as whether bulk API calls are charged differently.",
+   "page": 7,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 63,
+   "kind": "para",
+   "text": "These downsides can be partly addressed by making the evaluation results customizable using mechanisms to adjust the cost of running models, i.e., providing users the option to adjust the cost of input and output tokens for their provider of choice to recalculate the tradeoff between cost and accuracy. In turn, downstream evaluations of agents should include input/output token counts in addition to dollar costs, so that anyone looking at the evaluation in the future can instantly recalculate the cost using current prices. We have prototyped a simple example of such an interface.4",
+   "page": 7,
+   "sec": "4 Model and downstream developers have distinct benchmarking needs"
+  },
+  {
+   "idx": 64,
+   "kind": "heading",
+   "text": "4.1 Implications for benchmark design using a case study of NovelQA",
+   "page": 7,
+   "sec": "4.1 Implications for benchmark design using a case study of NovelQA"
+  },
+  {
+   "idx": 65,
+   "kind": "para",
+   "text": "The difference between model and downstream evaluation can also lead to challenges in benchmark design. We show how such challenges arise with a case study of the NovelQA benchmark [53]. The benchmark is motivated by the need to evaluate language models with long context windows. Novel lengths in the benchmark range from 50,000 to over a million words. Each novel has between 5 and 100 questions about it. To evaluate an AI system on NovelQA, developers submit their model responses to benchmark questions to a centralized platform (CodaBench), and top-performing submissions are included in a public leaderboard.",
+   "page": 7,
+   "sec": "4.1 Implications for benchmark design using a case study of NovelQA"
+  },
+  {
+   "idx": 66,
+   "kind": "para",
+   "text": "This is a good benchmark for model evaluation, but it would be misleading if used for downstream evaluation by a developer looking to build a bot for answering questions about novels. Like the other benchmarks we have discussed, the NovelQA leaderboard does not measure cost. Nor is it easy to construct such a leaderboard. That’s because NovelQA evaluates language models by asking all questions about a novel in one go, right after inputting the novel’s content. However, this does not represent how users would ask questions about novels in practice. Even if users have many questions about a novel, they will likely ask them individually rather than all at once. Such sequential queries would cost orders of magnitude more because the novel has to be re-processed each time. In other words, the task of answering multiple questions about a novel (as implemented by NovelQA) doesn’t tell us anything about the cost of asking questions sequentially.",
+   "page": 7,
+   "sec": "4.1 Implications for benchmark design using a case study of NovelQA"
+  },
+  {
+   "idx": 67,
+   "kind": "para",
+   "text": "In particular, when comparing the two main approaches to novel-based QA — long-context models and retrieval-augmented generation (RAG) — NovelQA makes RAG look much worse than it is in a real-world scenario. Specifically, we found that the two approaches are roughly equally accurate, with RAG costing more than 20 times less (Table A5). But on NovelQA, RAG costs half as much (a tenfold overestimate). As a result, the NovelQA leaderboard is misleading for downstream evaluation. Although NovelQA authors don’t claim otherwise, in general it is common for downstream developers to look to model evaluation benchmarks. Instead, we argue that downstream evaluation benchmarks must be separate from, or at least variants of, model evaluation benchmarks.",
+   "page": 7,
+   "sec": "4.1 Implications for benchmark design using a case study of NovelQA"
+  },
+  {
+   "idx": 68,
+   "kind": "heading",
+   "text": "5 Agent benchmarks allow shortcuts",
+   "page": 7,
+   "sec": "5 Agent benchmarks allow shortcuts"
+  },
+  {
+   "idx": 69,
+   "kind": "para",
+   "text": "Benchmarks are useful if they give us an estimate of real-world accuracy. If a benchmark allows shortcuts, accuracy on the benchmark does not translate to the real world [32, 33, 52].",
+   "page": 7,
+   "sec": "5 Agent benchmarks allow shortcuts"
+  },
+  {
+   "idx": 70,
+   "kind": "para",
+   "text": "Overfitting is one prominent type of shortcut, and a serious problem for agent benchmarks, since they tend to be small — typically a few hundred samples. This is a much more serious problem than LLM training data contamination, as knowledge of test samples can be directly programmed into the agent as opposed to merely being exposed to them during training. In principle, a lookup table can achieve 100% accuracy on many agent benchmarks. Overfitting would be obvious to spot if an agent used a lookup table, but other types of overfitting can be much more subtle and hard to detect, which is of course why held-out test sets are crucial in machine learning. Yet, surprisingly, we find that many agent benchmarks do not include held-out test sets. In addition to creating a test set, benchmark developers should consider keeping it secret to prevent LLM contamination or agent overfitting.",
+   "page": 7,
+   "sec": "5 Agent benchmarks allow shortcuts"
+  },
+  {
+   "idx": 71,
+   "kind": "para",
+   "text": "But we can go further. What about overfitting to a task? For example, if an agent scores highly on a Python programming benchmark but cannot program in any other language, is it a problem?",
+   "page": 7,
+   "sec": "5 Agent benchmarks allow shortcuts"
+  },
+  {
+   "idx": 72,
+   "kind": "para",
+   "text": "This depends entirely on the agent’s purpose and what the benchmark creator desires in terms of the generality of the agent [10, 35]. In our survey, we have found four levels of generality:",
+   "page": 8,
+   "sec": "5 Agent benchmarks allow shortcuts"
+  },
+  {
+   "idx": 73,
+   "kind": "heading",
+   "text": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 74,
+   "kind": "para",
+   "text": "problems, and do not account for distribution shifts. 2. Task-specific benchmarks are limited to a specific task such as booking a flight, placing an order on an e-commerce website [61], or solving a GitHub issue [21], and account for the possibility of distribution shifts, including drift. After all, an agent that can book flights today but breaks if the flight booking website change its layout would not be very useful. 3. Domain-general benchmarks aim to measure the ability to perform any task in a specific domain, such as web browsing or tool use [66]. 4. General-purpose benchmarks measure the accuracy of agents across different domains, such as the same agent being able to perform web browsing and robotics tasks. It is unclear if such benchmarks are necessary or if aggregating domain-general benchmarks can better serve the purpose.",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 75,
+   "kind": "para",
+   "text": "We propose as a core principle that the more general the intended generality of the agent, the more the held-out set should differ from the training set, as detailed in Table 1. For example, if a benchmark is intended to be domain-general but doesn’t contain held-out tasks, agent developers may (intentionally or unintentionally) take shortcuts that work only for the specific tasks represented in the dataset, resulting in agents that don’t work well for other tasks in the domain. Benchmark developers must do their best to ensure that shortcuts are impossible. We view this as the responsibility of benchmark developers rather than agent developers, because designing benchmarks that don’t allow shortcuts is much easier than checking every single agent to see if it takes shortcuts. Benchmarks that create a level playing field are the core reason for the rapid progress of ML over the last half century [12, 46].",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 76,
+   "kind": "para",
+   "text": "Level of generality What should be held out Num. benchmarks with appropriate holdouts Distribution-specific In-distribution samples 1 / 1 Task-specific Out-of-distribution samples 3 / 6 Domain-general Tasks 1 / 8 Fully general Domains 0 / 2 Table 1: Appropriate holdouts based on level of generality. See Appendix for full details.",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 77,
+   "kind": "para",
+   "text": "There are many types of distribution shifts, and benchmark developers can’t necessarily model all of them. But they must attempt to identify which distribution shifts are particularly likely for the task in question. Another approach — not always practical — is to evaluate sim2real transfer, where leading agents are evaluated not just on benchmark tasks but also the corresponding real-world tasks — for example, Amazon shopping for a web shopping benchmark [61].",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 78,
+   "kind": "para",
+   "text": "We analyzed 17 agent benchmarks into the four levels of generality (Table A4). Most are either taskspecific or domain-general. In many cases, it wasn’t clear which level of generality the benchmark developers had in mind, and we made our best guess based on how it was presented in the paper. This lack of clarity is problematic as it makes it hard to know what we can and can’t conclude about the agents that perform well on that benchmark.",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 79,
+   "kind": "para",
+   "text": "We recognize that time and resource constraints may hinder benchmark designers from creating a holdout set at the correct generality level. Hence we count a holdout as appropriate if there actually exists a holdout at the appropriate level of generality or the benchmark designers indicate intent to create such a holdout. However, as shown in Table 1 and Appendix C, the majority of benchmarks do not include an appropriate held-out set, including 7 that have no hold-out and no indication that a holdout set will be added in future editions of the benchmark.",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 80,
+   "kind": "para",
+   "text": "Note that in traditional machine learning research, held-out test sets are usually at the level of in-distribution or out-of-distribution samples (the first two rows of the Table 1). This is sufficient because models are specific to a single task, say image classification or spam classification. But LLMs and domain-general agents are expected to handle tasks that are not known ahead of time and may be specified in natural language in some cases. This motivates the need for held-out tasks during evaluation.",
+   "page": 8,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 81,
+   "kind": "para",
+   "text": "5.1 Case study of the STeP agent on WebArena.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 82,
+   "kind": "para",
+   "text": "Web agents can be evaluated on many capabilities: navigating to a website, scrolling, selecting the right web element etc. There are many different types of websites that can be used such benchmarks: e-commerce, social media, information search etc. WebArena is an agent benchmark that aims to evaluate agents on tasks on the web [66]. It includes clones of six different websites (GitLab, Reddit, Wikipedia, OpenStreetMaps, an e-commerce platform, and a content management system) and two tools (calculator and scratchpad). It has 812 different tasks that involve interacting with these websites, such as “find the address of all US international airports that are within a driving distance of 60 km to the Niagara Falls” and “post a question on a subreddit related to New York City”.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 83,
+   "kind": "para",
+   "text": "WebArena’s core stated selling point seems to be realism, which means that it should be difficult to find shortcuts. If we consider WebArena a task-specific benchmark, the key type of distribution shift is drift: agents should be robust to changes made to a website over time. However, WebArena does not model drift.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 84,
+   "kind": "para",
+   "text": "To be clear, it is challenging to model drift. Benchmark developers would need to find changes made to published websites and incorporate those into the test sets. Further, as we discuss above, the held-out set would need to be kept secret, since agent developers could otherwise overfit to the specific changes in the benchmark. Still, we view these steps as necessary for meaningful evaluation.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 85,
+   "kind": "para",
+   "text": "Consider the top agent on the WebArena leaderboard, called STeP [47]. It has an accuracy of 35.8%, more than double the accuracy of the top-performing baseline agent introduced in the WebArena paper, and over 10 percentage points more than the next-best agent [13]. How does STeP achieve this high accuracy?",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 86,
+   "kind": "para",
+   "text": "It turns out that STeP hardcodes policies to solve the specific tasks included in WebArena. For example, several WebArena Reddit tasks involve navigating to a user’s profile. The STeP policy for this task is to look at the current base URL and add a suffix ‘/user/user_name’. This is brittle: the policy would no longer be effective if the website updates its URL structure (an example of drift). Even if the probability of an individual policy failing is small, an agent might need to call different policies dozens of times for each task. The overall probability of failure compounds quickly.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 87,
+   "kind": "para",
+   "text": "To be clear, the STeP developers’ goals are orthogonal to the benchmark developers’ goals—creating composable policies for accomplishing fixed tasks that are known apriori. From this perspective, STeP’s design choices make sense Yet the leaderboard accuracy on WebArena (such as the accuracy of the STeP agent) is misleading from the perspective of downstream developers, who might be using the WebArena leaderboard to understand the accuracy of web agents on real-world tasks and make decisions about which agent to adopt in an application.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 88,
+   "kind": "para",
+   "text": "Things become even more problematic if we consider WebArena a domain-general benchmark. This can be justified based on the claim that for previous web benchmarks, “the functionality of many environments is a limited version of their real-world counterparts, leading to a lack of task diversity” [66]. This suggests that the WebArena developers aim to stimulate the development of agents that can accomplish many different tasks on the web.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 89,
+   "kind": "para",
+   "text": "Unfortunately, WebArena lacks a held-out test set for evaluating whether an agent can perform well on unseen web tasks. (It is hard to confirm if building a domain-general benchmark is indeed their main objective. This lack of clarity is problematic as it makes it hard to assess whether benchmark developers deliver on their promises and what the leaderboard accuracy truly reflects.)",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 90,
+   "kind": "para",
+   "text": "Note that if the held-out set contained different tasks (such as samples from completely new and unseen websites) compared to those in the training set, the accuracy agents like STeP would be drastically lower, because none of the hardcoded policies would be effective.",
+   "page": 9,
+   "sec": "1. Distribution-specific benchmarks are limited to a specific task, such as U.S. grade school math"
+  },
+  {
+   "idx": 91,
+   "kind": "heading",
+   "text": "5.2 Agent benchmarks don’t account for humans in the loop",
+   "page": 9,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 92,
+   "kind": "para",
+   "text": "The degree of human supervision, feedback, and intervention required for an agent to perform a task can be seen as a spectrum. Consider a data analysis task. On one end of the spectrum, the analyst might use a chatbot to help with tasks like debugging. Here the user is firmly in control and verifies all chatbot outputs. Or the analyst might ask the agent to write and execute code for certain data visualization tasks. The analyst might not review every line of code but only intervene if something appears to be wrong. At the other extreme, an analyst might give the agent a dataset and a task (e.g. identify how the presence of a swimming pool impacts property value using a home sale database), giving it full autonomy over all aspects of the task such as how to perform causal inference.",
+   "page": 10,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 93,
+   "kind": "para",
+   "text": "Current evaluations predominantly focus on these two extremes: they either evaluate the capacity of chatbots to answer questions correctly (e.g., MMLU [17]), or whether agents can perform a task with no supervision (e.g., the agent benchmarks in Table A4).",
+   "page": 10,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 94,
+   "kind": "para",
+   "text": "However, these evaluations do not reflect how people use chatbots and agents in the real world. For example, the humans using a chatbot might steer it towards the correct answer, give feedback on where it went wrong, or ask it to change something about the output. Similarly, an agent might have the capacity to take an action, but require user confirmation for consequential actions. For example, users read emails using ChatGPT’s Zapier plugin by connecting their email accounts, but sending an email requires confirmation from the end user.",
+   "page": 10,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 95,
+   "kind": "para",
+   "text": "Human feedback might greatly increase accuracy. For example, Shi et al. [43] find that simple feedback increases the performance of GPT-4 from 0% to over 86% on challenging programming problems—from entirely useless to almost perfect. Thus, the lack of human-in-the-loop evaluation of agents might lead us to underestimate their usefulness (whereas the lack of held-out test sets leads to overoptimism).",
+   "page": 10,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 96,
+   "kind": "para",
+   "text": "Of course, human-in-the-loop evaluation is costly and tricky. The agent’s accuracy will depend not just on the system but also on the skill level of humans interacting with it. Despite these limitations, it is an important direction for future research. Ibrahim et al. [20] provide a detailed overview of implementing such evaluations in the context of safety evaluation.",
+   "page": 10,
+   "sec": "5.2 Agent benchmarks don’t account for humans in the loop"
+  },
+  {
+   "idx": 97,
+   "kind": "heading",
+   "text": "6 Inadequate benchmark standardization leads to irreproducible agent",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 98,
+   "kind": "para",
+   "text": "evaluations. During our experiments, we identified several shortcomings in the reproducibility and standardization of agent benchmarks and evaluations. Our analysis is based on a widely accepted definition of reproducibility: that the code and data accompanying a paper should be enough to reproduce the results that it reports [37]. Without reproducible agent evaluation, it is hard to distinguish genuine improvements in agent designs from artifacts of the differences in evaluation choices. Since agents are often intended to be used by downstream developers, lack of reproducibility also misleads developers adopting agents in real-world applications. Finally, irreproducible results impose a huge time cost on researchers trying to build on claims of state-of-the-art results.",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 99,
+   "kind": "para",
+   "text": "We identified five root causes for the lack of standardized and reproducible agent evaluations, all of which arise from the differences between LLM evaluation and agent evaluation. Since these issues relate to standardization, we view them as primarily the responsibility of benchmark developers rather than agent developers.",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 100,
+   "kind": "para",
+   "text": "1. Evaluation scripts make assumptions about agent design that aren’t satisfied by all agents.",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 101,
+   "kind": "para",
+   "text": "Many evaluation shortcomings result from the lack of a clear standard for releasing evaluation scripts alongside benchmarks [3]. Agent developers need to implement their own evaluation for their agents either because the evaluation script does not account for different agent designs or because the script provided by the benchmark developer itself has bugs. This leaves open the possibility for non-standard evaluation scripts leading to incomparable results across agent developers evaluating their agents on the same benchmark.",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 102,
+   "kind": "para",
+   "text": "2. Repurposing LLM evaluation benchmarks for agent evaluation introduces inconsistencies.",
+   "page": 10,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 103,
+   "kind": "para",
+   "text": "In some cases, even if benchmark developers provide evaluation scripts, agent developers need to re-implement these scripts. This is because many prominent benchmarks have been designed for language model evaluation. Using these benchmarks to evaluate agents can require changes to the benchmark design and evaluation. For example, HumanEval does not include example test cases for 3 of the 164 problems. In addition, the example test cases are included in the docstring accompanying a problem, rather than being machine readable and easily extractable. Both of these design choices are suitable for evaluating language models, since models can be evaluated by prompting them with the included docstrings, even if there are no example test cases. But this benchmark design does not work for agents that rely on using the included example test cases and regenerate solutions if they are incorrect (such as LDB, Reflexion, LATS, and our simple baselines in Section 2). As a result, developers evaluate agents using varying subsets of benchmarks or adding example test cases to the original benchmark. For example, the Reflexion [44] and LATS [65] modified HumanEval by removing the problems without example tests. LDB [64] added example tests to the 3 problems which did not originally include them and convert examples to a machine-readable format (we use the version provided by the authors of LDB). But agent and model evaluations are clubbed together on leaderboard websites such as PapersWithCode, despite the varying evaluation methods. Aggregators of benchmark results (such as PapersWithCode) must ensure that evaluations on the same leaderboard were all conducted using the same methods.",
+   "page": 11,
+   "sec": "6 Inadequate benchmark standardization leads to irreproducible agent"
+  },
+  {
+   "idx": 104,
+   "kind": "heading",
+   "text": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents",
+   "page": 11,
+   "sec": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents"
+  },
+  {
+   "idx": 105,
+   "kind": "para",
+   "text": "might call the underlying language models hundreds (or thousands) of times. This means that evaluating agents can be extremely expensive. For example, SWE-bench [21] consists of over 2,000 programming tasks. The authors of SWE-Agent [59] set a cost limit of USD 4 per task. Evaluating SWE-Agent on the entire benchmark could cost over USD 8,000 for a single evaluation run. The high cost makes it infeasible to run evaluations multiple times, and perhaps as a result, agent evaluations are rarely accompanied by error bars. This makes it hard to understand the variance of reported results. We found that many reported accuracy scores were above the maximum of five runs that we performed in our reproduction attempts, and the reported baselines were in some cases lower than the minimum of five runs we performed.",
+   "page": 11,
+   "sec": "3. The high cost of evaluating agents makes it is hard to estimate confidence intervals. Agents"
+  },
+  {
+   "idx": 106,
+   "kind": "heading",
+   "text": "4. Agent evaluation relies on external factors such as interacting with an environment which",
+   "page": 11,
+   "sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
+  },
+  {
+   "idx": 107,
+   "kind": "para",
+   "text": "can lead to subtle errors. LLM benchmarks typically consist of input strings and rely on strings as outputs, whereas agents often involve dynamic interactions with environments such as the web or a command line, which are not easily reducible to static inputs and outputs. This can lead to incorrect assumptions. For example, one common assumption in evaluation is invariance to the order in which tasks in a benchmark are evaluated, as tasks are presumed to be independent. This assumption fails for WebArena [66]. One of the websites included in the benchmark (a clone of Reddit) has rate limits for certain agent actions, such as posting content. As a result, if the tasks involving Reddit posts are evaluated one after another, they are much more likely to fail. This affects the evaluation of the STeP agent [47].",
+   "page": 11,
+   "sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
+  },
+  {
+   "idx": 108,
+   "kind": "para",
+   "text": "5. The lack of standardized evaluation leads to subtle bugs in agent evaluation and development.",
+   "page": 11,
+   "sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
+  },
+  {
+   "idx": 109,
+   "kind": "para",
+   "text": "Perhaps due to the issues above, we encountered several bugs with agent developers’ implementation of their agents and their evaluations. For example, both LATS [65] and STeP [47] marked some incorrectly completed tasks as correct. Similarly, both agents removed a small number of tasks from the benchmark (1 and 8 tasks for LATS and STeP respectively).",
+   "page": 11,
+   "sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
+  },
+  {
+   "idx": 110,
+   "kind": "para",
+   "text": "The need for a standardized evaluation framework. These shortcomings stem from three distinct (but related) reasons. First, as of yet, there are no clear standards for providing agent evaluation scripts (shortcoming 1). As a result, the differences between model and agent benchmarks are not appreciated (shortcomings 1-3). Finally, due to the lack of community norms on evaluation, there is scope for bugs to creep in during agent development and evaluation (shortcoming 5). We include examples and more details on each in Table A6. Shortcomings with standardization have also been observed for LLM evaluation. Evaluation frameworks like HELM [28] and LM Evaluation Harness [3] address these shortcomings for model evaluations by providing standardized evaluation results. But as we have seen, these frameworks don’t suffice for evaluating AI agents. Developing an agent evaluation framework is a ripe area for future work.",
+   "page": 11,
+   "sec": "4. Agent evaluation relies on external factors such as interacting with an environment which"
+  },
+  {
+   "idx": 111,
+   "kind": "heading",
+   "text": "7 Conclusion",
+   "page": 11,
+   "sec": "7 Conclusion"
+  },
+  {
+   "idx": 112,
+   "kind": "para",
+   "text": "AI agent benchmarking is new and best practices haven’t yet been established, making it hard to distinguish genuine advances from hype. Our thesis is that agents are sufficiently different from models that benchmarking practices need to be rethought. We have taken the first steps toward a principled approach to agent benchmarking, resulting in recommendations including cost-controlled comparisons, separating model and downstream evaluation, preventing shortcuts using appropriate hold-outs, and greater standardization of evaluation practices. We hope these steps will raise the rigor of AI agent evaluation and provide a firm foundation for progress.",
+   "page": 11,
+   "sec": "7 Conclusion"
+  },
+  {
+   "idx": 113,
+   "kind": "para",
+   "text": "Acknowledgments and Disclosure of Funding. We thank Rishi Bommasani, Rumman Chowdhury, Omar Khattab, Percy Liang, Shayne Longpre, Yifan Mai, Morgan McGuire, Matt Salganik, Hailey Schoelkopf, and Venia Veselovsky for discussions and inputs that informed our analysis. We are grateful to the authors of the papers we engage with for their quick responses and for sharing their code, which makes such reproduction analysis possible in the first place. In particular, we are grateful to Karthik Narasimhan (Reflexion), Paloma Sodhi and Yoav Artzi (STeP), Cunxiang Wang and Ruoxi Ning (NovelQA), Zilong Wang (LDB), and Andy Zhou (LATS), who gave us feedback in response to a draft of this paper. We acknowledge compute support from Princeton University’s Center for Statistics and Machine Learning and OpenAI’s researcher access program.",
+   "page": 12,
+   "sec": "7 Conclusion"
+  }
+ ]
 }

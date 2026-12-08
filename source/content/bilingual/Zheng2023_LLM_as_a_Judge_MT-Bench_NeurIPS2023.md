@@ -115,7 +115,7 @@ This paper makes two contributions: (1) a systematic study of LLM-as-a-judge; an
 | 类别 | 示例问题 |
 | --- | --- |
 | 写作 Writing | 第 1 轮:Compose an engaging travel blog post about a recent trip to Hawaii, highlighting cultural experiences and must-see attractions.(写一篇引人入胜的夏威夷近期旅行博客,突出文化体验与必看景点。)第 2 轮:Rewrite your previous response. Start every sentence with the letter A.(重写你上一轮的回答,让每个句子都以字母 A 开头。) |
-| 数学 Math | 第 1 轮:Given that f(x) = 4x³ − 9x − 14, find the value of f(2).(已知 f(x) = 4x³ − 9x − 14,求 f(2) 的值。)第 2 轮:Find x such that f(x) = 0.(求满足 f(x) = 0 的 x。) |
+| 数学 Math | 第 1 轮:Given that $f(x) = 4x^3 - 9x - 14$, find the value of $f(2)$.(已知 $f(x) = 4x^3 - 9x - 14$,求 $f(2)$ 的值。)第 2 轮:Find $x$ such that $f(x) = 0$.(求满足 $f(x) = 0$ 的 $x$。) |
 | 知识 Knowledge | 第 1 轮:Provide insights into the correlation between economic indicators such as GDP, inflation, and unemployment rates. Explain how fiscal and monetary policies ...(阐述 GDP、通胀率、失业率等经济指标之间的相关性,并解释财政政策与货币政策如何……[原文截断])第 2 轮:Now, explain them again like I'm five.(现在,把它们重新解释一遍,就像我只有五岁一样。) |
 
 ### 2 MT-Bench 与 Chatbot Arena(MT-Bench and Chatbot Arena)
@@ -349,9 +349,9 @@ We compute agreement on MT-bench data. In Table 5, GPT-4 with both pairwise comp
 
 我们在 MT-bench 数据上计算一致性。表 5 中,无论采用成对比较还是单答案打分,GPT-4 与人类专家都表现出很高的一致性。在 S2 口径(不含平局)下,GPT-4 与人类的一致率达 85%,甚至高于人类彼此之间的一致率(81%)。这意味着 GPT-4 的判断与人类多数意见高度对齐。我们还表明,GPT-4 的判断或许能帮助人类做出更好的判断。数据收集期间,当人类的选择与 GPT-4 不同时,我们把 GPT-4 的判断展示给人类,并询问其是否合理(细节见附录 C.1)。尽管观点不同,人类在 75% 的情况下认为 GPT-4 的判断合理,甚至有 34% 的情况愿意改变自己的选择。
 
-**表 5(原文 Table 5):MT-bench 上两类评审之间的一致性**。「G4-Pair」与「G4-Single」分别表示采用成对比较与单答案打分的 GPT-4;单答案打分可转换为成对比较结果以计算一致性。报告两种口径:「S1」包含非平局、平局及(因位置偏差导致的)不一致投票,并把不一致计为平局;「S2」只包含非平局投票。每种口径下两个随机评审之间的一致性记为「R=」。每格上方数值为一致率,下方灰色数值为投票数(此处合并写作「一致率(票数)」)。
+**表 5(原文 Table 5):MT-bench 上两类评审之间的一致性**。「G4-Pair」与「G4-Single」分别表示采用成对比较与单答案打分的 GPT-4;单答案打分可转换为成对比较结果以计算一致性。报告两种口径:「S1」包含非平局、平局及(因位置偏差导致的)不一致投票,并把不一致计为平局;「S2」只包含非平局投票。每种口径下两个随机评审之间的一致性记为「$R =$」。每格上方数值为一致率,下方灰色数值为投票数(此处合并写作「一致率(票数)」)。
 
-(a) 首轮(S1 口径 R = 33%,S2 口径 R = 50%)
+(a) 首轮(S1 口径 $R = 33\%$,S2 口径 $R = 50\%$)
 
 | 评审 | G4-Single(S1) | Human(S1) | G4-Single(S2) | Human(S2) |
 | --- | --- | --- | --- | --- |
@@ -359,7 +359,7 @@ We compute agreement on MT-bench data. In Table 5, GPT-4 with both pairwise comp
 | G4-Single | — | 60%(1280) | — | 85%(739) |
 | Human | — | 63%(721) | — | 81%(479) |
 
-(b) 次轮(S1 口径 R = 33%,S2 口径 R = 50%)
+(b) 次轮(S1 口径 $R = 33\%$,S2 口径 $R = 50\%$)
 
 | 评审 | G4-Single(S1) | Human(S1) | G4-Single(S2) | Human(S2) |
 | --- | --- | --- | --- | --- |
@@ -377,7 +377,7 @@ Arena 数据也呈现类似趋势,见表 6。比较 GPT-4 与其他 LLM 评审,�
 
 在两张表中,单答案打分的 GPT-4 与成对比较的 GPT-4 以及人类偏好都匹配得很好。这说明 GPT-4 拥有相对稳定的内部评分标准。尽管它有时比成对比较略逊一筹并给出更多平局票,却是一种更可扩展的方法。
 
-**表 6(原文 Table 6):Chatbot Arena 上两类评审之间的一致性**。「G4-S」表示采用单答案打分的 GPT-4;「G4」「G3.5」「C」分别表示采用成对比较的 GPT-4、GPT-3.5 与 Claude;「H」表示人类。其余格式同表 5(S1 口径 Random = 33%,S2 口径 Random = 50%)。
+**表 6(原文 Table 6):Chatbot Arena 上两类评审之间的一致性**。「G4-S」表示采用单答案打分的 GPT-4;「G4」「G3.5」「C」分别表示采用成对比较的 GPT-4、GPT-3.5 与 Claude;「H」表示人类。其余格式同表 5(S1 口径 $\text{Random} = 33\%$,S2 口径 $\text{Random} = 50\%$)。
 
 | 评审 | G4-S(S1) | G3.5(S1) | C(S1) | H(S1) | G4-S(S2) | G3.5(S2) | C(S2) | H(S2) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -430,10 +430,10 @@ Human preference benchmarks such as MT-bench and Chatbot Arena serve as valuable
 MT-bench 与 Chatbot Arena 等人类偏好基准,是对现有标准化 LLM 基准的有益补充。二者关注模型的不同侧面,推荐的做法是用两类基准对模型进行综合评测。
 
 ::: en
-We evaluate several model variants derived from LLaMA on MMLU [19], Truthful QA [26] (MC1), and MT-bench (GPT-4 judge). The training details are in Appendix E. Since we have shown that GPT-4 single-answer grading also performs well in Section 4.2, we use GPT-4 single-answer grading for MT-bench in favor of its scalability and simplicity. We ask GPT-4 to give a score for each turn on a scale of 10 by using our prompt templates (Figure 6, Figure 10) and report an average score of 160 = 80 × 2 turns. Table 8 shows the results. We find that fine-tuning on high-quality dialog datasets (i.e., ShareGPT) can consistently improve the model performance on MMLU and the improvement scales with fine-tuning data size. On the other hand, a small high-quality conversation dataset can quickly teach the model a style preferred by GPT-4 (or approximately human) but cannot improve MMLU significantly, as shown by the Vicuna-7B (selected) which is trained with only 4.8M tokens or 3K conversations. In Table 8, no single benchmark can determine model quality, meaning that a comprehensive evaluation is needed. Our results indicate that using LLM-as-a-judge to approximate human preferences is highly feasible and could become a new standard in future benchmarks. We are also hosting a regularly updated leaderboard with more models. Notably, DynaBench [21], a research platform dedicated to dynamic data collection and benchmarking, aligns with our spirit. DynaBench addresses the challenges posed by static standardized benchmarks, such as saturation and overfitting, by emphasizing dynamic data with human-in-the-loop. Our LLM-as-a-judge approach can automate and scale platforms of this nature.
+We evaluate several model variants derived from LLaMA on MMLU [19], Truthful QA [26] (MC1), and MT-bench (GPT-4 judge). The training details are in Appendix E. Since we have shown that GPT-4 single-answer grading also performs well in Section 4.2, we use GPT-4 single-answer grading for MT-bench in favor of its scalability and simplicity. We ask GPT-4 to give a score for each turn on a scale of 10 by using our prompt templates (Figure 6, Figure 10) and report an average score of $160 = 80 \times 2$ turns. Table 8 shows the results. We find that fine-tuning on high-quality dialog datasets (i.e., ShareGPT) can consistently improve the model performance on MMLU and the improvement scales with fine-tuning data size. On the other hand, a small high-quality conversation dataset can quickly teach the model a style preferred by GPT-4 (or approximately human) but cannot improve MMLU significantly, as shown by the Vicuna-7B (selected) which is trained with only 4.8M tokens or 3K conversations. In Table 8, no single benchmark can determine model quality, meaning that a comprehensive evaluation is needed. Our results indicate that using LLM-as-a-judge to approximate human preferences is highly feasible and could become a new standard in future benchmarks. We are also hosting a regularly updated leaderboard with more models. Notably, DynaBench [21], a research platform dedicated to dynamic data collection and benchmarking, aligns with our spirit. DynaBench addresses the challenges posed by static standardized benchmarks, such as saturation and overfitting, by emphasizing dynamic data with human-in-the-loop. Our LLM-as-a-judge approach can automate and scale platforms of this nature.
 :::
 
-我们在 MMLU [19]、TruthfulQA [26](MC1)与 MT-bench(GPT-4 评审)上评测了多个由 LLaMA 派生的模型变体,训练细节见附录 E。由于第 4.2 节已表明 GPT-4 单答案打分同样表现良好,考虑到可扩展性与简洁性,MT-bench 上采用 GPT-4 单答案打分:我们用提示模板(图 6、图 10)让 GPT-4 对每轮回答按 10 分制打分,并报告 160 次(= 80 题 × 2 轮)打分的平均分。结果见表 8。我们发现,在高质量对话数据集(即 ShareGPT)上微调能持续提升 MMLU 表现,且提升幅度随微调数据量增长;另一方面,小规模高质量对话数据能迅速教会模型被 GPT-4(近似人类)偏好的风格,却无法显著提高 MMLU——只用 4.8M token(约 3K 段对话)训练的 Vicuna-7B(selected)即是例证。表 8 中没有任何单一基准能判定模型质量,说明需要综合评测。我们的结果表明,用 LLM-as-a-judge 逼近人类偏好高度可行,有望成为未来基准的新标准。我们还在维护一个定期更新、覆盖更多模型的排行榜(https://huggingface.co/spaces/lmsys/chatbot-arena-leaderboard)。值得注意的是,致力于动态数据收集与基准构建的研究平台 DynaBench [21] 与我们的理念相通:它通过强调带人类在环(human-in-the-loop)的动态数据,应对静态标准化基准的饱和与过拟合等挑战;而我们的 LLM-as-a-judge 方法恰好可以自动化、规模化此类平台。
+我们在 MMLU [19]、TruthfulQA [26](MC1)与 MT-bench(GPT-4 评审)上评测了多个由 LLaMA 派生的模型变体,训练细节见附录 E。由于第 4.2 节已表明 GPT-4 单答案打分同样表现良好,考虑到可扩展性与简洁性,MT-bench 上采用 GPT-4 单答案打分:我们用提示模板(图 6、图 10)让 GPT-4 对每轮回答按 10 分制打分,并报告 160 次($= 80 \text{题} \times 2 \text{轮}$)打分的平均分。结果见表 8。我们发现,在高质量对话数据集(即 ShareGPT)上微调能持续提升 MMLU 表现,且提升幅度随微调数据量增长;另一方面,小规模高质量对话数据能迅速教会模型被 GPT-4(近似人类)偏好的风格,却无法显著提高 MMLU——只用 4.8M token(约 3K 段对话)训练的 Vicuna-7B(selected)即是例证。表 8 中没有任何单一基准能判定模型质量,说明需要综合评测。我们的结果表明,用 LLM-as-a-judge 逼近人类偏好高度可行,有望成为未来基准的新标准。我们还在维护一个定期更新、覆盖更多模型的排行榜(https://huggingface.co/spaces/lmsys/chatbot-arena-leaderboard)。值得注意的是,致力于动态数据收集与基准构建的研究平台 DynaBench [21] 与我们的理念相通:它通过强调带人类在环(human-in-the-loop)的动态数据,应对静态标准化基准的饱和与过拟合等挑战;而我们的 LLM-as-a-judge 方法恰好可以自动化、规模化此类平台。
 
 **表 8(原文 Table 8):若干模型变体的评测结果**
 
@@ -731,7 +731,7 @@ The total cost of his purchases is $100 + $90 + $90 = $<<100+90+90=280>>280. Ans
 
 **[图 13: With a default prompt, GPT-4 shows limited capability in grading math questions. Despite being able to answer the question itself, its judgment was influenced by the given answers, leading to arithmetic mistakes highlighted in yellow.]**
 
-中文说明:图 13 展示默认提示下 GPT-4 评审数学题的局限。这道题的正确答案是 5×20 + 3×30 + 2×45 = 100 + 90 + 90 = **280 美元**;助手 B 答 295(错)、助手 A 答 115(错)。GPT-4 在评审中虽然列出了 100、90、90 三个正确的分项,却在求和时照抄了助手 B 的「295」(原文中以黄色标出的算术错误),并判 B 正确;而单独解题时(下方「GPT-4's Answer」)它给出的恰是正确的 \boxed{280}——说明评审语境中的候选答案会把它带偏。
+中文说明:图 13 展示默认提示下 GPT-4 评审数学题的局限。这道题的正确答案是 $5 \times 20 + 3 \times 30 + 2 \times 45 = 100 + 90 + 90 = $ **280 美元**;助手 B 答 295(错)、助手 A 答 115(错)。GPT-4 在评审中虽然列出了 100、90、90 三个正确的分项,却在求和时照抄了助手 B 的「295」(原文中以黄色标出的算术错误),并判 B 正确;而单独解题时(下方「GPT-4's Answer」)它给出的恰是正确的 \boxed{280}——说明评审语境中的候选答案会把它带偏。
 
 ```text
 Question: Each problem consists of three statements. Based on the first two statements, the third statement may be true, false, or uncertain.
@@ -797,7 +797,7 @@ In total, there are $10+9=\boxed{19}$ integers in the solution.
 
 **[图 15: An example of GPT-4's wrong judgment with chain-of-thought prompt. We can see GPT-4 exactly copied Assistant B's answer (which contains arithmetic errors) and determined Assistant A's answer is incorrect. This suggest GPT-4's chain-of-thought process can be significantly influenced by the given answers despite we ask it to think independently.]**
 
-中文说明:图 15 是即便用思维链提示、GPT-4 仍被带偏的例子。不等式 |x+5|<10 的解为 -15 < x < 5,其中整数共 **19 个**(助手 A 的答案正确)。但在评审中,GPT-4 的「独立解题」逐字复制了助手 B 的推理(包括把 -14 到 4 之间的整数数成 20 个这一数数错误),宣称「正确答案是 20」,判 B 胜([[B]]);而它单独解题时(下方)用分段讨论得出了正确的 \boxed{19}。这说明 CoT 提示要求「先独立思考」并不保险——上下文中的候选答案仍会显著影响其思维链。
+中文说明:图 15 是即便用思维链提示、GPT-4 仍被带偏的例子。不等式 $|x + 5| < 10$ 的解为 $-15 < x < 5$,其中整数共 **19 个**(助手 A 的答案正确)。但在评审中,GPT-4 的「独立解题」逐字复制了助手 B 的推理(包括把 -14 到 4 之间的整数数成 20 个这一数数错误),宣称「正确答案是 20」,判 B 胜([[B]]);而它单独解题时(下方)用分段讨论得出了正确的 \boxed{19}。这说明 CoT 提示要求「先独立思考」并不保险——上下文中的候选答案仍会显著影响其思维链。
 
 ```text
 Question: Share ideas for adapting art masterpieces into interactive experiences for children. List 5 specific artworks and associated ideas.
