@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L5</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L5 · 10/7 周三 · 正课 · 框架与智能体设计</p>
@@ -35,8 +35,293 @@
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">智能体工程的三大支柱——数据、系统与评测,并现场演示 DSPy(签名、模块、优化器)与 LangGraph(状态、节点、边)。一览开源智能体脚手架(mini-SWE-agent、OpenHands、Pi),用 Temporal 做持久化编排,可观测性工具,以及最佳实践。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>The data, system, and evals pillars of agent engineering, with live demos of DSPy (signatures, modules, optimizers) and LangGraph (state, nodes, edges). A tour of open-source agent harnesses (mini-SWE-agent, OpenHands, Pi), durable orchestration with Temporal, observability tooling, and best practices.</p></details>
-    
-    
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture05.pdf</code>(132 页,2026-10-07,Diyi Yang、Michael Ryan、John Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>讲义开篇给出的目标是三条(p6):<strong>识别</strong>(Identify)智能体系统工程里常用的框架;把这些框架引入的<strong>抽象</strong>(abstraction)和课程前面讲过的底层系统设计<strong>对应起来</strong>(Relate);<strong>评估</strong>(Assess)不同工具在智能体编排与可靠性上的用处。换句话说,这一讲不是教你「怎么用某个库」,而是教你把市面上五花八门的工具放进同一张地图里:它们各自把什么复杂性藏了起来,又把什么决策留给了你。</p>
+<p>整讲按五个部分展开(p7):什么叫「工程化」智能体(10 分钟)、面向工作流与程序的框架(25 分钟)、开源智能体 harness(15 分钟)、编排与遥测(15 分钟)、最佳实践与挑战(15 分钟)。讲义用 PyTorch 做了开场类比(p3–4):手写反向传播要自己写出预测、算误差、求梯度、更新参数每一步;而 PyTorch 里 <code>optimizer.zero_grad()</code>、<code>loss.backward()</code>、<code>optimizer.step()</code> 三行就把「求梯度、更新参数」这些细节接管了。由此引出本讲的定位(p5):框架会把底层系统的一部分细节<strong>抽象掉</strong>;这门课接下来的部分要求你去实现、理解那些<strong>系统细节</strong>,而今天这一讲的目标是学会这些<strong>抽象</strong>——先知道每一层「替你做了什么」,后面几讲再拆开看「它是怎么做的」。</p>
+<p><strong>本站补充</strong>:这三行 PyTorch 代码分别对应「把上一步算的梯度清零」「沿计算图自动反向求梯度」「按优化器规则更新参数」。框架的价值正在于此:数值上等价于手写的那份代码,但你从此不必为每个新模型重写一遍链式法则。</p>
+<h2 id="p918">一、什么叫「工程化」智能体(p9–18)</h2>
+<h3 id="11-p1013">1.1 三大支柱(p10–13)</h3>
+<p>讲义先把「工程化 AI 系统」拆成三根支柱(p10):</p>
+<ul>
+<li><strong>数据(Data)</strong>:训练数据、rollout(让系统在任务上跑一遍得到的轨迹)、示范(demonstration)、人类反馈等;</li>
+<li><strong>系统或模型(System or Model)</strong>:语言模型、复合 AI 系统/工作流(compound AI system)、智能体系统等;</li>
+<li><strong>评测与指标(Evaluation + Metric)</strong>:通过率、精确匹配、LLM 评审、成本/延迟等。</li>
+</ul>
+<p>单独把中间那根支柱做出来——选一个模型、把调用串起来——只能得到一个「AI 系统」(p11);三根支柱都做,有数据、有评测、知道好坏、能持续改进,才叫「AI 系统工程」(p12)。讲义随后用一张课程地图把全课各讲按支柱着色(p13):本讲与智能体设计模式、记忆架构、多智能体等属于「系统或模型」一柱;数据从哪来、怎么挑选属于「数据」一柱;评测基础、LLM 评审属于「评测与指标」一柱;编码智能体、主动智能体、安全护栏等属于新兴话题。这张图在提醒你:本讲讲的是「怎么把系统搭起来」,但一个系统要变好,离不开后面几讲的数据和评测。</p>
+<h3 id="12-p1416">1.2 框架版图:一条「控制流」光谱(p14–16)</h3>
+<p>本讲的核心组织图是<strong>框架版图</strong>(Framework Landscape):横轴是<strong>控制流(control flow)的归属</strong>,也就是「自主性光谱」(Spectrum of Control Flow / Agency)(p14)。一个 AI 系统里「下一步做什么」由谁决定?答案从左到右排成一条线:</p>
+<table>
+<thead>
+<tr>
+<th>光谱位置</th>
+<th>控制流归谁</th>
+<th>代表</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Model(模型)</td>
+<td>只是更大系统里的一小部分</td>
+<td>OpenAI API、Anthropic API、LiteLLM</td>
+</tr>
+<tr>
+<td>Workflow / Compound AI System(工作流/复合 AI 系统)</td>
+<td>逻辑与编排写在程序里</td>
+<td>DSPy、LangGraph</td>
+</tr>
+<tr>
+<td>Agent(智能体)</td>
+<td>控制流是 AI 模型的职责</td>
+<td>SWE-agent、OpenHands</td>
+</tr>
+</tbody>
+</table>
+<p>最左端的「模型」最可控:你写死每一次调用,出了问题一眼就能定位;最右端的「智能体」最灵活:模型自己决定调哪个工具、何时结束,但行为也最难预测。中间的「工作流」是工程上最常见的选择——整体流程由程序员设计,只在个别步骤把决策权交给模型。LiteLLM 这类「模型」级的工具解决的是「统一调用多家 API」;DSPy、LangGraph 这类「工作流」级的框架解决的是「把多次调用、工具和逻辑组织成一个程序」;SWE-agent、OpenHands 这类 harness 解决的是「给模型一个能自主行动的完整环境」。</p>
+<p>在这条光谱之外,还有两类专门化的框架(p15–16):<strong>可靠性</strong>(Reliability)方向以 Temporal 为代表,负责让长时间运行的工作流「挂了也能续上」;<strong>可观测性</strong>(Observability)方向有 Langfuse、MLflow 等,负责把系统内部发生的事记录下来供人查看。讲义把 DSPy/LangGraph 标为 Part 1,把 SWE-agent/OpenHands 这类 harness 标为 Part 2,把可靠性与可观测性工具标为 Part 3——这也正是本讲第 2、3、4 节的结构(p16)。</p>
+<p>选光谱上的哪个位置,本质是在问两个问题:任务的步骤<strong>能不能提前写出来</strong>?出错时你希望<strong>谁负责改道</strong>?日历助手那种「抽取→判断→写入」的流程可以写死,所以工作流够用;「把咖啡挪半小时」这种要先查、再算、再改的任务,写不出固定分支,才需要把控制流交给模型。这条判断标准会贯穿后面几讲:课程地图上的智能体设计模式(p13)与多智能体系统,都是在光谱右端继续细分;而左端的模型调用,属于课程前几讲的内容。</p>
+<h3 id="13-p17">1.3 这些框架真的有人用吗(p17)</h3>
+<p>讲义用 GitHub 星标和招聘信息回答「这些框架是不是玩具」:dspy 38.5k 星、langgraph 42.8k 星、temporal 23.5k 星;招聘网站上旧金山地区的 DSPy 开发者职位有约 1,135 条(薪酬区间标到 26 万至 32 万美元),Indeed 上显示「正在招聘 2,000 个 LangGraph 岗位」、共约 2,610 条,职位描述里点名 LangGraph、AutoGen、CrewAI、ADK 等框架。这些数字想说明的是:框架层已经不是研究原型的堆叠,而是工业界真实在招人、真实在生产环境使用的技能。</p>
+<p>本节小结(p18)有四句:工程化 AI 系统需要数据、系统、评测三个核心组件;AI 系统的自主性从模型到工作流再到智能体;光谱每一级都有框架;还有一类框架专门提升智能体的可靠性与可观测性。这四句就是全讲的目录。</p>
+<h2 id="p1977">二、面向工作流与程序的框架(p19–77)</h2>
+<h3 id="21-dspy-p2022">2.1 DSPy 的三层抽象(p20–22)</h3>
+<p>DSPy 的立场是:提示词不该靠手艺人一句句试出来,而应该像写程序一样被<strong>声明、组合、自动改进</strong>。它提供三层抽象(p22):</p>
+<ul>
+<li><strong>签名(Signatures)</strong>——「做什么(What)」:严格定义语言模型的输入与输出;</li>
+<li><strong>模块(Modules)</strong>——「怎么做(How)」:把签名和程序逻辑组合成可调用的函数;</li>
+<li><strong>优化器(Optimizers)</strong>:在数据和指标的驱动下改进程序的提示或权重,使指标最大化。</li>
+</ul>
+<p>这三层可以和传统编程一一对应:签名像函数的类型标注,模块像函数体与函数组合,优化器像编译器——它不改变你写的程序逻辑,只把「实现细节」(这里是提示词)替换成得分更高的版本。讲义里贯穿三层的示例是一个「日历助手」:从邮件里抽取日程事件、给事件挑一个表情符号、把事件写进一个叫 tinycal 的小日历应用。现场是编程演示,幻灯片上保留的是「现场演示做不了时的备用页」(p24 起,每页角落都标注了这一点),所以每一页的代码和输出都是可以逐行照着读的。</p>
+<h3 id="22-p2428">2.2 签名:给语言模型的输入输出契约(p24–28)</h3>
+<p>最简单的签名是字符串签名(p25):<code>signature = "message -&gt; response"</code>,再 <code>chat = dspy.Predict(signature)</code>,调用 <code>chat(message="Hello, how are you?").response</code> 就得到一句问候回复。注意这里没有任何提示词模板:你只声明了「输入叫 message、输出叫 response」,怎么把这句话包装成提示、怎么解析回复,由 DSPy 负责。</p>
+<p>签名也可以描述结构化输入输出(p26):<code>"message -&gt; sentiment"</code> 让模型给消息打情感标签。但三次调用返回了 <code>positive</code>、<code>Negative</code>、<code>negative</code> 三种大小写不一的写法——讲义特意用红字指出「这些输出不遵循同一格式,很不好」。这不只是美观问题:下游代码拿到 <code>positive</code> 和 <code>Positive</code> 会被当成两个不同的标签,统计和评测都会失真。</p>
+<p>解决办法是<strong>给签名加类型</strong>(p27):把签名写成 <code>"message: str -&gt; sentiment: Literal['positive','negative','neutral'], confidence: float"</code>,输出就规整为 <code>Prediction(sentiment='positive', confidence=0.98)</code> 这样的字段;三条消息分别得到 positive/0.98、negative/0.9、negative/0.86。类型写在签名里,输出就按类型解析和校验,「格式漂移」从源头被堵住。</p>
+<p>签名变复杂时,字符串写法会变得难读,可以换成 <code>dspy.Signature</code> 类(p28):类 <code>ExtractEvent</code> 的文档字符串是「Extract event details from an email.」,输入字段 <code>email: str</code>,输出字段 <code>event_name: str | None</code>、<code>date: dt.date | None</code>、<code>start: dt.time | None</code>(描述为「24 小时制」)、<code>duration_minutes: int | None</code>(描述为「事件时长」)。输入「We have a meeting scheduled for this Friday, October 9th at 10 AM PST.」,输出为事件名 meeting、日期 2026-10-09、开始 10:00、时长 None(邮件里没说)。这里有两点值得注意:一是字段可以带 <code>desc</code> 描述,等于在类型之外再给模型一句自然语言的约束;二是「邮件里没写」用 <code>None</code> 表示,而不让模型编一个数出来——可空类型把「不知道」变成了契约的一部分。</p>
+<p><strong>本站补充</strong>:这里的 <code>Literal[...]</code> 是 Python 类型注解,意思是「取值只能在这几个字面量里选」;<code>str | None</code> 表示「要么是字符串,要么是空」。DSPy 把这些注解直接写进给模型的提示里,模型输出的 JSON 也会按它解析校验——这正是「签名即契约」的含义:契约不光约束模型,也约束你自己的下游代码。</p>
+<h3 id="23-p2934">2.3 模块:把签名组合成程序(p29–34)</h3>
+<p>默认的 <code>dspy.Predict</code> 只做一次直接预测;想要不同的推理策略,可以换模块(p30):<code>extract_cot = dspy.ChainOfThought(ExtractEvent)</code> 会在输出里多出一个 <code>reasoning</code> 字段,先给一段「邮件里说本周五 10 月 9 日上午 10 点有个会,所以事件名是……」的推理,再给出同样的结构化字段。对使用者来说,<code>Predict</code> 和 <code>ChainOfThought</code> 是可互换的——它们实现同一个签名,只是「怎么完成」的策略不同;这正是「签名管接口、模块管实现」的分工。</p>
+<p>模块之间可以组合(p31–32):第二个签名 <code>PickEmoji</code> 输入事件名、输出「恰好一个表情符号」,<code>pick_emoji("Dentist")</code> 给出推理「看牙是医疗相关日程,牙医主题的表情最合适」和 🦷。然后把两次 LLM 调用和普通 Python 控制流写进一个 <code>dspy.Module</code>(p32):</p>
+<ul>
+<li><code>self.extract = dspy.ChainOfThought(ExtractEvent)</code>(LLM 调用 1);</li>
+<li><code>self.pick_emoji = dspy.ChainOfThought(PickEmoji)</code>(LLM 调用 2);</li>
+<li><code>forward(email)</code> 里先抽取,然后用<strong>普通 Python 条件语句</strong>判断:事件名、日期、开始时间任一为 None,就直接返回 <code>event=None, status="no event found in email"</code>,不再调用第二个 LLM;否则挑表情、调用 <code>tinycal.add_event</code> 写入日历(时长为 None 时 tinycal 默认按 1 小时)。</li>
+</ul>
+<p>跑两封邮件看行为差异(p33):会议邮件成功入历(表情 📅、2026-10-09 10:00 起);「Thanks for sending the slides, they look great!」则返回 <code>event=None</code>。请注意这个分支是怎么发生的:<strong>分支逻辑是写死的 Python,不是模型决定要不要继续</strong>。模型只负责两件它擅长的事(读懂邮件、挑表情),而「有没有事件、要不要走下一步」由程序判断。这就是工作流与智能体的分界线:控制流在程序手里(p34 的日历截图展示了入历结果)。如果你想让「要不要继续」也由模型判断,那就得往光谱右端走,换成 ReAct 这类智能体模块(2.5 节)。</p>
+<h3 id="24-p3644">2.4 优化器:数据 + 指标 + 反思(p36–44)</h3>
+<p>优化器这一节把三大支柱串了起来(p36 又放了一次三支柱图),整个流程分七步:</p>
+<ol>
+<li><strong>数据</strong>(p37–38):50 封带金标准标签的真实感邮件(<code>data/emails.json</code>)。第一封是「Appointment reminder: haircut with Jesse on Wednesday, October 28, 2026 at 2:45pm. It will run for one hour.」,金标签为事件名 haircut、日期 2026-10-28、开始 14:45、时长 60 分钟。把它们转成 <code>dspy.Example</code>,输入是 email、其余字段是标签;用固定种子打散后切分,<strong>30 条训练 / 20 条测试</strong>(p38)。注意数据量:50 条——这个演示想传达的正是「一点点带标签的数据就够优化器用」。</li>
+<li><strong>指标</strong>(p39):<code>event_metric</code> 只给三类检查打分——日期、开始时间(取前 5 个字符)、时长<strong>全部精确匹配</strong>才得 1 分,否则 0 分;事件名是自由文本,不参与评分。函数同时返回一段 <code>feedback</code> 反馈文本(全对时是「All fields correct.」,错时逐字段写「expected … got …」),<strong>GEPA 会把这段反馈给反思模型看</strong>。评测用 <code>dspy.Evaluate(devset=testset, metric=event_metric, num_threads=8)</code> 并发跑测试集。</li>
+<li><strong>先给大模型做合理性检查</strong>(p40):用默认的大模型(<code>gpt-5.4-nano</code>)直接跑测试集,20.00 / 20(100.0%)。这一步是在校准问题难度:任务本身对大模型不难,所以接下来小模型的失分可以归因于模型能力,而不是任务本身有问题。</li>
+<li><strong>换小模型</strong>(p41):<code>gemma-3-12b-it</code>(通过 OpenRouter 接入,<code>max_tokens=1024, temperature=0.0</code>),同一个签名,只是 <code>set_lm</code> 换模型;优化前得分 <strong>11.00 / 20(55.0%)</strong>。省钱的小模型在「照一句话指令做格式化抽取」上确实不行——这正是优化器的用武之地。</li>
+<li><strong>用 GEPA 优化</strong>(p42):预算很小——<code>max_metric_calls=100</code>(约 3 分钟);<code>reflection_lm</code> 用大模型,<strong>大模型反思小模型的错误,被调优的是小模型</strong>。<code>gepa.compile(extract_small, trainset=trainset)</code> 得到优化后的程序。分工很讲究:贵的模型负责「看错题、总结教训」,便宜的小模型负责「带着教训重新干活」,优化预算只花在几十次评分上。</li>
+<li><strong>优化后再测</strong>(p43):同一个测试集 <strong>20.00 / 20(100.0%)</strong>;打印出来就是「small model before: 55.0% after: 100.0%」。</li>
+<li><strong>GEPA 改了什么</strong>(p44):打印 <code>extract_optimized.signature.instructions</code>,<strong>唯一被改的是指令文本</strong>——从一句「Extract event details from an email.」长成了一大段,包含输入格式说明(自然语言日期、12 小时制时间、时长写法等)、输出格式规定(ISO 日期、无时区时按 UTC 输出、时长只有明确给出才填否则为 null)和「必须遵守的抽取规则与易错点」。换句话说,优化器自动替你做了那种「看过几十条错例后写出一份详尽规范」的工作。</li>
+</ol>
+<p>这一节的寓意:在 DSPy 的抽象下,「调提示」变成一个有数据、有指标、可自动迭代的优化问题;小模型配上学出来的指令,可以追平大模型——省下的钱和延迟是真实的,前提是你得先把数据和指标建好。特别值得记住的是规模:这里没有任何「大数据」——50 封邮件、100 次评分调用、3 分钟预算,对课程项目来说是踮脚就能够到的成本。优化器吃掉的不是数据量,而是<strong>指标的可靠性</strong>:只要那 20 条测试集和逐字段精确匹配的指标忠实于你的任务,反思循环就能转起来。</p>
+<h3 id="25-dspy-react-rlmp4551">2.5 DSPy 里的智能体:ReAct 与 RLM(p45–51)</h3>
+<p>前面都是工作流;DSPy 也内置了把控制流交给模型的模块(p45)。</p>
+<ul>
+<li><strong>ReAct</strong>:<code>agent = dspy.ReAct("request -&gt; summary", tools=tinycal.TOOLS)</code>——一行声明输入输出和可用工具(p46)。请求是「Schedule a 30-minute coffee with John on Oct 7, 2026 in the afternoon after my lectures, and put a book emoji on every one of my lectures for that same week.」耗时 8.3 秒。注意这个请求已经无法用 2.3 节那条固定流程回答:它需要先查日历找到课程、再判断「下午、课后」的空档、再写入两个修改——<strong>先做什么后做什么由模型在循环里自己决定</strong>。最终总结:给 10 月 5 日和 10 月 7 日 13:30–14:50 的两节 CS329Z 课都加了 📚,并把与 John 的咖啡安排在 10 月 7 日 15:00–15:30(p47 的日历截图与之对应)。</li>
+<li><strong>RLM</strong>:能处理超长上下文提示(p48)。把 50 封邮件拼成一个大 <code>inbox</code> 字符串,<code>rlm = dspy.RLM("inbox, question -&gt; event_names: list[str], dates: list[str]", max_iters=8)</code>,问「哪些活动在 Gates 楼举行、分别在哪天」,9.1 秒后返回 <code>['The thesis defense for Wei Zhang']</code> 和 <code>['Monday, December 7, 2026']</code>。普通调用要把整个收件箱塞进上下文;RLM 的思路不同。</li>
+</ul>
+<p>讲义用两页示意图解释这两个名字的来历(p49–50):ReAct(Reason + Act)把「思考(Thought)—行动(Act)—观察(Obs)」交替进行,示例轨迹里模型想找「Apple Remote 最初是为哪个程序设计的」,先搜 Apple Remote,从观察里得知 Front Row,第二次搜索没搜到,又根据提示换词搜「Front Row (software)」,四步后 <code>Finish[keyboard function keys]</code> 给出答案(图片来源 arxiv.org/pdf/2210.03629)——「搜错了就换词再搜」这种即兴调整,固定工作流写不出来。RLM 则是根 RLM 里挂一个 Python 环境,把超长提示存成<strong>变量</strong>,用代码 <code>print(prompt[:100])</code>、按章节切分,再把小块交给子 RLM 处理,子结果汇总成最终答案;示意图中根 RLM 在 depth=0,子 RLM 在 depth=1,各自带提示与语言模型。</p>
+<p>DSPy 小结(p51):签名定义输入/输出契约;模块(<code>dspy.Predict</code>、<code>dspy.ChainOfThought</code>、<code>dspy.BestOfN</code> 等)组合并规定契约如何被完成;优化器在数据与指标下改进提示/权重;<code>dspy.ReAct</code>、<code>dspy.RLM</code> 这类内置模块让智能体去完成签名。整个框架只有这几个概念,但组合起来覆盖了从「一次调用」到「自主智能体」的全谱段。</p>
+<h3 id="26-langgraphp5258">2.6 LangGraph:状态、节点、边(p52–58)</h3>
+<p>LangGraph 的抽象是<strong>把工作流画成一张图</strong>。讲义用四页渐进的示意图给出四个概念(p53–57):</p>
+<ul>
+<li><strong>状态(State)</strong>:图的共享工作区,可以把它想成一个会被图不断修改的对象;</li>
+<li>每张图都要有 <strong>Start 和 End 节点</strong>;</li>
+<li><strong>节点(Node)</strong>:读写共享状态的函数;</li>
+<li><strong>边(Edge)</strong>:定义节点之间的控制流,<strong>有些边是条件边(conditional)</strong>,即「下一步去哪个节点」由一个函数看状态决定。</li>
+</ul>
+<p>这四个概念和 DSPy 的分工不同:DSPy 把「程序」写进类的 <code>forward</code>,LangGraph 把「程序」摊开成图——节点是工序,边是流水线的走向,状态是传送带上的工件。哪种更合适取决于你更看重「把 LLM 调用当对象管理」还是「把流程当图管理」。</p>
+<p>把这些概念用到智能体上(p58):状态可以是<strong>消息历史</strong>,图变成 Start → LLM →(条件边)↔ Tools → End——LLM 每轮要么决定调工具(去 Tools 节点,执行完带着结果回到 LLM),要么决定回答(去 End)。这正是控制流交给模型的那一端:循环的出口条件不是 Python 写死的,而是模型说「不用再调工具了」。</p>
+<h3 id="27-langgraph-p6072">2.7 用 LangGraph 搭同一个日历工作流(p60–72)</h3>
+<p>结构化输出在 LangGraph 里同样可行(p61):用 pydantic 定义 <code>ExtractEvent(BaseModel)</code>,字段与 DSPy 版一致(<code>event_name: str | None</code>、<code>date: dt.date | None</code>、<code>start</code>、<code>duration_minutes</code>,带描述),然后 <code>extract_llm = langchain_llm.with_structured_output(ExtractEvent)</code>。可见「让模型按类型出结构化结果」这件事,两个框架都只是把它包成一行声明。</p>
+<p>搭建流程分四步(p62–71):</p>
+<ol>
+<li><strong>定义状态</strong>(p62):<code>class State(TypedDict): email: str; details: ExtractEvent | None</code>。状态就是这张图从头传到尾的「信封」,每个节点都能拆开看、往里塞东西。</li>
+<li><strong>写节点</strong>(p63):节点读状态、做计算、<strong>只返回你改动的部分</strong>——<code>def extract(state): return {"details": extract_llm.invoke(state["email"])}</code>。返回增量而不是整个状态,意味着多个节点各写各的字段时互不干扰。</li>
+<li><strong>建图</strong>(p64):<code>builder = StateGraph(State)</code>,<code>add_node("extract", extract)</code>,<code>add_edge(START, "extract")</code>,<code>add_edge("extract", END)</code>,<code>compile()</code> 之后 <code>graph.invoke({"email": ...})</code> 返回完整状态,<code>details</code> 里是结构化的抽取结果(p65)。这三行代码就是三个概念的直接翻译:注册节点、连边、编译。</li>
+<li><strong>加条件边</strong>(p66–71):把状态扩成 <code>CalendarState(State)</code>(加 <code>emoji: str</code> 和 <code>status: str</code>,p67);再加两个节点——<code>pick_emoji</code>(让模型「只回一个表情字符」,取回复文本存进状态,p68)和 <code>add_to_calendar</code>(读 <code>state["details"]</code>,调 <code>tinycal.add_event</code>,返回 <code>{"status": "added to calendar"}</code>);条件边是一个普通 Python 函数 <code>route</code>(p69):<code>return "pick_emoji" if d.event_name and d.date and d.start else END</code>——<strong>去哪儿由普通 Python 决定</strong>,函数的返回值类型标注为 <code>Literal["pick_emoji", "__end__"]</code>,图按返回的名字走。建图时 <code>add_conditional_edges("extract", route)</code>(p70)。</li>
+</ol>
+<p>运行两封邮件看分流(p71):牙医预约邮件走了 extract → pick_emoji(🦷) → add_to_calendar,状态 added to calendar(1.7 秒);「CS329Z Open Router Credits have arrived!」没有事件字段,<code>route</code> 直接送 END,后面的节点一次都没执行(0.0 秒)。日历截图(p72)与之一致。和 2.3 节 DSPy 版的 <code>if details.event_name is None: return ...</code> 对照着看,会发现两个框架在「分支」上殊途同归:<strong>不把控制流交给模型,而是把模型调用嵌进一个程序员掌控的程序里</strong>。</p>
+<p><strong>本站补充</strong>:<code>TypedDict</code> 和 pydantic 的 <code>BaseModel</code> 都是用「带类型的字典/模型类」描述数据形状的方式;LangGraph 用前者声明状态、后者约束 LLM 输出。节点返回「增量」而非全量状态,是这类图框架的常见约定——多个节点并行写不同字段时不会互相覆盖。</p>
+<h3 id="28-langgraph-p7376">2.8 LangGraph 里的智能体(p73–76)</h3>
+<p>LangGraph 也有两行造智能体的便捷入口(p74):<code>from langchain.agents import create_agent</code>,<code>langchain_cal_agent = create_agent(langchain_llm, tools=tinycal.TOOLS)</code>;示意图上就是 Start → model ↔ tools → end 那张循环图——<code>create_agent</code> 帮你把 2.6 节手搭的那张循环图生成好了。一句「Please move my coffee with John on Oct 7th to be 30 minutes later」(2.7 秒)让智能体自己找到咖啡事件、改成 15:30–16:00(p75)。这又一次体现了光谱两端的差别:2.7 节的图只认「有事件/没事件」两种走向;这句话里的「挪半小时」需要查日历、定位事件、计算新时间、更新——固定的图表达不了,只有把循环交给模型才行。</p>
+<p>LangGraph 小结(p76):图上共享状态;节点读写状态;边定义节点间的控制流;部分边可以是条件边(以支持分支工作流);内置 <code>create_agent</code> 之类的工具可直接造智能体。</p>
+<h3 id="29-p77">2.9 两种抽象,一个道理(p77)</h3>
+<p>本部分回顾(p77):<strong>工作流把模型调用、工具和程序逻辑组合成更大的 AI 系统</strong>;<strong>不同框架暴露不同抽象</strong>——DSPy 用签名与模块,LangGraph 用状态、节点、边;<strong>控制流由我们设计,并决定哪些决策交给模型</strong>;<strong>改进需要数据与评测,DSPy 用优化器把这一点显式化</strong>。页边还列了同谱系的 LlamaIndex、CrewAI 等。这一页值得多读一遍:框架会换、API 会改,但这四句是本部分真正要带走的——尤其第三句,「哪里交给模型」是设计决策,不是默认值。</p>
+<h2 id="harnessp7889">三、开源智能体 Harness(p78–89)</h2>
+<h3 id="31-harnessp8081">3.1 什么是 harness,靠什么区分(p80–81)</h3>
+<p>光谱右端的「Agent」一极,本讲用几个开源 <strong>harness</strong> 来讲(p79 的版图把 YOU ARE HERE 移到了 Agent 一格)。harness 原意是马具、挽具——把力量(模型)套到任务上的那副骨架;可以理解为「智能体的完整运行时」。Agent Harness 的结构图(p80,出自本课第一讲):<strong>规划与推理</strong>、<strong>记忆</strong>喂给 <strong>LLM 核心</strong>,核心调用<strong>工具</strong>(检索、计算器、代码、搜索、读写记忆……),产生<strong>智能体动作</strong>(工具调用、交互、回复用户);对外它通过 observe/act 与<strong>环境</strong>(桌面操作系统、浏览器、移动应用、游戏、数据库等)交互。红框圈出的部分(从规划到动作)就是 harness 本体——模型只是其中一个部件。</p>
+<p>区分 harness 的三句话(p81):<strong>造智能体是一连串设计选择</strong>——工具、记忆、上下文管理、执行方式;<strong>不同 harness 为各自的任务和运行环境做不同取舍</strong>;<strong>好的 harness 在任务成功率、成本、延迟和用户控制之间求平衡</strong>,平衡点取决于使用场景。换句话说,harness 之间没有绝对的「谁更好」,只有「为哪种任务权衡出来的」。</p>
+<h3 id="32-harness-p8285">3.2 四个 harness 的取舍(p82–85)</h3>
+<table>
+<thead>
+<tr>
+<th>Harness</th>
+<th>关键设计选择(p82–85)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mini SWE-Agent</td>
+<td>除 bash 外<strong>没有任何工具</strong>;<strong>完全线性的历史</strong>(每一步只是往消息列表追加);用 <code>subprocess.run</code> 执行动作,<strong>每次动作完全独立</strong>(不维持有状态的 shell 会话)</td>
+</tr>
+<tr>
+<td>OpenHands</td>
+<td><strong>每一步都存成事件</strong>(每个事件一个 JSON 文件,发给模型的消息每步从事件重建);<strong>保持持久终端</strong>(一个 tmux 会话,<code>cd</code>、环境变量、虚拟环境跨命令保留);<strong>卡住时自我停止</strong>(同一动作和结果重复 4 次后由检测器结束运行)</td>
+</tr>
+<tr>
+<td>Pi Agent</td>
+<td><strong>只有四个工具</strong>——read、write、edit、bash,系统提示词不到 1,000 词元;<strong>没有权限系统</strong>(以你启动它的权限运行);<strong>历史存成树而不是列表</strong>(可以回到更早的消息从那里分叉);<strong>刻意简单</strong>(没有 plan mode,也没有子智能体工具)</td>
+</tr>
+<tr>
+<td>OpenClaw</td>
+<td><strong>每 30 分钟自我唤醒</strong>(心跳轮按计划运行,没事就回 NO_REPLY 保持沉默);<strong>以一个长驻 Gateway 进程运行</strong>(单进程掌管所有聊天通道);<strong>身份来自 Markdown 文件</strong>(AGENTS.md、SOUL.md、IDENTITY.md、USER.md、MEMORY.md 注入系统提示词);<strong>每晚存记忆</strong>(凌晨 3 点后台任务通读当天笔记,把值得保留的部分搬进 MEMORY.md)</td>
+</tr>
+</tbody>
+</table>
+<p>把表里的条目横向对齐,能看出几条贯穿的设计轴:<strong>工具要多还是少</strong>(Mini SWE-Agent 只给 bash,「一切皆命令行」;Pi 给四个文件与命令工具;每加一个工具,模型要学的用法就多一份、出错面也大一分);<strong>历史是流水账还是可检索的结构</strong>(线性列表最简单,树状历史让「回到三步前换个思路」成为可能,事件文件则把持久化和可审计一并解决);<strong>执行环境有没有状态</strong>(独立子进程干净但每次从零开始,持久 tmux 保留现场但要自己防串扰);<strong>要不要自动兜底</strong>(OpenHands 的重复检测、OpenClaw 的心跳与夜间记忆整理,都是在没有人在场时替系统做决定)。这些选择互相牵制,不存在全部取优的组合——这正是 p81 那句「不同取舍」的含义。</p>
+<p><strong>本站补充</strong>:<code>subprocess.run</code> 是 Python 标准库里「起一个子进程跑完一条命令」的调用,进程结束即退出,所以不会留下 shell 的当前目录、环境变量等状态;tmux 则相反,是一个可以长期存活的终端会话,断开重连后状态还在。两者的对比正是「无状态执行」与「有状态执行」这条设计轴。另外,Mini SWE-Agent 的线性历史意味着第 50 步的上下文包含前 49 步的全部内容,而 OpenHands 每步从事件重建消息,可以按需裁剪——这直接影响长任务下的上下文成本。</p>
+<h3 id="33-harness-p86">3.3 harness 的差异能有多大(p86)</h3>
+<p>同一批模型、不同 harness,在 Terminal-Bench 2 上的每次 rollout 成本与成功率(p86,图片来自 arena.ai 的 coding-agents-harness-tax 博文):</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>Pi 成本 / 成功率</th>
+<th>Codex 成本 / 成功率</th>
+<th>Claude Code 成本 / 成功率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Fable 5</td>
+<td>1.08 美元 / 71.1%</td>
+<td>0.98 美元 / 72.2%</td>
+<td>1.55 美元 / 75.6%</td>
+</tr>
+<tr>
+<td>Claude Opus 4.8</td>
+<td>0.76 美元 / 72.2%</td>
+<td>0.85 美元 / 72.2%</td>
+<td>0.90 美元 / 68.9%</td>
+</tr>
+<tr>
+<td>Claude Sonnet 4.6</td>
+<td>0.61 美元 / 65.6%</td>
+<td>0.55 美元 / 63.3%</td>
+<td>0.67 美元 / 62.2%</td>
+</tr>
+<tr>
+<td>Claude Haiku 4.5</td>
+<td>0.25 美元 / 47.8%</td>
+<td>0.21 美元 / 31.1%</td>
+<td>0.25 美元 / 41.1%</td>
+</tr>
+</tbody>
+</table>
+<p>读这张表有几种方式。横着读:同一模型换个 harness,成功率能差十几个百分点——最极端的是 Haiku 4.5 上 Pi 47.8% 对 Codex 31.1%,差 16.7 个百分点,成本却几乎相同(0.25 美元对 0.21 美元);Claude Opus 4.8 上最贵的 Claude Code(0.90 美元)反而是三者中成功率最低的(68.9%)。竖着读:哪个 harness「最好」没有全局答案——Fable 5 和 Sonnet 4.6 上 Claude Code 各有一次登顶,Opus 4.8 上 Pi 与 Codex 并列最高,Haiku 4.5 上 Pi 一骑绝尘。结论就是本节标题:<strong>harness 能造成巨大差异</strong>,而且差异的方向随模型而变;给模型选 harness 和给任务选模型一样,都得靠实测而不是口碑。</p>
+<h3 id="34-meta-harness-harnessp8788">3.4 Meta-Harness:让模型自己搜 harness(p87–88)</h3>
+<p>既然 harness 影响这么大,能不能让智能体自己设计 harness?讲义引介 <strong>Meta-Harness</strong>(图片来源 arxiv.org/pdf/2603.28052):一个搜索循环(p87)——(1)一个智能体读取文件系统里<strong>所有历史候选 harness 的源码、执行轨迹与分数</strong>,提出新的 harness;(2)在评测任务上评估它;(3)把全部日志(代码、推理轨迹、评测分数)存回文件系统新目录,循环往复。这个结构和 2.4 节的 DSPy 优化器是同构的:都是「有数据、有指标、迭代改进」,只是被优化的对象从「提示词」升级成了「一整个 harness 的代码」。</p>
+<p>结果(p88):文本分类任务上,Meta-Harness 超过了此前最好的手工 harness(ACE)和现有文本优化器(TTT-Discover、OpenEvolve),<strong>只用了 4 次评测就追平次优方法的最终准确率</strong>;在 TerminalBench-2 上(同一模型 Claude Haiku 4.5),Meta-Harness 通过率 <strong>37.6</strong>,高于 Goose 35.5、Terminus-KIRA 33.7、Mini-SWE-Agent 29.8、Terminus-2 28.3、Claude Code 27.5——超过所有已报告的该模型 harness。这张图与 3.3 节的表数字不能直接互比(两图来源不同:一张出自 arena.ai 的实测博文,一张出自 Meta-Harness 论文),它们各自说明的是两件事:「同模型换 harness 差异大」与「自动搜索能超过已报告的手工 harness」。</p>
+<p>本部分结语(p89):造智能体没有唯一正确的方式;这门课会让你亲手实验这些设计决策;「也许下一个流行的 agent harness 就出自你手」。</p>
+<h2 id="p90122">四、编排与遥测(p90–122)</h2>
+<h3 id="41-p9193">4.1 为什么需要编排与遥测(p91–93)</h3>
+<p>版图上第三部分(Part 3)是 Temporal 这类<strong>可靠性</strong>工具与 Langfuse、MLflow 这类<strong>可观测性</strong>工具(p91)。动机之一是智能体越跑越长(p92,图来自 metr.org 的 time-horizons 页):METR 统计「不同 LLM 能以 50% 概率完成的最长(按人类耗时折算的)软件任务」——GPT-2 时代是 4 秒级的问答,GPT-3.5 约 36 秒,GPT-4 约 5 分钟,o1 约 1 小时(训练一个分类器),Claude Opus 4.6 已到约 16 小时(「最优地给语言模型瘦身」这类任务),更早的 Claude Mythos Preview 甚至超出量程(16 小时以上的测量按当前任务套件不可靠)。</p>
+<p><strong>本站补充</strong>:这张图的纵轴是「人类做这个任务要多久」,横轴是模型发布日期,所以它衡量的是模型能力的「时间视野」——能独立扛起多长的活。横轴是对数刻度,这条趋势线意味着能力在按倍数增长;但无论模型多强,跑十几小时的任务中途总会遇到限流、断网、进程崩溃,这引出了下一页。</p>
+<p>任务越长,<strong>支撑它的基础设施就必须越可靠</strong>(p93):智能体会长时间运行,要有日志和可观测性工具来调试;这些是好软件工程实践里用血泪换来的经验,可以直接迁移到智能体上。Web 服务崩溃了要能重启、要能重试、要能查日志——智能体作为「会调工具、跑很久的程序」,同样需要这些,而且它的每一步还更贵(要调 LLM)、更不确定。</p>
+<h3 id="42-temporal-p9498">4.2 Temporal 的执行模型(p94–98)</h3>
+<p>Temporal 用四张渐进图讲清自己的世界(p95–98):</p>
+<ul>
+<li><strong>Activity(活动)</strong>是<strong>会失败的函数单元</strong>(p95)——一次 LLM 调用、一次数据库写入,都可能超时、限流、抛错;</li>
+<li><strong>Workflow(工作流)</strong>把活动串起来,规定先做什么、失败后怎么办(p96);</li>
+<li><strong>Worker(工作者)</strong>是真正运行工作流和活动的进程,分 Activity Worker 与 Workflow Worker 两类(p97)——你的代码跑在 worker 里,但状态不归 worker 保管;</li>
+<li><strong>服务端</strong>持有任务队列(分开的 Activity Queue 和 Workflow Queue)、<strong>执行历史与状态</strong>,并落盘到存储(p98)。</li>
+</ul>
+<p>这套分工的关键在最后一条:<strong>worker 是可以死的,服务端记录的历史才是真相</strong>。worker 挂了、换台机器再起一个,工作流从记录里恢复,接着跑。这就是「持久执行(durable execution)」:把「程序跑到哪一步了」从进程内存里挪到可靠的存储里。</p>
+<h3 id="43-activityworkflowworkerp100106">4.3 持久工作流:activity、workflow、worker(p100–106)</h3>
+<p>把日历例子改造成持久工作流(p100–104):</p>
+<ul>
+<li><strong>活动</strong>(p101):<code>@activity.defn</code> 标记三个函数——<code>extract_event(email)</code>(复用 DSPy 的抽取模块,字段不全则返回 None)、<code>select_emoji(title)</code>(复用表情模块)、<code>add_to_calendar(details, emoji)</code>(写 tinycal,返回 "added to calendar")。2.3 节 DSPy 模块里的两个 LLM 调用,在这里原封不动地变成两个 activity。</li>
+<li><strong>工作流</strong>(p102):<code>@workflow.defn(sandboxed=False)</code> 的 <code>CalendarWorkflow.run</code> 里,每个可能失败的调用都包上 <code>await workflow.execute_activity(..., start_to_close_timeout=timedelta(minutes=1), retry_policy=RETRY)</code>,其中 <code>RETRY = RetryPolicy(initial_interval=timedelta(seconds=1), maximum_attempts=5)</code>。页上注释点出要害:<strong>工作流必须是确定性的——不能自己调 LLM、不能自己做 I/O,因为 Temporal 会从执行记录重放(replay)它</strong>;所有副作用都在 activity 里。</li>
+<li><strong>工作者</strong>(p103):<code>Worker(client, task_queue="calendar", workflows=[CalendarWorkflow], activities=[...], activity_executor=ThreadPoolExecutor(4))</code>——worker 声明自己会跑哪些工作流和活动,并到名为 "calendar" 的队列上领活。</li>
+<li><strong>运行</strong>(p104):两封邮件分别得到 "added to calendar" 和 "no event found in email";页上注释说<strong>每一步都被记录</strong>,打开 <code>http://localhost:8233</code> 点开 <code>calendar-1</code> 就能看时间线(p106 的截图显示三个 activity 各自的起止,毫秒级)。</li>
+</ul>
+<p><strong>本站补充</strong>:「重放」值得展开一句:Temporal 每当工作流推进,就把「哪个活动被调了、返回了什么」写进历史;worker 重启后重新执行工作流函数,跑到 <code>execute_activity</code> 处不真的再调一次,而是直接从历史里取回已记录的结果。因此工作流函数里若混入 <code>datetime.now()</code>、随机数或直连数据库,重放时会得出不同结果、把恢复过程带偏——这就是「确定性」要求的原因。</p>
+<h3 id="44-p107111">4.4 失败与重试(p107–111)</h3>
+<p>活动会失败:限流、超时、网络抖动(p109)。<strong>服务器会按 <code>RetryPolicy</code> 替你重试活动</strong>——注意是服务器重试,不是你的代码里写 for 循环。演示里故意写了一个 flaky 版 <code>select_emoji</code>(p108):<code>activity.info().attempt &lt; 3</code> 时抛 <code>RuntimeError("503 Service Unavailable")</code>,即前两次必失败、第三次成功;<code>@activity.defn(name="select_emoji")</code> 按名字替换原活动,工作流代码一行不改。跑「Go for a walk on Tuesday, October 6, 2026 at 9am, should take 30 minutes.」(p109):输出依次是 attempt 1、attempt 2、attempt 3,然后 'added to calendar',整趟 4.1 秒;Temporal Web UI 的时间线上能看到同一个活动重试了 3 次(p111),日历里多出一条 9:00–9:30 的散步(p110)。</p>
+<p>这一演示有两层意思。工程层面:重试策略(<code>initial_interval=timedelta(seconds=1), maximum_attempts=5</code>)是声明式的,改配置不用改逻辑;应用层面:LLM 的 API 恰恰是「会失败但重试往往就好」的典型——限流、超时、随机 503,与其在业务代码里到处包 try/except,不如统一交给编排层。4.1 秒里大部分是重试间隔,也提醒你重试不是免费的。</p>
+<h3 id="45-p112117">4.5 服务端计时:工作流可以睡很久(p112–117)</h3>
+<p>持久执行的另一面是<strong>时间</strong>。<code>ReminderWorkflow</code>(p113)先执行子工作流 <code>CalendarWorkflow</code> 入历,然后 <code>await workflow.sleep(seconds)</code>——页上注释:<strong>一个工作流可以一行代码睡上几个月甚至几年</strong>。普通进程 sleep 二十秒没问题,sleep 三个月就得指望进程和机器一直活着;而 Temporal 的 sleep 是服务端的一个计时器,worker 睡与不睡都无所谓。</p>
+<p>演示(p114)把这一点做绝:启动一个「先入历、再睡 20 秒后提醒」的工作流,10 秒后<strong>把 worker 杀掉</strong>——查询状态仍是 <strong>RUNNING</strong>(没有活的 worker 也无妨,因为状态在服务端)。再拉起一个 worker(p115):计时器到期、工作流完成,打印 <code>Reminder! (Lab meeting on Thursday, October 8th, 2026 at 11am for 60 minutes.)</code>;列出 2026-10-08 的日历事件是 <code>['Lab meeting', 'Office hours']</code>——<strong>只有一个 Lab meeting,没有两个</strong>。原因正如页上注释:<strong>LLM 步骤不会重跑,它们的结果早已被记录</strong>;重放只是恢复现场,已完成的副作用不会重复发生。时间线(p117)上能看到子工作流 CalendarWorkflow 和那个 20 秒的计时器。</p>
+<p>对智能体的启示:长任务里「等待外部事件」「定时回来检查」是常态,持久执行把这些从「祈祷进程别死」变成「平台保证」。结合 4.4 节:失败会重试、崩溃能恢复、等待不占资源——这三件事共同构成 p122 说的「编排让智能体可靠」。</p>
+<h3 id="46-mlflowlangsmithlangfusep118121">4.6 可观测性框架:MLflow、LangSmith、Langfuse(p118–121)</h3>
+<p>编排解决「活着」,可观测性解决「看得见」。讲义给三个工具各一张截图(p118–121):<strong>MLflow</strong> 里能看到一次 <code>LM.__call__</code> 的完整输入(prompt)与输出,追踪到每一次模型调用;<strong>LangSmith</strong> 的项目总览显示总运行数 578、总词元 23,010、P50/P99 延迟与 helpfulness/coherence/relevance 等反馈分,并可按反馈来源、运行类型、状态过滤;<strong>Langfuse</strong> 的首页仪表盘有模型延迟分位、模型用量与成本(总成本 57.44 美元,其中 gpt-5-2025-08-07 用了 42.11M 词元、54.51 美元)、按类型的观测数、4.78K 条 trace,以及 12.32K 条评分(answer-fit 评测 2.78K 条、平均 0.75;politeness 1.12K 条、平均 0.84;correctness 1.56K 条、平均 0.81)。</p>
+<p>三个工具界面不同,记录的东西是同一套:<strong>trace(一次完整运行的全部步骤)、每步的输入输出、延迟、词元数、成本,外加人或模型打的分</strong>。Langfuse 那页尤其值得注意:连「评分」也是被记录、被统计的一等公民——线上每条回答的平均分、低分样本,就是下一轮改进(第五部分的评测循环)的原料。实践中常见的做法是把这些工具的接入点提前留好:模型调用前后打一个 span,工具调用打一个 span,评分离线跑完也回写——等到需要排查「为什么这条回答不对」时,你才有东西可看;事后想补记录,已经来不及了。</p>
+<p><strong>本站补充</strong>:P50、P99 是分位数延迟——把所有请求的耗时排序,P50 是中位数,P99 是「99% 的请求都不比它慢」的那个值;看 P99 是为了抓长尾。这类仪表盘回答的正是 p93 那句话:出了问题,先去看 trace。</p>
+<p>本部分回顾(p122):<strong>编排让智能体可靠;可观测性支撑调试与监控;从软件工程借来的最佳实践和工具同样适用于智能体工程;把评测、监控、持久执行搭起来,正是「搭个智能体」和「工程化智能体」的分界线</strong>。</p>
+<h2 id="p123130">五、最佳实践与挑战(p123–130)</h2>
+<h3 id="51-p124">5.1 保持简单(p124)</h3>
+<p>回到光谱:不一定总要造智能体,<strong>有时工作流才是对的</strong>;真要造智能体时,想清楚该给它哪些工具;数据够多时,甚至可以端到端地优化模型本身。这三句话是从光谱两端往回看的告诫:智能体的每一分自主性都要用可预测性来换,能写成固定流程的就不要交给模型即兴发挥;反过来,如果任务真的需要即兴(如 2.8 节那句「挪半小时」),就别硬套固定流程。工具清单同理——3.3 节已经看到,harness 配置的差异足以盖过模型差异,多给一个工具就多一分跑偏的可能。</p>
+<h3 id="52-p125">5.2 让失败可观察、可恢复(p125)</h3>
+<p>四件事:trace 模型调用、工具调用、状态变化和错误;设置超时、重试上限和执行预算;记录输出、诊断失败;监控系统状态。前两条分别由第四部分的 Temporal(超时、重试、持久历史)和可观测性工具(trace)兑现;后两条是运维常识在智能体上的翻版。页面上还放了一张真实截图:一条 <code>sleep 30; grep ...</code> 命令因为「先睡 30 秒再 grep」的写法被环境直接拦下并报错——讲义借此说明:<strong>你可以把错误抛回给智能体,让它再试</strong>。错误信息写得越清楚(这里环境连「该用 until 循环等条件」都写进了报错),智能体自我修复的概率越高;遮住错误、只返回失败,反而是最浪费的做法。</p>
+<h3 id="53-shepherdp126">5.3 例:Shepherd——用元智能体管理智能体(p126)</h3>
+<p>「失败可恢复」可以做得更主动:讲义展示了 <strong>Shepherd</strong>(图片来源 arxiv.org/pdf/2605.10913)——一个<strong>元智能体(meta-agent)</strong>盯着智能体的执行轨迹,可以 observe(观察)、revert(回滚一次有 bug 的编辑)、fork(从分叉点重试)。示例代码的结构很直白:<code>@agent(LLM="haiku")</code> 定义干活的小智能体(「在 repo 里实现 feature」),<code>@agent(LLM="opus", tool=[observe, revert, fork])</code> 定义监督的元智能体,它的指令是一句「如果测试挂了,回滚该智能体并重试」——强的模型当监工,便宜的模型当工人,和 2.4 节 GEPA 的分工如出一辙。示意图里能直观看到:一次有 bug 的编辑被 revert,从更早的点 fork 出一条补丁后的轨迹,最终 pass;原轨迹 fail 被丢弃。</p>
+<p>三个结果:(A)运行时干预:CooperBench 上无元智能体 28.8,带元智能体的 Sonnet 4.6 到 45.3、Opus 4.7 到 54.7;(B)反事实优化:LiveCodeBench 上未优化 30.7%,GEPA 48.7%,CRO 51.0%(MetaHarness 40.0%);(C)元智能体引导的树式 RL:TerminalBench-2 上 Qwen3.5-35B-A3B 从基础 26.1 提到 Tree-GRPO 的 39.4,Nemotron-3-Super-120B-A12B 从 30.3 提到 37.2。三种用法(运行时纠错、搜索优化、强化学习)共享同一个机制——<strong>把智能体的轨迹当成可以被观察、被撤销、被分支的对象</strong>,这正是 2.6 节「历史存成树」(Pi Agent)的思想放大到训练与监督层面。</p>
+<h3 id="54-p127128">5.4 跑评测(p127–128)</h3>
+<p>做设计决策最好的办法是<strong>用评测说话</strong>(p127):评测让优化成为可能(没有指标,2.4 节的 GEPA 无从迭代);搭一个正经评测是造 AI 系统最重要的步骤之一;明智地选指标(准确率、成本、延迟等);测有代表性的任务、边界情况和失败场景。但刷什么榜要挑(p128):Terminal-Bench、SWE-bench、DeepSWE 这些标准编码基准被打了大红叉,打钩的是「<strong>你自己的领域评测</strong>」——除非你在造通用编码 harness、或验证通用智能体改进,否则标准编码基准<strong>不是</strong>你该刷的分。理由和 3.3 节的表一致:公开基准测的是别人的任务分布,你的日历助手跑 SWE-bench 得分再高,也说明不了它会不会把 2:45pm 解析成 14:45。正确姿势是像 2.4 节那样,为自己域里的任务(哪怕只有 50 封邮件)写出指标和金标签。</p>
+<h3 id="55-p129">5.5 挑战与局限(p129)</h3>
+<p>三句话:抽象让你离底层系统细节更远,<strong>务必搞懂引擎盖下发生了什么</strong>;复杂 AI 系统里定位失败来源很难,<strong>一定要去看 trace</strong>;建在框架之上会引入依赖、要靠外部库持续维护。第一句呼应开场(p5):本课其余部分讲的正是「系统细节」,抽象是入口不是终点。第二句是可观测性存在的意义:多层框架叠加时,「模型抽错了」和「工具返回错了」和「框架序列化错了」症状可能一模一样,只有 trace 能分诊。第三句是工程成本:框架省下的开发时间,有一部分要还给版本升级、行为变更和依赖冲突。页边的漫画是一句玩笑也是正题:库宣传「让你从 LLM 拿到最好输出」,回答是「SHOW ME THE PROMPT」(把提示词给我看)——最终决定输出的还是那些被框架包起来的提示词,而 2.4 节你已经看到,提示词是可以被数据和指标优化出来的对象。</p>
+<h3 id="56-p130132">5.6 回顾:工程是个循环(p130–132)</h3>
+<p>最后一页回顾(p130):工程化智能体 = <strong>构建 → 运行 → 评测 → 改进(Building → Running → Evaluating → Improving)</strong>,这是个循环;从简单开始,为增加的复杂性给出理由;为失败和恢复而设计;用证据和评测来评估质量、成本与延迟;完整理解你的系统是如何工作的。全讲小结(p132)复述了五部分的标题:什么叫「工程化」智能体;面向工作流与程序的框架(DSPy、LangGraph);开源智能体 harness;编排与遥测(Temporal);最佳实践与挑战。把这个循环和三支柱对照:构建与运行属于「系统」,评测属于「评测与指标」,改进靠「数据」——三根支柱各司其职,缺一根循环就转不起来。</p>
+<h2 id="_2">六、本讲知识体系</h2>
+<pre><code>工程化智能体(三支柱:数据 / 系统或模型 / 评测与指标)
+├─ 框架版图:控制流光谱 Model → Workflow → Agent(外挂:可靠性 / 可观测性)
+├─ 工作流框架(Part 1)
+│   ├─ DSPy:签名(What)→ 模块(How)→ 优化器
+│   │   ├─ 签名:字符串 → 类型化(Literal/None)→ Signature 类
+│   │   ├─ 模块:Predict / ChainOfThought / 组合 Module(普通 Python 控制流)
+│   │   ├─ 优化器:50 封邮件(30 训练/20 测试)+ 全字段精确匹配指标 + 反馈
+│   │   │        GEPA:大模型反思,小模型被调,55.0% → 100.0%(只改指令文本)
+│   │   └─ 智能体:ReAct(思考—行动—观察)、RLM(长上下文 + 代码环境)
+│   └─ LangGraph:State(共享工作区)+ Node(读写状态)+ Edge(控制流,可条件)
+│       ├─ 条件边 = 普通 Python 函数决定去向
+│       └─ create_agent:Start → LLM ↔ Tools → End
+├─ 智能体 Harness(Part 2)
+│   ├─ 设计轴:工具集、记忆/历史、上下文管理、执行方式、权限、卡死检测
+│   ├─ Mini SWE-Agent(bash-only、线性历史、无状态执行)vs OpenHands(事件存储、
+│   │   持久 tmux、重复检测)vs Pi(四工具、树状历史、刻意简单)vs OpenClaw(心跳、
+│   │   Gateway、Markdown 身份与记忆)
+│   ├─ 同模型换 harness:成功率差可达 16.7 个百分点(Haiku 4.5:47.8% vs 31.1%)
+│   └─ Meta-Harness:读全部日志 → 提议 harness → 评测 → 存回(37.6 超过全部已报 harness)
+├─ 编排与遥测(Part 3)
+│   ├─ 动机:任务时长从 4 秒涨到 16 小时 → 基础设施必须可靠
+│   ├─ Temporal:Activity(可失败的单元)/ Workflow(确定性,可重放)/ Worker
+│   │   / 服务端(队列 + 执行历史 + 存储)
+│   ├─ RetryPolicy(1 秒起步,最多 5 次):服务器替你重试 flaky 活动
+│   └─ workflow.sleep:一行睡数月;worker 死了状态仍 RUNNING,结果不重跑
+│   可观测性:MLflow / LangSmith / Langfuse(trace、延迟分位、成本、评分)
+└─ 最佳实践:保持简单;失败可观察可恢复(甚至抛回给智能体重试);跑自己的领域评测;
+    构建 → 运行 → 评测 → 改进的循环;看清引擎盖下与 trace
+</code></pre>
+<h2 id="_3">七、自测题</h2>
+<ol>
+<li>DSPy 的三层抽象分别回答什么问题?——签名(Signatures)定义语言模型的输入/输出契约(「What」);模块(Modules)把签名与程序逻辑组合成可调用函数、规定契约如何完成(「How」);优化器(Optimizers)在数据与指标驱动下改进程序的提示或权重(p22、p51)。可以类比成「函数类型标注 / 函数体 / 编译器」。</li>
+<li>日历例子里,优化前后的两个模型各是什么、分数各是多少?GEPA 实际改了什么?——大模型 gpt-5.4-nano 直接 20/20(100.0%)做合理性检查;小模型 gemma-3-12b-it 优化前 11/20(55.0%)、经 GEPA(max_metric_calls=100,约 3 分钟)优化后 20/20(100.0%);唯一被改的是签名里的指令文本,从一句话长成带输入/输出格式与抽取规则的完整说明(p40–44)。</li>
+<li>LangGraph 里 State、Node、Edge 各是什么?条件边和 DSPy 工作流里的分支有何呼应?——State 是图共享的工作区对象;Node 是读写状态的函数、只返回改动部分;Edge 定义控制流,条件边是一个返回下一节点名的普通 Python 函数。这与 DSPy <code>forward</code> 里「字段不全就 return,不再调下一个 LLM」是同一个思想:<strong>控制流写在程序里</strong>(p53–56、p62–71)。</li>
+<li>Mini SWE-Agent 和 OpenHands 在「历史」与「执行」上各做了什么相反的选择?——Mini SWE-Agent:完全线性的历史(只追加消息)、用 <code>subprocess.run</code> 每次独立执行(无状态);OpenHands:每步存为事件、每步从事件重建消息,持久 tmux 终端保留 shell 状态,同一动作与结果重复 4 次即自停(p82–83)。两者体现了「简单可控」与「有状态、可恢复」的取舍。</li>
+<li>Temporal 的 workflow 为什么必须写成确定性的?worker 半路被杀、工作流为什么还能完成?——因为 Temporal 从执行记录重放工作流来恢复状态,不确定性必须隔离在 activity 里、其结果被服务端记录;worker 被杀后状态仍是 RUNNING,新 worker 接手时已记录的活动结果不会重跑(日历里只有一个 Lab meeting),计时器到期后工作流照常完成(p102、p113–117)。</li>
+<li>为什么讲义说标准编码基准「不是你该刷的分」?——除非在造通用编码 harness 或验证通用智能体改进,否则应该针对自己的任务、边界情况和失败场景搭自定义领域评测,用它来支撑设计决策与优化(p127–128);公开基准测的不是你的任务分布。</li>
+</ol>
+<h2 id="p2p8">附:课程事务与项目提示(p2、p8)</h2>
+<p>课程项目提案(proposal)本周五 10/9 晚 11:59 截止,交在 Gradescope 上,以小组为单位提交、不要每人重复交一份;Google 账号额度(Google Credits)需在本周五前申请,选课学生会收到 John 的邮件;OpenRouter 额度(由 Laude 提供)应已可用。作业 1 已发布,10 月 30 日周五晚 11:59 截止——是新作业而且相当长,尽早开始。想跟着现场演示敲代码,可以克隆 <code>github.com/cs329z/lecture5-frameworks</code> 并运行 <code>./setup.sh</code>;本讲的 notebook 大约花 1 美元或更少的 OpenRouter 额度(p8)。</p></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture05/">🧪 第五讲配套实验:用零依赖的 Python 把「框架与编排」做一遍</a><div class="mat-summary">一个 297 行的脚本 <code>orchestrate_mini.py</code>,把第五讲里出现的几类核心抽象各实现一次:DSPy 式的<strong>签名与结构化输出</strong>、<strong>指标评测</strong>、<strong>指令优化(GEPA 式反思)</strong>、LangGraph 式的 <strong>State/Node/条件 Edge 状态图</strong>、Temporal 式的 <strong>Activity 重试、执行历史重放与持久 sleep</strong>,最后从运行记录算一份 <strong>可观测性迷你仪表盘</strong>。语料是仿照讲义生成的 50 封带金标签的日历邮件(固定随机种子,可复现),不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Khattab2024_DSPy_ICLR2024.html">DSPy：将声明式语言模型调用编译为自我改进的流水线</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</div><div class="mat-summary">DSPy 把 LM 流水线抽象为文本变换图，用&quot;签名 + 模块 + 优化器&quot;替代手写提示模板，自动编译出超越人工提示工程的系统。</div></li><li class="lr-item"><a class="lr-title" href="../reading/LangChain_LangGraph_Overview.html">LangGraph 概览</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">LangGraph Overview</div><div class="mat-summary">LangGraph 是面向长时间运行、有状态智能体的低层编排框架与运行时,支持持久化执行、流式传输与人在回路,但不规定提示词或智能体架构。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Arena2026_HarnessTax.html">HarnessTax:脚手架对编程智能体到底有多重要?</a><span class="badge badge-kind">全文中译</span><div class="lr-sub">HarnessTax: How Much Does the Harness Matter for Coding Agents?</div><div class="mat-summary">Arena 团队测试 21 个「模型–脚手架」组合(SWE-bench Lite、Terminal-Bench 2.0):脚手架对成功率影响很小,却能让同一模型成本最多相差 5 倍,极简开源的 Pi 也能站上帕累托前沿。</div></li></ol>

@@ -548,7 +548,7 @@
     "pages": 15,
     "chars": 3763,
     "extracted": "extracted/batch2/Vaswani2017_Attention_Is_All_You_Need_NeurIPS2017.paras.json",
-    "gen_md5": "bfc93c77b7c7813810345be873ed0425"
+    "gen_md5": "2783ef4b280dfe4b13f9f7e6a90355b2"
   },
   {
     "week": "week02a_llms_for_builders",
@@ -724,6 +724,6 @@
     "pages": 44,
     "chars": 11599,
     "extracted": "extracted/batch2/Kim2025_Towards_a_Science_of_Scaling_Agent_Systems.paras.json",
-    "gen_md5": "4f2b1219d04c52c5655c7b96f9aa3758"
+    "gen_md5": "580752ddd8c4165bf911b4b76d339fc9"
   }
 ]

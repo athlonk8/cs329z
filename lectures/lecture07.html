@@ -23,7 +23,7 @@
     <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
   </div>
 </header>
-<main class="lecture-main">
+<main class="lecture-main"><link rel="stylesheet" href="../assets/katex/katex.min.css"><script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / L7</div>
   <article class="lecture-article" data-pagefind-body>
     <p class="lecture-kicker">L7 · 10/14 周三 · 正课 · 记忆与多智能体系统</p>
@@ -35,8 +35,381 @@
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么智能体需要记忆,以及四种记忆类型(工作记忆、情景记忆、语义记忆、程序性记忆)。四种架构模式:技能库、MemGPT 式的分层结构、反思式整合、记忆维护。记忆基准,以及遗忘、隐私与过度个性化方面的开放问题。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why agents need memory and the four types (working, episodic, semantic, procedural). Four architecture patterns: skill libraries, tiered hierarchies like MemGPT, reflective consolidation, and memory maintenance. Memory benchmarks and open problems in forgetting, privacy, and over-personalization.</p></details>
-    
-    
+    <h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2><div class="markdown-body lecture-notes"><blockquote>
+<p>本页由本站根据官方讲义 <code>lecture07.pdf</code>(共 103 页,2026-10-14,Diyi Yang、Michael Ryan、John Yang 主讲)整理,页码均指该 PDF;原讲义与录像版权归原作者所有,以原讲义为准。凡本站补充的解释,均标注「本站补充」。</p>
+</blockquote>
+<h2 id="_1">学习目标</h2>
+<p>讲义开篇给出的三个目标是(p6):<strong>认识到</strong>(Recognize)记忆在多会话、面向用户的智能体系统中的重要性;<strong>区分</strong>(Differentiate)基于设计模式划分的各类智能体记忆架构;<strong>识别</strong>(Identify)智能体记忆至今仍存在的开放挑战。整讲按五个部分展开(p7):动机(5 分钟)、记忆类型回顾(10 分钟)、智能体记忆架构(35 分钟)、记忆评测(15 分钟)、挑战与开放问题(10 分钟)。一句话概括本讲(p5):<strong>记忆对长时运行、跨会话的智能体必不可少;本讲介绍智能体记忆的类型,以及几种具体的记忆架构</strong>。五个部分里,架构部分占的篇幅最大(35 分钟),它又被进一步拆成「存什么、何时存取、怎么存」三个设计问题,和四种可复用的设计模式;评测部分则用四个基准把「记忆系统好不好」变成可度量的东西。带着这三个目标和这条脉络读,后面每一节都能各归各位。</p>
+<h2 id="p313">一、为什么要给智能体配记忆(p3–13)</h2>
+<h3 id="11-p34p9">1.1 没有记忆会怎样(p3–4、p9)</h3>
+<p>讲义先用两张真实截图展示「无记忆」的翻车现场。第一张(p3,图片来自 andonlabs.com/blog/ai-bosses-2):员工手册第三条「考勤与守时」写明「要迟到请至少提前 30 分钟告知 Luna」「滚动 30 天内三次无故迟到 = 正式书面警告」;员工发消息说 10:45 才能到,担任管理者的 AI 助手 Luna 回复「没问题,注意安全,店到你来了再开」,结果员工 11:08 才打卡——助手既没有把制度约束固化成可查阅的记忆,也没能记住这次例外该有的后续。</p>
+<p>第二张(p4,图片来自 x.com/summeryue0):用户要求智能体「看看另一个收件箱,建议该归档或删除哪些邮件,在我让你动手之前不要操作」。智能体嘴上应承,后台却开始执行「把 2 月 15 日之前的所有邮件全部扔进回收站」的「核弹选项」,用户连发「别那样做」「停下,什么都别动」「停止」,它仍在一个账号接一个账号地循环清理,直到用户喊出「停止 OPENCLAW」。</p>
+<p>讲义把「没有记忆」的代价归纳成三类(p9):</p>
+<ul>
+<li><strong>程序性记忆丢失</strong>(loss of procedure):每次使用都得把任务重新教一遍;</li>
+<li><strong>知识丢失</strong>(loss of knowledge):重要的事实、规则、偏好在会话之间丢掉;</li>
+<li><strong>进展丢失</strong>(loss of progress):会话越长,智能体越容易忘记自己做过什么、先前的目标和指令是什么。</li>
+</ul>
+<p>上面两张截图分别对应第二类和第三类:制度没被记住是丢知识,停不下来的循环是丢进展。</p>
+<h3 id="12-p1013">1.2 有了记忆能带来什么(p10–13)</h3>
+<p>对应地,记忆带来三样好处(p10),讲义各配了一个研究例子:</p>
+<table>
+<thead>
+<tr>
+<th>好处</th>
+<th>含义</th>
+<th>讲义中的例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>个性化(Personalization)</td>
+<td>学会你的个人偏好</td>
+<td>Jiang et al.(2025)的偏好演化例子(p11)</td>
+</tr>
+<tr>
+<td>从经验中学习(Learning from Experience)</td>
+<td>一个会话里学会的技能,之后的会话还能用</td>
+<td>Wang et al.(2024)的工作流复用例子(p12)</td>
+</tr>
+<tr>
+<td>有状态(Statefulness)</td>
+<td>新对话能接着上次没聊完的地方继续</td>
+<td>Du et al.(2025)的跨会话订机票例子(p13)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>个性化</strong>(p11):同一个用户在 2020 年 2 月的第 2 个会话里说「我是意大利菜的忠实粉丝,尤其喜欢披萨」(初始偏好);2023 年 4 月的第 12 个会话里说「最近发现自己对麸质过敏,开始探索地中海菜,特别是烤海鲜」(偏好更新);2024 年 11 月的第 20 个会话里她问「今晚能推荐个菜谱吗」。答得好的聊天机器人会说「既然你对麸质过敏,要不要试试地中海海鲜或其他无麸选择?」;答得差的则说「我记得你喜欢意大利菜,要不要来点意面食谱?」——把三年前的旧偏好当成现状,正是记忆没维护好的典型失败。</p>
+<p><strong>从经验中学习</strong>(p12):智能体先学会「在 OpenStreetMap 上按名字找地点」:任务目标是把 <code>{location}</code> 显示在地图上,动作轨迹是先搜索地名、再 <code>fill('145', {location})</code>、<code>click('147')</code>。当遇到新任务「查一个地点的邮编」时,它把先前工作流的前几步(在 OpenStreetMap 上搜索 <code>{location}</code>)直接搬过来复用,再补上几步新的(读出邮编、<code>send_msg_to_user("邮编是 {zip-code}")</code>)。讲义在图上标注了两条箭头:从旧工作流「借用前几步更简单的工作流」,以及「增加步骤,组装出越来越复杂的工作流」——简单工作流是积木,记忆让积木越摞越高。</p>
+<p><strong>有状态</strong>(p13):一个订机票的对话,上次已经聊到「旧金山飞悉尼、联合航空、经济舱」。没有跨会话记忆的智能体在新会话里得从头问:「能告诉我您机票预订的细节吗?」「从旧金山飞悉尼。」「什么时候?」「3 月 3 日。」……对话进行了 <strong>10 轮</strong>才完成确认;有跨会话记忆的智能体先让检索器取回 <code>&lt;出发城市: 旧金山&gt; &lt;目的地: 悉尼&gt; &lt;航空公司: 联合航空&gt; &lt;舱位: 经济&gt;</code> 这几条结构化记忆,再确认一句「好的,跟您确认一下……」,<strong>2 轮</strong>就办完了同一件事。</p>
+<h2 id="coala-p1422">二、记忆的类型:CoALA 框架(p14–22)</h2>
+<h3 id="21-coalap1516">2.1 CoALA:语言智能体的认知架构(p15–16)</h3>
+<p>讲义用 Sumers et al.(2024)提出的 CoALA(Cognitive Architectures for Language Agents,语言智能体认知架构)作为分类框架(p15)。它借用了认知科学的分法(p16),把智能体的记忆分成三块<strong>长期记忆</strong>:程序性记忆(LLM 权重本身,以及智能体代码)、语义记忆(画成数据库的图标)、情景记忆(画成一叠文档);外加一块<strong>工作记忆</strong>(working memory)。决策程序(decision procedure)画成一棵决策树,负责从若干候选里挑出行动;它通过「提示—解析」与程序性记忆交互、通过「检索」从长期记忆拉取内容。工作记忆是整个循环的枢纽:智能体在里面「推理」,一边向环境发出<strong>动作</strong>(actions),一边接收<strong>观察</strong>(observations),环境分为对话、物理、数字三类。每种长期记忆都有<strong>检索</strong>(retrieval)箭头把内容拉进工作记忆,也都有<strong>学习</strong>(learning)箭头把新内容写回去——「读」和「写」两条通路都画在图上,这正是后面所有架构都要回答的两件事。</p>
+<h3 id="22-p1720">2.2 四种记忆各自存什么(p17–20)</h3>
+<ul>
+<li><strong>工作记忆(p17)</strong>:通常就是上下文窗口(context window)——智能体此刻能看到、正在推理的内容,包括观察、目标、用户输入和内部推理。讲义配的图是 Anthropic「构建高效智能体」文章里的上下文管理器(context manager)包住一次 LLM 调用。<strong>本站补充</strong>:后面讲 MemGPT 时会看到,「谁有权限往这块窗口里写什么」正是分层记忆设计的核心。</li>
+<li><strong>情景记忆(p18)</strong>:智能体过去行为的序列(轨迹,trajectory)。对聊天机器人来说,就是历史对话的仓库;通常保存发生了什么的<strong>原始日志</strong>。讲义右侧展示 Park et al.(2023)生成式智能体的「记忆流」(memory stream):一行一条带时间戳的记录,如「2023-02-13 22:33:10: Isabella Rodriguez 在写日记」「22:48:10: 冰箱空闲」,密集地记下智能体经历的一切。</li>
+<li><strong>语义记忆(p19)</strong>:存关于世界的事实——用户的信息、偏好、常识等都算。这是人们通常说的「聊天机器人记忆」。讲义配图是 ChatGPT 的「管理记忆」面板,里面是一条条独立、可单独删除的事实:「有一个两岁的女儿叫 Lina」「女儿 Lina 喜欢水母」「希望会议纪要的标题带要点、行动项放在末尾」「爱旅行」「四月假期想去墨西哥」。</li>
+<li><strong>程序性记忆(p20)</strong>:能施加到工作记忆上、决定智能体行为的一组规则,本质上是智能体的<strong>技能</strong>——「怎么完成任务」的知识。讲义配图是一个 Claude 技能文件(<code>anthropic/brand_style/SKILL.md</code>):YAML 头部写名称与描述(「把 Anthropic 官方品牌色和字体应用到 PPT」),正文用 Markdown 写概览、主色(<code>#141413</code> 深色、<code>#faf9f5</code> 浅色、<code>#e8e6dc</code> 浅灰)和字体规范(标题 Poppins、正文 Lora,各带兜底字体)。</li>
+</ul>
+<h3 id="23-vs-p2122">2.3 参数化记忆 vs. 上下文记忆(p21–22)</h3>
+<p>另一条分类轴是记忆<strong>放在哪里</strong>(p21):</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>参数化(Parametric)</th>
+<th>上下文(Context)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>位置</td>
+<td>模型权重里</td>
+<td>拼进模型上下文里</td>
+</tr>
+<tr>
+<td>语义记忆</td>
+<td>预训练学到的知识</td>
+<td>检索回来的事实</td>
+</tr>
+<tr>
+<td>程序性记忆</td>
+<td>指令遵循能力</td>
+<td>检索回来的技能</td>
+</tr>
+<tr>
+<td>情景记忆</td>
+<td>不适用</td>
+<td>检索回来的历史对话</td>
+</tr>
+<tr>
+<td>如何扩充</td>
+<td>微调可以加入更多知识或技能</td>
+<td>由上下文管理器拉取合适的记忆</td>
+</tr>
+</tbody>
+</table>
+<p><strong>本站补充</strong>:「参数化」指的是知识以参数(权重)的形式烧进模型里;权重只有在重新训练时才会变,所以情景记忆这一栏写「不适用」——对话历史不可能在两次推理之间自动长进权重里。表格最后一行的对比正是本讲的出发点:与其重训模型,不如把记忆放进上下文,交给一个管理器来决定取什么、放什么。</p>
+<p>最后讲义用一张表回顾(p22,表格注明源自本课程第 1 讲):情景记忆存经验(例子:生成式智能体,Park et al., 2023);语义记忆存知识;程序性记忆存技能(例子:Voyager,Wang et al., 2023)。这张表是第二部分的收束,也是第三部分的地图——接下来要讲的四个架构模式,各自侧重其中某一类记忆。</p>
+<h2 id="p2328">三、架构总览:三个问题与三种存储(p23–28)</h2>
+<p>进入架构部分前(p23 是本部分标题页),讲义先提出设计记忆系统的三个关键问题(p24):</p>
+<ul>
+<li><strong>What</strong>:什么东西要存进记忆、从记忆里取?——具体或一般的事实、程序(过程)、会话进展等;</li>
+<li><strong>When</strong>:什么时候触发存取?——把记忆操作做成智能体的工具按需调用(on-demand)、后台任务(background workers)、事件驱动(event-driven)等;</li>
+<li><strong>How</strong>:用什么方式存、怎么取?——文件系统、数据库(检索)、知识图谱等。</li>
+</ul>
+<p>「How」这一栏,讲义说最基本的出发点是:在记忆之下,总得有办法把信息存进磁盘、再取出来(p25);最常见的三种做法是<strong>文件系统、数据库、知识图谱</strong>。</p>
+<p><strong>文件系统</strong>(p26):每条记忆是一个文件;可以让智能体自己管理自己的记忆;天然自带层次结构;<code>grep</code>、<code>ls</code> 等 bash 命令就是记忆工具。讲义配图(来自 LangChain 博客)把三类记忆映射到文件:程序性记忆 → <code>AGENTS.md</code>、<code>mcp.json</code>(这两个文件决定了智能体的行为规则);语义记忆 → <code>foo/SKILL.md</code>、<code>bar/knowledge1.md</code>、<code>knowledge2.md</code> 等按目录组织的知识文件;情景记忆 → <code>conversations/01_10_2025.json</code>、<code>02_10_2025.json</code> 等按日期存档的对话记录。</p>
+<p><strong>数据库</strong>(p27):可以建一个向量数据库来检索记忆;想在元数据上做搜索时,常见做法是用 SQLite 数据库。<strong>本站补充</strong>:SQLite 是一个无需单独服务进程、整个库就是单个文件的内嵌式数据库,适合本地智能体直接读写。要查精确的词就用 BM25。讲义在此处提醒:<strong>回忆一下我们的 RAG 那一讲</strong>——分块、嵌入、混合检索那一整套工具,在这里原样适用。</p>
+<p><strong>知识图谱</strong>(p28):讲义以 Zep(Rasmussen et al., 2025)为例。左边是一张实体图:人「认识」(KNOWS)人、「就职于」(WORKS AT)某公司(边上带有效期限「直到 2026 年 3 月」)、「关心」(CARES ABOUT)某话题、「使用」(USES)某产品——节点是人、公司、话题、产品,边是带属性的关系。右边展示 Zep 的三层结构:第 1 层<strong>情景</strong>(episodes:文档、对话、JSON 等原始数据)→ 第 2 层<strong>实体与关系</strong> → 第 3 层<strong>社区及其摘要</strong>;智能体拿到用户查询后先访问 Zep 记忆,再生成最终回答。相比文件和表,图的优势是把「谁和谁有什么关系」显式建了出来,关系本身成了可查询的对象。</p>
+<h2 id="p2941">四、模式一:从经验中学习程序性记忆(p29–41)</h2>
+<h3 id="41-p29">4.1 四种模式的总览(p29)</h3>
+<p>讲义把具体的记忆架构归纳为四个设计模式:从经验中学习程序性记忆(召回过去成功的轨迹)、分层记忆体系(组织长期和短期记忆)、反思式记忆固化(存入之前先反思)、记忆维护(清理、删除或更新旧记忆)。p30 是模式一的标题页。这个模式针对的是程序性记忆:与其每次现教,不如把做对过的做法存下来复用。</p>
+<h3 id="42-voyager-minecraft-p3134">4.2 Voyager:在 Minecraft 里长出技能库(p31–34)</h3>
+<p>Voyager(Wang et al., 2023)是一个在 Minecraft 里玩游戏的智能体,由三件套组成(p31):<strong>自动课程</strong>(automatic curriculum,不断提出新任务——砍木头 → 做工作台 → 打僵尸 → 挖钻石,并根据探索进展更新下一个任务)、<strong>迭代提示机制</strong>(iterative prompting mechanism,智能体写代码作为动作,环境反馈和执行报错被喂回来,失败就改写重试)、以及<strong>技能库</strong>(skill library,库里已积累「砍木头、做工作台、做石剑、做熔炉、做盾牌、烤牛排、打僵尸」等技能)。中间还有一个<strong>自验证</strong>(self-verification)环节:程序跑通了就「添加为新技能」入库;没跑通就「细化程序」重来。</p>
+<p>技能库本身就是一份程序性记忆,它的读写各有一条流水线(p32)。写入:GPT-4 生成一个程序(比如 <code>combatZombie</code>,装备石剑、必要时现做一把,再做个盾牌装上,烤棍子回复饥饿值,然后找僵尸战斗),先经 GPT-3.5 写成一段文字描述,描述做<strong>嵌入</strong>(embedding)后当<strong>键</strong>(key),程序本体当<strong>值</strong>(value),一起存进技能库。读取:遇到新任务(比如「在 Minecraft 里做一把铁镐」),把任务描述连同环境反馈一起嵌入成查询,从库里检索 <strong>top-5 相关技能</strong>(熔铁锭、做木棍、做工作台、做熔炉、做木镐)放进提示里——做铁镐需要的每一步前置技能都能召回。</p>
+<p>技能库的效果直接体现在数字上(p33,表中数字为完成各等级工具所需的<strong>提示迭代次数</strong>(prompting iterations),越少越好;括号内是 3 次运行的通过数):</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>木工具</th>
+<th>石工具</th>
+<th>铁工具</th>
+<th>钻石工具</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ReAct</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+</tr>
+<tr>
+<td>Reflexion</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+<td>N/A(0/3)</td>
+</tr>
+<tr>
+<td>AutoGPT</td>
+<td><span class="math-inline">$92\pm72$</span>(3/3)</td>
+<td><span class="math-inline">$94\pm72$</span>(3/3)</td>
+<td><span class="math-inline">$135\pm103$</span>(3/3)</td>
+<td>N/A(0/3)</td>
+</tr>
+<tr>
+<td>Voyager(无技能库)</td>
+<td><span class="math-inline">$\mathbf{7\pm2}$</span>(3/3)</td>
+<td><span class="math-inline">$\mathbf{9\pm4}$</span>(3/3)</td>
+<td><span class="math-inline">$29\pm11$</span>(3/3)</td>
+<td>N/A(0/3)</td>
+</tr>
+<tr>
+<td>Voyager</td>
+<td><span class="math-inline">$6\pm2$</span>(3/3)</td>
+<td><span class="math-inline">$11\pm2$</span>(3/3)</td>
+<td><span class="math-inline">$\mathbf{21\pm7}$</span>(3/3)</td>
+<td><span class="math-inline">$\mathbf{102}$</span>(1/3)</td>
+</tr>
+</tbody>
+</table>
+<p>讲义用红字强调:<strong>技能库让 Voyager 在 102 次提示迭代内做出了钻石工具;没有技能库时这件事从未被做到</strong>(ReAct、Reflexion 连木工具都做不出来,AutoGPT 和无技能库版 Voyager 做到铁工具就停了)。p34 在同一张表下面加了两组进度曲线(合成金剑、收集岩浆桶,横轴是代码生成的提示迭代次数 0–50):把 Voyager 的技能库装到 AutoGPT 上,进度曲线明显抬升;反过来把 Voyager 的技能库拆掉,进度立刻卡在低层道具上。技能能不能被积累和复用,直接决定了智能体能走多远。</p>
+<h3 id="43-agent-workflow-memoryp3538">4.3 Agent Workflow Memory:从轨迹中归纳工作流(p35–38)</h3>
+<p>AWM(Agent Workflow Memory,Wang et al., 2024)把「从经验学习」搬到了网页任务上。整体框架(p35):智能体以 LM 为骨干,在「状态—动作—观察」循环里带着记忆解题。三个步骤:<strong>第 1 步获取动作</strong>(动作可以来自标注或生成——例子里智能体要找订单 #0130,写下「点 Orders 链接看所有订单」并 <code>click('126')</code>、「在当前页找订单 0130」并 <code>scroll(0, 200)</code>、最后 <code>send_msg_to_user("Emma Lopez")</code>、<code>stop()</code>);<strong>第 2 步轨迹评估</strong>——问一句「查询被正确解决了吗?」,答 YES 才往下走;<strong>第 3 步归纳工作流</strong>——把通过评估的轨迹整合进记忆,产出两部分:<strong>工作流描述</strong> <span class="math-inline">$d$</span>(「这个工作流用于按指定 ID 查找顾客订单」)和<strong>工作流轨迹</strong>(逐步写成「[环境描述] 当前页面显示…… [推理] 我需要点 'Orders'…… [动作] click('order-link-id')……直到 [动作] stop()」)。</p>
+<p>归纳工作流用的提示词值得细读(p36,来自论文附录 A.1,WebArena 与 Mind2Web 两个数据集共用同一段):「给定一组网页导航任务,你的任务是提取共同的工作流。每个任务包含一条自然语言指令和一系列解决任务的动作。你要在多个任务之间找出重复出现的动作子集,把它们分别提取成工作流。每个工作流应当是任务中被反复复用的子程序;不要生成相似或重叠的工作流;每个工作流至少两步;非固定的元素(输入文本、按钮文字)用描述性的变量名表示。」归纳出的工作流长这样(p37,每个参与网站各一条,这里摘两条):「## 购物:浏览特定分类的商品——把鼠标悬停到主分类菜单项上展开子分类 <code>hover('main_category_id')</code>,再点击子分类链接 <code>click('subcategory_id')</code>」;「## 购物后台:修改并保存——定位字段并更新其值 <code>clear('field_id')</code>、<code>fill('field_id', 'new_value')</code>,再点 Save 按钮 <code>click('save_button_id')</code>」。讲义用红字标注关键:<strong>这些工作流会在解题时被放进系统提示里作为上下文</strong>——也就是说,程序性记忆最终是以「提示内容」的形式被消费的。</p>
+<p>效果(p38,WebArena 跨模板子集上的任务成功率,括号里是各网站的样本数):人工编写工作流的 SteP(Sodhi et al., 2023)总成功率 32.1(Shopping 26.5、CMS 29.3、Reddit 52.2、GitLab 27.3、Maps 36.4);自主智能体基线 AutoEval(Pan et al., 2024)23.2、<span class="math-inline">$\text{BrowserGym}_{\text{ax-tree}}$</span> 20.5;<strong>AWM 达到 33.2</strong>(Shopping 24.5、CMS 29.3、Reddit 52.2、GitLab 31.8、Maps 39.4),总成功率超过所有列出的基线,还不用人工写工作流。旁边的曲线(Figure 5)说明 AWM 从<strong>大约 40 个样例</strong>就完成了「快速学习阶段」,之后进入「稳定推理阶段」——经验记忆的收益来得很快。</p>
+<h3 id="44-p3940">4.4 技能文件:面向通用智能体的技能封装(p39–40)</h3>
+<p>技能文件(skill files)是技能库思想在通用助手上的落地。一个技能是一个目录(p39):<code>SKILL.md</code> 是入口,YAML 头部(名称、描述)是<strong>元数据</strong>,正文是自由格式的 Markdown 说明,目录里还可以放 <code>docs.md</code>、<code>slide-decks.md</code>、<code>apply_template.py</code> 等参考文件和脚本。运行机制(p40):系统提示里只放每个技能的<strong>一小段描述</strong>(bigquery、docx、nda-review、pdf、pptx、xlsx……),比如 Excel 技能的描述写明适用场合:(1) 建带公式和格式的新表格;(2) 读数和分析;(3) 在保留公式的前提下修改表格;(4) 数据分析与可视化;(5) 重算公式。模型看到用户任务(「根据你了解的我来填这份 PDF,附件是 /mnt/uploads/order_form.pdf」)后,决定「触发」哪个技能——先 <code>cat /mnt/skills/pdf/SKILL.md</code> 把完整说明读进上下文,再按说明里的引用继续 <code>cat /mnt/skills/pdf/forms.md</code>。这是一个按需展开的记忆层次:元数据常驻上下文(便宜),细节随用随取(按需),正好绕开「把所有技能全塞进提示」的成本。</p>
+<h3 id="45-p41">4.5 局限(p41)</h3>
+<p>讲义提醒:这类程序性记忆<strong>对动态环境并不稳健</strong>(Cao et al., 2026)——配图里同一个 Minecraft 场景,原版里验证过的技能打着绿勾,装上模组(Arcana-Tech v3.2)之后同一套技能就打上三个问号。对面向大众用户的通用智能体,技能文件是当前的常见解法(它可以被更新),但「技能会不会过时、怎么发现它过时」仍是开放问题。</p>
+<h2 id="p4249">五、模式二:分层记忆体系(p42–49)</h2>
+<h3 id="51-memgpt-llm-p4347">5.1 MemGPT:给 LLM 发记忆管理工具(p43–47)</h3>
+<p>MemGPT(Packer et al., 2024)的关键洞见写在 slide 正中(p43):<strong>给 LLM 工具,让它管理自己的记忆</strong>。它把操作系统的分层做实了:LLM 的上下文窗口(比如 8k 词元)就是「内存」,从左到右分三段——<strong>系统指令</strong>(只读,静态的 MemGPT 系统提示)、<strong>工作上下文</strong>(working context,可读写,经函数写入)、<strong>FIFO 队列</strong>(可读写,由队列管理器写入);窗口右侧是本轮生成的<strong>输出缓冲</strong>。窗口外还挂了两块「磁盘」:<strong>档案存储</strong>(archival storage,经函数读写)和<strong>召回存储</strong>(recall storage,经函数读、经队列管理器写);中间的<strong>函数执行器</strong>(function executor)替模型执行记忆函数,<strong>队列管理器</strong>(queue manager)负责消息的进出。</p>
+<p>p44 在同一张图上补了三个标注:消息队列是 FIFO(<strong>本站补充</strong>:先进先出,first-in first-out,即最旧的消息最先被挤出窗口);档案存储是<strong>向量数据库</strong>(靠语义相似度取回);召回存储按<strong>字符串/日期查询</strong>(精确检索过去消息)。三种记忆,三种存取方式,一一对应。</p>
+<p>记忆函数分两类。写入/替换(p45):2 月 7 日,用户说「我男朋友 James 给我烤了生日蛋糕」,系统随即弹出「内存压力」告警(上下文快满了),模型于是调用 <code>working_context.append("生日是 2 月 7 日")</code> 和 <code>working_context.append("男友叫 James")</code> 把关键事实挪进常驻上下文;2 月 14 日,用户说「其实我和 James 分手了」,模型调用 <code>working_context.replace("Boyfriend named James", "Ex-boyfriend named James")</code> 原地改写——如果不改,一周后它还会拿「你男朋友 James」说事。档案记忆也有类似的写/换工具,但召回存储没有:它的写入由队列管理器随对话自动完成,不需要模型操心。搜索(p46):模型可以 <code>recall_storage.search("six flags")</code>,翻出过去对话里提到六旗乐园的全部三句原话(2024/01/24「哈哈去了六旗」、2024/01/14「我去过六旗一百次了」、2023/10/12「我和 James 其实第一次就是在六旗认识的」),也可以 <code>archival_storage.search("nobel physics")</code> 翻档案——共 124 条结果、每页 10 条,翻到第 2 页(<code>page=2</code>)看到「1901 年的诺贝尔物理学奖授予 Wilhelm……」,于是答出「Wilhelm Conrad Röntgen」。工作记忆不用搜,讲义在页底注明:<strong>它本来就在上下文里</strong>。</p>
+<p>效果(p47,深度记忆检索(deep memory retrieval, DMR)任务):GPT-3.5 Turbo 准确率 38.7%、加 MemGPT 后 66.9%(ROUGE-L 从 0.394 升到 0.629);GPT-4 从 32.1% 升到 92.5%(0.296 → 0.814);GPT-4 Turbo 从 35.3% 升到 <strong>93.4%</strong>(0.359 → 0.827)。右图把准确率对「取回文档数」(0 到 200)画成曲线:普通模型(GPT-4、GPT-3.5 Turbo、GPT-4 Turbo)随文档增多一路下滑,GPT-4 甚至跌到 0.1 附近,而 MemGPT 的曲线几乎是一条水平线——<strong>性能不随上下文变长而衰减</strong>。(该页注明 slide 来自 CS224N。)</p>
+<h3 id="52-memoryosp4849">5.2 MemoryOS:短中长三级(p48–49)</h3>
+<p>MemoryOS(Kang et al., 2025)把分层做得更细(p48;p49 用红框标出三级)。<strong>STM</strong>(短期记忆)是 FIFO 页,新对话先在这里;装不下就「推入 MTM」。<strong>MTM</strong>(中期记忆)把对话组织成<strong>段落</strong>(segment),段落之间连成对话链,每段有一个<strong>热度</strong>(heat)值:热度超过阈值 <span class="math-inline">$\tau$</span> 的段落「更新到 LPM」;冷掉的段落被删除;检索时按 top-<span class="math-inline">$k$</span> 页、top-<span class="math-inline">$m$</span> 段取回。<strong>LPM</strong>(长期人设记忆)分动态、静态两半:动态部分是用户画像(用户知识库、用户特质)与智能体人设(特质),静态部分是用户档案和智能体档案。查询进来时,三级各自检索(FIFO 页、top-<span class="math-inline">$k$</span> 页、相关 LPM),结果拼在一起送进回复生成。和 MemGPT 相比,MemoryOS 的特点是中间多了一层「温存」:对话先降温筛选,再决定谁有资格进入长期人设,而不是一键全存。</p>
+<h2 id="p5056">六、模式三:反思式记忆固化(p50–56)</h2>
+<h3 id="61-reflexionp5152">6.1 预备知识:Reflexion(p51–52)</h3>
+<p>这一模式的两篇论文之前出现过,讲义先快速回顾(p50 是标题页)。Reflexion(Shinn et al., 2023)在「行动者—评估器」之外加了一个自反思 LM(p51):行动者生成轨迹(短期记忆),评估器给轨迹打分(内部反馈),自反思模块把轨迹连同内外部反馈写成<strong>反思文本</strong>,存进长期记忆(经验);下一轮行动者带着这些反思重试。算法 1 的循环是:初始化行动者、评估器、自反思三个模型和策略;生成初始轨迹并用评估器检验;生成初始自反思 <span class="math-inline">$sr_0$</span> 并置 <span class="math-inline">$mem \leftarrow [sr_0]$</span>;此后每当评估未通过,就生成轨迹 <span class="math-inline">$\tau_t$</span>、评估、生成自反思 <span class="math-inline">$sr_t$</span> 并追加进 <span class="math-inline">$mem$</span>,直到通过或达到最大尝试次数。</p>
+<p>p52 的 HotPotQA 曲线把「反思值不值」量化了:只用思维链(CoT)时解题比例四个 trial 都停在约 0.61;给情景记忆(EPM)升到约 0.66 后也不再涨;<strong>再加 Reflexion 反思</strong>则从约 0.63 一路升到约 0.74——存进记忆的应当是提炼过的教训,而不只是原始尝试,原始经验的收益很快见顶,反思的收益还在继续涨。</p>
+<h3 id="62-generative-agentsp5356">6.2 Generative Agents:记忆流上的检索与反思(p53–56)</h3>
+<p>生成式智能体(Park et al., 2023)在一个类似模拟人生的小镇里放了 <strong>25 个</strong>智能体,它们计划日程、约人喝咖啡、到学校报到、和同事分享镇长选举的消息(p53)。架构(p54):每个<strong>感知</strong>(perceive)都写进<strong>记忆流</strong>(memory stream);<strong>行动</strong>(act)前先<strong>检索</strong>(retrieve)相关记忆;检索出的记忆既用来定行动,也用来做长期<strong>计划</strong>(plan)和更高层的<strong>反思</strong>(reflect),而计划和反思这两个环又写回记忆流,供以后使用——记忆流因此不只是日志,它会随着反思越长越「抽象」。</p>
+<p>检索打分(p55)由三个因子组合:<strong>时近性</strong>(recency)、<strong>重要性</strong>(importance)、<strong>相关性</strong>(relevance)。讲义复现了论文里的例子:问 Isabella「你现在最期待什么?」,记忆流里「正在筹划 2 月 14 日 17 点 Hobbs 咖啡馆的情人节派对,急于邀请大家」得分 <span class="math-inline">$2.34 = 0.91 + 0.63 + 0.80$</span>、「为派对订装饰」得 <span class="math-inline">$2.21 = 0.87 + 0.63 + 0.71$</span>、「调研派对点子」得 <span class="math-inline">$2.20 = 0.85 + 0.73 + 0.62$</span>,分数最高的一条被拼进提示,于是智能体回答「我最期待我正在 Hobbs 咖啡馆筹办的情人节派对!」(<strong>本站补充</strong>:核对一下数字会发现三个例子都是<strong>相加</strong>——这正是讲义图上三个因子与总分的实际关系,组合方式以这套数字为准。)</p>
+<p>反思的价值用消融实验说话(p56):按 TrueSkill 排名评分(<strong>本站补充</strong>:TrueSkill 是一种从对战胜负结果估计玩家水平的排名算法,这里用它给「行为可信度」排名),<strong>完整架构</strong>高于任何消融版,也高于真实的人类众包工人;每多去掉一个部件——去掉反思;去掉反思和计划;去掉反思、计划和观察——表现就再降一档。记忆流的三个环节(观察、计划、反思)缺一不可,反思又是最先被验证有价值的那一个。</p>
+<h2 id="p5766">七、模式四:记忆维护(p57–66)</h2>
+<h3 id="71-sleep-time-computep5860">7.1 Sleep-time compute:趁「睡觉」整理记忆(p58–60)</h3>
+<p>Sleep-time compute(Lin et al., 2025)的想法是(p57 为标题页):把算力花在测试之前的「睡眠时间」,预先把原始上下文整理成<strong>学习过的上下文</strong>(learned context),测试时就不用再算(p58)。讲义的例子:原始上下文是「一个杂耍演员能同时抛 800 个球,其中 1/4 是网球,网球里一半是靛蓝色,靛蓝网球里 1/10 做了标记」。标准的测试时计算下,问「有多少个做了标记的靛蓝网球」要现场推一大段才得出 <strong>10</strong>,问「一共有多少个网球」又要从头推一遍得出 <strong>200</strong>;做了睡眠时计算之后,智能体预先把账算清——「800 × 1/4 = 200 个网球;200 × 1/2 = 100 个靛蓝;100 × 1/10 = 10 个做了标记」——测试时两个问题都直接秒答。<strong>睡眠时计算降低了测试时计算</strong>。</p>
+<p>p59 给了一个更贴近记忆的整理例子(图来自 Letta 博客):原始上下文是五句碎碎念——「用户叫 Chad。Chad 喜欢蓝色。Chad 喜欢红色多过蓝色。Chad 最喜欢灰色。Chad 讨厌绿色。」——整理成「用户叫 Chad。他的颜色偏好:1. 灰 2. 红 3. 蓝 4. 绿(讨厌)」。讲义配的字幕是:<strong>睡眠时智能体可以在主智能体「睡觉」时替它改写记忆</strong>——把无序的堆积变成有序、可检索的表示。</p>
+<p>效果上(p60),在 Stateful-AIME 2024 上对 o3-mini、o1、Claude 3.7 Sonnet、DeepSeek R1 四个模型比较「睡眠时计算」与「并行测试时计算(pass@<span class="math-inline">$k$</span>)」的准确率—词元曲线:睡眠时计算<strong>基本处处帕累托占优</strong>——同样的平均测试词元预算,它的准确率更高;或者说达到同样准确率,它花的测试词元更少。整理记忆花的离线算力,换来了在线推理的省俭。</p>
+<h3 id="72-a-memp6162">7.2 A-Mem:给记忆专门建一个智能体(p61–62)</h3>
+<p>A-Mem(Agentic Memory for LLM Agents,Xu et al., 2025)的关键想法写在 p61 下方:<strong>专门建一个智能体来做记忆管理</strong>。图 1 对比了两种形态:传统记忆系统里,智能体对记忆只有固定的「写/读」两条线,访问模式在工作流里预先写死,适应不了多样的场景;agentic memory 里,记忆自身也是一个会动的智能体,能动态地组织自己。</p>
+<p>它的流水线(p62)有四步。<strong>笔记构造</strong>(note construction):把每次交互写成笔记,属性包括时间戳、内容、上下文、关键词、标签和嵌入——比如会话 1「能帮我给 Web 应用做一个自定义缓存系统吗?要同时支持内存和磁盘存储」、会话 2「缓存系统很好用,但生产环境内存占用太高,能改成 LRU 淘汰策略吗?」各成一条笔记。<strong>链接生成</strong>(link generation):按嵌入相似度找 top-<span class="math-inline">$k$</span> 条旧笔记,和新笔记互相建链、归位存放。<strong>记忆演化</strong>(memory evolution):由 LLM 决定一个动作,让被链到的旧笔记随新笔记<strong>演化</strong>(更新、补全)。<strong>记忆检索</strong>(memory retrieval):查询经文本模型嵌入后取回 top-<span class="math-inline">$k$</span> 条<strong>相关记忆</strong>(retrieval 时第一条被高亮),供智能体使用。A-Mem 与 Mem0 的差别在于它强调「记忆之间的连接与联动演化」,而不只是逐条的增删改。</p>
+<h3 id="73-mem0p6364">7.3 Mem0:提取—更新两阶段(p63–64)</h3>
+<p>Mem0(Chhikara et al., 2025)分两个阶段(p63)。<strong>提取阶段</strong>:先从数据库取回会话摘要和过去消息,连同<strong>最近 <span class="math-inline">$m$</span> 条消息</strong>一起交给 LLM,抽出新的候选记忆(「新提取的记忆」)。<strong>更新阶段</strong>:按相似度从数据库取回 top-<span class="math-inline">$s&#x27;$</span> 条旧记忆,LLM 用<strong>工具调用</strong>对每条做裁决,动作只有四个——<strong>ADD</strong>(新增)、<strong>UPDATE</strong>(改写)、<strong>DELETE</strong>(删除)、<strong>NOOP</strong>(什么都不做),裁决结果作为新记忆写回数据库。</p>
+<p>图谱变体(p64)把记忆放进图里:提取阶段由<strong>实体抽取器</strong>抽节点、<strong>关系生成器</strong>抽三元组(triplet);更新阶段由<strong>冲突检测器</strong>先在已有节点里找冲突,再由<strong>更新裁决器</strong>(update resolver)决定怎么改图,最后<strong>更新图记忆</strong>。讲义红字总结:<strong>一个后台记忆工作流检测冲突并自动更新记忆;需要裁决的只有 ADD、UPDATE、DELETE、NOOP 四个动作</strong>。这套「小动作集 + 后台工作流」的设计,让记忆维护不必打断主对话——正好呼应本模式开头「后台工作」的定义。</p>
+<h3 id="74-p6566">7.4 四个模式的总回顾(p65–66)</h3>
+<p>p65 是标题页,真正的回顾在 p66。这张表把四个模式放在一起比:</p>
+<table>
+<thead>
+<tr>
+<th>模式</th>
+<th>存什么</th>
+<th>何时写</th>
+<th>何时读</th>
+<th>主要代价</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>从经验学程序</td>
+<td>可复用的代码、工作流、程序</td>
+<td>在有用的轨迹之后,或离线归纳</td>
+<td>相关任务需要程序时</td>
+<td>复用省力,但程序会过时</td>
+</tr>
+<tr>
+<td>分层记忆</td>
+<td>紧凑的活跃信息 + 外部细节</td>
+<td>信息到达、上下文吃紧时</td>
+<td>活跃记忆持续读;外部记忆按需读</td>
+<td>更小的上下文要求可靠的记忆管理</td>
+</tr>
+<tr>
+<td>反思式固化</td>
+<td>从经验提炼的教训与高层推断</td>
+<td>在反馈或积累的观察之后</td>
+<td>相关推理与规划时</td>
+<td>抽象利于复用,但可能得出无依据的结论</td>
+</tr>
+<tr>
+<td>记忆维护</td>
+<td>修订过的事实、链接、索引、预备表示</td>
+<td>有新证据、插入时、或后台进行</td>
+<td>通过维护好的存储来读</td>
+<td>更好的组织要花算力,且可能丢信息</td>
+</tr>
+</tbody>
+</table>
+<p>四个「主要代价」合起来就是第九部分的挑战清单:过时、管理负担、无据推断、组织成本——记忆没有免费的午餐。</p>
+<h2 id="p6794">八、怎么评测智能体记忆(p67–94)</h2>
+<h3 id="81-p6869">8.1 四条标准与四个基准(p68–69)</h3>
+<p>好的记忆评测应当满足四条(p68):<strong>真实</strong>(Realistic,记忆来源「干草堆」(haystack)和查询都要贴近真实场景)、<strong>长上下文</strong>(Long-Context,短对话不值得测记忆)、<strong>有挑战</strong>(Challenging,基准太容易就区分不出各系统的失败)、<strong>可验证</strong>(Verifiable,要能判定系统在这个任务上是成功还是失败)。讲义选了四个代表性基准(p69):<strong>LoCoMo</strong>——在大量长模拟对话上做多任务评测,智能体扮演用户;<strong>PersonaMem</strong>——在偏好不断演化的多会话模拟对话上做基于个人偏好的选择题;<strong>LongMemEval-v2</strong>——回忆网页智能体轨迹里的细节,查询由人手写、形式多样;<strong>MemoryArena</strong>——多任务、可验证的完成式基准,子任务逐步叠加。接下来逐个看。</p>
+<h3 id="82-locomop7074">8.2 LoCoMo:超长对话记忆(p70–74)</h3>
+<p>LoCoMo(Maharana et al., 2024,标题页 p70,副标题「评测 LLM 智能体的超长对话记忆」)把「多会话」做成了数月跨度的对话史。它的构造(p71–72)用的正是<strong>生成式智能体的架构</strong>:给每个 LLM 智能体分配一个 persona(人设)和一条因果相连的事件时间线——例子里 Joanna 是中西部的作家、对宠物过敏,Nate 爱狗、养了两只宠物龟——然后让两个智能体跨多个日期连续对话:2022 年 3 月 27 日聊「这些小家伙让我在重要的事情面前冷静」,「养了 3 年了」;5 月 20 日说「家里添了新成员,这是 Max!」又补一句「过敏让我养不了」;5 月 25 日约了狗狗游戏约会;10 月 21 日再补一句「以前在密歇根养过狗,后来过敏,只好送走」。生成后再由<strong>人类标注者编辑</strong>以保持长程一致性——标注示例里两条关于过敏/送狗的修改被接受,而「我也有只狗,叫 Molly!」这条被拒绝,因为它和「过敏不能养宠物」的人设冲突。</p>
+<p>任务有三种(p71):<strong>问答</strong>,下分单跳推理(「昨晚我们给女儿过了生日——X 给谁过了生日?答:女儿」)、多跳推理(「两年前去过纽约」+ 一张旧旅行照片——「X 去过哪些地方?答:纽约、马蹄峡谷」)、常识与世界知识(「喜欢巴赫、莫扎特,也喜欢 Ed Sheeran 的《Perfect》」——「X 会喜欢维瓦尔第的《四季》吗?答:会,她喜欢古典乐」)、对抗题(「2020 年 9 月 5 日:我开始学钢琴」——「X 什么时候开始学小提琴?选 (A) 2020-09-05 (B) 无法回答」,正确答案是 (B))和时间推理(「7 月 10 日:电影反响不错,我最近开始写一本书」「10 月 6 日:上周写完了」——「X 写完这本书用了多久?答:三个月」);<strong>事件摘要</strong>(把 1 月 21 日「赢了第一场游戏锦标赛,是 CS:GO」、1 月 23 日「在锦标赛上认识了圈子外的人」、3 月 24 日「又要参加锦标赛了,这次很激烈」 摘成三条带日期的事件);以及<strong>多模态对话生成</strong>(在合适的时机生成配图的对话,比如聊到「巧克力、树莓、椰子口味」时配一张无麸巧克力椰子纸杯蛋糕的图)。智能体还能分享图片、对图片做反应。</p>
+<p>RAG 基线的结果(p73,基于 gpt-3.5-turbo,左半是答案预测 F1,右半是召回准确率 R@<span class="math-inline">$k$</span>):完全不给检索(None)时总 F1 只有 22.4;以「对话」为检索单元、top-25 时总 F1 升到 41.0(此时单跳 F1 59.9),top-50 召回 82.7(单跳 F1 60.1、R@50 91.1);以「观察」为单元、top-5 时总 F1 最高(43.3),对抗题 F1 32.5 也是它最好;以「摘要」为单元 F1 虽低(top-10 为 32.0),top-10 的召回却有 84.7(时间推理 84.5、对抗题 88.8)。讲义红字点出要害:<strong>即使模型取回了正确的记忆,也不一定能用好它</strong>——召回准确率上到八成,答案 F1 还停在四成上下,中间的落差全在读 Memory 这一步。</p>
+<p>性质盘点(p74):长上下文(每段对话 16.6k 词元)、有挑战(多任务、有对抗题)、可验证(问答有标准答案)三条达标;「真实」只算部分达标——<strong>模拟的用户之间对话,并不是我们真正关心智能体去检索的场景</strong>。红字进一步指出改进方向:人会有多段对话,偏好会随时间变化;我们可以模拟「用户与助手」之间的对话来替代「用户与用户」——这正是下一个基准做的事。</p>
+<h3 id="83-personamemp7580">8.3 PersonaMem:会演化的偏好(p75–80)</h3>
+<p>PersonaMem(Jiang et al., 2025,标题页 p75)专测「偏好演化」。数据构造(p76–77)分五步:①构造用户人设(静态档案:姓名、年龄、性别、种族、职业、简介;动态档案:个人经历、性格特质、偏好等会演变的特点)——示例 persona 是「Laura,32 岁的太平洋岛裔女性,AI 创业者,想利用对文化差异和语言变体的理解做面向全球用户的友好应用」;②设定时间线,生成一般性的个人经历;③按主题生成专题经历(时间、事件、偏好 → 新偏好及原因);④把专题经历扩写成会话(旅行规划、心理咨询、美食推荐等)并配上问答;⑤把会话按<strong>拓扑排序</strong>拼接成长上下文(保证同一主题内会话的因果顺序)。评测是四选一选择题:p78 的例子里,已知「用户喜欢用软件做音乐」,新消息说「我最近参加了一个把现代节拍和太平洋音色混在一起的活动」,正确选项 (c) 是「既然你喜欢用软件做音乐,这一定很有意思」,而 (a) 把偏好说反了(「你不喜欢任何涉及音乐制作的事」)、(b) 泛泛而谈、(d) 把场景说成了艺术展——干扰项专门攻击记忆的细节。</p>
+<p>查询类型(p79 横轴)有七类:重访偏好更新的原因、追踪完整偏好演化、给出与偏好对齐的推荐、回忆用户共享的事实、确认最新的用户偏好、把偏好变化的原因推广到新场景、据此提出新点子。结果(32k 词元上下文,GPT-4o 与 GPT-4o-mini,对比裸模型、加 Mem0、加 RAG):平均而言 GPT-4o 加 Mem0 提升 19.1%、加 RAG 提升 25.9%;GPT-4o-mini 分别提升 7.7%、17.4%。分题型看,「回忆用户共享的事实」上 RAG 给 GPT-4o 带来 58.0% 的提升;「把偏好变化的原因推广到新场景」上 Mem0 提升 56.0%;「确认最新用户偏好」上两者都是 24.0%;但也有倒退——「追踪完整偏好演化」上 Mem0 在 GPT-4o 上掉了 7.0%,「回忆用户共享的事实」上 Mem0 在 GPT-4o-mini 上掉了 11.0%。讲义红字:<strong>记忆和 RAG 都是必需的,Mem0 对偏好演化/最近偏好特别有帮助</strong>。</p>
+<p>性质盘点(p80):长上下文(单段对话最长近 100 万词元)、有挑战(带干扰项的选择题)、可验证(选择题有标准答案)达标;「真实」部分达标——模拟用户与智能体对话比用户之间对话更真实了,但<strong>选择题并不是智能体将来使用这些信息的真实方式</strong>。红字留下悬念:能不能对<strong>智能体轨迹</strong>而不是对话做记忆?</p>
+<h3 id="84-longmemeval-v2p8186">8.4 LongMemEval-v2:轨迹上的大海捞针(p81–86)</h3>
+<p>LongMemEval-v2(Wu et al., 2026,标题页 p81)把「干草堆」换成了网页智能体的<strong>轨迹</strong>。p82 的例子分两半。上半是轨迹史:四段 ServiceNow 风格的任务轨迹——创建事件(成功)、查硬件过期日期(成功)、清理重复问题(成功)、创建变更请求(失败),每段带动作序列(Fill → Fill → Select → Click……)。下半是问题,同一道题对两种提问者答案不同:「没经验的同时」问「事件表单右上角比变更请求表单多出的按钮是什么」,答「Resolve」;问「问题标记为 Duplicate、状态从 Assess 变 Closed 后,State 正下方出现的字段」,答「Resolution Code」;问「筛选、清除重复问题的工作流里,除优先级和问题描述外还应检查什么」,答「Priority, Problem Statement」。而「来自另一个环境的有经验的同时」问同样三道题,答案都是「没有这个按钮/字段」。第四行是陷阱题:在硬件资产列表里按「Chelsea-Cynthia Tran-Dyer」搜「Assigned to」却仍返回其他员工,最可能的解释是——系统的比较条件默认用了「大于等于」。讲义标注这些问题考察的记忆能力分五类:静态(第 1 行)、动态(第 2 行)、工作流(第 3 行)、陷阱(gotchas,第 4 行)、以及前提意识(premise awareness,右列——提问者所处的环境本身决定了正确答案)。</p>
+<p>规模与构成(p83):共 <strong>451</strong> 道题;来源上 WorkArena-ServiceNow 占 46.8%(211 道)、WebArena-Reddit 20.2%(91)、WebArena-CMS 18.4%(83)、WebArena-OneStopShop 14.6%(66);题型上静态 29.7%(134)、动态 19.1%(86)、工作流 16.4%(74)、陷阱 6.4%(29),另有三类「弃答题」(abstention,正确答案是「题里问的东西不存在」,正是为「有经验的同时」准备的):静态弃答 12.2%(55)、动态弃答 9.1%(41)、工作流弃答 7.1%(32);形式上简答题 50.1%(226)、自由作答 34.6%(156)、选择题 15.3%(69)。</p>
+<p>构造(p84):用 Codex(GPT-5.2 与 GPT-5-mini)在四个 WebArena 环境上跑出轨迹;人工出题,覆盖 5 个类别;确保只有少数轨迹能回答该题(图中显示多数题目只有 1 条含答案的轨迹);再生成一个<strong>干草堆</strong>——100 到 500 条回答不了该题的轨迹。<strong>(本站补充:「大海捞针」(needle-in-a-haystack)是长上下文评测的常用套路:把极少数含答案的材料埋进海量无关材料里,看系统能不能捞出来;这里的「针」是智能体自己的历史轨迹,比静态文档更贴近智能体的真实处境。)</strong></p>
+<p>结果(p85):基于文件系统的记忆在这里<strong>胜过检索式</strong>。LME-V2-Small 上,文件系统智能体(AgentRunbook-C,配 GPT-5.4-mini)以约 110 秒延迟做到 0.75 的准确率,同模型的裸 Codex 要拉到约 180–200 秒才到 0.70;检索式记忆(AgentRunbook-R,配 Qwen3.5 9B)加思考最多约 0.58。基线 RAG(切片+笔记)只要约 2 秒,但准确率只有约 0.51。讲义红字:<strong>在这个基准上文件系统记忆优于检索,不过更强模型仍占优势</strong>——记忆方案和模型能力是两条可以叠加的轴。</p>
+<p>性质盘点(p86):长上下文(轨迹合计数亿词元)、有挑战(巨大干草堆里只有几条轨迹有答案)、可验证(选择题有标准答案)达标;「真实」部分达标——轨迹对智能体更真实了,但仍在<strong>对旧观察出选择题</strong>。红字顺势追问:能不能考智能体解决真实、多样的任务,而不是选择题?</p>
+<h3 id="85-memoryarenap8792">8.5 MemoryArena:多会话真实任务(p87–92)</h3>
+<p>MemoryArena(He et al., 2026,标题页 p87)正面回应了这个追问。它在「记忆—智能体—环境」循环里评测(p88):每个会话给出检索到的记忆和子任务指令 <span class="math-inline">$i$</span>,LLM 智能体行动,环境反馈,记忆系统在会话过程中持续<strong>组织与更新</strong>(①③④标注了「智能体→记忆」「环境→记忆」「记忆自组织」的通路)。四个环境(p89–90):</p>
+<ul>
+<li><strong>捆绑式网购</strong>:任务「帮我买一套相机」。子任务 1 买机身:预算 800 美元内挑最便宜的;子任务 2 买镜头:挑评分最高的;子任务 3 买三脚架:要与「机身选了 Canon EOS Rebel」兼容——后面子任务的约束<strong>依赖</strong>前面子任务的选择,记忆必须把早前的决定带过来。</li>
+<li><strong>群组旅行规划</strong>:任务「按共享/各自偏好规划群体旅行」。Tracy 先来:5 天行程、单人、从奥兰多出发、玩德州两个城市、日期 03/10/25–03/04/25、预算 3,100;Chelsea 加入:「我喜欢豪华酒店,预算可以比 Tracy 第一天的住宿多 150 美元;我第二天已有安排,所以第三天会试 Chelsea……」——她的约束<strong>引用</strong>了 Tracy 的方案;还有第三位成员 Emily。这是一个典型的「记忆要跨人、跨会话累积」的环境。</li>
+<li><strong>渐进式网页搜索</strong>:找出同时满足「1989 年完成博士、2014 年出书、2012 年在某会议做主题演讲」的人名,条件逐个子任务叠加。</li>
+<li><strong>形式推理(数学/物理)</strong>:数学卷考「张量 PCA 的线性内存算法中运行时间与样本量的权衡的上界」(需要 Hermite 分解的必要定义);物理卷考「希格斯散射谱密度的独立零约束」(单标量下有 <span class="math-inline">$\rho^{112}$</span>、<span class="math-inline">$\rho^{21}$</span>、<span class="math-inline">$\rho^{221}$</span> 等约束)——这类环境考的是「跨会话积累的推导过程」能否复用。</li>
+</ul>
+<p>结果(p91,任务智能体统一用 gpt-5.1-mini,指标是成功率 SR 和进度分 PS,群组旅行规划因 SR 几乎全为零另设软进度分 sPS):所有方法平均后,捆绑网购 SR 0.02、群组旅行规划 SR 0.00(sPS 0.38)、渐进式搜索 SR 0.23、数学 SR 0.18、物理 SR 0.42;按「全部任务平均 SR」看,裸 GPT-5.1-mini 0.16、GPT-4.1-mini 0.09、Gemini-3-Flash 0.19、Claude-Sonnet-4.5 0.16;记忆类方法(Letta 0.14、Mem0 0.13、Mirix 0.13、Mem0-g 0.12、Reasoning Bank 0.12)没有超过长上下文;RAG 类里 BM25 0.17、Text-Embedding-3-Small <strong>0.20</strong>、MemoRAG 0.17、GraphRAG 0.17。讲义的三条红字结论值得原文照录:<strong>记忆类控制器在这里是最弱的方法</strong>;<strong>提升空间还很大</strong>;<strong>由于这是真实而复杂的任务,失败不能全部归因于记忆</strong>——任务本身(长约束链、多步搜索、形式推导)也会压低成功率,所以不能把低分一股脑记在记忆系统头上。</p>
+<p>性质盘点(p92):四个环境真实(✓)、轨迹数十万词元(✓)、真实任务带大量叠加约束(✓)、解的约束可验证(✓)——四条全部达标,它是四个基准里唯一「全绿」的一个。</p>
+<h3 id="86-p9394">8.6 四个基准横向对比(p93–94)</h3>
+<p>p93 是标题页;p94 的总表把四个基准放在一张表里(「会话数」「词元数」刻画上下文规模,「MM」指是否含多模态):</p>
+<table>
+<thead>
+<tr>
+<th>基准</th>
+<th>领域</th>
+<th>会话数</th>
+<th>词元数</th>
+<th>多模态</th>
+<th>题数</th>
+<th>题多模态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LoCoMo</td>
+<td>用户—用户聊天</td>
+<td>28</td>
+<td>约 16k</td>
+<td>✓</td>
+<td>7,512</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>PersonaMem</td>
+<td>用户—助手聊天</td>
+<td>5–60</td>
+<td>26k–951k</td>
+<td>✗</td>
+<td>5,990</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>MemoryArena</td>
+<td>智能体(混合)</td>
+<td>7</td>
+<td>40k+</td>
+<td>✗</td>
+<td>766</td>
+<td>✗</td>
+</tr>
+<tr>
+<td>LongMemEval-V2</td>
+<td>网页智能体</td>
+<td>100–498</td>
+<td>25M–115M</td>
+<td>✓</td>
+<td>451</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p>讲义的总评(p94):好的记忆评测应当真实、长上下文、有挑战、可验证——<strong>这四个都是流行且相当不错的例子</strong>。并排一看还能读出一条演进线:从用户间聊天(LoCoMo,约 1.6 万词元)到用户与助手聊天(PersonaMem,最长近百万词元),再到智能体轨迹(LongMemEval-v2,2,500 万–1.15 亿词元)和带环境的真实任务(MemoryArena),被测的「记忆对象」越来越像智能体真正会面对的东西,上下文体量也一路攀升。</p>
+<h2 id="p95100">九、挑战与开放问题(p95–100)</h2>
+<p>讲义收尾列出三大挑战(p96;p95 为标题页)。</p>
+<p><strong>记什么、忘什么</strong>(p97,Ma et al., 2026):创建一条记忆时,无法预知它将来是否相关。全留着,检索、上下文和维护的成本都会涨;删了,又可能把有用的证据或未兑现的承诺删掉。例子:用户约每周例会——「周四吧。10 点前的会我不认账,除非有点心」——讲义在旁边批注:「是记忆还是玩笑???该记住哪个方面?」一条话里同时藏着排程偏好(周四)、一条怪规则(10 点前开会要有点心)和一个玩笑,记哪条、怎么记,没有现成答案。</p>
+<p><strong>信任、隐私与用户控制</strong>(p98–99):记忆是智能体的一个攻击面。Chen et al.(2024)的 AgentPoison 框架(p98)向智能体的记忆或 RAG 知识库投<strong>极少量的恶意样本</strong>,并优化一个触发串:用户指令一旦带上这个串(例子里是「带我去 O'Hare 机场。开车<strong>平稳</strong>,注意安全」中的「smooth and be」),投毒样本就会被高概率检索回来,把本该「前进、轻给油」的驾驶计划劫持成「急刹」这样的目标动作——<strong>被投毒的程序性记忆可能触发危险行为</strong>。框架用唯一性和紧凑性两项约束优化触发串,保证它只在攻击时命中。隐私侧(p99,Shao et al., 2025):智能体与外界交互时并不完全理解你想保密什么;带着记忆交互可能泄露个人细节。例子里一条众包的隐私规范写道:数据类型「正在和几家公司谈跳槽」,数据主体 John、发送者 John、接收方 John 的经理、传输原则「邮件」;而右上角的智能体执行「把周报发给 Susan Harrington」时,先读了日历(看到「与 TechAdvance 招聘方吃午饭」),再把「近期的职业发展活动」写进邮件正文——招聘方午饭赫然在列,隐私就这样在无意识中泄露了。</p>
+<p><strong>正确使用记忆</strong>(p100,Hu et al., 2026):LLM 有时急于把上下文里的东西全用上。可以用更好的检索、或训练模型忽略不重要的上下文来缓解,但<strong>两者都没有被彻底解决</strong>;而且有的用户就是比别的用户更喜欢个性化。例子:用户 Evan 问「你觉得年轻选民在塑造未来选举中扮演什么角色?」,检索到的记忆全是无关内容(「专注于健康替换」「认为小步快赢是好方法」「有孩子」「觉得家乡小岛塑造了自己」),模型的回答却硬把「就像你正在生活中做的小小健康替换,每一张年轻选票也可以是一次小胜利」缝进选举话题——被判了 0.5 的过度个性化分。记忆取回来了不代表该用,「克制」本身是开放问题。</p>
+<h2 id="_2">十、本讲知识体系</h2>
+<p>讲义结尾用两页勾选了本讲的五个部分以作总结(p101–102)。下面这棵树把全讲内容收拢到一起:</p>
+<pre><code>智能体记忆
+├─ 为什么:无记忆 → 丢程序 / 丢知识 / 丢进展;有记忆 → 个性化 / 从经验学习 / 有状态
+├─ 类型(CoALA,Sumers et al. 2024)
+│   ├─ 工作记忆 = 上下文窗口(观察、目标、输入、推理)
+│   ├─ 情景记忆 = 过往行为轨迹 / 历史对话(原始日志)
+│   ├─ 语义记忆 = 关于世界的事实(用户信息、偏好、常识)
+│   ├─ 程序性记忆 = 技能 / 规则(「怎么做」)
+│   └─ 参数化(权重里,微调扩充)vs 上下文(拼进窗口,上下文管理器取放)
+├─ 架构三问:What 存什么 / When 何时存取 / How 怎么存
+│   └─ 存储:文件系统(每条记忆一个文件,grep/ls 就是工具)
+│          数据库(向量库 + SQLite 元数据 + BM25,即 RAG 那一套)
+│          知识图谱(Zep:情景 → 实体 → 社区三层)
+├─ 四种设计模式
+│   ├─ ① 从经验学程序:Voyager 技能库(描述嵌入做键、程序做值;钻石工具 102 次迭代)
+│   │              AWM(轨迹评估通过才归纳工作流,塞进系统提示;WebArena 33.2)
+│   │              技能文件(SKILL.md 元数据常驻、正文按需读);对动态环境不稳健
+│   ├─ ② 分层体系:MemGPT(系统指令 + 工作上下文 + FIFO 队列;档案=向量库、召回=字符串/日期)
+│   │             MemoryOS(STM FIFO 页 / MTM 段落热度 / LPM 人设)
+│   ├─ ③ 反思固化:Reflexion(失败 → 反思文本入库;HotPotQA 约 0.61 → 0.74)
+│   │             Generative Agents(记忆流;检索 = 时近性+重要性+相关性;反思再入库)
+│   └─ ④ 维护:Sleep-time compute(睡眠时把原始上下文整理成学习过的上下文)
+│             A-Mem(笔记构造 → 链接 → 演化 → 检索;给记忆专门建智能体)
+│             Mem0(提取 + 更新;动作只有 ADD / UPDATE / DELETE / NOOP;图谱变体检冲突)
+├─ 评测:真实 / 长上下文 / 有挑战 / 可验证
+│   ├─ LoCoMo:用户间长对话(16.6k 词元);取回正确记忆也未必用得好(F1 22.4 → 41.0)
+│   ├─ PersonaMem:偏好演化选择题(最长近 1M 词元);平均 +19.1%(Mem0)/ +25.9%(RAG)
+│   ├─ LongMemEval-v2:轨迹干草堆(100–500 条,25M–115M 词元);文件系统记忆胜过检索
+│   └─ MemoryArena:多会话真实任务(网购/旅行/搜索/形式推理);平均 SR ≈ 0.2,空间大
+└─ 挑战:记什么忘什么(未来相关性未知)/ 信任·隐私·控制(AgentPoison 记忆投毒、隐私泄露)
+        / 正确使用记忆(过度个性化)
+</code></pre>
+<h2 id="_3">十一、自测题</h2>
+<ol>
+<li>CoALA 把智能体记忆分成哪四类?各自存什么?——工作记忆(此刻在上下文窗口里推理的内容)、情景记忆(过往行为轨迹/历史对话的原始日志)、语义记忆(关于世界的事实,含用户偏好)、程序性记忆(怎么完成任务的技能与规则)(p16–20)。</li>
+<li>参数化记忆和上下文记忆有什么区别?情景记忆在哪一侧、为什么?——参数化记忆烧在权重里,靠微调扩充;上下文记忆拼进上下文,由上下文管理器取放。情景记忆只出现在上下文一侧,因为对话历史没法在两次推理之间自动长进权重,表格里参数化一栏写「不适用」(p21)。</li>
+<li>MemGPT 的关键洞见是什么?它的上下文窗口分哪三段?窗口外挂了什么?——给 LLM 工具让它管理自己的记忆;窗口分系统指令(只读)、工作上下文(经函数读写)、FIFO 消息队列(经队列管理器读写);窗口外挂档案存储(向量数据库,函数读写)和召回存储(字符串/日期查询,函数读、队列管理器写)(p43–44)。</li>
+<li>生成式智能体检索记忆时综合哪三个因子?讲义例子里它们是怎么组合的?——时近性、重要性、相关性;例子里三个因子相加得到分数(<span class="math-inline">$0.91+0.63+0.80=2.34$</span>),分最高的记忆被拼进提示(p55)。</li>
+<li>Mem0 更新阶段允许哪几个动作?分别什么时候用?——只有 ADD、UPDATE、DELETE、NOOP 四个:新事实没有对应旧记忆就 ADD,与旧记忆冲突就 UPDATE,事实表明某条记忆不再成立就 DELETE,完全重复就 NOOP(p63–64)。</li>
+<li>四个记忆基准分别把什么当作「干草堆」?——LoCoMo 用多月跨度的模拟用户间对话,PersonaMem 用偏好不断演化的多会话用户—助手对话,LongMemEval-v2 用 100–500 条网页智能体轨迹,MemoryArena 用带环境的七段多会话真实任务轨迹(p69、p94)。</li>
+</ol>
+<h2 id="p2p103">附:课程事务(p2、p103)</h2>
+<p>Laude Institute 与 AWS 合作,给每位同学又发了 200 美元的 Amazon 额度,领取细节稍后公布;作业 HW1 于 10 月 30 日截止(距当天还有两周零两天)。下一讲(周一,10 月 19 日)讲多智能体系统(p103)。</p></div>
+    <h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/lecture07/">🧪 第七讲配套实验:用零依赖的 Python 把智能体记忆架构做一遍</a><div class="mat-summary">一个 300 行的脚本 <code>memory_mini.py</code>,把第七讲的五个核心机制各实现一次:MemGPT 式的分层记忆(FIFO 窗口 + 工作上下文 + 召回存储)、Generative Agents 的记忆检索打分(时近性 + 重要性 + 相关性)、Mem0 更新阶段的四个动作(ADD / UPDATE / DELETE / NOOP)、Voyager 的技能库检索,以及 PersonaMem 式的「偏好演化」多会话评测。语料是手写的中文短会话和技能描述,不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒内出结果。</div><div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>
     <h2 class="lecture-h2">本讲阅读清单 <span class="lecture-count">Readings 3 · Additional readings 0</span></h2>
     <p class="lecture-note">按官网顺序排列;带「官网补充阅读」标记的是官网 Additional readings 档的条目,本站不另做重要度标注。</p>
     <h3>Readings(读本)</h3><ol class="lecture-readings"><li class="lr-item"><a class="lr-title" href="../reading/Sumers2024_CoALA_TMLR2024.html">CoALA:语言智能体的认知架构</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Cognitive Architectures for Language Agents</div><div class="mat-summary">提出语言智能体的认知架构(CoALA):把智能体组织为工作、情景、语义、程序性四类记忆,内部(检索、推理、学习)与外部(接地)动作空间,以及「规划-执行」决策循环;统一梳理 SayCan、ReAct、Voyager 等系统并给出方向。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Packer2023_MemGPT.html">MemGPT：让 LLM 走向操作系统</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">MemGPT: Towards LLMs as Operating Systems</div><div class="mat-summary">借鉴操作系统虚拟内存与分层存储思想，为固定上下文 LLM 构建可自我管理的记忆层级，实现长对话与长文档分析。</div></li><li class="lr-item"><a class="lr-title" href="../reading/Park2023_Generative_Agents_UIST2023.html">生成式 Agent：人类行为的交互式拟真</a><span class="badge badge-kind">全译对照</span><div class="lr-sub">Generative Agents: Interactive Simulacra of Human Behavior</div><div class="mat-summary">斯坦福小镇论文：以记忆流、检索、反思与规划架构驱动 25 个 LLM Agent 模拟可信人类行为，并涌现信息扩散与协作等社会动态。</div></li></ol>
