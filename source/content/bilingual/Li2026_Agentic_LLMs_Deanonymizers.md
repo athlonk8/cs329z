@@ -28,10 +28,10 @@ On December 4, 2025, Anthropic released Anthropic Interviewer, an AI tool for ru
 ### 1 引言与背景
 
 ::: en
-On December 4, 2025, Anthropic introduced Anthropic Interviewer, an AI-powered tool for conducting qualitative interviews at scale (Handa et al., 2025). As part of this launch, Anthropic conducted a large-scale interview study with 1,250 professionals — the general workforce (N=1,000), scientists (N=125), and creatives (N=125) — and publicly released all interview transcripts on Hugging Face (Anthropic, 2025).
+On December 4, 2025, Anthropic introduced Anthropic Interviewer, an AI-powered tool for conducting qualitative interviews at scale (Handa et al., 2025). As part of this launch, Anthropic conducted a large-scale interview study with 1,250 professionals — the general workforce ($N = 1{,}000$), scientists ($N = 125$), and creatives ($N = 125$) — and publicly released all interview transcripts on Hugging Face (Anthropic, 2025).
 :::
 
-2025 年 12 月 4 日,Anthropic 推出了 Anthropic Interviewer——一个以大规模方式开展定性访谈的 AI 驱动工具(Handa et al., 2025)。作为此次发布的一部分,Anthropic 完成了一项覆盖 1,250 位专业人士的大规模访谈研究——一般职场人士(N=1,000)、科学家(N=125)与创意工作者(N=125)——并将全部访谈转录公开发布在 Hugging Face 上(Anthropic, 2025)。
+2025 年 12 月 4 日,Anthropic 推出了 Anthropic Interviewer——一个以大规模方式开展定性访谈的 AI 驱动工具(Handa et al., 2025)。作为此次发布的一部分,Anthropic 完成了一项覆盖 1,250 位专业人士的大规模访谈研究——一般职场人士($N = 1{,}000$)、科学家($N = 125$)与创意工作者($N = 125$)——并将全部访谈转录公开发布在 Hugging Face 上(Anthropic, 2025)。
 
 ::: en
 The dataset release is justified by participant consent. However, the full consent process is not disclosed, and participants may reasonably be under the impression that the data release is anonymized: for example, the interview script of the general workforce¹ subset reassures them that “I’ll be taking notes during our chat, but rest assured that anything you share won’t be personally attributed to you. The insights we gather will be used to improve our understanding of AI’s role in work environments.” — emphasizing the benefits yet downplaying the re-identification risks.
@@ -96,7 +96,7 @@ In the one case where the LLM assigned very high confidence but I did not count 
 ### 4 影响
 
 ::: en
-**Re-identification attacks made easy and scalable** — My experiments programmatically invoked LLM APIs to perform the attacks. The API cost is low, with each transcript re-identification attempt costing less than $0.5 with about 4 minutes of run time. I also evaluated a no-code variant of the attack by directly prompting user-facing LLM services that provide web search capabilities, which was similarly successful. Prior research has demonstrated that LLMs plus agentic capabilities can facilitate the aggregation of public information for privacy-invasive tasks such as building user profiles and customizing phishing emails (Mireshghallah & Li, 2025; Kim et al., 2025), and this work provides a concrete example of using them for re-identification attacks that can yield material harms (discussed below).
+**Re-identification attacks made easy and scalable** — My experiments programmatically invoked LLM APIs to perform the attacks. The API cost is low, with each transcript re-identification attempt costing less than \$0.5 with about 4 minutes of run time. I also evaluated a no-code variant of the attack by directly prompting user-facing LLM services that provide web search capabilities, which was similarly successful. Prior research has demonstrated that LLMs plus agentic capabilities can facilitate the aggregation of public information for privacy-invasive tasks such as building user profiles and customizing phishing emails (Mireshghallah & Li, 2025; Kim et al., 2025), and this work provides a concrete example of using them for re-identification attacks that can yield material harms (discussed below).
 :::
 
 **重识别攻击变得容易且可规模化** —— 我的实验通过程序化调用 LLM API 来执行攻击。API 成本很低,每份转录的重识别尝试成本不到 0.5 美元,运行时间约 4 分钟。我还评估了攻击的无代码(no-code)变体——直接向提供网络搜索能力的面向用户的 LLM 服务发提示——同样取得了成功。此前研究已证明,LLM 加上智能体能力可促进公开信息的聚合,用于侵犯隐私的任务,例如构建用户画像、定制钓鱼邮件(Mireshghallah & Li, 2025; Kim et al., 2025);本文则提供了一个具体实例,说明它们可被用于可能造成实质伤害的重识别攻击(见下文讨论)。

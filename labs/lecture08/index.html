@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture08.html">L8</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第八讲配套实验:用零依赖的 Python 把多智能体系统做一遍</h1>
+<p>一个 215 行的脚本 <code>mas_mini.py</code>,把第八讲(多智能体系统)的五个核心概念各实现一次:四种编排拓扑的复杂度账本、MetaGPT 式留言板的发布订阅、Magentic-One 式任务台账与停滞检测、MAST 式失败分类统计、从众(conformity)的机制缩影。语料是 5 条 Flappy Bird 开发的 SOP 消息、3 个编码子任务、50 条人工标注的 toy 失败轨迹和 60 个智能体的项目选择,不下载任何模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 mas_mini.py
+</code></pre>
+<p>几秒内跑完,固定随机种子(2026),输出可复现。没有任何第三方依赖。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】编排拓扑账本</td>
+<td>四种编排模式(p17–21)与复杂度表(p22)</td>
+<td>独立模式只多付 1 次聚合调用;去中心化通信开销 <span class="math-inline">$d\cdot n$</span> 随轮数放大;并行的收益是用协调买来的</td>
+</tr>
+<tr>
+<td>【2】留言板</td>
+<td>MetaGPT 的共享消息池、发布 / 订阅(p40–42)</td>
+<td>全广播 20 条投递 → 订阅后 4 条;工程师只从 <code>WriteTasks</code> 里拿任务</td>
+</tr>
+<tr>
+<td>【3】任务台账</td>
+<td>任务台账四件事(p54)与 Magentic-One 的停滞计数(p55)</td>
+<td>无台账 12 轮全部空转;有台账在停滞 <span class="math-inline">$&gt;2$</span> 时重新规划,4 轮做完</td>
+</tr>
+<tr>
+<td>【4】失败统计</td>
+<td>MAST 失败分类法(p70–72)</td>
+<td>50 条 toy 轨迹里「系统设计问题」占比最高(44.0%),与讲义 44.2% 的排序一致</td>
+</tr>
+<tr>
+<td>【5】从众</td>
+<td>行为问题:从众(p77–78)</td>
+<td>没有留言板时第一名 27%;留言板 + 跟风后 67% 的智能体挤进同一个项目</td>
+</tr>
+</tbody>
+</table>
+<p>一个诚实的说明:脚本里<strong>没有任何真 LLM</strong>。所有「智能体」都是手写规则或查表——第【1】部分直接按公式计数,不跑对话;第【2】部分的消息内容是写死的 5 条 SOP 文本;第【3】部分用「整体冲一把永远无进展、逐个击破每项 0.7 成功率」这条规则代替模型的解题能力;第【4】部分的 50 条轨迹标签是编造的标注(只为演示统计方法);第【5】部分用「以概率 chase 跟风当前最热门项目」代替模型的从众倾向。它们演示的是<strong>机制</strong>(消息怎么路由、台账怎么触发重规划、占比怎么算),不是模型行为本身。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>【1】四种编排拓扑的复杂度账本(n=4 个智能体,k=2 步,d=3 轮,r=2 轮,p=6 条点对点消息)
+  拓扑              LLM 调用    通信开销    顺序深度    并行因子
+  SAS(单智能体)            2       0       2       1
+  MAS 独立               9       1       2       4
+  MAS 去中心化            25      12       3       4
+  MAS 中心化             18       8       2       4
+  MAS 混合              24      14       2       4
+
+【2】MetaGPT 式留言板:结构化消息的发布与订阅
+  发布:ProjectManager  cause_by=WriteTasks   「任务拆分:先实现游戏循环,再做碰撞检测」
+  收到的消息条数(全广播 vs. 订阅):
+    Engineer        广播 4 条 → 订阅 1 条
+  总投递量:20 条 → 4 条; 工程师只从 WriteTasks 里拿到任务,不会被需求/设计的消息刷屏。
+
+【3】任务台账:停滞检测与重新规划(3 个子任务,最多 12 轮)
+  无台账(naive):
+    第 1轮:无进展,仍用「整体冲一把」
+    ……(每一轮都一样)
+    → 未完成:碰撞检测/管道生成/计分系统 仍待做,12 轮全部空转
+  有台账(Magentic-One 式):
+    第 1轮:无进展,停滞计数=1;当前策略=bulk
+    第 2轮:无进展,停滞计数=2;当前策略=bulk
+    第 3轮:无进展,停滞计数=3 &gt; 2 → 重新规划:改用「逐个击破」
+    第 4轮:有进展;当前策略=divide
+    → 完成:碰撞检测/管道生成/计分系统,用时 4 轮
+
+【4】MAST 式失败统计:对 50 条 toy 失败轨迹做分类汇总
+  共标注 50 条失败轨迹,大类占比:
+    系统设计问题   22 条 = 44.0%(讲义 p72:44.2%)
+    智能体间错位   16 条 = 32.0%(讲义 p72:32.3%)
+    任务验证     12 条 = 24.0%(讲义 p72:23.5%)
+  最常见的三个失败模式:步骤重复(8 条);推理与行动不符(6 条);不遵守任务规范(6 条)
+
+【5】从众:同一群智能体,有没有留言板两种结局(各 60 个智能体、6 个候选项目)
+  各自独立(无留言板):第一名 棋类 AI 16 人(27%),第二名 天气面板 15 人;前两名合计 31 人(52%)
+  能看到别人的选择(留言板 + 跟风):第一名 棋类 AI 40 人(67%),第二名 光线追踪器 5 人;前两名合计 45 人(75%)
+</code></pre>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>调拓扑参数</strong>:把 <code>topologies(n=4, k=2, d=3, r=2, p=6)</code> 的 <code>d</code> 从 3 改到 10,看去中心化的通信开销怎么从 12 涨到 40——这就是讲义 p22 里 <span class="math-inline">$d\cdot n$</span> 的含义;再对比 <code>r</code> 变化时中心化的编排器调用 <span class="math-inline">$O(r)$</span> 怎么涨。</li>
+<li><strong>改订阅表</strong>:往 <code>SUBSCRIPTIONS["Engineer"]</code> 里加上 <code>"WriteDesign"</code>,观察总投递量变成 5 条,想想讲义 p41 里「订阅」粒度的取舍——消息少了会漏上下文(p12 的「信息丢失」),多了会刷屏。</li>
+<li><strong>调停滞阈值</strong>:把 <code>demo_ledger</code> 里 <code>stall &gt; 2</code> 改成 <code>stall &gt; 0</code> 或 <code>stall &gt; 5</code>,看完成用时怎么变——阈值太敏感会在正常的慢启动上乱重规划,太迟钝则在无效循环里烧预算。</li>
+<li><strong>加一个不跟风的智能体</strong>:把 <code>demo_conformity</code> 里 <code>chase</code> 改成每个智能体从 <code>[0, 0.3, 0.6, 0.9]</code> 里随机抽取,观察多样性(p11 的「更广探索」)和从众(p78)之间怎么平衡。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第八讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="mas_mini.py" target="_blank" rel="noopener"><code>mas_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>

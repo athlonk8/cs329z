@@ -212,10 +212,10 @@ The second setting, called Shell-only, is adapted from the interactive coding fr
 第二种设定称为 **Shell-only**,改编自 Yang 等 [59] 提出的交互式编码框架。沿用 InterCode 环境,该基线系统让 LM 通过与 Linux 上的 shell 进程交互来解决 issue。与 SWE-agent 一样,模型预测基于交互结束后代码库的最终状态自动生成。
 
 ::: en
-Metrics. We report % Resolved or pass@1 as the main metric, which is the proportion of instances for which all tests pass successfully after the model generated patch is applied to the repository [20]. We also report the $ Avg. Cost metric, the API inference cost incurred by SWE-agent averaged over all successfully resolved instances. Due to budget constraints, we set the per-instance budget to $4; if a run exceeded this budget, existing edits were submitted automatically.
+Metrics. We report % Resolved or pass@1 as the main metric, which is the proportion of instances for which all tests pass successfully after the model generated patch is applied to the repository [20]. We also report the \$ Avg. Cost metric, the API inference cost incurred by SWE-agent averaged over all successfully resolved instances. Due to budget constraints, we set the per-instance budget to \$4; if a run exceeded this budget, existing edits were submitted automatically.
 :::
 
-**指标**。我们以 % Resolved(解决率)或 pass@1 为主指标:模型生成的补丁应用到仓库后全部测试通过的实例比例 [20]。我们还报告 **$ Avg. Cost** 指标:SWE-agent 在所有成功解决实例上的平均 API 推理成本。受预算限制,我们把单实例预算设为 4 美元;若一次运行超出预算,则自动提交已有的编辑。
+**指标**。我们以 % Resolved(解决率)或 pass@1 为主指标:模型生成的补丁应用到仓库后全部测试通过的实例比例 [20]。我们还报告 **\$ Avg. Cost** 指标:SWE-agent 在所有成功解决实例上的平均 API 推理成本。受预算限制,我们把单实例预算设为 4 美元;若一次运行超出预算,则自动提交已有的编辑。
 
 ::: en
 Configuration search. During the design process of SWE-agent, we arrived at the final ACI design through qualitative analysis of system behavior on a small set of hand-picked examples from the development split of SWE-bench. For the remaining hyperparameter choices, we performed a sweep over the window size, history processing, and decoding temperature, shown in §B.1.
@@ -233,7 +233,7 @@ Across all systems, SWE-agent w/ GPT-4 Turbo achieves the best performance all-a
 
 **表 1:SWE-agent 在 SWE-bench 测试集全量与 Lite 子集上的主结果**(在 SWE-bench [20] 确立的 SWE-agent、Basic CLI 与检索增强生成 RAG 设定下评测;脚注:不同模型的 token 数因分词器不同而不可直接比较):
 
-| 模型 | SWE-bench % Resolved | SWE-bench $ Avg. Cost | Lite % Resolved | Lite $ Avg. Cost |
+| 模型 | SWE-bench % Resolved | SWE-bench \$ Avg. Cost | Lite % Resolved | Lite \$ Avg. Cost |
 |---|---|---|---|---|
 | **RAG** w/ GPT-4 Turbo | 1.31 | 0.13 | 2.67 | 0.13 |
 | **RAG** w/ Claude 3 Opus | 3.79 | 0.25 | 4.33 | 0.25 |
@@ -260,7 +260,7 @@ In Table 2, SWE-agent yields strong performance on HumanEvalFix with 88.3% pass@
 
 [图 4: SWE-agent w/ GPT-4 Turbo Pass@k performance across 6 runs on SWE-bench Lite.]
 
-图 4 中文说明:SWE-agent + GPT-4 Turbo 在 SWE-bench Lite 上 6 次运行的 pass@k 性能。横轴为 k(1 到 6),纵轴为 % Resolved(约 15%-35%):pass@1 约 18%,随 k 增长至 k=6 时约 25%-30%,曲线表明多次尝试仍有提升空间,且平均方差相对较低。
+图 4 中文说明:SWE-agent + GPT-4 Turbo 在 SWE-bench Lite 上 6 次运行的 pass@k 性能。横轴为 $k$(1 到 6),纵轴为 % Resolved(约 15%-35%):pass@1 约 18%,随 $k$ 增长至 $k = 6$ 时约 25%-30%,曲线表明多次尝试仍有提升空间,且平均方差相对较低。
 
 ### 5.1 ACI 设计分析
 
@@ -294,10 +294,10 @@ Human user interfaces are not always suitable as agent-computer interfaces. Curr
 **人类用户界面并不总适合作智能体-计算机接口**。当前 LMs 在 Linux shell 环境中搜索相关内容时容易踩多种坑:一些探索模式(如 `cd`、`ls`、`cat` 的链条)极其低效;`grep` 或 `find` 查找可能表现更好,但偶尔产出大量无关结果行。我们假设:更快的导航与信息更丰富的搜索接口可以实现更好的定位。
 
 ::: en
-Figure 5 compares the Shell-only setting to two different search interfaces. Iterative search, directly inspired by traditional user interfaces for search, e.g., Vim or VSCode, shows results one by one via the file viewer. Agents can look through results using next and prev actions. Each result displays the matching line along with n surrounding lines of context. An advantage is that an agent can begin editing directly after seeing the relevant code in its search. However, when given a large number of search results, agents tend to look through every match exhaustively, calling next until each result has been inspected. This inefficient behavior can exhaust an agent's cost budget or context window, leading to even worse performance than the not having additional search tools at all (15.7%↓ 2.3 for No search vs. 12.0%↓ 6.0 with Iterative search).
+Figure 5 compares the Shell-only setting to two different search interfaces. Iterative search, directly inspired by traditional user interfaces for search, e.g., Vim or VSCode, shows results one by one via the file viewer. Agents can look through results using next and prev actions. Each result displays the matching line along with $n$ surrounding lines of context. An advantage is that an agent can begin editing directly after seeing the relevant code in its search. However, when given a large number of search results, agents tend to look through every match exhaustively, calling next until each result has been inspected. This inefficient behavior can exhaust an agent's cost budget or context window, leading to even worse performance than the not having additional search tools at all (15.7%↓ 2.3 for No search vs. 12.0%↓ 6.0 with Iterative search).
 :::
 
-图 5 比较 Shell-only 设定与两种不同的搜索接口。**迭代式搜索(Iterative search)**直接受传统搜索用户界面(如 Vim 或 VSCode)启发,通过文件查看器逐条展示结果,智能体用 `next` 与 `prev` 动作翻看;每条结果显示匹配行及周围 n 行上下文。优点是智能体在搜索中看到相关代码后可直接开始编辑。然而,面对大量搜索结果,智能体倾向于**穷尽式地翻看每一条匹配**,不断调用 `next` 直到检查完每条结果。这种低效行为会耗尽智能体的成本预算或上下文窗口,导致性能甚至比完全没有额外搜索工具还差(无搜索 15.7%,↓2.3;迭代式搜索 12.0%,↓6.0)。
+图 5 比较 Shell-only 设定与两种不同的搜索接口。**迭代式搜索(Iterative search)**直接受传统搜索用户界面(如 Vim 或 VSCode)启发,通过文件查看器逐条展示结果,智能体用 `next` 与 `prev` 动作翻看;每条结果显示匹配行及周围 $n$ 行上下文。优点是智能体在搜索中看到相关代码后可直接开始编辑。然而,面对大量搜索结果,智能体倾向于**穷尽式地翻看每一条匹配**,不断调用 `next` 直到检查完每条结果。这种低效行为会耗尽智能体的成本预算或上下文窗口,导致性能甚至比完全没有额外搜索工具还差(无搜索 15.7%,↓2.3;迭代式搜索 12.0%,↓6.0)。
 
 [图 5: Three different Search interfaces for task instance pvlib__pvlib-python-1224. In Shell-only, an agent performs localization using only standard bash commands and utilities. Compared to Iterative search, Summarized search shows an exhaustive list of search results and provides guidance on refining under-specified queries.]
 
@@ -420,16 +420,16 @@ Editing remains challenging for agents. A non-trivial minority of edit actions r
 **编辑对智能体仍然困难**。相当一部分(不可忽视的少数)edit 动作触发 linting 错误:在 2,294 个任务实例中,SWE-agent + GPT-4 Turbo 有 1,185 条轨迹(51.7%)含 1 次以上失败编辑。虽然智能体从失败编辑中恢复的次数多于失败,但**随着失败编辑累积,恢复概率下降**。"恢复"指连续若干次失败编辑之后紧接一次成功编辑的序列。任意一次编辑尝试最终成功的概率为 90.5%;而在一次失败编辑之后,这一概率骤降至 57.2%。更多编辑现象见附录 B.3.3,智能体生成修复的数据见附录 B.6。
 
 ::: en
-Agents succeed quickly and fail slowly. We find that runs submitted relatively early are much more likely to be successful compared to those submitted after a larger number of steps or cost. We show in Table 15 the distribution of resolved and unresolved instances, including only instances that did not exhaust their budget. We observe that successful runs complete earlier and at a cheaper cost than unsuccessful ones. In general, successful instances solved by SWE-agent w/ GPT 4 finish with a median cost of $1.21 and 12 steps compared to a mean of $2.52 and 21 steps for unsuccessful ones. Furthermore, we find that 93.0% of resolved instances are submitted before exhausting their cost budget, compared to 69.0% of instances overall. For these reasons, we suspect that increasing the maximum budget or token limit are unlikely to substantially increase performance. More statistics about how trajectories typically conclude are in §B.9.
+Agents succeed quickly and fail slowly. We find that runs submitted relatively early are much more likely to be successful compared to those submitted after a larger number of steps or cost. We show in Table 15 the distribution of resolved and unresolved instances, including only instances that did not exhaust their budget. We observe that successful runs complete earlier and at a cheaper cost than unsuccessful ones. In general, successful instances solved by SWE-agent w/ GPT 4 finish with a median cost of \$1.21 and 12 steps compared to a mean of \$2.52 and 21 steps for unsuccessful ones. Furthermore, we find that 93.0% of resolved instances are submitted before exhausting their cost budget, compared to 69.0% of instances overall. For these reasons, we suspect that increasing the maximum budget or token limit are unlikely to substantially increase performance. More statistics about how trajectories typically conclude are in §B.9.
 :::
 
 **智能体成功得快、失败得慢**。我们发现相对较早提交的运行,远比较大步数或高成本后才提交的运行更可能成功。表 15(附录)展示已解决与未解决实例的分布(仅含未耗尽预算的实例)。我们观察到:成功的运行完成得更早、成本更低。总体上,SWE-agent + GPT-4 解决的成功实例以中位数 **1.21 美元、12 步**完成,而失败实例平均 **2.52 美元、21 步**。此外,**93.0%** 的已解决实例在耗尽成本预算前提交,而全部实例中这一比例为 69.0%。基于这些原因,我们怀疑提高最大预算或 token 上限不太可能大幅提升性能。轨迹通常如何收尾的更多统计见附录 B.9。
 
 ::: en
-Most failures are incorrect implementations. We use GPT-4o to automatically categorize unresolved trajectories (SWE-agent w/ GPT-4 Turbo on SWE-bench Lite, n = 248) into one of 9 manually defined categories described in Table 9. On a hand-labeled validation set, the LM's judgment agrees with the authors' on 87% of instances. From Figure 8, about half (52.0%) of unresolved instances fall into the Incorrect Implementation or Overly Specific Implementation categories, suggesting that agents' proposed solutions often simply fail to functionally address the issue or are insufficiently general solutions. Cascading failed edits make up another 23.4% of failures. More details in §B.4.
+Most failures are incorrect implementations. We use GPT-4o to automatically categorize unresolved trajectories (SWE-agent w/ GPT-4 Turbo on SWE-bench Lite, $n = 248$) into one of 9 manually defined categories described in Table 9. On a hand-labeled validation set, the LM's judgment agrees with the authors' on 87% of instances. From Figure 8, about half (52.0%) of unresolved instances fall into the Incorrect Implementation or Overly Specific Implementation categories, suggesting that agents' proposed solutions often simply fail to functionally address the issue or are insufficiently general solutions. Cascading failed edits make up another 23.4% of failures. More details in §B.4.
 :::
 
-**大多数失败是错误实现**。我们用 GPT-4o 把未解决的轨迹(SWE-agent + GPT-4 Turbo 在 SWE-bench Lite 上,n=248)自动归类到表 9(附录)所述 9 个人工定义类别之一;在人工标注的验证集上,LM 判断与作者在 87% 的实例上一致。由图 8,约一半(52.0%)的未解决实例落入"错误实现(Incorrect Implementation)"或"过于特化的实现(Overly Specific Implementation)"类别,说明智能体提出的解往往根本没能从功能上解决 issue,或是解得不够通用。级联的失败编辑另占失败的 23.4%。更多细节见附录 B.4。
+**大多数失败是错误实现**。我们用 GPT-4o 把未解决的轨迹(SWE-agent + GPT-4 Turbo 在 SWE-bench Lite 上,$n = 248$)自动归类到表 9(附录)所述 9 个人工定义类别之一;在人工标注的验证集上,LM 判断与作者在 87% 的实例上一致。由图 8,约一半(52.0%)的未解决实例落入"错误实现(Incorrect Implementation)"或"过于特化的实现(Overly Specific Implementation)"类别,说明智能体提出的解往往根本没能从功能上解决 issue,或是解得不够通用。级联的失败编辑另占失败的 23.4%。更多细节见附录 B.4。
 
 [图 8: Failure mode distribution for SWE-agent w/ GPT-4 Turbo trajectories of unresolved instances. Each instance is labeled automatically using an LM with the categories from Table 9.]
 
@@ -440,7 +440,7 @@ Most failures are incorrect implementations. We use GPT-4o to automatically cate
 #### 6.1 软件工程基准
 
 ::: en
-Code generation benchmarks, which evaluate models on the task of synthesizing code from natural language descriptions, have served as a long-standing bellwether for measuring LM performance [5, 1, 15, 30]. Subsequent works have built upon the code generation task formulation to contribute new benchmarks that translate problems to different (programming) languages [3, 49], incorporate third-party libraries [25, 29], introduce derivative code completion tasks [18, 32], increase test coverage [26], change the edit scope [8, 9, 64], and add robustness to dataset contamination [19]. Code generation problems are largely self-contained, with short problem descriptions (∼100 lines) and corresponding solutions that are similarly brief, requiring nothing more complex than basic language primitives. Tests are either handwritten or generated synthetically via fuzz testing. In recent months, the rapid development of LMs has begun to saturate many of these benchmarks. For instance, the top method solves 94.4% of HumanEval [70].
+Code generation benchmarks, which evaluate models on the task of synthesizing code from natural language descriptions, have served as a long-standing bellwether for measuring LM performance [5, 1, 15, 30]. Subsequent works have built upon the code generation task formulation to contribute new benchmarks that translate problems to different (programming) languages [3, 49], incorporate third-party libraries [25, 29], introduce derivative code completion tasks [18, 32], increase test coverage [26], change the edit scope [8, 9, 64], and add robustness to dataset contamination [19]. Code generation problems are largely self-contained, with short problem descriptions ($\sim 100$ lines) and corresponding solutions that are similarly brief, requiring nothing more complex than basic language primitives. Tests are either handwritten or generated synthetically via fuzz testing. In recent months, the rapid development of LMs has begun to saturate many of these benchmarks. For instance, the top method solves 94.4% of HumanEval [70].
 :::
 
 代码生成基准——评测模型从自然语言描述合成代码的任务——一直是衡量 LM 性能的老牌风向标 [5, 1, 15, 30]。后续工作在代码生成任务形式化之上构建了新基准:把问题翻译到不同(编程)语言 [3, 49]、纳入第三方库 [25, 29]、引入衍生的代码补全任务 [18, 32]、提高测试覆盖率 [26]、改变编辑范围 [8, 9, 64]、增强对数据集污染的稳健性 [19]。代码生成问题大体是自包含的:问题描述短(约 100 行),对应解同样简短,所需的不过是基本语言原语;测试要么手写、要么经模糊测试合成生成。近几个月,LM 的快速发展已开始使许多此类基准饱和——例如最优方法已解决 HumanEval 的 94.4% [70]。

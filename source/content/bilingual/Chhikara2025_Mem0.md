@@ -90,52 +90,52 @@ Our architecture follows an incremental processing paradigm, enabling it to oper
 我们的架构遵循增量式（incremental）处理范式，使其能在进行中的对话内无缝运行。如图 2 所示，完整的流水线架构由两个阶段组成：**抽取（extraction）**与**更新（update）**。
 
 ::: en
-The extraction phase initiates upon ingestion of a new message pair (mₜ₋₁, mₜ), where mₜ represents the current message and mₜ₋₁ the preceding one. This pair typically consists of a user message and an assistant response, capturing a complete interaction unit. To establish appropriate context for memory extraction, the system employs two complementary sources: (1) a conversation summary S retrieved from the database that encapsulates the semantic content of the entire conversation history, and (2) a sequence of recent messages {mₜ₋ₘ, mₜ₋ₘ₊₁, ..., mₜ₋₂} from the conversation history, where m is a hyperparameter controlling the recency window. To support context-aware memory extraction, we implement an asynchronous summary generation module that periodically refreshes the conversation summary. This component operates independently of the main processing pipeline, ensuring that memory extraction consistently benefits from up-to-date contextual information without introducing processing delays. While S provides global thematic understanding across the entire conversation, the recent message sequence offers granular temporal context that may contain relevant details not consolidated in the summary. This dual contextual information, combined with the new message pair, forms a comprehensive prompt P = (S, {mₜ₋ₘ, ..., mₜ₋₂}, mₜ₋₁, mₜ) for an extraction function ϕ implemented via an LLM. The function ϕ(P) then extracts a set of salient memories Ω = {ω₁, ω₂, ..., ωₙ} specifically from the new exchange while maintaining awareness of the conversation's broader context, resulting in candidate facts for potential inclusion in the knowledge base.
+The extraction phase initiates upon ingestion of a new message pair $(m_{t-1}, m_t)$, where $m_t$ represents the current message and $m_{t-1}$ the preceding one. This pair typically consists of a user message and an assistant response, capturing a complete interaction unit. To establish appropriate context for memory extraction, the system employs two complementary sources: (1) a conversation summary $S$ retrieved from the database that encapsulates the semantic content of the entire conversation history, and (2) a sequence of recent messages $\{m_{t-m}, m_{t-m+1}, \ldots, m_{t-2}\}$ from the conversation history, where $m$ is a hyperparameter controlling the recency window. To support context-aware memory extraction, we implement an asynchronous summary generation module that periodically refreshes the conversation summary. This component operates independently of the main processing pipeline, ensuring that memory extraction consistently benefits from up-to-date contextual information without introducing processing delays. While $S$ provides global thematic understanding across the entire conversation, the recent message sequence offers granular temporal context that may contain relevant details not consolidated in the summary. This dual contextual information, combined with the new message pair, forms a comprehensive prompt $P = (S, \{m_{t-m}, \ldots, m_{t-2}\}, m_{t-1}, m_t)$ for an extraction function $\varphi$ implemented via an LLM. The function $\varphi(P)$ then extracts a set of salient memories $\Omega = \{\omega_1, \omega_2, \ldots, \omega_n\}$ specifically from the new exchange while maintaining awareness of the conversation's broader context, resulting in candidate facts for potential inclusion in the knowledge base.
 :::
 
-**抽取阶段**在新消息对 (mₜ₋₁, mₜ) 到达时启动，其中 mₜ 表示当前消息，mₜ₋₁ 表示前一条消息。这一对通常由一条用户消息和一条助手回复组成，构成一个完整的交互单元。为给记忆抽取建立合适的语境，系统采用两个互补的来源：(1) 从数据库取回的**对话摘要 S**，它概括了整个对话历史的语义内容；(2) 对话历史中的近期消息序列 {mₜ₋ₘ, mₜ₋ₘ₊₁, ..., mₜ₋₂}，其中 m 是控制近期窗口大小的超参数。为支持上下文感知的记忆抽取，我们实现了一个**异步摘要生成模块**，周期性地刷新对话摘要。该组件独立于主流水线运行，确保记忆抽取始终受益于最新的语境信息而不引入处理延迟。S 提供跨整个对话的全局主题理解，而近期消息序列提供细粒度的时序上下文，其中可能包含尚未整合进摘要的相关细节。这一双重上下文信息与新消息对一起，构成完整的提示 P = (S, {mₜ₋ₘ, ..., mₜ₋₂}, mₜ₋₁, mₜ)，交给由 LLM 实现的抽取函数 ϕ。函数 ϕ(P) 随后专门从新交互中抽取一组显著记忆 Ω = {ω₁, ω₂, ..., ωₙ}，同时保持对对话更宏观语境的感知，得到可能纳入知识库的候选事实。
+**抽取阶段**在新消息对 $(m_{t-1}, m_t)$ 到达时启动，其中 $m_t$ 表示当前消息，$m_{t-1}$ 表示前一条消息。这一对通常由一条用户消息和一条助手回复组成，构成一个完整的交互单元。为给记忆抽取建立合适的语境，系统采用两个互补的来源：(1) 从数据库取回的**对话摘要 $S$**，它概括了整个对话历史的语义内容；(2) 对话历史中的近期消息序列 $\{m_{t-m}, m_{t-m+1}, \ldots, m_{t-2}\}$，其中 $m$ 是控制近期窗口大小的超参数。为支持上下文感知的记忆抽取，我们实现了一个**异步摘要生成模块**，周期性地刷新对话摘要。该组件独立于主流水线运行，确保记忆抽取始终受益于最新的语境信息而不引入处理延迟。$S$ 提供跨整个对话的全局主题理解，而近期消息序列提供细粒度的时序上下文，其中可能包含尚未整合进摘要的相关细节。这一双重上下文信息与新消息对一起，构成完整的提示 $P = (S, \{m_{t-m}, \ldots, m_{t-2}\}, m_{t-1}, m_t)$，交给由 LLM 实现的抽取函数 $\varphi$。函数 $\varphi(P)$ 随后专门从新交互中抽取一组显著记忆 $\Omega = \{\omega_1, \omega_2, \ldots, \omega_n\}$，同时保持对对话更宏观语境的感知，得到可能纳入知识库的候选事实。
 
 [图 2: Architectural overview of the Mem0 system showing extraction and update phase. The extraction phase processes messages and historical context to create new memories. The update phase evaluates these extracted memories against similar existing ones, applying appropriate operations through a Tool Call mechanism. The database serves as the central repository, providing context for processing and storing updated memories.]
 
 图 2 说明：Mem0 系统架构总览，展示抽取阶段与更新阶段。抽取阶段处理消息与历史上下文以创建新记忆；更新阶段将这些抽取出的记忆与相似的既有记忆对照评估，通过**工具调用（Tool Call）机制**应用相应操作；数据库作为中心仓库，既为处理提供上下文，也存储更新后的记忆。
 
 ::: en
-Following extraction, the update phase evaluates each candidate fact against existing memories to maintain consistency and avoid redundancy. This phase determines the appropriate memory management operation for each extracted fact ωᵢ ∈ Ω. Algorithm 1, mentioned in Appendix B, illustrates this process. For each fact, the system first retrieves the top s semantically similar memories using vector embeddings from the database. These retrieved memories, along with the candidate fact, are then presented to the LLM through a function-calling interface we refer to as a 'tool call.' The LLM itself determines which of four distinct operations to execute: ADD for creation of new memories when no semantically equivalent memory exists; UPDATE for augmentation of existing memories with complementary information; DELETE for removal of memories contradicted by new information; and NOOP when the candidate fact requires no modification to the knowledge base. Rather than using a separate classifier, we leverage the LLM's reasoning capabilities to directly select the appropriate operation based on the semantic relationship between the candidate fact and existing memories. Following this determination, the system executes the provided operations, thereby maintaining knowledge base coherence and temporal consistency.
+Following extraction, the update phase evaluates each candidate fact against existing memories to maintain consistency and avoid redundancy. This phase determines the appropriate memory management operation for each extracted fact $\omega_i \in \Omega$. Algorithm 1, mentioned in Appendix B, illustrates this process. For each fact, the system first retrieves the top s semantically similar memories using vector embeddings from the database. These retrieved memories, along with the candidate fact, are then presented to the LLM through a function-calling interface we refer to as a 'tool call.' The LLM itself determines which of four distinct operations to execute: ADD for creation of new memories when no semantically equivalent memory exists; UPDATE for augmentation of existing memories with complementary information; DELETE for removal of memories contradicted by new information; and NOOP when the candidate fact requires no modification to the knowledge base. Rather than using a separate classifier, we leverage the LLM's reasoning capabilities to directly select the appropriate operation based on the semantic relationship between the candidate fact and existing memories. Following this determination, the system executes the provided operations, thereby maintaining knowledge base coherence and temporal consistency.
 :::
 
-抽取之后，**更新阶段**将每条候选事实与既有记忆对照评估，以维护一致性并避免冗余。该阶段为每条抽取出的事实 ωᵢ ∈ Ω 确定合适的记忆管理操作。附录 B 中的算法 1 展示了这一过程。对每条事实，系统首先用向量嵌入从数据库检索语义最相似的 top-s 条记忆。这些检索到的记忆连同候选事实一起，通过我们称为"**工具调用（tool call）**"的函数调用接口呈现给 LLM。由 LLM 自身决定执行四种操作中的哪一种：**ADD**——当不存在语义等价记忆时创建新记忆；**UPDATE**——用互补信息增强既有记忆；**DELETE**——移除被新信息矛盾的记忆；**NOOP**——候选事实无需对知识库做任何修改。我们不使用单独的分类器，而是利用 LLM 的推理能力，基于候选事实与既有记忆之间的语义关系直接选择合适的操作。这一判定之后，系统执行相应操作，从而维护知识库的连贯性与时序一致性。
+抽取之后，**更新阶段**将每条候选事实与既有记忆对照评估，以维护一致性并避免冗余。该阶段为每条抽取出的事实 $\omega_i \in \Omega$ 确定合适的记忆管理操作。附录 B 中的算法 1 展示了这一过程。对每条事实，系统首先用向量嵌入从数据库检索语义最相似的 top-s 条记忆。这些检索到的记忆连同候选事实一起，通过我们称为"**工具调用（tool call）**"的函数调用接口呈现给 LLM。由 LLM 自身决定执行四种操作中的哪一种：**ADD**——当不存在语义等价记忆时创建新记忆；**UPDATE**——用互补信息增强既有记忆；**DELETE**——移除被新信息矛盾的记忆；**NOOP**——候选事实无需对知识库做任何修改。我们不使用单独的分类器，而是利用 LLM 的推理能力，基于候选事实与既有记忆之间的语义关系直接选择合适的操作。这一判定之后，系统执行相应操作，从而维护知识库的连贯性与时序一致性。
 
 ::: en
-In our experimental evaluation, we configured the system with 'm' = 10 previous messages for contextual reference and 's' = 10 similar memories for comparative analysis. All language model operations utilized GPT-4o-mini as the inference engine. The vector database employs dense embeddings to facilitate efficient similarity search during the update phase.
+In our experimental evaluation, we configured the system with '$m$' = 10 previous messages for contextual reference and '$s$' = 10 similar memories for comparative analysis. All language model operations utilized GPT-4o-mini as the inference engine. The vector database employs dense embeddings to facilitate efficient similarity search during the update phase.
 :::
 
-在我们的实验评估中，系统配置为 m = 10 条既往消息作为上下文参考、s = 10 条相似记忆用于对比分析。所有语言模型操作均使用 GPT-4o-mini 作为推理引擎。向量数据库采用稠密嵌入，以在更新阶段支持高效的相似度搜索。
+在我们的实验评估中，系统配置为 $m = 10$ 条既往消息作为上下文参考、$s = 10$ 条相似记忆用于对比分析。所有语言模型操作均使用 GPT-4o-mini 作为推理引擎。向量数据库采用稠密嵌入，以在更新阶段支持高效的相似度搜索。
 
 #### 2.2 Mem0g
 
 ::: en
-The Mem0g pipeline, illustrated in Figure 3, implements a graph-based memory approach that effectively captures, stores, and retrieves contextual information from natural language interactions (Zhang et al., 2022). In this framework, memories are represented as a directed labeled graph G = (V, E, L), where:
+The Mem0g pipeline, illustrated in Figure 3, implements a graph-based memory approach that effectively captures, stores, and retrieves contextual information from natural language interactions (Zhang et al., 2022). In this framework, memories are represented as a directed labeled graph $G = (V, E, L)$, where:
 
-- Nodes V represent entities (e.g., Alice, San_Francisco)
-- Edges E represent relationships between entities (e.g., lives_in)
-- Labels L assign semantic types to nodes (e.g., Alice-Person, San_Francisco-City)
+- Nodes $V$ represent entities (e.g., Alice, San_Francisco)
+- Edges $E$ represent relationships between entities (e.g., lives_in)
+- Labels $L$ assign semantic types to nodes (e.g., Alice-Person, San_Francisco-City)
 :::
 
-如图 3 所示的 Mem0g 流程实现了一种基于图的记忆方法，能有效地从自然语言交互中捕捉、存储并检索上下文信息（Zhang et al., 2022）。在该框架中，记忆被表示为**有向标签图 G = (V, E, L)**，其中：
+如图 3 所示的 Mem0g 流程实现了一种基于图的记忆方法，能有效地从自然语言交互中捕捉、存储并检索上下文信息（Zhang et al., 2022）。在该框架中，记忆被表示为**有向标签图 $G = (V, E, L)$**，其中：
 
-- 节点 V 表示实体（如 Alice、San_Francisco）；
-- 边 E 表示实体间的关系（如 lives_in）；
-- 标签 L 为节点赋予语义类型（如 Alice–Person、San_Francisco–City）。
+- 节点 $V$ 表示实体（如 Alice、San_Francisco）；
+- 边 $E$ 表示实体间的关系（如 lives_in）；
+- 标签 $L$ 为节点赋予语义类型（如 Alice–Person、San_Francisco–City）。
 
 [图 3: Graph-based memory architecture of Mem0g illustrating entity extraction and update phase. The extraction phase uses LLMs to convert conversation messages into entities and relation triplets. The update phase employs conflict detection and resolution mechanisms when integrating new information into the existing knowledge graph.]
 
 图 3 说明：Mem0g 的基于图的记忆架构，展示实体抽取与更新阶段。抽取阶段用 LLM 将对话消息转换为实体与关系三元组；更新阶段在把新信息整合进既有知识图时，采用冲突检测与消解机制。
 
 ::: en
-Each entity node v ∈ V contains three components: (1) an entity type classification that categorizes the entity (e.g., Person, Location, Event), (2) an embedding vector eᵥ that captures the entity's semantic meaning, and (3) metadata including a creation timestamp tᵥ. Relationships in our system are structured as triplets in the form (vₛ, r, v_d), where vₛ and v_d are source and destination entity nodes, respectively, and r is the labeled edge connecting them.
+Each entity node $v \in V$ contains three components: (1) an entity type classification that categorizes the entity (e.g., Person, Location, Event), (2) an embedding vector $e_v$ that captures the entity's semantic meaning, and (3) metadata including a creation timestamp $t_v$. Relationships in our system are structured as triplets in the form $(v_s, r, v_d)$, where $v_s$ and $v_d$ are source and destination entity nodes, respectively, and $r$ is the labeled edge connecting them.
 :::
 
-每个实体节点 v ∈ V 包含三个组成部分：(1) 实体类型分类，对实体进行归类（如 Person、Location、Event）；(2) 嵌入向量 eᵥ，捕捉该实体的语义；(3) 元数据，包括创建时间戳 tᵥ。在我们的系统中，关系被组织为形如 (vₛ, r, v_d) 的三元组，其中 vₛ 与 v_d 分别是源实体节点与目标实体节点，r 是连接它们的带标签边。
+每个实体节点 $v \in V$ 包含三个组成部分：(1) 实体类型分类，对实体进行归类（如 Person、Location、Event）；(2) 嵌入向量 $e_v$，捕捉该实体的语义；(3) 元数据，包括创建时间戳 $t_v$。在我们的系统中，关系被组织为形如 $(v_s, r, v_d)$ 的三元组，其中 $v_s$ 与 $v_d$ 分别是源实体节点与目标实体节点，$r$ 是连接它们的带标签边。
 
 ::: en
 The extraction process employs a two-stage pipeline leveraging LLMs to transform unstructured text into structured graph representations. First, an entity extractor module processes the input text to identify a set of entities along with their corresponding types. In our framework, entities represent the key information elements in conversations—including people, locations, objects, concepts, events, and attributes that merit representation in the memory graph. The entity extractor identifies these diverse information units by analyzing the semantic importance, uniqueness, and persistence of elements in the conversation. For instance, in a conversation about travel plans, entities might include destinations (cities, countries), transportation modes, dates, activities, and participant preferences—essentially any discrete information that could be relevant for future reference or reasoning.
@@ -144,10 +144,10 @@ The extraction process employs a two-stage pipeline leveraging LLMs to transform
 抽取过程采用两阶段流水线，利用 LLM 将非结构化文本转换为结构化的图表示。首先，**实体抽取器（entity extractor）**模块处理输入文本，识别一组实体及其对应类型。在我们的框架中，实体代表对话中的关键信息元素——包括人、地点、物品、概念、事件与属性，凡值得在记忆图中表示者皆属之。实体抽取器通过分析对话中各元素的语义重要性、唯一性与持久性来识别这些多样的信息单元。例如，在一段关于旅行计划的对话中，实体可能包括目的地（城市、国家）、交通方式、日期、活动与参与者偏好——本质上是任何可能对将来参考或推理有意义的离散信息。
 
 ::: en
-Next, a relationship generator component derives meaningful connections between these entities, establishing a set of relationship triplets that capture the semantic structure of the information. This LLM-based module analyzes the extracted entities and their context within the conversation to identify semantically significant connections. It works by examining linguistic patterns, contextual cues, and domain knowledge to determine how entities relate to one another. For each potential entity pair, the generator evaluates whether a meaningful relationship exists and, if so, classifies this relationship with an appropriate label (e.g., 'lives_in', 'prefers', 'owns', 'happened_on'). The module employs prompt engineering techniques that guide the LLM to reason about both explicit statements and implicit information in the dialogue, resulting in relationship triplets that form the edges in our memory graph and enable complex reasoning across interconnected information. When integrating new information, Mem0g employs a sophisticated storage and update strategy. For each new relationship triple, we compute embeddings for both source and destination entities, then search for existing nodes with semantic similarity above a defined threshold 't'. Based on node existence, the system may create both nodes, create only one node, or use existing nodes before establishing the relationship with appropriate metadata. To maintain a consistent knowledge graph, we implement a conflict detection mechanism that identifies potentially conflicting existing relationships when new information arrives. An LLM-based update resolver determines if certain relationships should be obsolete, marking them as invalid rather than physically removing them to enable temporal reasoning.
+Next, a relationship generator component derives meaningful connections between these entities, establishing a set of relationship triplets that capture the semantic structure of the information. This LLM-based module analyzes the extracted entities and their context within the conversation to identify semantically significant connections. It works by examining linguistic patterns, contextual cues, and domain knowledge to determine how entities relate to one another. For each potential entity pair, the generator evaluates whether a meaningful relationship exists and, if so, classifies this relationship with an appropriate label (e.g., 'lives_in', 'prefers', 'owns', 'happened_on'). The module employs prompt engineering techniques that guide the LLM to reason about both explicit statements and implicit information in the dialogue, resulting in relationship triplets that form the edges in our memory graph and enable complex reasoning across interconnected information. When integrating new information, Mem0g employs a sophisticated storage and update strategy. For each new relationship triple, we compute embeddings for both source and destination entities, then search for existing nodes with semantic similarity above a defined threshold '$t$'. Based on node existence, the system may create both nodes, create only one node, or use existing nodes before establishing the relationship with appropriate metadata. To maintain a consistent knowledge graph, we implement a conflict detection mechanism that identifies potentially conflicting existing relationships when new information arrives. An LLM-based update resolver determines if certain relationships should be obsolete, marking them as invalid rather than physically removing them to enable temporal reasoning.
 :::
 
-接着，**关系生成器（relationship generator）**组件在这些实体之间推导有意义的连接，建立一组关系三元组以捕捉信息的语义结构。这一基于 LLM 的模块分析抽取出的实体及其在对话中的上下文，以识别语义上显著的连接。它通过考察语言模式、上下文线索与领域知识来判断实体之间如何关联。对每个潜在的实体对，生成器评估是否存在有意义的关系；若存在，则用合适的标签对这一关系分类（如 'lives_in'、'prefers'、'owns'、'happened_on'）。该模块采用提示工程技术，引导 LLM 同时对对话中的显式陈述与隐式信息进行推理，所得到的关系三元组构成记忆图中的边，并支持对相互关联信息的复杂推理。在整合新信息时，Mem0g 采用一套精细的存储与更新策略。对每个新的关系三元组，我们为源实体与目标实体分别计算嵌入，然后检索语义相似度超过设定阈值 t 的既有节点。依据节点存在与否，系统可以创建两个节点、只创建一个节点，或复用既有节点，再附带合适的元数据建立关系。为维护一致的知识图，我们实现了**冲突检测机制（conflict detection）**，在新信息到来时识别可能存在冲突的既有关系。基于 LLM 的**更新解析器（update resolver）**判定某些关系是否应被视为过时，将其标记为无效而非物理删除，以支持时序推理（temporal reasoning）。
+接着，**关系生成器（relationship generator）**组件在这些实体之间推导有意义的连接，建立一组关系三元组以捕捉信息的语义结构。这一基于 LLM 的模块分析抽取出的实体及其在对话中的上下文，以识别语义上显著的连接。它通过考察语言模式、上下文线索与领域知识来判断实体之间如何关联。对每个潜在的实体对，生成器评估是否存在有意义的关系；若存在，则用合适的标签对这一关系分类（如 'lives_in'、'prefers'、'owns'、'happened_on'）。该模块采用提示工程技术，引导 LLM 同时对对话中的显式陈述与隐式信息进行推理，所得到的关系三元组构成记忆图中的边，并支持对相互关联信息的复杂推理。在整合新信息时，Mem0g 采用一套精细的存储与更新策略。对每个新的关系三元组，我们为源实体与目标实体分别计算嵌入，然后检索语义相似度超过设定阈值 $t$ 的既有节点。依据节点存在与否，系统可以创建两个节点、只创建一个节点，或复用既有节点，再附带合适的元数据建立关系。为维护一致的知识图，我们实现了**冲突检测机制（conflict detection）**，在新信息到来时识别可能存在冲突的既有关系。基于 LLM 的**更新解析器（update resolver）**判定某些关系是否应被视为过时，将其标记为无效而非物理删除，以支持时序推理（temporal reasoning）。
 
 ::: en
 The memory retrieval functionality in Mem0g implements a dual-approach strategy for optimal information access. The entity-centric method first identifies key entities within a query, then leverages semantic similarity to locate corresponding nodes in the knowledge graph. It systematically explores both incoming and outgoing relationships from these anchor nodes, constructing a comprehensive subgraph that captures relevant contextual information. Complementing this, the semantic triplet approach takes a more holistic view by encoding the entire query as a dense embedding vector. This query representation is then matched against textual encodings of each relationship triplet in the knowledge graph. The system calculates fine-grained similarity scores between the query and all available triplets, returning only those that exceed a configurable relevance threshold, ranked in order of decreasing similarity. This dual retrieval mechanism enables Mem0g to handle both targeted entity-focused questions and broader conceptual queries with equal effectiveness.
@@ -186,10 +186,10 @@ Our evaluation framework implements a comprehensive approach to assess long-term
 (1) **性能指标**。对话式 AI 的既往研究（Goswami, 2025, Soni et al., 2024, Singh et al., 2020）主要依赖 F1 分数（F1）与 BLEU-1（B1）等词法相似度指标。然而，这些指标在评估对话场景下的事实准确性时存在显著局限。设想标准答案为"Alice was born in March"（Alice 生于三月）而系统生成"Alice is born in July"（Alice 生于七月）：尽管出生月份存在关键性事实错误，传统指标仍会因其余词元（'Alice'、'born' 等）的词法重叠而给出较高的分数。这一根本局限可能导致误导性的评估，无法刻画语义正确性。
 
 ::: en
-To address these shortcomings, we use LLM-as-a-Judge (J) as a complementary evaluation metric. This approach leverages a separate, more capable LLM to assess response quality across multiple dimensions, including factual accuracy, relevance, completeness, and contextual appropriateness. The judge model analyzes the question, ground truth answer and the generated answer, providing a more nuanced evaluation that aligns better with human judgment. Due to the stochastic nature of J evaluations, we conducted 10 independent runs for each method on the entire dataset and report the mean scores along with ±1 standard deviation. More details about the J is present in Appendix A.
+To address these shortcomings, we use LLM-as-a-Judge (J) as a complementary evaluation metric. This approach leverages a separate, more capable LLM to assess response quality across multiple dimensions, including factual accuracy, relevance, completeness, and contextual appropriateness. The judge model analyzes the question, ground truth answer and the generated answer, providing a more nuanced evaluation that aligns better with human judgment. Due to the stochastic nature of J evaluations, we conducted 10 independent runs for each method on the entire dataset and report the mean scores along with $\pm 1$ standard deviation. More details about the J is present in Appendix A.
 :::
 
-为弥补这些缺陷，我们采用 **LLM-as-a-Judge（J）**作为补充评估指标。该方法利用一个独立、更强的 LLM 从多个维度评估回复质量，包括事实准确性、相关性、完整性与语境恰当性。裁判模型分析问题、标准答案与生成的答案，给出更细致、与人类判断更契合的评估。考虑到 J 评估的随机性，我们对每种方法在整个数据集上进行 10 次独立运行，报告均值分数及 ±1 标准差。关于 J 的更多细节见附录 A。
+为弥补这些缺陷，我们采用 **LLM-as-a-Judge（J）**作为补充评估指标。该方法利用一个独立、更强的 LLM 从多个维度评估回复质量，包括事实准确性、相关性、完整性与语境恰当性。裁判模型分析问题、标准答案与生成的答案，给出更细致、与人类判断更契合的评估。考虑到 J 评估的随机性，我们对每种方法在整个数据集上进行 10 次独立运行，报告均值分数及 $\pm 1$ 标准差。关于 J 的更多细节见附录 A。
 
 ::: en
 (2) Deployment Metrics Beyond response quality, practical deployment considerations are crucial for real-world applications of long-term memory in AI agents. We systematically track Token Consumption, using 'cl100k_base' encoding from tiktoken, measuring the number of tokens extracted during retrieval that serve as context for answering queries. For our memory-based models, these tokens represent the memories retrieved from the knowledge base, while for RAG-based models, they correspond to the total number of tokens in the retrieved text chunks. This distinction is important as it directly affects operational costs and system efficiency—whether processing concise memory facts or larger raw text segments. We further monitor Latency, (i) search latency: which captures the total time required to search the memory (in memory-based solutions) or chunk (in RAG-based solutions) and (ii) total latency: time to generate appropriate responses, consisting of both retrieval time (accessing memories or chunks) and answer generation time using the LLM.
@@ -224,10 +224,10 @@ Open-Source Memory Solutions Our second category consists of promising open-sour
 **开源记忆方案**。第二类由有前景的开源记忆架构组成，如 LangMem（Hot Path），它们在相关对话任务中已展现有效性，但尚未在 LOCOMO 数据集上被评估过。通过将这些系统适配到我们的评估框架，我们拓宽了比较视野，并识别出可能提供有竞争力性能的备选方案。我们用 gpt-4o-mini 初始化 LLM，并使用 text-embedding-small-3 作为嵌入模型。
 
 ::: en
-Retrieval-Augmented Generation (RAG) As a baseline, we treat the entire conversation history as a document collection and apply a standard RAG pipeline. We first segment each conversation into fixed-length chunks (128, 256, 512, 1024, 2048, 4096, and 8192 tokens), where 8192 is the maximum chunk size supported by our embedding model. All chunks are embedded using OpenAI's text-embedding-small-3 to ensure consistent vector quality across configurations. At query time, we retrieve the top k chunks by semantic similarity and concatenate them as context for answer generation. Throughout our experiments we set k∈{1,2}: with k=1 only the single most relevant chunk is used, and with k=2 the two most relevant chunks (up to 16384 tokens) are concatenated. We avoid k>2 since the average conversation length (26000 tokens) would be fully covered, negating the benefits of selective retrieval. By varying chunk size and k, we systematically evaluate RAG performance on long-term conversational memory tasks.
+Retrieval-Augmented Generation (RAG) As a baseline, we treat the entire conversation history as a document collection and apply a standard RAG pipeline. We first segment each conversation into fixed-length chunks (128, 256, 512, 1024, 2048, 4096, and 8192 tokens), where 8192 is the maximum chunk size supported by our embedding model. All chunks are embedded using OpenAI's text-embedding-small-3 to ensure consistent vector quality across configurations. At query time, we retrieve the top k chunks by semantic similarity and concatenate them as context for answer generation. Throughout our experiments we set $k \in \{1,2\}$: with $k = 1$ only the single most relevant chunk is used, and with $k = 2$ the two most relevant chunks (up to 16384 tokens) are concatenated. We avoid $k > 2$ since the average conversation length (26000 tokens) would be fully covered, negating the benefits of selective retrieval. By varying chunk size and $k$, we systematically evaluate RAG performance on long-term conversational memory tasks.
 :::
 
-**检索增强生成（RAG）**。作为基线，我们把整段对话历史当作文档集，应用标准 RAG 流水线。我们首先把每段对话切分为固定长度的文本块（128、256、512、1024、2048、4096、8192 token），其中 8192 是我们嵌入模型支持的最大分块大小。所有文本块均用 OpenAI 的 text-embedding-small-3 嵌入，以确保各配置间向量质量一致。查询时，我们按语义相似度检索 top-k 文本块并拼接作为答案生成的上下文。整个实验中我们设 k∈{1,2}：k=1 时只用最相关的一个文本块；k=2 时拼接最相关的两个文本块（最多 16,384 token）。我们避免 k>2，因为平均对话长度（26,000 token）会被完全覆盖，从而失去选择性检索的意义。通过改变分块大小与 k，我们系统地评估 RAG 在长期对话记忆任务上的表现。
+**检索增强生成（RAG）**。作为基线，我们把整段对话历史当作文档集，应用标准 RAG 流水线。我们首先把每段对话切分为固定长度的文本块（128、256、512、1024、2048、4096、8192 token），其中 8192 是我们嵌入模型支持的最大分块大小。所有文本块均用 OpenAI 的 text-embedding-small-3 嵌入，以确保各配置间向量质量一致。查询时，我们按语义相似度检索 top-k 文本块并拼接作为答案生成的上下文。整个实验中我们设 $k \in \{1,2\}$：$k = 1$ 时只用最相关的一个文本块；$k = 2$ 时拼接最相关的两个文本块（最多 16,384 token）。我们避免 $k > 2$，因为平均对话长度（26,000 token）会被完全覆盖，从而失去选择性检索的意义。通过改变分块大小与 $k$，我们系统地评估 RAG 在长期对话记忆任务上的表现。
 
 ::: en
 Full-Context Processing We adopt a straightforward approach by passing the entire conversation history within the context window of the LLM. This method leverages the model's inherent ability to process sequential information without additional architectural components. While conceptually simple, this approach faces practical limitations as conversation length increases, eventually increasing token cost and latency. Nevertheless, it establishes an important reference point for understanding the value of more sophisticated memory mechanisms compared to direct processing of available context.
@@ -266,24 +266,24 @@ Table 1 reports F1, B1 and J scores for our two architectures—Mem0 and Mem0g�
 | MemoryBank | 5.00 | 4.77 | – | 5.56 | 5.94 | – | 6.61 | 5.16 | – | 9.68 | 6.99 | – |
 | MemGPT | 26.65 | 17.72 | – | 9.15 | 7.44 | – | 41.04 | 34.34 | – | 25.52 | 19.44 | – |
 | A-Mem | 27.02 | 20.09 | – | 12.14 | 12.00 | – | 44.65 | 37.06 | – | 45.85 | 36.67 | – |
-| A-Mem* | 20.76 | 14.90 | 39.79 ± 0.38 | 9.22 | 8.81 | 18.85 ± 0.31 | 33.34 | 27.58 | 54.05 ± 0.22 | 35.40 | 31.08 | 49.91 ± 0.31 |
-| LangMem | 35.51 | 26.86 | 62.23 ± 0.75 | 26.04 | 22.32 | 47.92 ± 0.47 | 40.91 | 33.63 | 71.12 ± 0.20 | 30.75 | 25.84 | 23.43 ± 0.39 |
-| Zep | 35.74 | 23.30 | 61.70 ± 0.32 | 19.37 | 14.82 | 41.35 ± 0.48 | **49.56** | 38.92 | **76.60 ± 0.13** | 42.00 | 34.53 | 49.31 ± 0.50 |
-| OpenAI | 34.30 | 23.72 | 63.79 ± 0.46 | 20.09 | 15.42 | 42.92 ± 0.63 | 39.31 | 31.16 | 62.29 ± 0.12 | 14.04 | 11.25 | 21.71 ± 0.20 |
-| Mem0 | **38.72** | **27.13** | **67.13 ± 0.65** | **28.64** | **21.58** | **51.15 ± 0.31** | 47.65 | 38.72 | 72.93 ± 0.11 | 48.93 | **40.51** | 55.51 ± 0.34 |
-| Mem0g | 38.09 | 26.03 | 65.71 ± 0.45 | 24.32 | 18.82 | 47.19 ± 0.67 | 49.27 | **40.30** | 75.71 ± 0.21 | **51.55** | 40.28 | **58.13 ± 0.44** |
+| A-Mem* | 20.76 | 14.90 | $39.79 \pm 0.38$ | 9.22 | 8.81 | $18.85 \pm 0.31$ | 33.34 | 27.58 | $54.05 \pm 0.22$ | 35.40 | 31.08 | $49.91 \pm 0.31$ |
+| LangMem | 35.51 | 26.86 | $62.23 \pm 0.75$ | 26.04 | 22.32 | $47.92 \pm 0.47$ | 40.91 | 33.63 | $71.12 \pm 0.20$ | 30.75 | 25.84 | $23.43 \pm 0.39$ |
+| Zep | 35.74 | 23.30 | $61.70 \pm 0.32$ | 19.37 | 14.82 | $41.35 \pm 0.48$ | **49.56** | 38.92 | **$76.60 \pm 0.13$** | 42.00 | 34.53 | $49.31 \pm 0.50$ |
+| OpenAI | 34.30 | 23.72 | $63.79 \pm 0.46$ | 20.09 | 15.42 | $42.92 \pm 0.63$ | 39.31 | 31.16 | $62.29 \pm 0.12$ | 14.04 | 11.25 | $21.71 \pm 0.20$ |
+| Mem0 | **38.72** | **27.13** | **$67.13 \pm 0.65$** | **28.64** | **21.58** | **$51.15 \pm 0.31$** | 47.65 | 38.72 | $72.93 \pm 0.11$ | 48.93 | **40.51** | $55.51 \pm 0.34$ |
+| Mem0g | 38.09 | 26.03 | $65.71 \pm 0.45$ | 24.32 | 18.82 | $47.19 \pm 0.67$ | 49.27 | **40.30** | $75.71 \pm 0.21$ | **51.55** | 40.28 | **$58.13 \pm 0.44$** |
 
 ::: en
-Single-Hop Question Performance Single-hop queries involve locating a single factual span contained within one dialogue turn. Leveraging its dense memories in natural language text, Mem0 secures the strongest results: F1=38.72, B1=27.13, and J=67.13. Augmenting the natural language memories with graph memory (Mem0g) yields marginal performance drop compared to Mem0, indicating that relational structure provides limited utility when the retrieval target occupies a single turn. Among the existing baselines, the full-context OpenAI run attains the next-best J score, reflecting the benefits of retaining the entire conversation in context, while LangMem and Zep both score around 8% relatively less against our models on J score. Previous LOCOMO benchmarks such as A-mem lag by more than 25 points in J, underscoring the necessity of fine-grained, structured memory indexing even for simple retrieval tasks.
+Single-Hop Question Performance Single-hop queries involve locating a single factual span contained within one dialogue turn. Leveraging its dense memories in natural language text, Mem0 secures the strongest results: $F_1 = 38.72$, $B_1 = 27.13$, and $J = 67.13$. Augmenting the natural language memories with graph memory (Mem0g) yields marginal performance drop compared to Mem0, indicating that relational structure provides limited utility when the retrieval target occupies a single turn. Among the existing baselines, the full-context OpenAI run attains the next-best J score, reflecting the benefits of retaining the entire conversation in context, while LangMem and Zep both score around 8% relatively less against our models on J score. Previous LOCOMO benchmarks such as A-mem lag by more than 25 points in J, underscoring the necessity of fine-grained, structured memory indexing even for simple retrieval tasks.
 :::
 
-**单跳问题表现**。单跳查询需要在单轮对话中定位单一事实片段。凭借自然语言文本形式的稠密记忆，Mem0 取得最强结果：F1=38.72、B1=27.13、J=67.13。在自然语言记忆之上叠加图记忆（Mem0g）相比 Mem0 出现轻微性能下降，说明当检索目标只占单轮时，关系结构提供的收益有限。在既有基线中，全上下文的 OpenAI 运行取得次优的 J 分，反映出把整段对话保留在上下文中的好处；而 LangMem 与 Zep 的 J 分都比我们的模型相对低约 8%。此前的 LOCOMO 基准（如 A-Mem）在 J 上落后超过 25 分，凸显出即便是简单检索任务也需要细粒度、结构化的记忆索引。
+**单跳问题表现**。单跳查询需要在单轮对话中定位单一事实片段。凭借自然语言文本形式的稠密记忆，Mem0 取得最强结果：$F_1 = 38.72$、$B_1 = 27.13$、$J = 67.13$。在自然语言记忆之上叠加图记忆（Mem0g）相比 Mem0 出现轻微性能下降，说明当检索目标只占单轮时，关系结构提供的收益有限。在既有基线中，全上下文的 OpenAI 运行取得次优的 J 分，反映出把整段对话保留在上下文中的好处；而 LangMem 与 Zep 的 J 分都比我们的模型相对低约 8%。此前的 LOCOMO 基准（如 A-Mem）在 J 上落后超过 25 分，凸显出即便是简单检索任务也需要细粒度、结构化的记忆索引。
 
 ::: en
 Multi-Hop Question Performance Multi-hop queries require synthesizing information dispersed across multiple conversation sessions, posing significant challenges in memory integration and retrieval. Mem0 clearly outperforms other methods with an F1 score of 28.64 and a J score of 51.15, reflecting its capability to efficiently retrieve and integrate disparate information stored across sessions. Interestingly, the addition of graph memory in Mem0g does not provide performance gains here, indicating potential inefficiencies or redundancies in structured graph representations for complex integrative tasks compared to dense natural language memory alone. Baselines like LangMem show competitive performances, but their scores substantially trail those of Mem0, emphasizing the advantage of our refined memory indexing and retrieval mechanisms for complex query processing.
 :::
 
-**多跳问题表现**。多跳查询需要综合分散在多个对话会话中的信息，对记忆整合与检索构成重大挑战。Mem0 以 F1=28.64、J=51.15 明显优于其他方法，反映出其高效检索与整合跨会话分散存储信息的能力。有趣的是，在 Mem0g 中加入图记忆并未在此带来性能提升，说明相对于单纯的稠密自然语言记忆，结构化图表示在复杂整合任务中可能存在低效或冗余。LangMem 等基线表现尚可，但其分数大幅落后于 Mem0，凸显了我们精细的记忆索引与检索机制在复杂查询处理上的优势。
+**多跳问题表现**。多跳查询需要综合分散在多个对话会话中的信息，对记忆整合与检索构成重大挑战。Mem0 以 $F_1 = 28.64$、$J = 51.15$ 明显优于其他方法，反映出其高效检索与整合跨会话分散存储信息的能力。有趣的是，在 Mem0g 中加入图记忆并未在此带来性能提升，说明相对于单纯的稠密自然语言记忆，结构化图表示在复杂整合任务中可能存在低效或冗余。LangMem 等基线表现尚可，但其分数大幅落后于 Mem0，凸显了我们精细的记忆索引与检索机制在复杂查询处理上的优势。
 
 ::: en
 Open-Domain Performance In open-domain settings, the baseline Zep achieves the highest F1 (49.56) and J (76.60) scores, edging out our methods by a narrow margin. In particular, Zep's J score of 76.60 surpasses Mem0g's 75.71 by just 0.89 percentage points and outperforms Mem0's 72.93 by 3.67 points, highlighting a consistent, if slight, advantage in integrating conversational memory with external knowledge. Mem0g remains a strong runner-up, with a J of 75.71 reflecting high factual retrieval precision, while Mem0 follows with 72.93, demonstrating robust coherence. These results underscore that although structured relational memories (as in Mem0 and Mem0g) substantially improve open-domain retrieval, Zep maintains a small but meaningful lead.
@@ -309,27 +309,27 @@ The comprehensive evaluation across diverse question categories reveals that our
 
 | 方法 | k | 分块大小/记忆 token | 检索 p50 | 检索 p95 | 总计 p50 | 总计 p95 | 总体 J |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| RAG | 1 | 128 | 0.281 | 0.823 | 0.774 | 1.825 | 47.77 ± 0.23% |
-| | | 256 | 0.251 | 0.710 | 0.745 | 1.628 | 50.15 ± 0.16% |
-| | | 512 | 0.240 | 0.639 | 0.772 | 1.710 | 46.05 ± 0.14% |
-| | | 1024 | 0.240 | 0.723 | 0.821 | 1.957 | 40.74 ± 0.17% |
-| | | 2048 | 0.255 | 0.752 | 0.996 | 2.182 | 37.93 ± 0.12% |
-| | | 4096 | 0.254 | 0.719 | 1.093 | 2.711 | 36.84 ± 0.17% |
-| | | 8192 | 0.279 | 0.838 | 1.396 | 4.416 | 44.53 ± 0.13% |
-| | 2 | 128 | 0.267 | 0.624 | 0.766 | 1.829 | 59.56 ± 0.19% |
-| | | 256 | 0.255 | 0.699 | 0.802 | 1.907 | 60.97 ± 0.20% |
-| | | 512 | 0.247 | 0.746 | 0.829 | 1.729 | 58.19 ± 0.18% |
-| | | 1024 | 0.238 | 0.702 | 0.860 | 1.850 | 50.68 ± 0.13% |
-| | | 2048 | 0.261 | 0.829 | 1.101 | 2.791 | 48.57 ± 0.22% |
-| | | 4096 | 0.266 | 0.944 | 1.451 | 4.822 | 51.79 ± 0.15% |
-| | | 8192 | 0.288 | 1.124 | 2.312 | 9.942 | 60.53 ± 0.16% |
-| Full-context | – | 26031 | – | – | 9.870 | 17.117 | **72.90 ± 0.19%** |
-| A-Mem | – | 2520 | 0.668 | 1.485 | 1.410 | 4.374 | 48.38 ± 0.15% |
-| LangMem | – | 127 | 17.99 | 59.82 | 18.53 | 60.40 | 58.10 ± 0.21% |
-| Zep | – | 3911 | 0.513 | 0.778 | 1.292 | 2.926 | 65.99 ± 0.16% |
-| OpenAI | – | 4437 | – | – | 0.466 | 0.889 | 52.90 ± 0.14% |
-| Mem0 | – | 1764 | **0.148** | **0.200** | **0.708** | 1.440 | 66.88 ± 0.15% |
-| Mem0g | – | 3616 | 0.476 | 0.657 | 1.091 | 2.590 | 68.44 ± 0.17% |
+| RAG | 1 | 128 | 0.281 | 0.823 | 0.774 | 1.825 | $47.77 \pm 0.23\%$ |
+| | | 256 | 0.251 | 0.710 | 0.745 | 1.628 | $50.15 \pm 0.16\%$ |
+| | | 512 | 0.240 | 0.639 | 0.772 | 1.710 | $46.05 \pm 0.14\%$ |
+| | | 1024 | 0.240 | 0.723 | 0.821 | 1.957 | $40.74 \pm 0.17\%$ |
+| | | 2048 | 0.255 | 0.752 | 0.996 | 2.182 | $37.93 \pm 0.12\%$ |
+| | | 4096 | 0.254 | 0.719 | 1.093 | 2.711 | $36.84 \pm 0.17\%$ |
+| | | 8192 | 0.279 | 0.838 | 1.396 | 4.416 | $44.53 \pm 0.13\%$ |
+| | 2 | 128 | 0.267 | 0.624 | 0.766 | 1.829 | $59.56 \pm 0.19\%$ |
+| | | 256 | 0.255 | 0.699 | 0.802 | 1.907 | $60.97 \pm 0.20\%$ |
+| | | 512 | 0.247 | 0.746 | 0.829 | 1.729 | $58.19 \pm 0.18\%$ |
+| | | 1024 | 0.238 | 0.702 | 0.860 | 1.850 | $50.68 \pm 0.13\%$ |
+| | | 2048 | 0.261 | 0.829 | 1.101 | 2.791 | $48.57 \pm 0.22\%$ |
+| | | 4096 | 0.266 | 0.944 | 1.451 | 4.822 | $51.79 \pm 0.15\%$ |
+| | | 8192 | 0.288 | 1.124 | 2.312 | 9.942 | $60.53 \pm 0.16\%$ |
+| Full-context | – | 26031 | – | – | 9.870 | 17.117 | **$72.90 \pm 0.19\%$** |
+| A-Mem | – | 2520 | 0.668 | 1.485 | 1.410 | 4.374 | $48.38 \pm 0.15\%$ |
+| LangMem | – | 127 | 17.99 | 59.82 | 18.53 | 60.40 | $58.10 \pm 0.21\%$ |
+| Zep | – | 3911 | 0.513 | 0.778 | 1.292 | 2.926 | $65.99 \pm 0.16\%$ |
+| OpenAI | – | 4437 | – | – | 0.466 | 0.889 | $52.90 \pm 0.14\%$ |
+| Mem0 | – | 1764 | **0.148** | **0.200** | **0.708** | 1.440 | $66.88 \pm 0.15\%$ |
+| Mem0g | – | 3616 | 0.476 | 0.657 | 1.091 | 2.590 | $68.44 \pm 0.17\%$ |
 
 ::: en
 In temporal reasoning, Mem0g substantially outperforms other methods, validating that structured relational graphs excel in capturing chronological relationships and event sequences. The presence of explicit relational context significantly enhances Mem0g's temporal coherence, outperforming Mem0's dense memory storage and highlighting the importance of precise relational representations when tracking temporally sensitive information. Open-domain performance further reinforces the value of relational modeling. Mem0g, benefiting from the relational clarity of graph-based memory, closely competes with the top-performing baseline (Zep). This competitive result underscores Mem0g's robustness in integrating external knowledge through relational clarity, suggesting an optimal synergy between structured memory and open-domain information synthesis.
@@ -350,16 +350,16 @@ Overall, our analysis indicates complementary strengths of Mem0 and Mem0g across
 #### 4.3 Mem0 与 Mem0g 对比 RAG 方法与全上下文模型
 
 ::: en
-Comparisons in Table 2, focusing on the 'Overall J' column, reveal that both Mem0 and Mem0g consistently outperform all RAG configurations, which vary chunk sizes (128–8192 tokens) and retrieve either one (k=1) or two (k=2) chunks. Even the strongest RAG approach peaks at around 61% in the J metric, whereas Mem0 reaches 67%—about a 10% relative improvement—and Mem0g reaches over 68%, achieving around a 12% relative gain. These advances underscore the advantage of capturing only the most salient facts in memory, rather than retrieving large chunk of original text. By converting the conversation history into concise, structured representations, Mem0 and Mem0g mitigate noise and surface more precise cues to the LLM, leading to better answers as evaluated by an external LLM (J).
+Comparisons in Table 2, focusing on the 'Overall J' column, reveal that both Mem0 and Mem0g consistently outperform all RAG configurations, which vary chunk sizes (128–8192 tokens) and retrieve either one ($k = 1$) or two ($k = 2$) chunks. Even the strongest RAG approach peaks at around 61% in the J metric, whereas Mem0 reaches 67%—about a 10% relative improvement—and Mem0g reaches over 68%, achieving around a 12% relative gain. These advances underscore the advantage of capturing only the most salient facts in memory, rather than retrieving large chunk of original text. By converting the conversation history into concise, structured representations, Mem0 and Mem0g mitigate noise and surface more precise cues to the LLM, leading to better answers as evaluated by an external LLM (J).
 :::
 
-聚焦表 2 的"Overall J"列可以看到，Mem0 与 Mem0g 一致地超越所有 RAG 配置（分块大小 128–8192 token、检索 k=1 或 k=2 个文本块）。即使最强的 RAG 方法在 J 指标上也只达到约 61%，而 Mem0 达到 67%——约 10% 的相对提升——Mem0g 超过 68%，取得约 12% 的相对增益。这些进展凸显了"只把最显著的事实存入记忆"而非"检索大段原始文本"的优势。通过把对话历史转化为简洁的结构化表示，Mem0 与 Mem0g 降低了噪声、向 LLM 呈现更精确的线索，从而在外部 LLM（J）的评估下产生更好的回答。
+聚焦表 2 的"Overall J"列可以看到，Mem0 与 Mem0g 一致地超越所有 RAG 配置（分块大小 128–8192 token、检索 $k = 1$ 或 $k = 2$ 个文本块）。即使最强的 RAG 方法在 J 指标上也只达到约 61%，而 Mem0 达到 67%——约 10% 的相对提升——Mem0g 超过 68%，取得约 12% 的相对增益。这些进展凸显了"只把最显著的事实存入记忆"而非"检索大段原始文本"的优势。通过把对话历史转化为简洁的结构化表示，Mem0 与 Mem0g 降低了噪声、向 LLM 呈现更精确的线索，从而在外部 LLM（J）的评估下产生更好的回答。
 
 ::: en
-Despite these improvements, a full-context method that ingests a chunk of roughly 26,000 tokens still achieves the highest J score (approximately 73%). However, as shown in Figure 4b, it also incurs a very high total p95 latency—around 17 seconds—since the model must read the entire conversation on every query. By contrast, Mem0 and Mem0g significantly reduce token usage and thus achieve lower p95 latencies of around 1.44 seconds (a 92% reduction) and 2.6 seconds (a 85% reduction), respectively over full-context approach. Although the full-context approach can provide a slight accuracy edge, the memory-based systems offer a more practical trade-off, maintaining near-competitive quality while imposing only a fraction of the token and latency cost. As conversation length increases, full-context approaches suffer from exponential growth in computational overhead (evident in Table 2 where total p95 latency increases significantly with larger k values or chunk sizes). This increase in input chunks leads to longer response times and higher token consumption costs. In contrast, memory-focused approaches like Mem0 and Mem0g maintain consistent performance regardless of conversation length, making them substantially more viable for production-scale deployments where efficiency and responsiveness are critical.
+Despite these improvements, a full-context method that ingests a chunk of roughly 26,000 tokens still achieves the highest J score (approximately 73%). However, as shown in Figure 4b, it also incurs a very high total p95 latency—around 17 seconds—since the model must read the entire conversation on every query. By contrast, Mem0 and Mem0g significantly reduce token usage and thus achieve lower p95 latencies of around 1.44 seconds (a 92% reduction) and 2.6 seconds (a 85% reduction), respectively over full-context approach. Although the full-context approach can provide a slight accuracy edge, the memory-based systems offer a more practical trade-off, maintaining near-competitive quality while imposing only a fraction of the token and latency cost. As conversation length increases, full-context approaches suffer from exponential growth in computational overhead (evident in Table 2 where total p95 latency increases significantly with larger $k$ values or chunk sizes). This increase in input chunks leads to longer response times and higher token consumption costs. In contrast, memory-focused approaches like Mem0 and Mem0g maintain consistent performance regardless of conversation length, making them substantially more viable for production-scale deployments where efficiency and responsiveness are critical.
 :::
 
-尽管有这些改进，摄入约 26,000 token 上下文的全上下文方法仍取得最高 J 分（约 73%）。然而如图 4b 所示，它也带来极高的总 p95 延迟——约 17 秒——因为模型必须在每次查询时读完整段对话。相比之下，Mem0 与 Mem0g 显著降低了 token 用量，从而将 p95 总延迟相对全上下文方法分别降至约 1.44 秒（降低 92%）与 2.6 秒（降低 85%）。尽管全上下文方法可以带来少许准确率优势，记忆型系统提供了更实用的权衡：在只付出零头 token 与延迟成本的同时保持接近的竞争力。随着对话变长，全上下文方法的计算开销呈指数式增长（表 2 中可见总 p95 延迟随 k 值或分块大小增大而显著上升）。输入文本块的增加导致响应时间更长、token 消耗成本更高。相比之下，Mem0 与 Mem0g 等聚焦记忆的方法无论对话多长都保持稳定表现，使其对于效率与响应速度至关重要的生产级部署而言可行得多。
+尽管有这些改进，摄入约 26,000 token 上下文的全上下文方法仍取得最高 J 分（约 73%）。然而如图 4b 所示，它也带来极高的总 p95 延迟——约 17 秒——因为模型必须在每次查询时读完整段对话。相比之下，Mem0 与 Mem0g 显著降低了 token 用量，从而将 p95 总延迟相对全上下文方法分别降至约 1.44 秒（降低 92%）与 2.6 秒（降低 85%）。尽管全上下文方法可以带来少许准确率优势，记忆型系统提供了更实用的权衡：在只付出零头 token 与延迟成本的同时保持接近的竞争力。随着对话变长，全上下文方法的计算开销呈指数式增长（表 2 中可见总 p95 延迟随 $k$ 值或分块大小增大而显著上升）。输入文本块的增加导致响应时间更长、token 消耗成本更高。相比之下，Mem0 与 Mem0g 等聚焦记忆的方法无论对话多长都保持稳定表现，使其对于效率与响应速度至关重要的生产级部署而言可行得多。
 
 #### 4.4 延迟分析
 
@@ -624,12 +624,12 @@ A-Mem The A-Mem model introduces an agentic memory system designed for LLM agent
 
 ## 要点速览
 
-- Mem0 把记忆管理建模为两阶段流水线：抽取阶段结合异步刷新的对话摘要 + 最近 m=10 条消息抽取显著事实；更新阶段检索 top-10 相似记忆后由 LLM 工具调用决策 ADD/UPDATE/DELETE/NOOP。
-- Mem0g 将记忆表示为有向标签图 G=(V,E,L)：实体为节点、关系为三元组，配备实体抽取器与关系生成器两阶段 LLM 抽取；过时关系被标记失效而非删除，以支持时序推理。
+- Mem0 把记忆管理建模为两阶段流水线：抽取阶段结合异步刷新的对话摘要 + 最近 $m = 10$ 条消息抽取显著事实；更新阶段检索 top-10 相似记忆后由 LLM 工具调用决策 ADD/UPDATE/DELETE/NOOP。
+- Mem0g 将记忆表示为有向标签图 $G = (V, E, L)$：实体为节点、关系为三元组，配备实体抽取器与关系生成器两阶段 LLM 抽取；过时关系被标记失效而非删除，以支持时序推理。
 - 检索双路设计：实体中心（定位锚节点后探索出入边构建子图）+ 语义三元组（查询向量与全部三元组的相似度匹配），兼顾实体聚焦型与概念型查询。
 - LOCOMO 基准：10 段长对话、平均每段约 600 轮 / 26,000 token / 200 道题，分单跳、多跳、时序、开放域四类；词法指标（F1/BLEU-1）会掩盖事实错误，故以 LLM-as-a-Judge 为主指标（10 次运行取均值±标准差）。
-- 主要战绩：Mem0 单跳 J=67.13、多跳 J=51.15 均为最佳；Mem0g 时序 J=58.13 最佳；开放域由 Zep（76.60）以 0.89 分微弱领先 Mem0g（75.71）。
-- 总分排序：全上下文 72.90 > Mem0g 68.44 > Mem0 66.88 > Zep 65.99 > 最佳 RAG ≈61 > OpenAI 52.90；相对 OpenAI 记忆功能，Mem0 的 J 有 26% 相对提升。
+- 主要战绩：Mem0 单跳 $J = 67.13$、多跳 $J = 51.15$ 均为最佳；Mem0g 时序 $J = 58.13$ 最佳；开放域由 Zep（76.60）以 0.89 分微弱领先 Mem0g（75.71）。
+- 总分排序：全上下文 72.90 > Mem0g 68.44 > Mem0 66.88 > Zep 65.99 > 最佳 RAG $\approx 61$ > OpenAI 52.90；相对 OpenAI 记忆功能，Mem0 的 J 有 26% 相对提升。
 - 效率是核心卖点：相比全上下文（p95 总延迟 17.117s、约 26k token），Mem0 p95 仅 1.440s（降 91%+）、检索延迟全常最低（p50 0.148s）；LangMem 检索 p50 高达 17.99s 基本不可交互。
 - 记忆库开销：Mem0 平均约 7k token/对话、Mem0g 约 14k，而 Zep 的记忆图超过 600k token（每个节点缓存完整摘要导致 20 倍于原文的冗余）。
 - 图记忆不是万能药：Mem0g 在单跳、多跳上不升反降，仅在时序与开放域等需要关系推理的场景体现优势——记忆结构应与推理需求匹配。

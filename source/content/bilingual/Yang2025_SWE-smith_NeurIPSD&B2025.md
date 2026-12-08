@@ -130,7 +130,7 @@ SWE-smith 采集策略的核心原则是:**先定义执行环境,再在环境内
 **生成题目描述(problem statement)。** 与 bug 关联的 issue 文本能显著改变任务实例的难度与可行性。issue 文本中对「预期」与「观测」行为的详细描述、或 bug 复现代码,会严重影响智能体定位 bug 或迭代改进所提议之解的能力。我们探索了多种技术(完整覆盖见 §D),最终采用一个简单策略:对每个任务实例,向 LM 提供 .diff 补丁、一条随机 F2P 测试的源码、以及在打上 bug 补丁后运行仓库测试套件的执行输出;提示 LM 生成包含基于该 F2P 测试的复现代码的 GitHub issue 风格文本。
 
 ::: en
-**What human labor remains?** The steps requiring manual effort are (1) parsing the correct installation setup procedures from the agent trajectory (∼7 min per repository), and (2) implementing the parser for test outputs (∼1 min per repository). Step two requires very little time because parsers can be reused for repositories with the same testing infrastructure (e.g., pytest). SWE-smith removes the need for manual efforts to determine installation specifications for multiple versions of a codebase across time, the most costly step of SWE-bench collection. Creating SWE-smith took one author ∼20h of human labor.
+**What human labor remains?** The steps requiring manual effort are (1) parsing the correct installation setup procedures from the agent trajectory ($\sim 7$ min per repository), and (2) implementing the parser for test outputs ($\sim 1$ min per repository). Step two requires very little time because parsers can be reused for repositories with the same testing infrastructure (e.g., pytest). SWE-smith removes the need for manual efforts to determine installation specifications for multiple versions of a codebase across time, the most costly step of SWE-bench collection. Creating SWE-smith took one author $\sim 20\text{h}$ of human labor.
 :::
 
 **还剩多少人工?** 需要人工的步骤只有两处:(1)从智能体轨迹中解析出正确的安装配置流程(每仓库约 7 分钟);(2)实现测试输出的解析器(每仓库约 1 分钟)。第二步耗时很少,因为解析器可在使用相同测试基础设施(如 pytest)的仓库间复用。SWE-smith 免去了「为代码库在时间维度上的多个版本确定安装说明」这一人工步骤——那正是 SWE-bench 采集中最昂贵的一步。创建 SWE-smith 总共花费一位作者约 20 小时人力。
@@ -138,7 +138,7 @@ SWE-smith 采集策略的核心原则是:**先定义执行环境,再在环境内
 #### 2.2 特征(Features)
 
 ::: en
-We apply SWE-smith to 128 Python repositories, generating a total of 50k instances. Table 1 captures the key statistics. On average, we generate 381 task instances per repository, with as many as 2277 for pandas-dev/pandas. We summarize the distribution of task instances per repository in Figure 3, where repositories are grouped into one of six general categories. SWE-smith took $1360 to create ($1000 to generate bugs, $160 for automatic repository installation with SWE-agent, $200 to generate issues for 10K bugs). Generating an issue costs 2.54¢ on average. More dataset analyses in §C.
+We apply SWE-smith to 128 Python repositories, generating a total of 50k instances. Table 1 captures the key statistics. On average, we generate 381 task instances per repository, with as many as 2277 for pandas-dev/pandas. We summarize the distribution of task instances per repository in Figure 3, where repositories are grouped into one of six general categories. SWE-smith took \$1360 to create (\$1000 to generate bugs, \$160 for automatic repository installation with SWE-agent, \$200 to generate issues for 10K bugs). Generating an issue costs 2.54¢ on average. More dataset analyses in §C.
 :::
 
 我们把 SWE-smith 应用于 128 个 Python 仓库,共生成 5 万个实例。表 1 汇总了关键统计量:平均每仓库生成 381 个任务实例,pandas-dev/pandas 最多达 2,277 个。图 3 总结了每仓库任务实例的分布,其中仓库被归入六大通用类别之一。SWE-smith 的创建成本为 1,360 美元(生成 bug 1,000 美元、用 SWE-agent 自动安装仓库 160 美元、为 1 万个 bug 生成 issue 200 美元);平均生成一条 issue 花费 2.54 美分。更多数据集分析见 §C。
@@ -207,7 +207,7 @@ To explore the utility of SWE-smith for training software engineering agents, we
 **模型。** 专家模型使用 claude-3-7-sonnet-20250219(Anthropic, 2025);为与先前工作公平对比(Pan et al., 2024),另使用 claude-3-5-sonnet-20240620 与 gpt-4o-2024-08-06。基座模型采用 Qwen-2.5-Coder-Instruct(Hui et al., 2024)7B 与 32B 系列。训练与超参数细节见 §F.1。
 
 ::: en
-**Agent system.** We use SWE-agent (Yang et al., 2024a), an agent system for solving GitHub issues. SWE-agent provides a base LM with an Agent Computer Interface (ACI) that enables more effective interactions with a codebase. At each turn, SWE-agent prompts an LM to generate a ReAct (Yao et al., 2023b) style (thought, action) pair, where the action either edits a file or executes a shell command. We choose SWE-agent because, at the time of writing, SWE-agent with Claude 3.7 Sonnet is the top open source solution on SWE-bench. When generating trajectories with expert models, we run SWE-agent for at most 75 steps and $2.00 cost limit. For inference of student models, we impose the same 75 step maximum and fix temperature at 0.0. Full configuration details are in §F.1.
+**Agent system.** We use SWE-agent (Yang et al., 2024a), an agent system for solving GitHub issues. SWE-agent provides a base LM with an Agent Computer Interface (ACI) that enables more effective interactions with a codebase. At each turn, SWE-agent prompts an LM to generate a ReAct (Yao et al., 2023b) style (thought, action) pair, where the action either edits a file or executes a shell command. We choose SWE-agent because, at the time of writing, SWE-agent with Claude 3.7 Sonnet is the top open source solution on SWE-bench. When generating trajectories with expert models, we run SWE-agent for at most 75 steps and \$2.00 cost limit. For inference of student models, we impose the same 75 step maximum and fix temperature at 0.0. Full configuration details are in §F.1.
 :::
 
 **智能体系统。** 我们使用 SWE-agent(Yang et al., 2024a)——一个解决 GitHub issue 的智能体系统。SWE-agent 为基座 LM 提供**智能体-计算机接口(Agent Computer Interface, ACI)**,使其能与代码库更有效地交互。每一轮,SWE-agent 提示 LM 生成 ReAct 风格(Yao et al., 2023b)的(思考 thought, 动作 action)对,动作或为编辑文件、或为执行 shell 命令。我们选择 SWE-agent,是因为在撰写本文时,SWE-agent + Claude 3.7 Sonnet 是 SWE-bench 上最强的开源方案。用专家模型生成轨迹时,我们限制 SWE-agent 至多 75 步、成本上限 2.00 美元;学生模型推理时同样施加 75 步上限,温度固定为 0.0。完整配置细节见 §F.1。
@@ -371,7 +371,7 @@ This section analyzes the behavior, failure modes, and efficiency of SWE-agent w
 
 [图 7: For unsuccessfully resolved tasks, a frequent failure mode is that SWE-agent-LM-32B will repeat actions.]
 
-图 7 中文说明:对未成功解决的任务,一个高频失败模式是 SWE-agent-LM-32B 会**重复动作**——横轴为重复动作序列的长度阈值 L(0-40),纵轴为包含长度大于 L 的重复动作序列的轨迹占比;SWE-agent-LM-32B 的曲线显著高于 Claude 3.7 Sonnet(长度 10 以上分别为超过 25% 与不足 4%)。
+图 7 中文说明:对未成功解决的任务,一个高频失败模式是 SWE-agent-LM-32B 会**重复动作**——横轴为重复动作序列的长度阈值 $L$(0-40),纵轴为包含长度大于 $L$ 的重复动作序列的轨迹占比;SWE-agent-LM-32B 的曲线显著高于 Claude 3.7 Sonnet(长度 10 以上分别为超过 25% 与不足 4%)。
 
 ::: en
 **SWE-agent-LM-32B can solve tasks efficiently.** SWE-agent-LM-32B resolves tasks in fewer steps on average (24.9) than Claude 3.7 Sonnet (29.1), though the difference becomes marginal when accounting for different average difficulties of the resolved tasks: On the overlap of tasks that are resolved by both LMs, SWE-agent-LM-32B uses 24.8 steps compared to 25.6 used by Claude 3.7 Sonnet (see Fig. 6). While shorter trajectories are not always preferred (additional actions can be used for additional validation purposes, for example), this shows that SWE-agent-LM-32B solves tasks very efficiently. At the same time SWE-agent-LM-32B also demonstrates that it can remain focused throughout long trajectories, with 31 instances being resolved after 40 steps or more. We further highlight that the accuracy of naturally terminating ¹ agent submissions with SWE-agent-LM-32B achieve an accuracy nearly matching that of Claude 3.7 Sonnet (60% vs 63%), showing that SWE-agent-LM-32B is adept at determining whether an instance has been resolved. As the overall cost and turn count averages scale strongly with the cost and turn limits, we reserve a more thorough analysis for §F.5.1.
@@ -441,7 +441,7 @@ We thank Princeton Language & Intelligence (PLI) for providing credits for runni
 
 - **反转采集范式**:SWE-bench「先找任务再建环境」,SWE-smith「先建环境再在环境内合成任务」;核心洞察是执行验证既可验证解,也可反向筛选「能打破既有测试」的 bug 候选。
 - **四种 bug 注入策略**:LM Modify(改写函数引入逻辑 bug,产率 56.0%)、LM Rewrite(仅凭签名重实现,35.0%)、Procedural(13 种 AST 变换,零成本,40.2%)、Combine(合并同文件/同模块 bug,产率最高 96.9%、难度最高)、PR Mirror(用 LM 撤销真实 PR,33.8%);bug 生成主要用 o3-mini。
-- **规模与成本**:128 个真实 PyPI 仓库、50,137 个实例、295 GB 环境;总成本 $1,360、人力约 20 小时——若按 SWE-bench 逐实例镜像的方式需 50–150 TB 存储(约 500 倍)。
+- **规模与成本**:128 个真实 PyPI 仓库、50,137 个实例、295 GB 环境;总成本 \$1,360、人力约 20 小时——若按 SWE-bench 逐实例镜像的方式需 50–150 TB 存储(约 500 倍)。
 - **数据质量证据**:平均难度分 5.27–5.72,与 SWE-bench(5.01)相当;PR Mirror 复原 django 的 SWE-bench 实例成功率达 92/100。
 - **主结果**:RFT(Claude 3.7 Sonnet 专家轨迹 5,016 条 + Qwen2.5-Coder-32B 学生)→ SWE-agent-LM-32B 在 SWE-bench Verified 40.2%、Lite 30.7%,时为开源 SOTA;每实例限 3 条轨迹以防「容易任务」带偏模型。
 - **策略消融**:PR Mirror(9.2%)最好,但零成本 Procedural(8.6%)与 LM Rewrite(8.8%)同样有效,LM Modify 掉队(5.7%)——合成 bug 不必依赖昂贵 LM。

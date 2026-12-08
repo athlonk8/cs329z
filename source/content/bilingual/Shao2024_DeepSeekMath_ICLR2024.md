@@ -607,7 +607,7 @@ Although DeepSeekMath achieves impressive scores on quantitative reasoning bench
 - 起点与次序:从代码模型出发优于通用 LLM;**先 400B 代码、后 150B 数学**的两阶段训练最佳——代码训练对带/不带工具的数学推理都有增益,部分回答了「代码训练能否提升推理」。
 - arXiv 悖论:MathPile(**8.9B**)、ArXiv-RedPajama(**28.0B** 词元)单独训练在 GSM8K/MATH/MMLU-STEM/miniF2F 上无提升甚至退化;更大规模、与其他数据混用等情形尚未验证。
 - Base 主结果:DeepSeekMath-Base 7B(500B 词元,56% 数学语料)GSM8K **64.2%**、MATH **36.2%**,与大 **77 倍** 的闭源 Minerva 540B 相当;数学训练还顺带提升 MMLU/BBH。
-- GRPO 机制:去掉与策略同规模的价值网络,对同一问题采样 G 个输出,组内奖励减均值、除标准差即为优势(式 3);KL 散度改加进损失并用无偏估计(式 4);训练资源显著低于 PPO。
+- GRPO 机制:去掉与策略同规模的价值网络,对同一问题采样 $G$ 个输出,组内奖励减均值、除标准差即为优势(式 3);KL 散度改加进损失并用无偏估计(式 4);训练资源显著低于 PPO。
 - RL 主结果:仅用约 **144K** 条 GSM8K/MATH 思维链问题做 GRPO,GSM8K **82.9%→88.2%**、MATH **46.8%→51.7%**,域外 CMATH **84.6%→88.8%**;DeepSeekMath-RL 7B 超越 7B–70B 全部开源模型与多数闭源模型。
 - 统一范式:SFT/RFT/DPO/PPO/GRPO 都可写成「数据源 × 奖励函数 × 梯度系数」(式 5);在线优于离线(Online RFT > RFT),按奖励量级调梯度系数有效(GRPO > Online RFT),过程监督优于结果监督(GRPO+PS > GRPO+OS),迭代式 RL 首轮收益最大。
 - RL 提升了什么:Maj@K 升、Pass@K 不升(图 7,温度 **0.7**)——RL 让输出分布更稳健、把正确回答推到 TopK 中更易采到的位置,而非增强基础能力。
