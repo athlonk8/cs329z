@@ -599,20 +599,20 @@ For the qualitative evaluation, we utilize two level-5 problems from the MATH da
 ::: en
 **Scenario 2: Human-in-the-loop Problem Solving.** For challenging problems that these LLM systems cannot solve autonomously, human feedback during the problem-solving process can be helpful. To incorporate human feedback with AutoGen, one can set human input mode='ALWAYS' in the user proxy agent. We select one challenging problem that none of these systems can solve autonomously across three trials. We adhere to the process outlined below to provide human inputs for all the compared methods:
 
-1. Input the problem: Find the equation of the plane which bisects the angle between the planes 3x−6y+2z+5=0 and 4x−12y+3z−3=0, and which contains the point (−5,−1,−5). Enter your answer in the form Ax+By+Cz+D=0, where A, B, C, D are integers such that A>0 and gcd(|A|,|B|,|C|,|D|)=1.
-2. The response from the system does not solve the problem correctly. We then give a hint to the model: Your idea is not correct. Let's solve this together. Suppose P=(x,y,z) is a point that lies on a plane that bisects the angle, the distance from P to the two planes is the same. Please set up this equation first.
+1. Input the problem: Find the equation of the plane which bisects the angle between the planes $3x - 6y + 2z + 5 = 0$ and $4x - 12y + 3z - 3 = 0$, and which contains the point $(-5, -1, -5)$. Enter your answer in the form $Ax + By + Cz + D = 0$, where $A, B, C, D$ are integers such that $A > 0$ and $\gcd(|A|, |B|, |C|, |D|) = 1$.
+2. The response from the system does not solve the problem correctly. We then give a hint to the model: Your idea is not correct. Let's solve this together. Suppose $P = (x, y, z)$ is a point that lies on a plane that bisects the angle, the distance from $P$ to the two planes is the same. Please set up this equation first.
 3. We expect the system to give the correct distance equation. Since the equation involves an absolute sign that is hard to solve, we would give the next hint: Consider the two cases to remove the abs sign and get two possible solutions.
-4. If the system returns the two possible solutions and doesn't continue to the next step, we give the last hint: Use point (−5,−1,−5) to determine which is correct and give the final answer.
-5. Final answer is 11x+6y+5z+86=0.
+4. If the system returns the two possible solutions and doesn't continue to the next step, we give the last hint: Use point $(-5, -1, -5)$ to determine which is correct and give the final answer.
+5. Final answer is $11x + 6y + 5z + 86 = 0$.
 :::
 
 **场景 2:人机回环解题。** 对这些 LLM 系统无法自主解决的难题,解题过程中的人类反馈会有帮助。要向 AutoGen 接入人类反馈,只需在用户代理智能体中设 human_input_mode='ALWAYS'。我们选了一道这些系统三次试验都无法自主解出的难题,并按下述流程为所有对比方法提供人类输入:
 
-1. 输入问题:求平分两平面 3x−6y+2z+5=0 与 4x−12y+3z−3=0 所成角、且过点 (−5,−1,−5) 的平面方程。答案写成 Ax+By+Cz+D=0 的形式,其中 A、B、C、D 为整数,A>0 且 gcd(|A|,|B|,|C|,|D|)=1。
-2. 系统的回复未能正确解题。于是给模型提示:你的思路不对,我们一起解。设 P=(x,y,z) 是角平分面上一点,它到两个平面的距离相等。请先列出这个方程。
+1. 输入问题:求平分两平面 $3x - 6y + 2z + 5 = 0$ 与 $4x - 12y + 3z - 3 = 0$ 所成角、且过点 $(-5, -1, -5)$ 的平面方程。答案写成 $Ax + By + Cz + D = 0$ 的形式,其中 $A$、$B$、$C$、$D$ 为整数,$A > 0$ 且 $\gcd(|A|, |B|, |C|, |D|) = 1$。
+2. 系统的回复未能正确解题。于是给模型提示:你的思路不对,我们一起解。设 $P = (x, y, z)$ 是角平分面上一点,它到两个平面的距离相等。请先列出这个方程。
 3. 我们期望系统给出正确的距离方程。由于方程含绝对值、难以求解,继续提示:分两种情况去掉绝对值符号,得到两个可能的解。
-4. 若系统返回了两个可能的解却没有继续下一步,给最后一条提示:用点 (−5,−1,−5) 判断哪个正确并给出最终答案。
-5. 最终答案为 11x+6y+5z+86=0。
+4. 若系统返回了两个可能的解却没有继续下一步,给最后一条提示:用点 $(-5, -1, -5)$ 判断哪个正确并给出最终答案。
+5. 最终答案为 $11x + 6y + 5z + 86 = 0$。
 
 ::: en
 We observed that AutoGen consistently solved the problem across all three trials. ChatGPT+Code Interpreter and ChatGPT+Plugin managed to solve the problem in two out of three trials, while AutoGPT failed to solve it in all three attempts. In its unsuccessful attempt, ChatGPT+Code Interpreter failed to adhere to human hints. In its failed trial, ChatGPT+Plugin produced an almost correct solution but had a sign discrepancy in the final answer. AutoGPT was unable to yield a correct solution in any of the trials. In one trial, it derived an incorrect distance equation. In the other two trials, the final answer was incorrect due to code execution errors.
@@ -904,11 +904,11 @@ Additionally, we also explored the feasibility of using Auto-GPT for handling th
 
 > **译注**:附录 E(原文表 8-19)收录各系统的完整原始输出转录,均为直接对话/日志记录,此处概述要点、不逐行转录,细节请查阅原文 PDF:
 >
-> - **表 8(ChatGPT+Plugin 解第一道化简题)**:Wolfram 返回两个化简结果 (5√42)/27 与 (5√(14/3))/9,其中前者正确;ChatGPT 却选择了后者,答错。
+> - **表 8(ChatGPT+Plugin 解第一道化简题)**:Wolfram 返回两个化简结果 $\frac{(5\sqrt{42})}{27}$ 与 $\frac{(5\sqrt{(14/3)})}{9}$,其中前者正确;ChatGPT 却选择了后者,答错。
 > - **表 9(AutoGen 解同一题)**:助手生成 sympy 代码(用 sqrt/Rational/simplify 化简分数),用户代理执行成功,输出 `5*sqrt(42)/27`,回复 TERMINATE——正确解决。
 > - **表 10(LangChain ReAct)**:生成 math 库代码只算出小数 1.200137…,未按要求给出精确化简形式——答错。
 > - **表 11(AutoGPT)**:先误用 `math.simplify` 报错,改用 sympy 后代码又因缺少 print 而无输出,反复两轮无果后被用户 Ctrl+C 中止;过程中每次回复都带 THOUGHTS/REASONING/PLAN/CRITICISM 等冗长模板。
-> - **表 12(Multi-Agent Debate)**:正反双方经推导均得出 7√1050/189 的"最终答案",主持人裁定反方推理更好——但该答案本身是错的(正确为 5√42/27),展示纯语言辩论无法自查计算错误。
+> - **表 12(Multi-Agent Debate)**:正反双方经推导均得出 $\frac{7\sqrt{1050}}{189}$ 的"最终答案",主持人裁定反方推理更好——但该答案本身是错的(正确为 $\frac{5\sqrt{42}}{27}$),展示纯语言辩论无法自查计算错误。
 > - **表 13(ChatGPT+Code Interpreter 做 OptiGuide)**:围绕"烘焙成本上涨 5%"问题,用户须手动下载代码、经 Safeguard 检查两次 DANGER 后才获 SAFE,再手动运行并把终端输出复制粘贴回去,最终得出成本从 2470 涨到 2526.5——过程繁琐、人工步骤多。
 > - **表 14(ChatGPT+Code Interpreter 解第一道化简题)**:同样只返回小数近似 1.200…,答错。
 > - **表 15(AutoGen 版 OptiGuide 同题)**:一句话提问后直接得到结论:"烘焙成本上涨 5% 后,新最优总成本 2526.5,较初始 2470.0 上升 56.5 个单位"。

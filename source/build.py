@@ -1276,8 +1276,12 @@ def main():
             lab_readme = (lab_dir / "README.md").read_text(encoding="utf-8")
             lab_title = next((ln.lstrip("# ").strip() for ln in lab_readme.splitlines() if ln.startswith("# ")), "配套代码实验")
             lab_para = next((p.strip() for p in lab_readme.split("\n\n") if p.strip() and not p.startswith("#")), "")
+            # 卡片摘要按行内 Markdown 渲染(行内代码、粗体、公式)。此前是原样转义的纯文本:
+            # 首段里的反引号和 $…$ 会原样露在卡片上
+            lp_protected, _lp_math = preprocess_bilingual(re.sub(r"\s*\n\s*", " ", lab_para))
+            lab_summary = re.sub(r"^<p>(.*)</p>$", r"\1", restore_math(render_markdown(lp_protected)[0], _lp_math).strip(), flags=re.S)
             lab_card = (f'<h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/{info["key"]}/">🧪 {html.escape(lab_title)}</a>'
-                        f'<div class="mat-summary">{html.escape(re.sub(r"\s+", " ", lab_para))}</div>'
+                        f'<div class="mat-summary">{lab_summary}</div>'
                         f'<div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>')
         links_html = "".join(links)
         speakers = "、".join(f'<a href="{sp["url"]}" target="_blank" rel="noopener">{html.escape(sp["name"])}</a>'
@@ -1312,7 +1316,7 @@ def main():
         kicker = f'{info["label"]} · {l["date"]} {l["weekday"]} · {kind}' + (f' · {info["theme_zh"]}' if l["theme"] else "")
         katex = ('<link rel="stylesheet" href="../assets/katex/katex.min.css">'
                  '<script defer src="../assets/katex/katex.min.js" onload="renderMarkedMath()"></script>'
-                 ) if notes_html else ""
+                 ) if notes_html or lab_card else ""      # 实验卡片的摘要里也可能有公式
         body = f"""{topbar("../")}
 <main class="lecture-main">{katex}
   <div class="crumb"><a href="../index.html">首页</a> / <a href="../index.html#lectures">课程讲义</a> / {info['label']}</div>

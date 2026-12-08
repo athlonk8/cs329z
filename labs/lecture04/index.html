@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>配套实验 · CS 329Z 中文学习站</title>
+<script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
+<link rel="stylesheet" href="../../assets/style.css?v=a4ad5221">
+
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="../../index.html"><span class="brand-mark">CS</span>329Z<span class="brand-sub">中文学习站</span></a>
+    <nav class="topnav">
+      <a href="../../materials.html">材料总目录</a>
+      <a href="../../index.html#syllabus">阅读清单</a>
+      <a href="../../index.html#lectures">课程讲次</a>
+      <a href="../../index.html#dates">重要日期</a>
+      <a href="../../index.html#about">关于本站</a>
+    </nav>
+    <div class="searchbox"><input id="search-input" type="search" placeholder="搜索材料、主题或全文…" autocomplete="off"><div id="search-results" class="search-results" hidden></div></div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换深色 / 浅色模式">🌙</button>
+  </div>
+</header>
+<main class="lecture-main">
+  <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture04.html">L4</a> / 配套实验</div>
+  <article class="lecture-article" data-pagefind-body>
+<h1 id="python">第四讲配套实验:用零依赖的 Python 把工具调用循环搭一遍</h1>
+<p>一个 260 行的脚本 <code>tool_call_mini.py</code>,把第四讲的「函数调用」拆开重装一遍:JSON Schema 校验、模型输出的解析与容错、MCP 风格的 <code>tools/list</code> / <code>tools/call</code> 分发、带最大步数的 ReAct 式循环,以及 <span class="math-inline">$\text{pass}^{k}$</span> / pass@k 可靠性指标。语料/数据只有三件:一个查表天气工具、一个只准四则运算的计算器、三个不同难度的模拟任务。不下载模型、不调用 LLM、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒出结果。</p>
+<h2 id="_1">怎么运行</h2>
+<pre><code class="language-bash">python3 tool_call_mini.py
+</code></pre>
+<p>没有任何第三方依赖,也没有可选的重依赖部分。</p>
+<h2 id="_2">它演示了什么</h2>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】迷你 JSON Schema 校验器</td>
+<td>Function Calling:工具即 JSON Schema(p50);MCP 的 inputSchema(p53)</td>
+<td>缺必填字段、类型不对、enum 取值非法,全都能被机械判定,报错还能定位到具体字段</td>
+</tr>
+<tr>
+<td>【2】解析脏输出 + 相关性检测</td>
+<td>BFCL 例题(p60);失败模式:幻觉工具、编造参数(p67)</td>
+<td>代码围栏和前后废话不妨碍抽出调用;请求列表外的工具拿到的是「unknown tool」报错,而不是程序崩溃</td>
+</tr>
+<tr>
+<td>【3】tools/list 与 tools/call</td>
+<td>MCP 工具发现与执行(p53–54)</td>
+<td>name 挑工具、arguments 过 schema、结果包成 content 数组回填——MCP 的两根支柱就是这么回事</td>
+</tr>
+<tr>
+<td>【4】ReAct 循环 + 最大步数</td>
+<td>τ-bench 的调用轨迹(p63);No stopping rule(p4);恢复失败(p67)</td>
+<td>观察里的报错回填给「模型」后它能自我纠错(缺 location → 补上),4 步答完;而重试不换路的「模型」被 MAX_STEPS=6 强制停下</td>
+</tr>
+<tr>
+<td>【5】<span class="math-inline">$\text{pass}^{k}$</span> vs. pass@k</td>
+<td><span class="math-inline">$\text{Pass}^{k}$</span> 公式(p64)</td>
+<td>同一组 20 次试验:平均 pass@3 = 0.76,平均 <span class="math-inline">$\text{pass}^{3}$</span> 只有 0.34——「对一次就行」和「次次都对」是两个世界</td>
+</tr>
+</tbody>
+</table>
+<p>一个诚实的说明:<strong>脚本里的「模型」不是真的 LLM</strong>。<code>ScriptedModel</code> 是一份手写剧本(按目标查表给出下一步),唯一的「智能」是一条纠错规则——收到「缺少必填字段 X」的报错就带上 X 重发,用来模拟真模型读到报错后的自我修正。第【4】(b) 个任务里那个「原样重试 6 次」的病态剧本,是对讲义 p67「retries the same failing call instead of backing off」的故意复现,不是脚本的 bug。工具执行、校验、分发、循环骨架则是真实可复用的代码,换上一个真的 LLM 决策函数就能直接当智能体外壳用。</p>
+<p>另外两处简化:天气是查表(数值取自讲义 p49 的 Stanford 例子:74°F、sunny);计算器用 <code>ast</code> 白名单只放行加减乘除——所以 <code>sqrt(2)</code> 永远执行失败,这正是【4】(b) 里那个循环停不下来的原因。第【5】部分的 <span class="math-inline">$\text{pass}^{k}$</span> / pass@k 不是跑了 τ-bench,而是按讲义 p64 的公式,对模拟出的「每任务 <span class="math-inline">$n=20$</span> 次试验成功 <span class="math-inline">$c$</span> 次」直接用 <span class="math-inline">$\text{pass}^k=\binom{c}{k}/\binom{n}{k}$</span>、<span class="math-inline">$\text{pass@}k=1-\binom{n-c}{k}/\binom{n}{k}$</span> 计算;三个任务的难度 <span class="math-inline">$p=0.9/0.5/0.2$</span> 是本实验的假设,不是任何论文里的数字。</p>
+<h2 id="_3">运行输出(节选)</h2>
+<pre><code>【1】迷你 JSON Schema 校验器(对应 p50 的 get_weather schema)
+  合法调用      {&quot;location&quot;: &quot;Stanford&quot;, &quot;units&quot;: &quot;metric&quot;}   -&gt; 通过
+  缺必填字段     {&quot;units&quot;: &quot;metric&quot;}                           -&gt; $: 缺少必填字段 'location'
+  类型不对      {&quot;location&quot;: 123}                             -&gt; $.location: 期望类型 string,实际是 int(123)
+  enum 取值非法 {&quot;location&quot;: &quot;Stanford&quot;, &quot;units&quot;: &quot;fahrenheit&quot;} -&gt; $.units: 'fahrenheit' 不在允许的取值 ['metric', 'imperial'] 里
+
+【2】解析模型的脏输出 + 相关性检测(对应 p60、p67)
+  从围栏+废话里解析出: {'name': 'get_weather', 'arguments': {'location': 'Stanford'}}
+  只提供 add 却请求 mult -&gt; unknown tool 'mult'(工具列表里没有它)
+  幻觉工具 book_flight        -&gt; unknown tool 'book_flight'(工具列表里没有它)
+
+【3】tools/list 与 tools/call(对应 p53–54)
+  tools/list -&gt; ['get_weather', 'calculator', 'add']
+  tools/call calculator((68-32)*5/9) -&gt; content = 20.0
+
+【4】ReAct 式循环(最大 6 步;模型由规则/查表模拟,非真 LLM)
+  (a) 正常任务:查 Stanford 天气,把华氏温度换算成摄氏度
+    目标:Stanford 现在多少摄氏度?
+    步1 思考:先查天气
+         调用 get_weather({&quot;units&quot;: &quot;imperial&quot;})
+         观察:参数校验失败: $: 缺少必填字段 'location'
+    步2 思考:报错说缺 location,我补上再试
+         调用 get_weather({&quot;units&quot;: &quot;imperial&quot;, &quot;location&quot;: &quot;Stanford&quot;})
+         观察:{&quot;temp_f&quot;: 74, &quot;conditions&quot;: &quot;sunny&quot;}
+    步3 思考:74°F 不是摄氏度,换算一下
+         调用 calculator({&quot;expression&quot;: &quot;(74-32)*5/9&quot;})
+         观察:23.3333
+    步4 [最终回答] 信息齐了:74°F(晴)约等于 23.3°C
+    结果:success(用了 4 步)
+
+  (b) 病态任务:模型反复重试同一个失败调用,不知道换路
+    目标:sqrt(2) 是多少?
+    步1 思考:好像只是没跑成,原样再试一次
+         调用 calculator({&quot;expression&quot;: &quot;sqrt(2)&quot;})
+         观察:执行出错: 表达式里有不允许的运算: Call(func=Name(id='sqrt'), args=[Constan
+    ……步 2 到步 6 的「思考 / 调用 / 观察」与步 1 完全相同……
+    达到最大步数 6,循环被强制终止(p4「No stopping rule」)
+    结果:max_steps(用了 6 步)
+
+【5】pass^k vs. pass@k(对应 p64;n=20 次试验,种子 42)
+  任务          c/n   pass^1  pass^2  pass^3  pass^5   | pass@1 pass@2 pass@3 pass@5
+  易 p=0.9      20/20    1.00   1.00   1.00   1.00 |   1.00  1.00  1.00  1.00
+  中 p=0.5       6/20    0.30   0.08   0.02   0.00 |   0.30  0.52  0.68  0.87
+  难 p=0.2       5/20    0.25   0.05   0.01   0.00 |   0.25  0.45  0.60  0.81
+  -----------------------------------------------------------------------------------
+  平均(E_task)        0.52   0.38   0.34   0.33 |   0.52  0.66  0.76  0.89
+  结论:k 越大,pass^k(要求 k 次全对)一路下降,pass@k(对一次就行)一路上升;
+        同一个『平均不到一半成功率』的智能体,pass@3 好看,pass^3 却已经很难看。
+</code></pre>
+<p>(以上为完整运行输出,仅【4】(b) 的步 2–6 六行重复内容折叠为一行省略号;把脚本跑一遍即可逐行核对。)</p>
+<p>两个数字值得盯一眼:第【4】(a) 个任务里,「模型」第一次调用就忘了必填字段,靠观察里的报错在第 2 步自愈——这就是讲义把「参数错误」列为失败模式、把报错回填列为恢复手段的含义(p67);第【5】部分里,「中 p=0.5」这个任务 20 次试验只成功了 6 次,单看 pass@3 = 0.68 像个能用的智能体,<span class="math-inline">$\text{pass}^{3}$</span> = 0.02 才暴露了它几乎不可能连对三次。</p>
+<h2 id="_4">可以动手改的地方</h2>
+<ol>
+<li><strong>把 <code>MAX_STEPS</code> 改成 3</strong>:正常任务(a)也会在拿到天气后被截断——观察「步数预算」和「任务完成」怎么打架;这就是为什么真实框架里最大步数要配一个「还差多少步就先总结」的策略。</li>
+<li><strong>给纠错规则再加一条</strong>:在 <code>ScriptedModel.next()</code> 里,遇到观察含 <code>unknown tool</code> 时改调注册表里的 <code>add</code> 或承认答不了(讲义 p60 相关性检测的正确行为);现在的剧本只会拿到报错。</li>
+<li><strong>玩坏 schema</strong>:把 <code>get_weather</code> 的 <code>units</code> 枚举里加一个 <code>"kelvin"</code>,看【1】的校验输出怎么变;再往 (a) 的第一次调用里塞 <code>"units": "fahrenheit"</code>,观察纠错规则只补 <code>location</code>、不修 enum——报错信息有多精确,模型自愈就有多容易。</li>
+<li><strong>改 pass_trials 的参数</strong>:<code>n_trials=100</code> 或换 <code>seed</code>,看 <span class="math-inline">$\text{pass}^{k}$</span> / pass@k 曲线怎么随随机涨落移动;再对 <span class="math-inline">$p=0.5$</span> 手算一下 <span class="math-inline">$k=3$</span> 的理论值,和「中 p=0.5」这一行的实测对比。</li>
+</ol>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第四讲讲义,讲义版权归原作者所有。</p>
+    <h2 class="lecture-h2">文件</h2>
+    <ul class="lab-files"><li><a href="tool_call_mini.py" target="_blank" rel="noopener"><code>tool_call_mini.py</code></a></li></ul>
+  </article>
+</main>
+<script src="../../assets/site.js?v=a4ad5221"></script>
+</body>
+</html>
