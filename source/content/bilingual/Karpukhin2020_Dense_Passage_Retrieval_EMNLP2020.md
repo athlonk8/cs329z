@@ -147,7 +147,7 @@ We use the same five QA datasets and training/dev/testing splitting method as in
 我们沿用与先前工作(Lee et al., 2019)相同的五个问答数据集和训练/开发/测试划分方法,下文简要介绍每个数据集,数据准备细节参见其论文。Natural Questions(NQ)(Kwiatkowski et al., 2019)为端到端问答而设计:问题挖掘自真实的 Google 搜索查询,答案是标注者在 Wikipedia 文章中圈出的片段。TriviaQA(Joshi et al., 2017)包含一组 trivia 问题,答案最初从 Web 抓取。
 
 ::: en
-WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiˇs and ˇSediv`y, 2015) sources questions from TREC QA tracks as well as various Web sources and is intended for open-domain QA from unstructured corpora.
+WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiš and Šedivý, 2015) sources questions from TREC QA tracks as well as various Web sources and is intended for open-domain QA from unstructured corpora.
 :::
 
 WebQuestions(WQ)(Berant et al., 2013)的问题通过 Google Suggest API 挑选,答案是 Freebase 中的实体。CuratedTREC(TREC)(Baudiš and Šedivý, 2015)的问题来自 TREC 问答跟踪任务以及各种 Web 来源,面向从非结构化语料的开放域问答。

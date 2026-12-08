@@ -284,7 +284,7 @@
 <h3 id="93-p145146">9.3 重复采样(p145–146)</h3>
 <p><strong>重复采样(scaling with repeated sampling)</strong>(arXiv 2407.21787)两步走(p145):第一步让模型对同一问题生成大量候选解——<strong>覆盖率(coverage)问题:能不能生成出一个正确解</strong>;第二步用验证器——单元测试、证明检查器、多数投票——挑出最终答案——<strong>精确率(precision)问题:能不能从样本里认出正确解</strong>。实验(p146)在四个基准(MiniF2F-MATH 形式化证明、CodeContests、带 oracle 验证器的 MATH 与 GSM8K)上画 pass@k 曲线:Llama-3-8B/70B 的覆盖率都随采样数大幅爬升,在足够多的采样下越过单次尝试 GPT-4o 的水平线——「采样 1000 次 + 会验证」能赢「一次生成」。注意这套组合拳的两半各自独立:覆盖率靠「采得多」,精确率靠「验得准」;验证器不行,采样再多也只是在一堆候选里挑不出对的——这正是下一节要解决的问题。</p>
 <h3 id="94-p147148">9.4 没有验证器怎么办:自洽性(p147–148)</h3>
-<p>很多任务没有自动验证器。<strong>自洽性(self-consistency)</strong>(arXiv 2203.11171)用模型自己投票:对同一道题采样多条不同的推理路径,把最终答案做<strong>边缘化</strong>(多数投票)。讲义的例子(p148):「Janet 的鸭子每天下 16 个蛋……」贪心解码得 14 美元(错);三条采样路径分别得到 18、26、18 美元,投票选出 18 美元(对)——推理路径各不相同,但正确答案会反复出现。两种「多采样」方法放在一起对照:</p>
+<p>很多任务没有自动验证器。<strong>自洽性(self-consistency)</strong>(arXiv 2203.11171)用模型自己投票:对同一道题采样多条不同的推理路径,把最终答案做<strong>边缘化</strong>(多数投票)。讲义的例子(p147):「Janet 的鸭子每天下 16 个蛋……」贪心解码得 14 美元(错);三条采样路径分别得到 18、26、18 美元,投票选出 18 美元(对)——推理路径各不相同,但正确答案会反复出现。两种「多采样」方法放在一起对照:</p>
 <table>
 <thead>
 <tr>
@@ -312,7 +312,7 @@
 <h3 id="102-iop151152">10.2 为什么需要结构化 I/O(p151–152)</h3>
 <p>越来越多的新 AI 结果出自<strong>复合系统(compound systems)</strong>:多个模型,加上检索器、计算器、代码执行器互相调用(p152)。纯文本进出在单体模型里没问题,但复合系统要求组件之间有一份<strong>共同的通信契约</strong>——上游给我什么格式、我还下游什么格式,必须说死,否则任何一个组件的自由发挥都会在系统里被放大成故障。这就是结构化 I/O 的动机,也是接下来几页(受限解码、签名、分类头、工具调用)共同的出发点:它们是同一个问题的四种不同强度的解法。</p>
 <h3 id="103-p153154">10.3 受限解码(p153–154)</h3>
-<p><strong>受限解码(constrained decoding)</strong>是最硬的契约:直接<strong>强制语言模型的输出服从某个结构</strong>(p153)。做法是把目标结构(比如一条正则式)编译成<strong>有限状态机(FSM)</strong>——讲义展示了正则 <code>{"summary": "</code> 的普通 FSM:13 个状态、每个字符走一步;也展示了把这段固定前缀<strong>压缩</strong>成一个状态的 FSM——固定前缀不必劳烦模型,模型只负责生成摘要内容本身(p153)。解码时每一步只允许产生让 FSM 合法转移的词元。SGLang(arXiv 2312.07104)就用 FSM 做解码(还有其他优化),在 Llama-7B 的一组任务(MMLU、ReAct Agents、生成式智能体、思维链树、JSON 解码、多轮对话等)上吞吐量全面高于 vLLM、Guidance、LMQL 等基线(p154)。</p>
+<p><strong>受限解码(constrained decoding)</strong>是最硬的契约:直接<strong>强制语言模型的输出服从某个结构</strong>(p153)。做法是把目标结构(比如一条正则式)编译成<strong>有限状态机(FSM)</strong>——讲义展示了正则 <code>{"summary": "</code> 的普通 FSM:状态编号 0 到 13、每个字符走一步;也展示了把这段固定前缀<strong>压缩</strong>成一个状态的 FSM——固定前缀不必劳烦模型,模型只负责生成摘要内容本身(p153)。解码时每一步只允许产生让 FSM 合法转移的词元。SGLang(arXiv 2312.07104)就用 FSM 做解码(还有其他优化),在 Llama-7B 的一组任务(MMLU、ReAct Agents、生成式智能体、思维链树、JSON 解码、多轮对话等)上吞吐量全面高于 vLLM、Guidance、LMQL 等基线(p154)。</p>
 <h3 id="104-dspy-signaturep155156">10.4 DSPy Signature(p155–156)</h3>
 <p>DSPy 用<strong>签名(Signature)</strong>声明任务(p155):写一个 <code>Extract</code> 签名,声明输入字段 <code>message</code> 和输出字段 <code>name</code>(str)、<code>email</code>(可为空)、<code>intent</code>(只能取 <code>meeting</code> / <code>intro</code> / <code>follow-up</code> 之一),然后 <code>dspy.Predict(Extract)</code> 就能对一条邮件文本抽出姓名、邮箱和意图。p156 剖开了它内部生成的提示:系统提示里逐字段声明类型和格式约束,要求模型按 <code>[[ ## 字段名 ## ]]</code> 的标记填写——本质是把「契约」翻译成了提示词。</p>
 <h3 id="105-system-onep157158">10.5 把模型换成更窄的东西:分类器与 System One(p157–158)</h3>

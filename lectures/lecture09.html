@@ -197,7 +197,7 @@
 <h2 id="p117122">五、该选哪种策略(p117–122)</h2>
 <p>先摆两条经验曲线。</p>
 <p><strong>BetterTogether</strong>(Soylu et al., 2024)系统对比了「只调提示(Π)、只调权重(Θ)与交替调」(p118):算法 1 先优化提示、再微调权重、再优化提示,返回;在三个模型(mistral-7b-instruct-v0.2、llama-2-7b-chat、llama-3-8b-instruct)× 三个任务(HotPotQA、GSM8K、Iris)上,基线策略与 BetterTogether 策略对比如下(挑关键的):mistral 上 HotPotQA 从 vanilla 零样本的 17.2,单靠提示优化到 33.8,单靠权重优化反而只有 22.9,而 <strong>Π→Θ→Π 达到 37.6</strong>;Θ→Π 把 GSM8K 提到 48.3、Iris 提到 66.7。llama-3-8b 上,单是 Π→Π 就把 Iris 从 48.0 提到 82.0,Θ→Π 把 GSM8K 提到 78.9。llama-2-7b-chat 一列还有个极端例子:vanilla 零样本在 Iris 上是 0.0,单是提示优化(Π)就拉到 56.7,Π→Π 到 64.0——不碰权重,从「完全不会」到「基本会用」。剩下的组合也有信息量:Π→Θ 在 mistral 上 HotPotQA 36.3,Θ→Θ 只回到 24.0/42.8/38.0——先调提示再调权重通常优于反过来,也优于两次权重优化。结论:<strong>有时最好的顺序是先优化提示,再优化权重,然后再优化提示</strong>。</p>
-<p>第二条:<strong>提示优化比 RL 样本效率高得多</strong>(p119,图注原文即此句)。同样用 Qwen3-8B,两张图的横轴都是 rollout 次数(0 到 25,000):HotpotQA 上 GEPA(蓝)几次 rollout 就冲到 60 以上,测试星标约 62.5,MIPROv2(绿)星标约 55.3,GRPO(橙)爬得慢,测试星标约 43.5,基线(灰)约 42.5;IFBench 上 GEPA 约 38.8、MIPROv2 约 38.7、GRPO 约 35.9、基线约 36.8——GRPO 花 25,000 次 rollout 仍未追上基线。反过来,<strong>权重优化更吃数据,但能随成千上万的样本持续增长</strong>(p120,图注原文同样直白):OpenThoughts-Agent 的成绩从 316 条数据到 100K 条一直在涨。</p>
+<p>第二条:<strong>提示优化比 RL 样本效率高得多</strong>(p119,图注原文即此句)。同样用 Qwen3-8B,两张图的横轴都是 rollout 次数(0 到 25,000):HotpotQA 上 GEPA(蓝)几次 rollout 就冲到 60 以上,测试星标约 62.5,MIPROv2(绿)星标约 55.3,GRPO(橙)爬得慢,测试星标约 43.5,基线(灰)约 42.5;IFBench 上看测试星标(右轴):GEPA 约 38.6、基线约 36.9、MIPROv2 约 36.2、GRPO 约 35.7——GRPO 花 25,000 次 rollout 仍未追上基线,MIPROv2 的验证分最高(约 83),测试集上反而低于基线。反过来,<strong>权重优化更吃数据,但能随成千上万的样本持续增长</strong>(p120,图注原文同样直白):OpenThoughts-Agent 的成绩从 316 条数据到 100K 条一直在涨。</p>
 <p>于是决策依据是(p121–122):</p>
 <table>
 <thead>

@@ -89,7 +89,7 @@
  },
  "27": {
   "zh": "WebQuestions(WQ)(Berant et al., 2013)的问题通过 Google Suggest API 挑选,答案是 Freebase 中的实体。CuratedTREC(TREC)(Baudiš and Šedivý, 2015)的问题来自 TREC 问答跟踪任务以及各种 Web 来源,面向从非结构化语料的开放域问答。",
-  "en": "WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiˇs and ˇSediv`y, 2015) sources questions from TREC QA tracks as well as various Web sources and is intended for open-domain QA from unstructured corpora."
+  "en": "WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiš and Šedivý, 2015) sources questions from TREC QA tracks as well as various Web sources and is intended for open-domain QA from unstructured corpora."
  },
  "28": {
   "zh": "脚注 5:不过,Wang et al. (2019) 也提出把文档切成相互重叠的段落,我们发现它与不重叠版本相比并无优势。"

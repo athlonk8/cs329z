@@ -231,11 +231,11 @@ $$\text{Trajectory}=\text{task}\to(\text{screen}_1,\text{action}_1)\to(\text{scr
 
 ### 4.2 过拟合到脚手架(p69–71)
 
-同一个任务可以用多种「脚手架」(harness,scaffold)完成;如果只在一种脚手架的轨迹(或环境)上训练,模型换到别的脚手架就不会干活了(p69)。讲义让三种脚手架执行同一个 `grep -rn _cstack astropy/`(p69):mini-swe-agent 用 `THOUGHT:` 加围栏代码块 ```mswea_bash_command;SWE-agent 用 JSON 工具调用 `{"tool": "bash", "arguments": {"command": ...}}`;Terminus 2 用 `{"plan": ..., "commands": [{"keystrokes": ..., "duration": ...}]}`(p69)。
+同一个任务可以用多种「脚手架」(harness,scaffold)完成;如果只在一种脚手架的轨迹(或环境)上训练,模型换到别的脚手架就不会干活了(p69)。讲义让三种脚手架执行同一个 `grep -rn _cstack astropy/`(p69):mini-swe-agent 用 `THOUGHT:` 加一个语言标记为 `mswea_bash_command` 的围栏代码块;SWE-agent 用 JSON 工具调用 `{"tool": "bash", "arguments": {"command": ...}}`;Terminus 2 用 `{"plan": ..., "commands": [{"keystrokes": ..., "duration": ...}]}`(p69)。
 
 SFT 会让模型同时模仿「能力」和「脚手架」,而且模型自己分不清哪部分是哪部分(p70)。原因不难理解:在轨迹数据里,「技能」和「格式」永远绑定出现——每一条成功轨迹都是「用这个格式、做了那件事」,模型从统计上只能把两者一起学进去;只有见过多种绑定的组合,才有可能剥离出不变的部分(技能)和可变的部分(格式)。会迁移的是**技能**:找 bug → 修 → 测;不会迁移的是**脚手架**的四样东西:动作格式(围栏块、函数调用还是 JSON)、工具名(bash、str_replace_editor、keystrokes……)、观察形态(前缀、截断、行号)、以及怎么收尾(echo COMPLETE、submit、task_complete)(p70)。
 
-后果很具体(p71):在 mini-swe-agent 上训练、部署到函数调用脚手架里,模型仍输出 ```mswea_bash_command``` 围栏块,脚手架回「No tool call found. Please call a tool.」,模型再输出同样的围栏块……如此循环直到步数上限——每一步都「说了话」,但没一步构成有效的工具调用。三个修复(p71):**跨脚手架训练**(混几种脚手架的 rollout);**转成统一格式**(训练前把轨迹归一化);**训练与部署一致**(在哪个脚手架训练,就在哪个脚手架上线)。三种方案各有位置:混脚手架治本但要造多种脚手架的数据;统一格式治标,工程上最省事;训练与部署一致是兜底的纪律。
+后果很具体(p71):在 mini-swe-agent 上训练、部署到函数调用脚手架里,模型仍输出标记为 `mswea_bash_command` 的围栏代码块,脚手架回「No tool call found. Please call a tool.」,模型再输出同样的围栏块……如此循环直到步数上限——每一步都「说了话」,但没一步构成有效的工具调用。三个修复(p71):**跨脚手架训练**(混几种脚手架的 rollout);**转成统一格式**(训练前把轨迹归一化);**训练与部署一致**(在哪个脚手架训练,就在哪个脚手架上线)。三种方案各有位置:混脚手架治本但要造多种脚手架的数据;统一格式治标,工程上最省事;训练与部署一致是兜底的纪律。
 
 ### 4.3 训练趋势:SFT 会过拟合、RL 会冲过头、最好的模型未必是最好的老师(p72–74)
 

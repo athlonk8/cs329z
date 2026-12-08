@@ -608,7 +608,7 @@
     "pages": 13,
     "chars": 5561,
     "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json",
-    "gen_md5": "ea81b0b7938a76e4220b5027cfd8061a"
+    "gen_md5": "be3449d0465932ee8b69eacd633bdc53"
   },
   {
     "week": "week04a_agent_patterns",
@@ -724,6 +724,6 @@
     "pages": 44,
     "chars": 11599,
     "extracted": "extracted/batch2/Kim2025_Towards_a_Science_of_Scaling_Agent_Systems.paras.json",
-    "gen_md5": "580752ddd8c4165bf911b4b76d339fc9"
+    "gen_md5": "bd6f904169169a43eec6c3537617fc6a"
   }
 ]

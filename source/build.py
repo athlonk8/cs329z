@@ -487,6 +487,35 @@ def check_math():
     if r.returncode:
         print("NOTE: 有公式无法解析(见上),请修正后再发布")
 
+def check_links():
+    """发布前把关:产物里的外链如果夹着空格、星号或中文(多半是「[20](https://…,500 实例)」这类紧贴括号的
+    引文编号被当成了链接),点开就是坏链接。只看链接本身的形状,不联网。"""
+    bad = []
+    for f in sorted(SITE.rglob("*.html")):
+        if "source" in f.relative_to(SITE).parts:
+            continue
+        for url in re.findall(r'href="(https?://[^"]*)"', f.read_text(encoding="utf-8", errors="ignore")):
+            if re.search(r"[\s*\u4e00-\u9fff]|^\S*\)$", url):
+                bad.append((str(f.relative_to(SITE)), url[:70]))
+    for name, url in bad[:12]:
+        print("  畸形外链:", name, "→", url)
+    print(f"链接检查: 畸形外链 {len(bad)} 处")
+    return len(bad)
+
+def check_fences():
+    """发布前把关:讲义正文(代码块之外)里不该出现三连反引号——Markdown 会把它当成代码围栏或错配的行内代码,
+    渲染出来就是一串串错的 <code>。要提到「```python」这种格式本身,用单反引号包起来写。"""
+    bad = []
+    for f in sorted((ROOT / "content" / "lectures").glob("*.md")):
+        for n, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+            if "```" in line and not line.lstrip().startswith("```"):
+                i = line.index("```")
+                bad.append((f.name, n, line[max(0, i - 20):i + 30]))
+    for name, n, ctx in bad[:12]:
+        print("  正文里的三连反引号:", name, n, "→", ctx)
+    print(f"围栏检查: 正文里的三连反引号 {len(bad)} 处")
+    return len(bad)
+
 def build_search_index():
     """全文搜索索引(Pagefind)→ site/pagefind/。只索引带 data-pagefind-body 的正文区。
     需要 Node 与 pagefind 包(在源码目录下 npm ci);缺一样就跳过,线上沿用已提交的旧索引。"""
@@ -1377,9 +1406,11 @@ def main():
 
     build_search_index()
     check_math()
+    n_bad_links = check_links()
+    n_bad_fences = check_fences()
 
     print(f"Built {len(entries)} reading pages + {len(lectures_info)} lecture pages -> {SITE}")
-    print(f"missing={len(missing)} broken={len(broken)}")
+    print(f"missing={len(missing)} broken={len(broken)} bad_links={n_bad_links} bad_fences={n_bad_fences}")
 
 if __name__ == "__main__":
     main()

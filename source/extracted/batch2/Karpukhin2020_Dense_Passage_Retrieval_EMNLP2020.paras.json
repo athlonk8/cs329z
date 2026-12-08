@@ -192,7 +192,7 @@
 {
 "idx": 27,
 "kind": "para",
-"text": "WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiˇs and ˇSediv`y, 2015) sources questions from TREC QA tracks",
+"text": "WebQuestions (WQ) (Berant et al., 2013) consists of questions selected using Google Suggest API, where the answers are entities in Freebase. CuratedTREC (TREC) (Baudiš and Šedivý, 2015) sources questions from TREC QA tracks",
 "page": 4,
 "sec": "4.2 Question Answering Datasets"
 },

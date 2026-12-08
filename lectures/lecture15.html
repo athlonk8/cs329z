@@ -273,7 +273,7 @@
 <tr>
 <td>GPT-3.5-turbo</td>
 <td>0.392</td>
-<td>0.587</td>
+<td>0.567</td>
 <td>0.277</td>
 <td>0.743</td>
 </tr>
@@ -281,7 +281,7 @@
 <td>GPT-4</td>
 <td>0.882</td>
 <td>0.924</td>
-<td>0.803</td>
+<td>0.883</td>
 <td>0.717</td>
 </tr>
 <tr>
@@ -569,7 +569,7 @@
 <p>方法(p76):拟合一个回归,从「模型、指令、长度差」预测裁判的偏好;然后问它在长度相等时会偏好谁。模型形式是一个逻辑斯蒂(logistic)回归,三项各有归属:</p>
 <p><div class="math-display">$$q_{\theta,\phi,\psi}(y=1\mid z_m,z_b,m,b,x) := \text{logistic}\Big(\underbrace{\theta_m-\theta_b}_{\text{Model}}+\underbrace{\phi_{m,b}\cdot\tanh\Big(\frac{\text{len}(z_m)-\text{len}(z_b)}{\text{std}(\text{len}(z_m)-\text{len}(z_b))}\Big)}_{\text{Length}}+\underbrace{(\psi_m-\psi_b)\gamma_x}_{\text{Instruction}}\Big)$$</div></p>
 <p><strong>本站补充</strong>:<span class="math-inline">$\theta_m - \theta_b$</span> 是模型 <span class="math-inline">$m$</span> 相对基线 <span class="math-inline">$b$</span> 的固有强弱项;长度项用 <span class="math-inline">$\tanh$</span> 把归一化后的长度差压到 <span class="math-inline">$(-1,1)$</span>,拟合它就是在拟合「裁判有多看长度」;评估时把长度差置零做预测,就得到「若等长谁赢」的反事实答案。</p>
-<p>结果(p77–78):<strong>用冗长刷分难得多了,Spearman 相关从 0.94 升到 0.98</strong>。p77 的对比很直白:gpt4_1106_preview 被要求「答得简短」时原版胜率从 50.0 掉到 22.9,被要求「答得啰嗦」时涨到 64.3;换成长度控制版后三档分别是 41.9 / 50.0 / 51.6——基本抹平;claude-2.1 从 9.2 / 15.7 / 24.4 变成 18.2 / 25.3 / 30.3;gpt-3.5-turbo-1106 从 7.4 / 9.2 / 12.3 变成 15.8 / 19.3 / 22.0。同一个模型,提示它「多写点」或「少写点」就能在原版榜单上挪动十几分,在长度控制版上几乎纹丝不动——这就是「去偏」该有的样子。p78 的表 1 比较了几种处理长度的方式:</p>
+<p>结果(p77–78):<strong>用冗长刷分难得多了,Spearman 相关从 0.94 升到 0.98</strong>。p77 的对比很直白:gpt4_1106_preview 被要求「答得简短」时原版胜率从 50.0 掉到 22.9,被要求「答得啰嗦」时涨到 64.3;换成长度控制版后三档分别是 41.9 / 50.0 / 51.6——基本抹平;claude-2.1 从 9.2 / 15.7 / 24.4 变成 18.2 / 25.3 / 30.3;gpt-3.5-turbo-1106 从 7.4 / 9.2 / 12.8 变成 15.8 / 19.3 / 22.0。同一个模型,提示它「多写点」或「少写点」就能在原版榜单上挪动十几分,在长度控制版上几乎纹丝不动——这就是「去偏」该有的样子。p78 的表 1 比较了几种处理长度的方式:</p>
 <table>
 <thead>
 <tr>
