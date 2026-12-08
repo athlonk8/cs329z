@@ -119,13 +119,13 @@ Our final objective is to estimate the performance of LLMs in the full benchmark
 我们的最终目标是估计 LLM 在整个基准上的性能,它由各场景性能的平均给出(Open LLM Leaderboard、MMLU、AlpacaEval 2.0),或由平均胜率(mean-win-rate)给出(HELM)。我们先估计 LLM 在各场景的性能、再汇总得分,以此达成该目标。当场景有子场景时,场景性能通常由各子场景性能的简单平均给出。主要的顾虑在于:每个场景/子场景由成百上千个示例组成,使模型评测代价高昂。
 
 ::: en
-In this work, for a fixed benchmark, we denote the set of examples of each scenario j as Ij, implying that the totality of examples in the benchmark is given by I = ∪j Ij. When an LLM l interacts with an example i ∈ I j, the system behind the benchmarks generates a score that we call "correctness" and denote as Yil. In all the benchmarks we consider in this work, the correctness is either binary, i.e., Yil ∈ {0, 1} (incorrect/correct), or bounded, i.e., Yil ∈ [0, 1], denoting a degree of correctness. The second case is applied in situations in which, for instance, there might not be just one correct answer for example i. To simplify the exposition in the text, we assume that the score for LLM l in scenario j is just the simple average of the correctness of all items in that scenario, that is, 1/|Ij| Σi∈Ij Yil. That is not true when different sub-scenarios have different numbers of examples; in that case, one would just have to use a weighted average instead, to make sure every sub-scenario is equally important (in the experiments, we consider this case).
+In this work, for a fixed benchmark, we denote the set of examples of each scenario $j$ as $I_j$, implying that the totality of examples in the benchmark is given by $I = \cup_j I_j$. When an LLM $l$ interacts with an example $i \in I_j$, the system behind the benchmarks generates a score that we call "correctness" and denote as $Y_{il}$. In all the benchmarks we consider in this work, the correctness is either binary, i.e., $Y_{il} \in \{0, 1\}$ (incorrect/correct), or bounded, i.e., $Y_{il} \in [0, 1]$, denoting a degree of correctness. The second case is applied in situations in which, for instance, there might not be just one correct answer for example $i$. To simplify the exposition in the text, we assume that the score for LLM $l$ in scenario $j$ is just the simple average of the correctness of all items in that scenario, that is, $\frac{1}{|I_j|}\sum_{i \in I_j} Y_{il}$. That is not true when different sub-scenarios have different numbers of examples; in that case, one would just have to use a weighted average instead, to make sure every sub-scenario is equally important (in the experiments, we consider this case).
 :::
 
 本文中,对一个固定基准,我们把场景 $j$ 的示例集记为 $I_j$,于是基准的全部示例为 $I = \bigcup_j I_j$。当 LLM $l$ 与示例 $i \in I_j$ 交互时,基准背后的系统产生一个我们称为「**正确性**(correctness)」的得分,记作 $Y_{il}$。在本文考虑的所有基准中,正确性要么是二值的,即 $Y_{il} \in \{0, 1\}$(错误/正确);要么是有界的,即 $Y_{il} \in [0, 1]$,表示某种正确程度。第二种情形适用于诸如示例 $i$ 可能不止一个正确答案的情况。为行文简洁,我们假设 LLM $l$ 在场景 $j$ 的得分就是该场景全部项目正确性的简单平均,即 $\frac{1}{|I_j|}\sum_{i \in I_j} Y_{il}$。当不同子场景的示例数不同时该假设不成立;那种情形下只需改用加权平均,以保证每个子场景同等重要(实验中我们考虑了这种情形)。
 
 ::: en
-Our objective is to choose a small fraction of examples Îj ⊂ I j such that we can estimate score of a new LLM l, i.e., 1/|Ij| Σi∈Ij Yil, using its correctness evaluated only on the examples in Îj ⊂ I j, i.e., {Yil}i∈Îj. To intelligently choose Îj we assume access to correctness evaluations for a set of LLMs that have been previously evaluated on the entirety of the benchmark. Such correctness data is freely available for many popular benchmarks. In the next section, we describe strategies on how Îj can be chosen and how the LLMs performance on the full benchmark can be estimated.
+Our objective is to choose a small fraction of examples $\hat I_j \subset I_j$ such that we can estimate score of a new LLM $l$, i.e., $\frac{1}{|I_j|}\sum_{i \in I_j} Y_{il}$, using its correctness evaluated only on the examples in $\hat I_j \subset I_j$, i.e., $\{Y_{il}\}_{i \in \hat I_j}$. To intelligently choose $\hat I_j$ we assume access to correctness evaluations for a set of LLMs that have been previously evaluated on the entirety of the benchmark. Such correctness data is freely available for many popular benchmarks. In the next section, we describe strategies on how $\hat I_j$ can be chosen and how the LLMs performance on the full benchmark can be estimated.
 :::
 
 我们的目标是选出示例的一小部分 $\hat I_j \subset I_j$,使得我们能仅用新 LLM $l$ 在 $\hat I_j \subset I_j$ 上评测得到的正确性,即 $\{Y_{il}\}_{i \in \hat I_j}$,来估计它在场景上的得分,即 $\frac{1}{|I_j|}\sum_{i \in I_j} Y_{il}$。为聪明地选出 $\hat I_j$,我们假设能拿到一组「已在整个基准上被评测过」的 LLM 的正确性评测数据。这类正确性数据对许多流行基准都是免费公开的。下一节将描述如何选择 $\hat I_j$,以及如何估计 LLM 在完整基准上的性能。
@@ -133,26 +133,26 @@ Our objective is to choose a small fraction of examples Îj ⊂ I j such that we
 ### 3 选择评测示例(Selecting evaluation examples)
 
 ::: en
-In this section, we describe strategies on how to select examples from a fixed scenario j, i.e., Ij, obtaining Îj ⊂ I j described in Section 2. Ideally, the set of selected examples should be representative of the whole set of items in scenario j, that is,
+In this section, we describe strategies on how to select examples from a fixed scenario $j$, i.e., $I_j$, obtaining $\hat I_j \subset I_j$ described in Section 2. Ideally, the set of selected examples should be representative of the whole set of items in scenario $j$, that is,
 
-Σi∈Îj wiYil ≈ 1/|Ij| Σi∈Ij Yil, (3.1)
+$$\sum_{i\in\hat I_j} w_i Y_{il} \approx \frac{1}{|I_j|}\sum_{i\in I_j} Y_{il}, \qquad (3.1)$$
 
-for nonnegative weights {wi}i∈Îj such that Σi∈Îj wi = 1. In the next paragraphs, we describe two possible ways of obtaining Îj and {wi}i∈Îj.
+for nonnegative weights $\{w_i\}_{i \in \hat I_j}$ such that $\sum_{i\in\hat I_j} w_i = 1$. In the next paragraphs, we describe two possible ways of obtaining $\hat I_j$ and $\{w_i\}_{i \in \hat I_j}$.
 :::
 
 本节描述如何从固定场景 $j$(即 $I_j$)中选择示例,得到第 2 节所述的 $\hat I_j \subset I_j$。理想情况下,所选示例集应能代表场景 $j$ 的全部题目,即
 
-$$\sum_{i\in\hat I_j} w_i Y_{il} \approx \frac{1}{|I_j|}\sum_{i\in I_j} Y_{il}, \tag{3.1}$$
+$$\sum_{i\in\hat I_j} w_i Y_{il} \approx \frac{1}{|I_j|}\sum_{i\in I_j} Y_{il}, \qquad (3.1)$$
 
 其中权重 $\{w_i\}_{i\in\hat I_j}$ 非负且 $\sum_{i\in\hat I_j} w_i = 1$。下面各段描述得到 $\hat I_j$ 与 $\{w_i\}_{i\in\hat I_j}$ 的两种可行方式。
 
 #### 3.1 分层随机抽样(Stratified random sampling)
 
 ::: en
-In some settings (e.g., classifiers Katariya et al., 2012), it is useful to perform stratified random sampling – subsample examples ensuring the representation of certain groups of data. Using subscenarios as the strata for stratified random sampling was proposed by Perlitz et al. (2023) when subsampling examples from HELM scenarios. The authors showed that this is an effective way of sampling examples without too much loss on the ability to rank LLMs by performance. Examples should be randomly selected from sub-scenarios (with uniform probability) in a way such that the difference in number of examples sampled for two distinct subscenarios is minimal (≤ 1). The rationale behind this method is that, for an effective evaluation, sub-scenarios should be equally represented. The weights are wi = 1/|Îj| for all i ∈ Îj.
+In some settings (e.g., classifiers Katariya et al., 2012), it is useful to perform stratified random sampling – subsample examples ensuring the representation of certain groups of data. Using subscenarios as the strata for stratified random sampling was proposed by Perlitz et al. (2023) when subsampling examples from HELM scenarios. The authors showed that this is an effective way of sampling examples without too much loss on the ability to rank LLMs by performance. Examples should be randomly selected from sub-scenarios (with uniform probability) in a way such that the difference in number of examples sampled for two distinct subscenarios is minimal ($\le 1$). The rationale behind this method is that, for an effective evaluation, sub-scenarios should be equally represented. The weights are $w_i = 1/|\hat I_j|$ for all $i \in \hat I_j$.
 :::
 
-在某些设定下(如分类器,Katariya et al., 2012),执行**分层随机抽样**很有用——即采样子示例时保证特定数据组别得到代表。以子场景为层(strata)做分层随机抽样,由 Perlitz et al. (2023) 在从 HELM 场景下采样示例时提出。作者表明这是一种有效的示例采样方式,且不太损失按性能对 LLM 排序的能力。示例应以均匀概率从各子场景随机抽取,并使任意两个不同子场景被抽到的示例数之差最小(≤ 1)。该方法背后的道理是:一次有效的评测应让各子场景得到同等代表。权重取 $w_i = 1/|\hat I_j|$,$\forall i \in \hat I_j$。
+在某些设定下(如分类器,Katariya et al., 2012),执行**分层随机抽样**很有用——即采样子示例时保证特定数据组别得到代表。以子场景为层(strata)做分层随机抽样,由 Perlitz et al. (2023) 在从 HELM 场景下采样示例时提出。作者表明这是一种有效的示例采样方式,且不太损失按性能对 LLM 排序的能力。示例应以均匀概率从各子场景随机抽取,并使任意两个不同子场景被抽到的示例数之差最小($\le 1$)。该方法背后的道理是:一次有效的评测应让各子场景得到同等代表。权重取 $w_i = 1/|\hat I_j|$,$\forall i \in \hat I_j$。
 
 #### 3.2 聚类(Clustering)
 
@@ -163,21 +163,21 @@ Assessing the performance of LLM's on a randomly sampled subset of examples suff
 在随机采样的示例子集上评测 LLM 的性能,会额外承受采样过程的不确定性,当采样示例数少时尤甚。作为替代,我们考虑用聚类(clustering)选择一组代表性示例。Vivek et al. (2023) 提出按模型对这些示例所对应正确类别的置信度来聚类示例;从这些簇中得到的代表性示例——他们称之为「**锚点**(anchor points)」——随后可用于更高效地在分类任务上评测模型。我们把他们的聚类方法适配到更一般的设定,使我们可以为 MMLU、AlpacaEval 2.0 以及 Open LLM Leaderboard 与 HELM 的全部场景提取此类锚点。
 
 ::: en
-First, we propose to group examples by model correctness, expecting some examples would represent the rest. Ideally, if example i is an anchor point, then there will be a big set of examples on which models are correct if and only if they get example i correct. The same idea applies when correctness is given by a number in [0, 1]. Assume that we want to select K anchor points and have access to the training set Dtr = {Yl}l∈Ltr, where Yl is a vector in which each entry is given by the correctness score Yil for all examples i ∈ I j. We represent each example i ∈ I j by the embedding Ei ∈ R|Ltr| which is a vector with entries given by Yil for l ∈ Ltr, and then run K-Means (Hastie et al., 2009) with the number of clusters being equal K. After the K centroids are obtained, we find the closest example to each centroid, and each of those points will compose Îj. For a new LLM l ∉ Ltr to be evaluated, we can obtain an estimate for its performance using the estimate in equation 3.1 by setting wi as the fraction of points in Ij assigned to cluster/anchor point i. This method is compelling and simple in detecting anchor points. Still, it can suffer from distribution shifts since correctness patterns can vary, e.g., in time, and from the curse of dimensionality when |Ltr| is big. Our second approach is intended to be more robust to those problems.
+First, we propose to group examples by model correctness, expecting some examples would represent the rest. Ideally, if example $i$ is an anchor point, then there will be a big set of examples on which models are correct if and only if they get example $i$ correct. The same idea applies when correctness is given by a number in $[0, 1]$. Assume that we want to select $K$ anchor points and have access to the training set $\mathcal{D}_{tr} = \{Y_l\}_{l \in \mathcal{L}_{tr}}$, where $Y_l$ is a vector in which each entry is given by the correctness score $Y_{il}$ for all examples $i \in I_j$. We represent each example $i \in I_j$ by the embedding $E_i \in \mathbb{R}^{|\mathcal{L}_{tr}|}$ which is a vector with entries given by $Y_{il}$ for $l \in \mathcal{L}_{tr}$, and then run K-Means (Hastie et al., 2009) with the number of clusters being equal $K$. After the $K$ centroids are obtained, we find the closest example to each centroid, and each of those points will compose $\hat I_j$. For a new LLM $l \notin \mathcal{L}_{tr}$ to be evaluated, we can obtain an estimate for its performance using the estimate in equation 3.1 by setting $w_i$ as the fraction of points in $I_j$ assigned to cluster/anchor point $i$. This method is compelling and simple in detecting anchor points. Still, it can suffer from distribution shifts since correctness patterns can vary, e.g., in time, and from the curse of dimensionality when $|\mathcal{L}_{tr}|$ is big. Our second approach is intended to be more robust to those problems.
 :::
 
 第一种做法,我们提出按**模型正确性**对示例分组,期望某些示例能代表其余示例。理想情况下,若示例 $i$ 是锚点,则应存在一大组示例,模型们「当且仅当做对了示例 $i$ 才做对那组示例」。正确性取值为 $[0,1]$ 中的数时,同样的想法也适用。设我们要选 $K$ 个锚点,并能访问训练集 $\mathcal{D}_{tr} = \{Y_l\}_{l \in \mathcal{L}_{tr}}$,其中 $Y_l$ 是一个向量,各元素为示例 $i \in I_j$ 上的正确性得分 $Y_{il}$。我们把每个示例 $i \in I_j$ 表示为**嵌入**(embedding)$E_i \in \mathbb{R}^{|\mathcal{L}_{tr}|}$——其各元素为 $l \in \mathcal{L}_{tr}$ 各 LLM 的 $Y_{il}$——然后以簇数等于 $K$ 运行 K-Means(Hastie et al., 2009)。得到 $K$ 个质心(centroid)后,我们找出离每个质心最近的示例,这些点即组成 $\hat I_j$。对要评测的新 LLM $l \notin \mathcal{L}_{tr}$,我们把 $w_i$ 设为 $I_j$ 中被分配给簇/锚点 $i$ 的点的比例,即可用式 3.1 得到其性能估计。该方法在检测锚点上很有说服力且简单,但仍有两点隐患:正确性模式可能随时间等变化而带来**分布偏移**(distribution shift);以及当 $|\mathcal{L}_{tr}|$ 大时的**维度灾难**(curse of dimensionality)。我们的第二种方法旨在对这两个问题更鲁棒。
 
 ::: en
-The second approach we propose is using item response theory (IRT) representation of examples, detailed in Section 4, as our embeddings Ei. The IRT model creates a meaningful representation for each example i based on their difficulty and the abilities required to respond to those examples correctly. This approach immediately solves the dimensionality problem, since Ei is relatively low-dimensional, and potentially alleviates the distribution shift problem if the IRT model reasonably describes the reality and the example representations are stable. As IRT should represent which examples have similar difficulty and require similar abilities, the anchors represent exactly what we looked for. The weight wi is given by the fraction of examples in Ij assigned to cluster/anchor point i.
+The second approach we propose is using item response theory (IRT) representation of examples, detailed in Section 4, as our embeddings $E_i$. The IRT model creates a meaningful representation for each example $i$ based on their difficulty and the abilities required to respond to those examples correctly. This approach immediately solves the dimensionality problem, since $E_i$ is relatively low-dimensional, and potentially alleviates the distribution shift problem if the IRT model reasonably describes the reality and the example representations are stable. As IRT should represent which examples have similar difficulty and require similar abilities, the anchors represent exactly what we looked for. The weight $w_i$ is given by the fraction of examples in $I_j$ assigned to cluster/anchor point $i$.
 :::
 
-我们提出的第二种方法,是用第 4 节详述的示例的**项目反应理论(IRT)表示**作为嵌入 $E_i$。IRT 模型基于每个示例 $i$ 的难度与正确作答它所需的能力,为其创建有意义的表示。该方法立即解决了维度问题($E_i$ 相对低维;原文脚注 3:实验中 $E_i$ 的维度 ≤ 16),并且若 IRT 模型合理地描述了现实、示例表示保持稳定,它还可能缓解分布偏移问题。由于 IRT 本应刻画「哪些示例难度相近、所需能力相近」,这样得到的锚点恰好代表我们想要找的东西。权重 $w_i$ 由分配给簇/锚点 $i$ 的 $I_j$ 中示例的比例给出。
+我们提出的第二种方法,是用第 4 节详述的示例的**项目反应理论(IRT)表示**作为嵌入 $E_i$。IRT 模型基于每个示例 $i$ 的难度与正确作答它所需的能力,为其创建有意义的表示。该方法立即解决了维度问题($E_i$ 相对低维;原文脚注 3:实验中 $E_i$ 的维度 $\le 16$),并且若 IRT 模型合理地描述了现实、示例表示保持稳定,它还可能缓解分布偏移问题。由于 IRT 本应刻画「哪些示例难度相近、所需能力相近」,这样得到的锚点恰好代表我们想要找的东西。权重 $w_i$ 由分配给簇/锚点 $i$ 的 $I_j$ 中示例的比例给出。
 
 ### 4 用 IRT 改进性能估计(Better performance estimation with IRT)
 
 ::: en
-In this section, we propose ways of enhancing performance estimates by using IRT models. We start by discussing the case where Yil ∈ {0, 1}, that is, the l responds to the example i ∈ I correctly or not. We later also discuss the case where Yil ∈ [0, 1].
+In this section, we propose ways of enhancing performance estimates by using IRT models. We start by discussing the case where $Y_{il} \in \{0, 1\}$, that is, the $l$ responds to the example $i \in I$ correctly or not. We later also discuss the case where $Y_{il} \in [0, 1]$.
 :::
 
 本节提出用 IRT 模型增强性能估计的若干途径。我们先讨论 $Y_{il} \in \{0, 1\}$ 的情形,即 LLM $l$ 答对示例 $i \in I$ 与否;随后也讨论 $Y_{il} \in [0, 1]$ 的情形。
@@ -185,47 +185,47 @@ In this section, we propose ways of enhancing performance estimates by using IRT
 #### 4.1 IRT 模型(The IRT model)
 
 ::: en
-The two-parameter multidimensional IRT model assumes that the probability of the LLM j getting example i correctly is given by
+The two-parameter multidimensional IRT model assumes that the probability of the LLM $j$ getting example $i$ correctly is given by
 
-pil ≜ P(Yil = 1|θl,αi,βi) = 1 / (1+exp(−α⊤i θl+βi)), (4.1)
+$$p_{il} \triangleq P(Y_{il} = 1 \mid \theta_l, \alpha_i, \beta_i) = \frac{1}{1+\exp(-\alpha_i^\top \theta_l + \beta_i)}, \qquad (4.1)$$
 
-where θl ∈ Rd denotes the unobserved abilities of LLM l, while αi ∈ Rd dictates which dimensions of θl are required from model l to respond to example i correctly. In this formulation, βi ∈ R can be viewed as a bias term that regulates the probability of correctness when θl = 0. We use IRT parameter estimates as example representations referred to in Section 3. Specifically, we take Ei = (α̂i, β̂i), where α̂i and β̂i are point estimates for the parameters of example i. In the next sections, we introduce two estimators for the performance of an LLM, propose a simple solution for the case Yil ∉ {0, 1}, and describe model fitting.
+where $\theta_l \in \mathbb{R}^d$ denotes the unobserved abilities of LLM $l$, while $\alpha_i \in \mathbb{R}^d$ dictates which dimensions of $\theta_l$ are required from model $l$ to respond to example $i$ correctly. In this formulation, $\beta_i \in \mathbb{R}$ can be viewed as a bias term that regulates the probability of correctness when $\theta_l = 0$. We use IRT parameter estimates as example representations referred to in Section 3. Specifically, we take $E_i = (\hat\alpha_i, \hat\beta_i)$, where $\hat\alpha_i$ and $\hat\beta_i$ are point estimates for the parameters of example $i$. In the next sections, we introduce two estimators for the performance of an LLM, propose a simple solution for the case $Y_{il} \notin \{0, 1\}$, and describe model fitting.
 :::
 
 两参数多维 IRT 模型(two-parameter multidimensional IRT model)假设 LLM 答对示例 $i$ 的概率为(译注:原文此处写作「LLM j」,系原文记号笔误,其余各处均以 $l$ 指代 LLM):
 
-$$p_{il} \triangleq P(Y_{il} = 1 \mid \theta_l, \alpha_i, \beta_i) = \frac{1}{1+\exp(-\alpha_i^\top \theta_l + \beta_i)}, \tag{4.1}$$
+$$p_{il} \triangleq P(Y_{il} = 1 \mid \theta_l, \alpha_i, \beta_i) = \frac{1}{1+\exp(-\alpha_i^\top \theta_l + \beta_i)}, \qquad (4.1)$$
 
 其中 $\theta_l \in \mathbb{R}^d$ 表示 LLM $l$ 的不可观测能力(abilities),而 $\alpha_i \in \mathbb{R}^d$ 指明模型 $l$ 要答对示例 $i$ 需要动用 $\theta_l$ 的哪些维度。在这一表述中,$\beta_i \in \mathbb{R}$ 可视为一个偏置(bias)项,在 $\theta_l = 0$ 时调节答对的概率。我们用 IRT 参数估计作为第 3 节所说的示例表示:具体地,取 $E_i = (\hat\alpha_i, \hat\beta_i)$,其中 $\hat\alpha_i$ 与 $\hat\beta_i$ 是示例 $i$ 参数的点估计(point estimates)。接下来几个小节,我们介绍两个 LLM 性能估计器,为 $Y_{il} \notin \{0, 1\}$ 的情形提出一个简单解法,并描述模型拟合。
 
 #### 4.2 基于 IRT 的 LLM 性能估计(IRT-based LLM performance estimation)
 
 ::: en
-The performance-IRT (p-IRT) estimator. Assume that we are interested in estimating the performance of a model l ∉ Ltr on scenario j and that point estimates of example parameters, (α̂i, β̂i), have been computed, using a training set, for all examples in all scenarios, including examples i ∈ I j. Formally, we are interested in approximating
+The performance-IRT (p-IRT) estimator. Assume that we are interested in estimating the performance of a model $l \notin \mathcal{L}_{tr}$ on scenario $j$ and that point estimates of example parameters, $(\hat\alpha_i, \hat\beta_i)$, have been computed, using a training set, for all examples in all scenarios, including examples $i \in I_j$. Formally, we are interested in approximating
 
-Zjl ≜ 1/|Ij| Σi∈Ij Yil (4.2)
+$$Z_{jl} \triangleq \frac{1}{|I_j|}\sum_{i \in I_j} Y_{il} \qquad (4.2)$$
 :::
 
 **性能-IRT(p-IRT)估计器**。假设我们想估计模型 $l \notin \mathcal{L}_{tr}$ 在场景 $j$ 上的性能,且已用某个训练集为所有场景的全部示例(包括 $I_j$ 中的示例 $i$)算出了示例参数的点估计 $(\hat\alpha_i, \hat\beta_i)$。形式上,我们想逼近
 
-$$Z_{jl} \triangleq \frac{1}{|I_j|}\sum_{i \in I_j} Y_{il} \tag{4.2}$$
+$$Z_{jl} \triangleq \frac{1}{|I_j|}\sum_{i \in I_j} Y_{il} \qquad (4.2)$$
 
 ::: en
-Now, assume that we have run model l on a subset of examples from scenario j, obtaining responses {Yi0l,··· ,Yikl} for the examples Îj = {i0,··· ,ik}. Let θ̂l denote the estimate for θl after observing Îj and possibly a bigger set of examples coming from different scenarios. To obtain that estimate, we maximize the log-likelihood of the freshly observed data with respect to θl, fixing examples' parameters. This procedure is equivalent to fitting a logistic regression model, which is an instance of the well-studied M-estimation procedure.
+Now, assume that we have run model $l$ on a subset of examples from scenario $j$, obtaining responses $\{Y_{i_0 l}, \dots, Y_{i_k l}\}$ for the examples $\hat I_j = \{i_0, \dots, i_k\}$. Let $\hat\theta_l$ denote the estimate for $\theta_l$ after observing $\hat I_j$ and possibly a bigger set of examples coming from different scenarios. To obtain that estimate, we maximize the log-likelihood of the freshly observed data with respect to $\theta_l$, fixing examples' parameters. This procedure is equivalent to fitting a logistic regression model, which is an instance of the well-studied M-estimation procedure.
 :::
 
 现在,假设我们已让模型 $l$ 在场景 $j$ 的一个示例子集上作答,得到示例 $\hat I_j = \{i_0, \dots, i_k\}$ 上的回答 $\{Y_{i_0 l}, \dots, Y_{i_k l}\}$。令 $\hat\theta_l$ 表示在观察到 $\hat I_j$、以及可能来自不同场景的更大示例集之后对 $\theta_l$ 的估计。为得到该估计,我们在固定示例参数的条件下,对 $\theta_l$ 最大化新观测数据的对数似然。该过程等价于拟合一个逻辑回归(logistic regression)模型——它是被充分研究过的 M-估计(M-estimation)程序的一个实例。
 
 ::: en
-Because Zjl is a random variable, we approximate it by estimating the conditional expectation
+Because $Z_{jl}$ is a random variable, we approximate it by estimating the conditional expectation
 
-E[Zjl|Yi0l,··· ,Yikl] = 1/|Ij| Σi∈Ij E[Yil|Yi0l,··· ,Yikl] = 1/|Ij| (Σi∈Îj Yil + Σi∈Ij\Îj pil) = λˆ/|Îj| Σi∈Îj Yil + (1−λˆ)/|Ij\Îj| Σi∈Ij\Îj pil
+$$E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{1}{|I_j|}\sum_{i\in I_j} E[Y_{il}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{1}{|I_j|}\Big(\sum_{i\in\hat I_j} Y_{il} + \sum_{i\in I_j\setminus\hat I_j} p_{il}\Big) = \frac{\hat\lambda}{|\hat I_j|}\sum_{i\in\hat I_j} Y_{il} + \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} p_{il}$$
 
-which is the best approximation for Zjl in the mean-squared-error sense. Here, λˆ = |Îj|/|Ij| ∈ [0, 1] is a weight that gives more or less importance to the observed set Îj in the performance computation depending on how big that set is. The probability pil = P(Yil = 1 | θl,αi,βi) is given by the IRT model in Equation 4.1. The estimator for the conditional expectation is then given by
+which is the best approximation for $Z_{jl}$ in the mean-squared-error sense. Here, $\hat\lambda = |\hat I_j|/|I_j| \in [0, 1]$ is a weight that gives more or less importance to the observed set $\hat I_j$ in the performance computation depending on how big that set is. The probability $p_{il} = P(Y_{il} = 1 \mid \theta_l, \alpha_i, \beta_i)$ is given by the IRT model in Equation 4.1. The estimator for the conditional expectation is then given by
 
-ˆZp-IRT jl ≜ ˆE[Zjl|Yi0l,··· ,Yikl] (4.3) = λˆ/|Îj| Σi∈Îj Yil + (1−λˆ)/|Ij\Îj| Σi∈Ij\Îj ˆpil
+$$\hat Z^{\text{p-IRT}}_{jl} \triangleq \hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{\hat\lambda}{|\hat I_j|}\sum_{i\in\hat I_j} Y_{il} + \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \hat p_{il}, \qquad (4.3)$$
 
-where ˆpil ≜ P(Yil = 1|ˆθl,α̂i, β̂i). We call the estimator in 4.3 by Performance-IRT (p-IRT) estimator.
+where $\hat p_{il} \triangleq P(Y_{il} = 1 \mid \hat\theta_l, \hat\alpha_i, \hat\beta_i)$. We call the estimator in 4.3 by Performance-IRT (p-IRT) estimator.
 :::
 
 由于 $Z_{jl}$ 是随机变量,我们通过估计条件期望来逼近它:
@@ -234,54 +234,56 @@ $$E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{1}{|I_j|}\sum_{i\in I_j} E[Y_{
 
 这是均方误差(mean-squared-error)意义下对 $Z_{jl}$ 的最佳逼近。这里 $\hat\lambda = |\hat I_j|/|I_j| \in [0, 1]$ 是一个权重,依据观测集 $\hat I_j$ 的大小,在性能计算中给它或多或少的重视。概率 $p_{il} = P(Y_{il} = 1 \mid \theta_l, \alpha_i, \beta_i)$ 由式 4.1 的 IRT 模型给出。于是,条件期望的估计器为
 
-$$\hat Z^{\text{p-IRT}}_{jl} \triangleq \hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{\hat\lambda}{|\hat I_j|}\sum_{i\in\hat I_j} Y_{il} + \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \hat p_{il}, \tag{4.3}$$
+$$\hat Z^{\text{p-IRT}}_{jl} \triangleq \hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] = \frac{\hat\lambda}{|\hat I_j|}\sum_{i\in\hat I_j} Y_{il} + \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \hat p_{il}, \qquad (4.3)$$
 
 其中 $\hat p_{il} \triangleq P(Y_{il} = 1 \mid \hat\theta_l, \hat\alpha_i, \hat\beta_i)$。我们把式 4.3 中的估计器称为**性能-IRT(p-IRT)估计器**。
 
 ::: en
-The idea behind p-IRT is that we can estimate the performance of a model on unseen data making use of the IRT model. This is especially useful if we can fit θ̂l using data from many scenarios: even though we observe just a few samples per scenario, p-IRT will leverage the whole available data, permitting better estimates for the performance of the LLM for all scenarios. Conditional on the training set, the estimator p-IRT has low variance when θ̂l is obtained from a large dataset and a small bias if the IRT model is reasonably specified. Given that θ̂l is potentially estimated using a large sample, it is worth understanding what that implies about our estimates ˆZp-IRT jl's in the asymptotic regime. To facilitate our analysis, assume for a moment that the true values of (αi,βi)'s for all i ∈ I is known. As previously commented, estimating θl is equivalent to fitting a logistic regression and, under mild conditions, we should have ˆθl→θl in probability as |Î|→∞ (Fahrmeir & Kaufmann, 1985). We depart from this condition and show that |ˆE[Zjl| Yi0l,··· ,Yikl]− E[Zjl| Yi0l,··· ,Yikl]|→ 0 in probability as |Î|→∞; that is, p-IRT converges in probability to the best approximation of Zjl, E[Zjl|Yi0l,··· ,Yikl].
+The idea behind p-IRT is that we can estimate the performance of a model on unseen data making use of the IRT model. This is especially useful if we can fit $\hat\theta_l$ using data from many scenarios: even though we observe just a few samples per scenario, p-IRT will leverage the whole available data, permitting better estimates for the performance of the LLM for all scenarios. Conditional on the training set, the estimator p-IRT has low variance when $\hat\theta_l$ is obtained from a large dataset and a small bias if the IRT model is reasonably specified. Given that $\hat\theta_l$ is potentially estimated using a large sample, it is worth understanding what that implies about our estimates $\hat Z^{\text{p-IRT}}_{jl}$'s in the asymptotic regime. To facilitate our analysis, assume for a moment that the true values of $(\alpha_i, \beta_i)$'s for all $i \in I$ is known. As previously commented, estimating $\theta_l$ is equivalent to fitting a logistic regression and, under mild conditions, we should have $\hat\theta_l \to \theta_l$ in probability as $|\hat I| \to \infty$ (Fahrmeir & Kaufmann, 1985). We depart from this condition and show that $\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \to 0$ in probability as $|\hat I| \to \infty$; that is, p-IRT converges in probability to the best approximation of $Z_{jl}$, $E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]$.
 :::
 
 p-IRT 背后的想法是:我们可以利用 IRT 模型估计模型在未见数据上的性能。若我们能用来自**多个场景**的数据拟合 $\hat\theta_l$,这一点尤其有用:即便每场景只观测到少量样本,p-IRT 也能借用全部可用数据,从而对 LLM 在所有场景上的性能给出更好的估计。在训练集给定的条件下,当 $\hat\theta_l$ 来自大数据集时 p-IRT 估计器方差小,且当 IRT 模型设定合理时偏差小。鉴于 $\hat\theta_l$ 可能是用大样本估计的,值得理解这对 $\hat Z^{\text{p-IRT}}_{jl}$ 在渐近情形下意味着什么。为便于分析,暂设所有 $i \in I$ 的 $(\alpha_i, \beta_i)$ 真值已知。如前所述,估计 $\theta_l$ 等价于拟合逻辑回归;在温和条件下,当 $|\hat I| \to \infty$ 时应有 $\hat\theta_l \to \theta_l$ 依概率收敛(Fahrmeir & Kaufmann, 1985)。我们从这一条件出发,证明当 $|\hat I| \to \infty$ 时 $\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \to 0$ 依概率收敛;也就是说,p-IRT 依概率收敛到 $Z_{jl}$ 的最佳逼近 $E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]$。
 
 ::: en
-Proposition 4.1. Assuming that (i) ˆθl→θl in probability as |Î|→∞ and that (ii) the true values of (αi,βi)'s for all i ∈ I are known and supi∈I∥αi∥2≤c for a universal constant c, we have that
+Proposition 4.1. Assuming that (i) $\hat\theta_l \to \theta_l$ in probability as $|\hat I| \to \infty$ and that (ii) the true values of $(\alpha_i, \beta_i)$'s for all $i \in I$ are known and $\sup_{i \in I} \|\alpha_i\|_2 \le c$ for a universal constant $c$, we have that
 
-|ˆE[Zjl|Yi0l,··· ,Yikl]− E[Zjl|Yi0l,··· ,Yikl]|→ 0
+$$\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \to 0$$
 
-in probability as |Î|→∞.
+in probability as $|\hat I| \to \infty$.
 :::
 
-**命题 4.1**。假设 (i) 当 $|\hat I| \to \infty$ 时 $\hat\theta_l \to \theta_l$ 依概率收敛;(ii) 所有 $i \in I$ 的 $(\alpha_i, \beta_i)$ 真值已知,且 $\sup_{i \in I} \|\alpha_i\|_2 \le c$($c$ 为一个普适常数),则有:当 $|\hat I| \to \infty$ 时,
+**命题 4.1**。假设 (i) 当 $|\hat I| \to \infty$ 时 $\hat\theta_l \to \theta_l$ 依概率收敛;(ii) 所有 $i \in I$ 的 $(\alpha_i, \beta_i)$ 真值已知,且 $\sup_{i \in I} \|\alpha_i\|_2 \le c$($c$ 为一个普适常数),则有:
 
-$$\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \to 0 \quad \text{依概率收敛}.$$
+$$\big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| \to 0$$
+
+当 $|\hat I| \to \infty$ 时,上式依概率收敛。
 
 ::: en
-We note two limitations of p-IRT that can hinder its effectiveness in practice. First, it does not promptly allow sample weighting, limiting its use of anchor points; second, if the predicted probabilities ˆpil's are inaccurate, e.g., because of model misspecification, then the performance of p-IRT will deteriorate.
+We note two limitations of p-IRT that can hinder its effectiveness in practice. First, it does not promptly allow sample weighting, limiting its use of anchor points; second, if the predicted probabilities $\hat p_{il}$'s are inaccurate, e.g., because of model misspecification, then the performance of p-IRT will deteriorate.
 :::
 
 我们指出 p-IRT 的两个局限,它们可能妨碍其在实践中的效果。第一,它不便于直接支持样本加权,限制了它对锚点的使用;第二,若预测概率 $\hat p_{il}$ 不准确(例如因模型错设 misspecification),p-IRT 的性能会退化。
 
 ::: en
-The generalized p-IRT (gp-IRT) estimator. Our final estimator builds upon p-IRT to overcome its limitations. Assume that the estimators in equations 3.1 and 4.3 are obtained as a first step after the collection of examples in Îj. The idea is to compute a third estimator ˆZgp-IRT jl given by a convex combination of the first two
+The generalized p-IRT (gp-IRT) estimator. Our final estimator builds upon p-IRT to overcome its limitations. Assume that the estimators in equations 3.1 and 4.3 are obtained as a first step after the collection of examples in $\hat I_j$. The idea is to compute a third estimator $\hat Z^{\text{gp-IRT}}_{jl}$ given by a convex combination of the first two
 
-ˆZgp-IRT jl ≜λ Σi∈Îj wiYil + (1−λ) ˆZp-IRT jl (4.4)
+$$\hat Z^{\text{gp-IRT}}_{jl} \triangleq \lambda \sum_{i\in\hat I_j} w_i Y_{il} + (1-\lambda)\, \hat Z^{\text{p-IRT}}_{jl} \qquad (4.4)$$
 
-where λ is a number in [0, 1] that is chosen to optimize the performance of that estimator. To choose λ, we first note that using random sampling (or anchor points) implies low bias but potentially high variance (when Îj is small) for Σi∈Îj wiYil. As Îj grows, its variance decreases. On the other hand, conditional on the training set, the variance of ˆZp-IRT jl is small, especially when θ̂l is fitted with data from many scenarios, but its bias can be high when the IRT model is misspecified and does not vanish with the growing sample size. Thus, good choice of λ increases with Îj.
+where $\lambda$ is a number in $[0, 1]$ that is chosen to optimize the performance of that estimator. To choose $\lambda$, we first note that using random sampling (or anchor points) implies low bias but potentially high variance (when $\hat I_j$ is small) for $\sum_{i\in\hat I_j} w_i Y_{il}$. As $\hat I_j$ grows, its variance decreases. On the other hand, conditional on the training set, the variance of $\hat Z^{\text{p-IRT}}_{jl}$ is small, especially when $\hat\theta_l$ is fitted with data from many scenarios, but its bias can be high when the IRT model is misspecified and does not vanish with the growing sample size. Thus, good choice of $\lambda$ increases with $\hat I_j$.
 :::
 
 **广义 p-IRT(gp-IRT)估计器**。我们的最终估计器在 p-IRT 之上构建,以克服其局限。设式 3.1 与式 4.3 的估计器已在收集完 $\hat I_j$ 中的示例后作为第一步得到。想法是计算第三个估计器 $\hat Z^{\text{gp-IRT}}_{jl}$,由前两者的**凸组合**(convex combination)给出:
 
-$$\hat Z^{\text{gp-IRT}}_{jl} \triangleq \lambda \sum_{i\in\hat I_j} w_i Y_{il} + (1-\lambda)\, \hat Z^{\text{p-IRT}}_{jl}, \tag{4.4}$$
+$$\hat Z^{\text{gp-IRT}}_{jl} \triangleq \lambda \sum_{i\in\hat I_j} w_i Y_{il} + (1-\lambda)\, \hat Z^{\text{p-IRT}}_{jl} \qquad (4.4)$$
 
 其中 $\lambda \in [0, 1]$ 是为优化该估计器性能而选的数。为选择 $\lambda$,我们首先注意到:用随机抽样(或锚点)时,$\sum_{i\in\hat I_j} w_i Y_{il}$ 偏差低,但当 $\hat I_j$ 小时方差可能高;随着 $\hat I_j$ 增大,其方差减小。另一方面,在训练集给定的条件下,$\hat Z^{\text{p-IRT}}_{jl}$ 的方差小(当 $\hat\theta_l$ 用多场景数据拟合时尤甚),但当 IRT 模型错设时其偏差可能高,且不随样本量增大而消失。因此,$\lambda$ 的好选择应随 $\hat I_j$ 增大而增大。
 
 ::: en
-We choose λ based on a heuristic derived from Song (1988)'s Corollary 2. It tells us that the optimal linear combination of any two estimators ˆT1 and ˆT2 (when the sum of the weights is one) depends on the biases, variances, and covariance of the two estimators. If the first estimator is unbiased and the variance of the second is zero, we can show that the optimal estimator is λ ˆT1 + (1−λ) ˆT2, where λ = b2 2/(b2 2 +v1), b2 denotes ˆT2's bias, and v1 denotes ˆT1's variance. To apply this result, we assume that the main factors that might prevent gp-IRT from being a good estimator are the variance of the first estimator and the bias of the second one. Then we approximate the first estimator's bias and the second estimator's variance by zero. When our first estimator is obtained by random sampling we take
+We choose $\lambda$ based on a heuristic derived from Song (1988)'s Corollary 2. It tells us that the optimal linear combination of any two estimators $\hat T_1$ and $\hat T_2$ (when the sum of the weights is one) depends on the biases, variances, and covariance of the two estimators. If the first estimator is unbiased and the variance of the second is zero, we can show that the optimal estimator is $\lambda \hat T_1 + (1-\lambda) \hat T_2$, where $\lambda = b_2^2/(b_2^2 + v_1)$, $b_2$ denotes $\hat T_2$'s bias, and $v_1$ denotes $\hat T_1$'s variance. To apply this result, we assume that the main factors that might prevent gp-IRT from being a good estimator are the variance of the first estimator and the bias of the second one. Then we approximate the first estimator's bias and the second estimator's variance by zero. When our first estimator is obtained by random sampling we take
 
-λ = ˆb2 / (ˆσ2/|Îj| + ˆb2)
+$$\lambda = \frac{\hat b^2}{\hat\sigma^2/|\hat I_j| + \hat b^2}$$
 
-for two constants ˆσ2 and ˆb2. The first constant, ˆσ2, is obtained by computing the average sample variance of Yil, i ∈ I j, across LLMs in the training set. The second constant, ˆb2, is obtained by approximating the IRT bias. We (i) split the training set into two subsets of LLMs; (ii) fit an IRT model in the first part using data from all scenarios; (iii) fit the ability parameter for all the LLMs in the second part using half of the examples of all scenarios; (iv) use that IRT model to predict the correctness (using predicted probabilities) of the unseen examples of scenario j for the models in the second split; (v) average predictions and actual correctness within models, obtaining predicted/actual scenarios scores; (vi) compute their absolute differences, obtaining individual error estimates for models; (vii) average between models, obtaining a final bias estimate, and then square the final number. To give some intuition on how λ is assigned, Figure 2 depicts λ as a function of ˆb and |Îj| when ˆσ2 =.01. From that figure, we see that if the IRT model bias is small, more weight will be given to p-IRT. The curves are steeper when |Îj| is small because the variance of the first estimator decreases faster when |Îj| is small. When the first estimator is obtained by a method that implies an estimator with smaller variance, e.g., anchor points, we apply the same formula but divide ˆσ2 by a constant > 1. By default, we divide ˆσ2 by 4 which is equivalent to halving the standard deviation of the first estimator.
+for two constants $\hat\sigma^2$ and $\hat b^2$. The first constant, $\hat\sigma^2$, is obtained by computing the average sample variance of $Y_{il}$, $i \in I_j$, across LLMs in the training set. The second constant, $\hat b^2$, is obtained by approximating the IRT bias. We (i) split the training set into two subsets of LLMs; (ii) fit an IRT model in the first part using data from all scenarios; (iii) fit the ability parameter for all the LLMs in the second part using half of the examples of all scenarios; (iv) use that IRT model to predict the correctness (using predicted probabilities) of the unseen examples of scenario $j$ for the models in the second split; (v) average predictions and actual correctness within models, obtaining predicted/actual scenarios scores; (vi) compute their absolute differences, obtaining individual error estimates for models; (vii) average between models, obtaining a final bias estimate, and then square the final number. To give some intuition on how $\lambda$ is assigned, Figure 2 depicts $\lambda$ as a function of $\hat b$ and $|\hat I_j|$ when $\hat\sigma^2 = .01$. From that figure, we see that if the IRT model bias is small, more weight will be given to p-IRT. The curves are steeper when $|\hat I_j|$ is small because the variance of the first estimator decreases faster when $|\hat I_j|$ is small. When the first estimator is obtained by a method that implies an estimator with smaller variance, e.g., anchor points, we apply the same formula but divide $\hat\sigma^2$ by a constant $> 1$. By default, we divide $\hat\sigma^2$ by 4 which is equivalent to halving the standard deviation of the first estimator.
 :::
 
 我们基于 Song (1988) 推论 2 导出的启发式选取 $\lambda$。它告诉我们:任意两个估计器 $\hat T_1$ 与 $\hat T_2$(当权重之和为 1 时)的最优线性组合,取决于两估计器的偏差、方差与协方差。若第一个估计器无偏、第二个的方差为零,可以证明最优估计器为 $\lambda \hat T_1 + (1-\lambda) \hat T_2$,其中 $\lambda = b_2^2/(b_2^2 + v_1)$,$b_2$ 表示 $\hat T_2$ 的偏差,$v_1$ 表示 $\hat T_1$ 的方差。为应用该结果,我们假设可能妨碍 gp-IRT 成为好估计器的主要因素是**第一个估计器的方差**与**第二个估计器的偏差**,从而把第一个估计器的偏差与第二个估计器的方差近似为零。当第一个估计器来自随机抽样时,我们取
@@ -290,18 +292,18 @@ $$\lambda = \frac{\hat b^2}{\hat\sigma^2/|\hat I_j| + \hat b^2}$$
 
 其中 $\hat\sigma^2$ 与 $\hat b^2$ 为两个常数。第一个常数 $\hat\sigma^2$ 由计算训练集各 LLM 在 $Y_{il}$($i \in I_j$)上的平均样本方差得到。第二个常数 $\hat b^2$ 由近似 IRT 偏差得到,步骤为:(i) 把训练集分成两个 LLM 子集;(ii) 用全部场景的数据在第一部分上拟合 IRT 模型;(iii) 用所有场景的一半示例为第二部分的全部 LLM 拟合能力参数;(iv) 用该 IRT 模型(以预测概率)预测第二折模型在场景 $j$ 未观测示例上的正确性;(v) 在各模型内部对预测与实际正确性取平均,得到预测/实际的场景得分;(vi) 计算二者的绝对差,得到各模型的个体误差估计;(vii) 在模型间取平均得到最终偏差估计,再对最终数值取平方。为直观展示 $\lambda$ 如何分配,图 2 描绘了 $\hat\sigma^2 = 0.01$ 时 $\lambda$ 随 $\hat b$ 与 $|\hat I_j|$ 变化的曲线。从该图可见:若 IRT 模型偏差小,给 p-IRT 的权重就更大;曲线在 $|\hat I_j|$ 小时更陡,因为第一个估计器的方差在 $|\hat I_j|$ 小时下降得更快。当第一个估计器来自隐含方差更小的方法(如锚点)时,我们套用同一公式,但把 $\hat\sigma^2$ 除以一个大于 1 的常数。默认地,我们把 $\hat\sigma^2$ 除以 4,等价于把第一个估计器的标准差减半。
 
-[图 2: Understanding the effect of IRT bias and sample size |Îj| in the gp-IRT construction: both quantities are positively related to the weight we give to the raw data in performance estimation.]
+[图 2: Understanding the effect of IRT bias and sample size $|\hat I_j|$ in the gp-IRT construction: both quantities are positively related to the weight we give to the raw data in performance estimation.]
 
 图 2:理解 IRT 偏差与样本量 $|\hat I_j|$ 在 gp-IRT 构造中的作用:这两个量都与我们在性能估计中给原始数据的权重正相关。图中曲线为不同 $\hat b$ 下 $\lambda$ 随 $|\hat I_j|$ 的变化($\hat\sigma^2 = 0.01$)——$\hat b$ 越小(IRT 偏差越小),$\lambda$ 越小,即给 p-IRT 的权重越大;$|\hat I_j|$ 小时曲线更陡。
 
 #### 4.3 当 Yil 非二值时使用 IRT(Using IRT when Yil is not binary)
 
 ::: en
-There are situations in which Yil /∈ {0, 1} but Yil ∈ [0, 1]. For example, in AlpacaEval 2.0, the response variable is bounded and can be translated to the interval [0, 1]. Also, some scenarios of HELM and the Open LLM Leaderboard have scores in [0, 1]. We propose a simple and effective fix. The idea behind our method is to binarize Yil by defining a second variable ˜Yil = 1[Yil≥c], for a scenario-dependent constant c. More concretely, for each scenario j, we choose c such that
+There are situations in which $Y_{il} \notin \{0, 1\}$ but $Y_{il} \in [0, 1]$. For example, in AlpacaEval 2.0, the response variable is bounded and can be translated to the interval $[0, 1]$. Also, some scenarios of HELM and the Open LLM Leaderboard have scores in $[0, 1]$. We propose a simple and effective fix. The idea behind our method is to binarize $Y_{il}$ by defining a second variable $\tilde Y_{il} = \mathbb{1}[Y_{il} \ge c]$, for a scenario-dependent constant $c$. More concretely, for each scenario $j$, we choose $c$ such that
 
-Σi∈Ij,l∈Ltr Yil ≈ Σi∈Ij,l∈Ltr 1[Yil≥c].
+$$\sum_{i\in I_j,\, l\in \mathcal{L}_{tr}} Y_{il} \approx \sum_{i\in I_j,\, l\in \mathcal{L}_{tr}} \mathbb{1}[Y_{il} \ge c].$$
 
-In that way, approximating the average of ˜Yil and Yil should be more or less equivalent. Given that ˜Yil ∈ {0, 1}, we can use the standard IRT tools to model it.
+In that way, approximating the average of $\tilde Y_{il}$ and $Y_{il}$ should be more or less equivalent. Given that $\tilde Y_{il} \in \{0, 1\}$, we can use the standard IRT tools to model it.
 :::
 
 有些情形下 $Y_{il} \notin \{0,1\}$ 但 $Y_{il} \in [0,1]$。例如,在 AlpacaEval 2.0 中,响应变量有界且可变换到区间 $[0,1]$;HELM 与 Open LLM Leaderboard 的一些场景的得分也在 $[0,1]$ 内。我们提出一个简单而有效的修复。方法的想法是:定义第二个变量 $\tilde Y_{il} = \mathbb{1}[Y_{il} \ge c]$($c$ 为随场景而定的常数),把 $Y_{il}$ **二值化**(binarize)。更具体地,对每个场景 $j$,我们选择 $c$ 使
@@ -313,7 +315,7 @@ $$\sum_{i\in I_j,\, l\in \mathcal{L}_{tr}} Y_{il} \approx \sum_{i\in I_j,\, l\in
 #### 4.4 拟合 IRT 模型(Fitting the IRT model)
 
 ::: en
-For the estimation procedure, we resort to variational inference. In particular, we assume that θl ∼ N(µθ1d, 1/uθId), αi ∼ N(µα1d, 1/uαId), and βi ∼ N(µβ, 1/uβ). To take advantage of software for fitting hierarchical Bayesian models (Lalor & Rodriguez, 2023), we introduce (hyper)priors for the prior parameters µθ ∼ N(0, 10), uθ ∼ Γ(1, 1), µα ∼ N(0, 10), uα ∼ Γ(1, 1), µβ ∼ N(0, 10), and uβ ∼ Γ(1, 1). Finally, to obtain point estimates for the model and example-specific parameters θl, αi, and βi, we use the means of their variational distributions. To select the dimension of the IRT model during the fitting procedure, we run a simple validation strategy in the training set and choose the dimension that maximizes the prediction power of the IRT model in the validation split–we consider the dimensions in {2, 5, 10, 15}.
+For the estimation procedure, we resort to variational inference. In particular, we assume that $\theta_l \sim \mathcal{N}(\mu_\theta \mathbf{1}_d,\; 1/u_\theta\, I_d)$, $\alpha_i \sim \mathcal{N}(\mu_\alpha \mathbf{1}_d,\; 1/u_\alpha\, I_d)$, and $\beta_i \sim \mathcal{N}(\mu_\beta,\; 1/u_\beta)$. To take advantage of software for fitting hierarchical Bayesian models (Lalor & Rodriguez, 2023), we introduce (hyper)priors for the prior parameters $\mu_\theta \sim \mathcal{N}(0, 10), u_\theta \sim \Gamma(1, 1), \mu_\alpha \sim \mathcal{N}(0, 10), u_\alpha \sim \Gamma(1, 1), \mu_\beta \sim \mathcal{N}(0, 10)$, and $u_\beta \sim \Gamma(1, 1)$. Finally, to obtain point estimates for the model and example-specific parameters $\theta_l, \alpha_i$, and $\beta_i$, we use the means of their variational distributions. To select the dimension of the IRT model during the fitting procedure, we run a simple validation strategy in the training set and choose the dimension that maximizes the prediction power of the IRT model in the validation split–we consider the dimensions in $\{2, 5, 10, 15\}$.
 :::
 
 估计流程上,我们借助**变分推断**(variational inference)。具体地,假设 $\theta_l \sim \mathcal{N}(\mu_\theta \mathbf{1}_d,\; 1/u_\theta\, I_d)$、$\alpha_i \sim \mathcal{N}(\mu_\alpha \mathbf{1}_d,\; 1/u_\alpha\, I_d)$、$\beta_i \sim \mathcal{N}(\mu_\beta,\; 1/u_\beta)$。为利用拟合分层贝叶斯模型的软件(Lalor & Rodriguez, 2023),我们为先验参数引入(超)先验:$\mu_\theta \sim \mathcal{N}(0, 10)$、$u_\theta \sim \Gamma(1, 1)$、$\mu_\alpha \sim \mathcal{N}(0, 10)$、$u_\alpha \sim \Gamma(1, 1)$、$\mu_\beta \sim \mathcal{N}(0, 10)$、$u_\beta \sim \Gamma(1, 1)$。最后,为得到模型特定与示例特定参数 $\theta_l$、$\alpha_i$、$\beta_i$ 的点估计,我们取其变分分布的均值。为在拟合过程中选择 IRT 模型的维度,我们在训练集上运行一个简单的验证策略,选取在验证 split 上预测力最强的维度——我们在 $\{2, 5, 10, 15\}$ 中考虑维度。
@@ -327,7 +329,7 @@ We assess the ability of the considered evaluation strategies to estimate the pe
 我们评估所考虑的各评测策略在四个流行基准上估计 LLM 性能的能力。对给定 LLM 与基准,每个评测策略用该 LLM 在给定数量示例上的评测结果来估计其性能;然后我们把该估计与真实值——即该 LLM 在完整基准上的性能——进行比较。
 
 ::: en
-Evaluation pipeline For each benchmark, we first collect publicly available correctness data (Yil's) for a set of LLMs L that have been previously evaluated on this benchmark. Recall that the benchmark is a set of examples I consisting of J disjoint scenarios examples Ij such that I = ∪j∈[J] Ij. We use correctness data corresponding to a subset of LLMs Ltr, i.e., Dtr = {Yil}l∈Ltr,i∈I to (i) find anchor points Îj for each one of the scenarios j ∈ [J] as described in Section 3 and (ii) to obtain estimates for the IRT parameters {(αi,βi)}i∈I as described in Section 4. We call this "train" set of models as their correctness data is used to identify anchor points and fit the parameters associated with our evaluation strategies. The remaining set of "test" models Lte is used to quantify the error of our evaluation strategies in practice. For each LLM in the test set, l ∈ Lte, we observe its correctness on the anchor points, i.e., {Yil}i∈Îj, and use it to obtain benchmark performance estimates as described in Sections 3 and 4. The estimate is then compared to the ground truth, i.e., performance of this LLM on the entirety of the benchmark.
+Evaluation pipeline For each benchmark, we first collect publicly available correctness data ($Y_{il}$'s) for a set of LLMs $\mathcal{L}$ that have been previously evaluated on this benchmark. Recall that the benchmark is a set of examples $I$ consisting of $J$ disjoint scenarios examples $I_j$ such that $I = \cup_{j\in[J]} I_j$. We use correctness data corresponding to a subset of LLMs $\mathcal{L}_{tr}$, i.e., $\mathcal{D}_{tr} = \{Y_{il}\}_{l\in\mathcal{L}_{tr},\, i\in I}$ to (i) find anchor points $\hat I_j$ for each one of the scenarios $j \in [J]$ as described in Section 3 and (ii) to obtain estimates for the IRT parameters $\{(\alpha_i,\beta_i)\}_{i\in I}$ as described in Section 4. We call this "train" set of models as their correctness data is used to identify anchor points and fit the parameters associated with our evaluation strategies. The remaining set of "test" models $\mathcal{L}_{te}$ is used to quantify the error of our evaluation strategies in practice. For each LLM in the test set, $l \in \mathcal{L}_{te}$, we observe its correctness on the anchor points, i.e., $\{Y_{il}\}_{i\in\hat I_j}$, and use it to obtain benchmark performance estimates as described in Sections 3 and 4. The estimate is then compared to the ground truth, i.e., performance of this LLM on the entirety of the benchmark.
 :::
 
 **评测流水线**。对每个基准,我们首先收集曾在该基准上被完整评测过的一组 LLM $\mathcal{L}$ 的公开正确性数据($Y_{il}$)。回顾:基准是由 $J$ 个互斥场景的示例 $I_j$ 组成的示例集 $I$,即 $I = \bigcup_{j\in[J]} I_j$。我们把对应于 LLM 子集 $\mathcal{L}_{tr}$ 的正确性数据,即 $\mathcal{D}_{tr} = \{Y_{il}\}_{l\in\mathcal{L}_{tr},\, i\in I}$,用于:(i) 按第 3 节所述为每个场景 $j \in [J]$ 找锚点 $\hat I_j$;(ii) 按第 4 节所述得到 IRT 参数 $\{(\alpha_i, \beta_i)\}_{i\in I}$ 的估计。我们称这组模型为「训练」集,因为其正确性数据被用于识别锚点并拟合与评测策略相关的参数。其余的「测试」模型集 $\mathcal{L}_{te}$ 用于量化我们的评测策略在实践中的误差。对测试集中每个 LLM $l \in \mathcal{L}_{te}$,我们观察其在锚点上的正确性 $\{Y_{il}\}_{i\in\hat I_j}$,并按第 3、4 节所述用它得到基准性能估计;再将该估计与真值——该 LLM 在整个基准上的性能——比较。
@@ -357,7 +359,7 @@ MMLU (Hendrycks et al., 2020) is a multiple choice QA scenario consisting of 57 
 - **MMLU**(Hendrycks et al., 2020)是一个选择题问答场景,由 57 个学科(子场景)组成,共约 14K 个示例。MMLU 的性能由各类别准确率的平均度量。MMLU 是 Open LLM Leaderboard 的 6 个场景之一,我们考虑同样的 395 个 LLM 集合与训练-测试划分。单独考察它的原因是:它在比较 LLM 时极为流行(Touvron et al., 2023; Achiam et al., 2023; Team et al., 2023),并被纳入多个其他基准。
 
 ::: en
-For HELM (Liang et al., 2022), we use HELM Lite v1.0.0, which has the 10 core scenarios (total of approx. 10K evaluation examples) and 30 models that have their performances registered for all scenarios. Performance metrics for each scenario vary and can be non-binary (e.g., F1 score), and the overall performance on the benchmark is measured with mean win rate across scenarios. For this benchmark, the dates models were added are not available. Instead, we split models based on the organizations that trained them to create more challenging train-test splits, e.g., all OpenAI models are either in train or in test. For the random train-test split we use 11-fold cross-validation. That is, we partition the set of all LLMs into k = 11 parts and, for each one of these parts, we use one of them to test and k − 1 parts for training. Then, we average the results over the choice of the testing part.
+For HELM (Liang et al., 2022), we use HELM Lite v1.0.0, which has the 10 core scenarios (total of approx. 10K evaluation examples) and 30 models that have their performances registered for all scenarios. Performance metrics for each scenario vary and can be non-binary (e.g., F1 score), and the overall performance on the benchmark is measured with mean win rate across scenarios. For this benchmark, the dates models were added are not available. Instead, we split models based on the organizations that trained them to create more challenging train-test splits, e.g., all OpenAI models are either in train or in test. For the random train-test split we use 11-fold cross-validation. That is, we partition the set of all LLMs into $k = 11$ parts and, for each one of these parts, we use one of them to test and $k - 1$ parts for training. Then, we average the results over the choice of the testing part.
 :::
 
 - 对 **HELM**(Liang et al., 2022),我们使用 HELM Lite v1.0.0:它有 10 个核心场景(总计约 10K 个评测示例)以及在所有场景上均有性能记录的 30 个模型。各场景的性能指标不一,且可以是非二值的(如 F1 分数);基准整体性能以跨场景的平均胜率度量。对这个基准,模型加入的日期不可得。作为替代,我们按训练模型的组织来划分,以制造更有挑战的训练-测试划分,例如所有 OpenAI 模型要么全在训练集、要么全在测试集。随机训练-测试划分则用 11 折交叉验证:把全部 LLM 集合分成 $k = 11$ 份,对每一份,用其中一份做测试、其余 $k-1$ 份做训练,再对不同测试份的选择取平均。
@@ -368,7 +370,7 @@ AlpacaEval 2.0 (Li et al., 2023) consists of 100 LLMs evaluated on 805 examples.
 
 - **AlpacaEval 2.0**(Li et al., 2023)由在 805 个示例上被评测的 100 个 LLM 组成。虽然它是相当小的基准,评测却很昂贵,因为它需要 GPT-4 做裁判:对每个输入,GPT-4 比较候选 LLM 与基线 LLM(目前也是 GPT-4)的回答并宣布胜者;平均胜率用于度量整体性能(原文脚注 4:实验中考察的 AlpacaEval 2.0 使用连续偏好而非二值)。按日期划分时,我们取最近的 25% 模型做测试、其余做训练;随机划分则用与 HELM 类似的 4 折交叉验证。
 
-[图 3: Performance estimation error per benchmark (columns) tested on random (top row) and recent (bottom row) LLMs for increasing number of evaluation examples. 100 examples per scenario is sufficient to achieve ≈2% average performance estimation error across benchmarks and evaluated LLMs. This corresponds to 600 out of 29K examples for Open LLM Leaderboard, 100 out of 14K examples for MMLU, 1000 out of 10K examples for HELM, and 100 out of 800 examples for AlpacaEval 2.0.]
+[图 3: Performance estimation error per benchmark (columns) tested on random (top row) and recent (bottom row) LLMs for increasing number of evaluation examples. 100 examples per scenario is sufficient to achieve $\approx 2\%$ average performance estimation error across benchmarks and evaluated LLMs. This corresponds to 600 out of 29K examples for Open LLM Leaderboard, 100 out of 14K examples for MMLU, 1000 out of 10K examples for HELM, and 100 out of 800 examples for AlpacaEval 2.0.]
 
 图 3:各基准(列)分别在随机 LLM(上排)与最新 LLM(下排)上测试时,性能估计误差随评测示例数的增加而下降。每场景 100 个示例即可在所有基准与被评 LLM 上达到约 2% 的平均性能估计误差——这相当于 Open LLM Leaderboard 从 29K 例中取 600 例、MMLU 从 14K 例中取 100 例、HELM 从 10K 例中取 1000 例、AlpacaEval 2.0 从约 800 例中取 100 例。
 
@@ -414,9 +416,9 @@ Estimation error analysis We present a more detailed view of the estimation erro
 
 **估计误差分析**。我们更细致地查看表现最好的「IRT++」评测策略在 MMLU、100 示例下的估计误差。图 6 画出随机训练-测试划分下 99 个测试 LLM 的估计误差对其真实准确率的散点。我们的策略对能力更强 LLM 的估计略好,尽管依赖并不强。我们还注意到,估计误差从不超过 4%(仅一个性能极低的 LLM 例外)。回顾图 3 所示平均误差为 2%,支持了我们评测方法的可靠性。
 
-[图 6: Spread of estimation errors across a random subset of LLMs with varying capabilities on MMLU. The error tends to be slightly lower for more capable models. The worst case error across almost all models is ≤ 4%.]
+[图 6: Spread of estimation errors across a random subset of LLMs with varying capabilities on MMLU. The error tends to be slightly lower for more capable models. The worst case error across almost all models is $\le 4\%$.]
 
-图 6:MMLU 上能力各异的随机 LLM 子集的估计误差分布。误差对能力更强的模型往往略低;几乎所有模型的最坏情形误差 ≤ 4%。
+图 6:MMLU 上能力各异的随机 LLM 子集的估计误差分布。误差对能力更强的模型往往略低;几乎所有模型的最坏情形误差 $\le 4\%$。
 
 ### 6 结论(Conclusion)
 
@@ -483,13 +485,13 @@ This paper presents work whose goal is to advance the field of Machine Learning.
 ### 附录 A 子场景样本数不同时的评测(Evaluation when subscenarios have different number of samples)
 
 ::: en
-Suppose we want to estimate the performance of a scenario j which is composed of sj subscenarios. Denote the set of examples in each subscenario of j as Ijk, for k ∈ {1, ··· , sj}. Then, Ij = ∪kIjk, with disjoint Ijk's. For a given LLM l, our main goal is then to estimate 1/sj Σk 1/|Ijk| Σi∈Ijk Yil. See that we can write
+Suppose we want to estimate the performance of a scenario $j$ which is composed of $s_j$ subscenarios. Denote the set of examples in each subscenario of $j$ as $I_{jk}$, for $k \in \{1, \dots, s_j\}$. Then, $I_j = \cup_k I_{jk}$, with disjoint $I_{jk}$'s. For a given LLM $l$, our main goal is then to estimate $\frac{1}{s_j}\sum_k \frac{1}{|I_{jk}|}\sum_{i\in I_{jk}} Y_{il}$. See that we can write
 
-1/sj Σk 1/|Ijk| Σi∈Ijk Yil = Σk Σi∈Ijk 1/(sj|Ijk|) Yil = Σi∈Ij ω¯iYil.
+$$\frac{1}{s_j}\sum_k \frac{1}{|I_{jk}|}\sum_{i\in I_{jk}} Y_{il} = \sum_k \sum_{i\in I_{jk}} \frac{1}{s_j |I_{jk}|} Y_{il} = \sum_{i\in I_j} \bar\omega_i Y_{il}.$$
 
-This tells us that we can represent the performance of model l as a weighted average instead of a simple average. In our code, ωi ≜ |Ij|· ω¯i's are called balance weights and ω¯i's are called normalized balance weights. In Section 3, when computing the estimates using the stratified random sampling strategy, the weights for each example are still given by 1/|Îj| (because subscenarios should already be equally represented) but when using the clustering ideas, the weight for each anchor point is given by the sum of ω¯i's of all items in its cluster. We do not apply any weighting when fitting the IRT models but only when computing the p-IRT (and gp-IRT) estimate:
+This tells us that we can represent the performance of model $l$ as a weighted average instead of a simple average. In our code, $\omega_i \triangleq |I_j| \cdot \bar\omega_i$'s are called balance weights and $\bar\omega_i$'s are called normalized balance weights. In Section 3, when computing the estimates using the stratified random sampling strategy, the weights for each example are still given by $1/|\hat I_j|$ (because subscenarios should already be equally represented) but when using the clustering ideas, the weight for each anchor point is given by the sum of $\bar\omega_i$'s of all items in its cluster. We do not apply any weighting when fitting the IRT models but only when computing the p-IRT (and gp-IRT) estimate:
 
-ˆZp-IRT jl = λˆ/|Îj| Σi∈Îj ωiYil + (1−λˆ)/|Ij\Îj| Σi∈Ij\Îj ωiˆpil.
+$$\hat Z^{\text{p-IRT}}_{jl} = \frac{\hat\lambda}{|\hat I_j|}\sum_{i\in\hat I_j} \omega_i Y_{il} + \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \omega_i \hat p_{il}.$$
 :::
 
 假设我们想估计由 $s_j$ 个子场景组成的场景 $j$ 的性能。把 $j$ 的各子场景的示例集记为 $I_{jk}$,$k \in \{1, \dots, s_j\}$;则 $I_j = \bigcup_k I_{jk}$,且各 $I_{jk}$ 互斥。对给定 LLM $l$,我们的主要目标是估计 $\frac{1}{s_j}\sum_k \frac{1}{|I_{jk}|}\sum_{i\in I_{jk}} Y_{il}$。可以看到:
@@ -509,10 +511,10 @@ To construct tinyMMLU we chose 100 examples and weights identified by the IRT an
 构建 tinyMMLU 时,我们选择了 IRT 锚点方法(「IRT」)找到的 100 个示例与权重,它们对应图 3 上半部 MMLU 实验中(跨随机种子)最好的测试表现。作为对比,我们用 correctness 锚点方法类似地选取了 100 个示例。
 
 ::: en
-To better understand the composition of tinyMMLU, in Figure 9 we visualize the distribution of the weights of the selected examples and compare it to the weights of the correctness anchors. Recall that weights are non-negative and sum to 1. If an item has a weight 0.1, for example, that item has a contribution of 10% in the final estimated score. From Figure 9, we can see that tinyMMLU has more uniform weights compared to its correctness-based counterpart. We measure uniformity through the effective sample size (ESS) of the example weights. ESS, traditionally used in the Monte Carlo and domain adaptation (Elvira et al., 2022; Maia Polo & Vicente, 2023) literature, measures weight inequality in a way such that ESS = 0.50, for example, informally means that the corresponding weighted average is influenced by only 50% of (uniformly weighted) examples. In the context of our problem, more uniform weights of tinyMMLU contribute to its robustness when evaluating LLMs with varying correctness patterns, such as specialized LLMs in Figure 5. We also investigate the total weight of the tinyMMLU examples within each of the 57 subjects in Figure 10. The highest weighted are "high school psychology", "elementary mathematics", and "professional law". Interestingly the weight of the subjects is fairly different from its correctness-based counterpart.
+To better understand the composition of tinyMMLU, in Figure 9 we visualize the distribution of the weights of the selected examples and compare it to the weights of the correctness anchors. Recall that weights are non-negative and sum to 1. If an item has a weight 0.1, for example, that item has a contribution of 10% in the final estimated score. From Figure 9, we can see that tinyMMLU has more uniform weights compared to its correctness-based counterpart. We measure uniformity through the effective sample size (ESS) of the example weights. ESS, traditionally used in the Monte Carlo and domain adaptation (Elvira et al., 2022; Maia Polo & Vicente, 2023) literature, measures weight inequality in a way such that $\text{ESS} = 0.50$, for example, informally means that the corresponding weighted average is influenced by only 50% of (uniformly weighted) examples. In the context of our problem, more uniform weights of tinyMMLU contribute to its robustness when evaluating LLMs with varying correctness patterns, such as specialized LLMs in Figure 5. We also investigate the total weight of the tinyMMLU examples within each of the 57 subjects in Figure 10. The highest weighted are "high school psychology", "elementary mathematics", and "professional law". Interestingly the weight of the subjects is fairly different from its correctness-based counterpart.
 :::
 
-为更好理解 tinyMMLU 的构成,图 9 可视化了所选示例权重的分布,并与 correctness 锚点的权重比较。回顾:权重非负且和为 1。例如,若某项目权重为 0.1,则该项目对最终估计得分的贡献为 10%。从图 9 可见,tinyMMLU 的权重比其 correctness 版本**更均匀**。我们用示例权重的**有效样本量**(effective sample size,ESS)度量均匀性。ESS 传统上用于蒙特卡洛与域适应文献(Elvira et al., 2022; Maia Polo & Vicente, 2023),度量权重不平等:例如 ESS = 0.50 非正式地意味着相应的加权平均只受到 50% 的(等权)示例影响。在我们问题的语境中,tinyMMLU 更均匀的权重有助于它在评测正确性模式各异的 LLM(如图 5 中的特化 LLM)时的鲁棒性。我们还在图 10 中考察了 tinyMMLU 示例在 57 个学科内部的总权重。总权重最高的是「高中心理学」(high school psychology)、「初等数学」(elementary mathematics)与「专业法律」(professional law)。有趣的是,各学科的权重与其 correctness 版本相当不同。
+为更好理解 tinyMMLU 的构成,图 9 可视化了所选示例权重的分布,并与 correctness 锚点的权重比较。回顾:权重非负且和为 1。例如,若某项目权重为 0.1,则该项目对最终估计得分的贡献为 10%。从图 9 可见,tinyMMLU 的权重比其 correctness 版本**更均匀**。我们用示例权重的**有效样本量**(effective sample size,ESS)度量均匀性。ESS 传统上用于蒙特卡洛与域适应文献(Elvira et al., 2022; Maia Polo & Vicente, 2023),度量权重不平等:例如 $\text{ESS} = 0.50$ 非正式地意味着相应的加权平均只受到 50% 的(等权)示例影响。在我们问题的语境中,tinyMMLU 更均匀的权重有助于它在评测正确性模式各异的 LLM(如图 5 中的特化 LLM)时的鲁棒性。我们还在图 10 中考察了 tinyMMLU 示例在 57 个学科内部的总权重。总权重最高的是「高中心理学」(high school psychology)、「初等数学」(elementary mathematics)与「专业法律」(professional law)。有趣的是,各学科的权重与其 correctness 版本相当不同。
 
 [图 9: Comparing the spread of examples weights using both the IRT and correctness approaches to find anchor points. We see that weights inequality is much higher when we cluster examples using correctness.]
 
@@ -527,9 +529,9 @@ To better understand the composition of tinyMMLU, in Figure 9 we visualize the d
 ::: en
 Proof of proposition 4.1. See that
 
-|ˆE[Zjl|Yi0l,··· ,Yikl]− E[Zjl|Yi0l,··· ,Yikl]| ≤ (1−λˆ)/|Ij\Îj| Σi∈Ij\Îj |σ(ˆθ⊤l αi−βi)−σ(θ⊤l αi−βi)| ≤ 1/|Ij\Îj| Σi∈Ij\Îj |(ˆθl−θl)⊤αi| ≤ 1/|Ij\Îj| Σi∈Ij\Îj ∥αi∥2 ∥ˆθl−θl∥2 ≤ c∥ˆθl−θl∥2 → 0
+$$\begin{aligned} \big|\hat E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}] - E[Z_{jl}\mid Y_{i_0 l},\dots,Y_{i_k l}]\big| & \le \frac{1-\hat\lambda}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|\sigma(\hat\theta_l^\top \alpha_i - \beta_i) - \sigma(\theta_l^\top \alpha_i - \beta_i)\big| \\ & \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \big|(\hat\theta_l - \theta_l)^\top \alpha_i\big| \\ & \le \frac{1}{|I_j\setminus\hat I_j|}\sum_{i\in I_j\setminus\hat I_j} \|\alpha_i\|_2\, \|\hat\theta_l - \theta_l\|_2 \\ & \le c\,\|\hat\theta_l - \theta_l\|_2 \to 0 \end{aligned}$$
 
-in probability as |Î|→∞. The second step uses the fact that σ is 1/4-Lipschitz and the third step applies Cauchy-Schwarz inequality.
+in probability as $|\hat I| \to \infty$. The second step uses the fact that $\sigma$ is 1/4-Lipschitz and the third step applies Cauchy-Schwarz inequality.
 :::
 
 **命题 4.1 的证明**。见
@@ -569,7 +571,7 @@ We conduct extra ablation studies placing 75% of the data in the test set. For t
 #### E.2 分层随机抽样要用多大样本才能击败 IRT++?(How costly is it for stratified random sampling beat IRT++ with larger samples?)
 
 ::: en
-We present results comparing IRT++ and stratified random sampling for a larger number of evaluation examples n. On Open LLM Leaderboard 400 examples per task (2400 total) are enough to match IRT++ with 100 examples per task (600 total). On MMLU, random sampling improves quite slowly and would require >400 examples to match IRT++ at 100. On AlpacaEval, random with 200 examples matches IRT++ with 100 examples (note that AlpacaEval is a small benchmark with 805 examples total, but evaluation requires GPT-4 and is thus quite expensive). We use the random split for the LLMs, implying no distribution shift between train and test.
+We present results comparing IRT++ and stratified random sampling for a larger number of evaluation examples $n$. On Open LLM Leaderboard 400 examples per task (2400 total) are enough to match IRT++ with 100 examples per task (600 total). On MMLU, random sampling improves quite slowly and would require $>400$ examples to match IRT++ at 100. On AlpacaEval, random with 200 examples matches IRT++ with 100 examples (note that AlpacaEval is a small benchmark with 805 examples total, but evaluation requires GPT-4 and is thus quite expensive). We use the random split for the LLMs, implying no distribution shift between train and test.
 :::
 
 我们给出 IRT++ 与分层随机抽样在更大评测示例数 $n$ 下的比较结果。在 Open LLM Leaderboard 上,每任务 400 例(共 2400)足以追平 IRT++ 每任务 100 例(共 600);在 MMLU 上,随机抽样改进得相当慢,需要超过 400 例才能追平 IRT++ 的 100 例;在 AlpacaEval 上,随机 200 例追平 IRT++ 的 100 例(注意 AlpacaEval 是总共 805 例的小基准,但评测需要 GPT-4,因此相当昂贵)。我们对 LLM 用随机划分,即训练与测试之间无分布偏移。
@@ -632,10 +634,10 @@ In this section, we explore what is behind Figure 3 by looking in detail at resu
 
 - **动机**:基准数万示例使评测极贵(HELM 全量评测一个模型 >4K GPU 小时 / >$10K API 费),而检查点监控与提示/超参探索需要反复评测——需要「用更少示例估计全基准性能」的方法。
 - **方法总览**:三类选例策略(分层随机抽样、correctness 聚类锚点、IRT 聚类锚点)× 两个估计变体(朴素加权平均、gp-IRT 校正),共六种;历史全量评测数据用于找锚点与拟合 IRT。
-- **IRT 建模**:把 LLM 当考生、题目当试题,p_il = σ(α_iᵀθ_l − β_i);θ_l 是模型能力、α_i 是题目所需能力、β_i 是难度偏置;题目表示 (α̂_i, β̂_i) 低维(≤16),天然适合聚类找锚点。
-- **gp-IRT 估计器**:加权的锚点估计(低偏差、高方差)与 p-IRT 预测(低方差、可能有偏)的凸组合,权重 λ = b̂²/(σ̂²/|Î_j|+b̂²) 由估计偏差与样本量自动决定;非二值得分先按阈值 c 二值化再建模。
+- **IRT 建模**:把 LLM 当考生、题目当试题,$p_{il} = \sigma(\alpha_i^\top \theta_l - \beta_i)$;$\theta_l$ 是模型能力、$\alpha_i$ 是题目所需能力、$\beta_i$ 是难度偏置;题目表示 ($\hat{\alpha}_i$, $\hat{\beta}_i$) 低维($\le 16$),天然适合聚类找锚点。
+- **gp-IRT 估计器**:加权的锚点估计(低偏差、高方差)与 p-IRT 预测(低方差、可能有偏)的凸组合,权重 $\lambda = \hat b^2/(\hat\sigma^2/|\hat I_j|+\hat b^2)$ 由估计偏差与样本量自动决定;非二值得分先按阈值 $c$ 二值化再建模。
 - **核心数字**:每场景 100 题即可把估计误差压到约 2%——MMLU 14K→100(降本 140 倍)、Open LLM Leaderboard 每场景 30 题就够(29K→180,降 160 倍)、HELM 10K→1,000、AlpacaEval 805→100。
-- **鲁棒性**:按日期用最新模型测试(时间偏移)依然有效;40 个领域特化 LLM 上 correctness 锚点明显退化而 IRT 锚点几乎不受影响;单模型误差几乎都 ≤4%;把测试集扩到 6 个月未来数据结论不变。
+- **鲁棒性**:按日期用最新模型测试(时间偏移)依然有效;40 个领域特化 LLM 上 correctness 锚点明显退化而 IRT 锚点几乎不受影响;单模型误差几乎都 $\le 4\%$;把测试集扩到 6 个月未来数据结论不变。
 - **发布物**:Open LLM Leaderboard、MMLU、HELM、AlpacaEval 2.0 的 tiny 版本(每场景 100 题)+ gp-IRT 工具(代码与预训练 IRT 参数,CPU 数秒),配合 HuggingFace 数据与 Colab 演示。
 - **扩展**:方法可迁移到提示评测(跨模板、跨模型规模偏移下仍准)与自适应选题(误差更低但当前实现需 5 分钟以上)。
 - **局限与对策**:严重分布偏移(如「简单题错、难题对」的异常模式)与模型能力快速跃升会损害外推;应定期用新模型数据更新精选题目与 IRT 参数。

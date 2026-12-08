@@ -76,9 +76,9 @@ We develop several agents to perform this task, using both reinforcement learnin
 
 注 \*:我们在分析(§5.3)中观察到,该任务需要耐心与一致性,而部分众包工人缺乏这些素质,导致分数偏低。即便考虑这一点,人类表现与模型之间的差距依然显著。
 
-**[图 1: The WebShop environment. A: An example task trajectory in HTML mode, where a user can (1) search a query in a search page, (2) click a product item in a results page, (3) choose a color option in a item page, (4) check item-detail pages and go back to the item page, and (5) finally buy the product to end the episode and receive a reward r ∈ [0, 1] (§3.2). B: the results page in simple mode for agent training and evaluation. The blue text indicates clickable actions and bold text indicates an action selected by the agent. C: The product notation used in §3 with corresponding examples from the product in A. The attributes Yatt are hidden from the task performer.]**
+**[图 1: The WebShop environment. A: An example task trajectory in HTML mode, where a user can (1) search a query in a search page, (2) click a product item in a results page, (3) choose a color option in a item page, (4) check item-detail pages and go back to the item page, and (5) finally buy the product to end the episode and receive a reward $r \in [0, 1]$ (§3.2). B: the results page in simple mode for agent training and evaluation. The blue text indicates clickable actions and bold text indicates an action selected by the agent. C: The product notation used in §3 with corresponding examples from the product in A. The attributes $Y_{\text{att}}$ are hidden from the task performer.]**
 
-图 1 中文说明:WebShop 环境总览。**A**:HTML 模式下的一个示例任务轨迹——用户可以 (1) 在搜索页输入查询;(2) 在结果页点击一件商品;(3) 在商品页选择颜色选项;(4) 查看商品详情页并返回商品页;(5) 最终购买商品、结束该轮并获得奖励 r ∈ [0, 1](§3.2)。**B**:用于智能体训练与评估的 simple(简化)模式结果页:蓝色文本表示可点击动作,加粗文本表示智能体选中的动作(示例中商品为 "MENHG Folding Breakfast Tray…",价格 $109.0,颜色选项 black/khaki/white,指令为 "I'm looking for a small portable folding desk that is already fully assembled [...]",该轮奖励 1.0)。**C**:§3 使用的商品记号及 A 中商品对应的例子——ȳ(描述)= 标题+描述等文本聚合,$109.0 为价格 y^price,选项 Y^opt = {black, khaki, white},属性 Y^att = {steel pipe, no assembly, portable}(对任务执行者隐藏),指令 u 即自然语言目标。
+图 1 中文说明:WebShop 环境总览。**A**:HTML 模式下的一个示例任务轨迹——用户可以 (1) 在搜索页输入查询;(2) 在结果页点击一件商品;(3) 在商品页选择颜色选项;(4) 查看商品详情页并返回商品页;(5) 最终购买商品、结束该轮并获得奖励 $r \in [0, 1]$(§3.2)。**B**:用于智能体训练与评估的 simple(简化)模式结果页:蓝色文本表示可点击动作,加粗文本表示智能体选中的动作(示例中商品为 "MENHG Folding Breakfast Tray…",价格 \$109.0,颜色选项 black/khaki/white,指令为 "I'm looking for a small portable folding desk that is already fully assembled [...]",该轮奖励 1.0)。**C**:§3 使用的商品记号及 A 中商品对应的例子——$\bar{y}$(描述)= 标题+描述等文本聚合,\$109.0 为价格 $y_{\text{price}}$,选项 $\mathcal{Y}_{\text{opt}} = \{\text{black}, \text{khaki}, \text{white}\}$,属性 $\mathcal{Y}_{\text{att}} = \{\text{steel pipe}, \text{no assembly}, \text{portable}\}$(对任务执行者隐藏),指令 $u$ 即自然语言目标。
 
 ### 2 相关工作(Related Work)
 
@@ -111,20 +111,20 @@ We create WebShop as a large-scale web-based interactive environment with over 1
 #### 3.1 任务形式化(Task Formulation)
 
 ::: en
-WebShop can be formulated as a partially observable Markov decision process (POMDP) (S, A, T, R, U, O) with state space S, action space A, deterministic transition function T : S × A → S, reward function R : S × A → [0, 1], instruction space U, and a state observation space O.
+WebShop can be formulated as a partially observable Markov decision process (POMDP) $(\mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{R}, \mathcal{U}, \mathcal{O})$ with state space $\mathcal{S}$, action space $\mathcal{A}$, deterministic transition function $\mathcal{T} : \mathcal{S} \times \mathcal{A} \rightarrow \mathcal{S}$, reward function $\mathcal{R} : \mathcal{S} \times \mathcal{A} \rightarrow [0, 1]$, instruction space $\mathcal{U}$, and a state observation space $\mathcal{O}$.
 
-State and action. A state s ∈ S represents a web page, which falls into one of the four types – the search page that contains a search bar, the results page that lists a set of products returned by a search engine, the item page that describes a product, or the item-detail page that shows further information about the product (Figure 1A(1-4) respectively). We define the following notations for a product y. We denote ȳ to be the aggregation of the various text fields including product title, description, and overview. We denote yprice to be the price, Yopt to be a set of buying options, and I to be a set of images, each corresponding to a specific option. Finally, each product is associated with Yatt, a set of attributes hidden from the agent which is extracted from the title and the item-detail pages (§3.2). The attributes are used for the automatic reward calculation.
+State and action. A state $s \in \mathcal{S}$ represents a web page, which falls into one of the four types – the search page that contains a search bar, the results page that lists a set of products returned by a search engine, the item page that describes a product, or the item-detail page that shows further information about the product (Figure 1A(1-4) respectively). We define the following notations for a product $y$. We denote $\bar{y}$ to be the aggregation of the various text fields including product title, description, and overview. We denote $y_{\text{price}}$ to be the price, $\mathcal{Y}_{\text{opt}}$ to be a set of buying options, and $I$ to be a set of images, each corresponding to a specific option. Finally, each product is associated with $\mathcal{Y}_{\text{att}}$, a set of attributes hidden from the agent which is extracted from the title and the item-detail pages (§3.2). The attributes are used for the automatic reward calculation.
 :::
 
-WebShop 可形式化为部分可观测马尔可夫决策过程(POMDP)(S, A, T, R, U, O):状态空间 S、动作空间 A、确定性转移函数 T: S×A→S、奖励函数 R: S×A→[0,1]、指令空间 U 与状态观察空间 O。
+WebShop 可形式化为部分可观测马尔可夫决策过程(POMDP)$(\mathcal{S}, \mathcal{A}, \mathcal{T}, \mathcal{R}, \mathcal{U}, \mathcal{O})$:状态空间 $\mathcal{S}$、动作空间 $\mathcal{A}$、确定性转移函数 $\mathcal{T}: \mathcal{S} \times \mathcal{A} \rightarrow \mathcal{S}$、奖励函数 $\mathcal{R}: \mathcal{S} \times \mathcal{A} \rightarrow [0, 1]$、指令空间 $\mathcal{U}$ 与状态观察空间 $\mathcal{O}$。
 
-**状态与动作**。状态 s ∈ S 表示一张网页,属于四种类型之一——含搜索框的**搜索页**(search)、列出搜索引擎返回的一组商品的**结果页**(results)、描述某件商品的**商品页**(item),以及展示商品更多信息的**详情页**(item-detail)(分别对应图 1A(1-4))。我们对商品 y 定义如下记号:**ȳ** 表示商品标题、描述与概览等各文本字段的聚合;**y^price** 表示价格;**Y^opt** 表示购买选项的集合;**I** 表示图像集合,每张对应一个具体选项。最后,每件商品还关联 **Y^att**——一个对智能体隐藏的属性(attributes)集合,从标题与详情页中抽取(§3.2),用于自动奖励计算。
+**状态与动作**。状态 $s \in \mathcal{S}$ 表示一张网页,属于四种类型之一——含搜索框的**搜索页**(search)、列出搜索引擎返回的一组商品的**结果页**(results)、描述某件商品的**商品页**(item),以及展示商品更多信息的**详情页**(item-detail)(分别对应图 1A(1-4))。我们对商品 $y$ 定义如下记号:**$\bar{y}$** 表示商品标题、描述与概览等各文本字段的聚合;**$y_{\text{price}}$** 表示价格;**$\mathcal{Y}_{\text{opt}}$** 表示购买选项的集合;**$I$** 表示图像集合,每张对应一个具体选项。最后,每件商品还关联 **$\mathcal{Y}_{\text{att}}$**——一个对智能体隐藏的属性(attributes)集合,从标题与详情页中抽取(§3.2),用于自动奖励计算。
 
 ::: en
-An action a ∈ A(s) can either be searching a text query (e.g. search[Red shoes]) or choosing a text button (e.g. choose[Size 9]) as shown in Table 1. These two action types are not available simultaneously – search is only allowed when the agent is at the search page; on all other pages, click is the only action choice. The chosen action argument (button) will be clicked as a web link as opposed to the low-level mouse-click actions in previous environments such as World of Bits [43]. The transitions initiated by clicks deterministically redirect the web page to one of the four page types (Table 1). The transition initiated by search is based on a deterministic search engine (§3.2).
+An action $a \in \mathcal{A}(s)$ can either be searching a text query (e.g. search[Red shoes]) or choosing a text button (e.g. choose[Size 9]) as shown in Table 1. These two action types are not available simultaneously – search is only allowed when the agent is at the search page; on all other pages, click is the only action choice. The chosen action argument (button) will be clicked as a web link as opposed to the low-level mouse-click actions in previous environments such as World of Bits [43]. The transitions initiated by clicks deterministically redirect the web page to one of the four page types (Table 1). The transition initiated by search is based on a deterministic search engine (§3.2).
 :::
 
-动作 a ∈ A(s) 可以是搜索一条文本查询(如 search[Red shoes]),也可以是选择一个文本按钮(如 choose[Size 9]),如表 1 所示。这两种动作类型不同时可用——只有当智能体位于搜索页时才允许 search;在所有其他页面上,click 是唯一的动作选择。所选动作参数(按钮)将作为网页链接被点击,而非 World of Bits [43] 等既有环境中的低层鼠标点击。点击(click)引发的转移确定性地把网页重定向到四种页面类型之一(表 1);search 引发的转移则基于确定性的搜索引擎(§3.2)。
+动作 $a \in \mathcal{A}(s)$ 可以是搜索一条文本查询(如 search[Red shoes]),也可以是选择一个文本按钮(如 choose[Size 9]),如表 1 所示。这两种动作类型不同时可用——只有当智能体位于搜索页时才允许 search;在所有其他页面上,click 是唯一的动作选择。所选动作参数(按钮)将作为网页链接被点击,而非 World of Bits [43] 等既有环境中的低层鼠标点击。点击(click)引发的转移确定性地把网页重定向到四种页面类型之一(表 1);search 引发的转移则基于确定性的搜索引擎(§3.2)。
 
 **表 1:WebShop 中的动作(Table 1: Actions in WebShop)**
 
@@ -140,30 +140,30 @@ An action a ∈ A(s) can either be searching a text query (e.g. search[Red shoes
 | choose | Buy(购买) | Item → 轮次结束(Episode End) |
 
 ::: en
-Observation. Using Flask [41] and OpenAI Gym [5], we provide two parallel observation modes to render the state and instruction S × I → O : (1) HTML mode that contains the HTML of the web page, allowing for interaction in a web browser (Figure 1A), and (2) simple mode which strips away extraneous meta-data from raw HTML into a simpler format (Figure 1B). The human performance scores in §4.2 are collected in the HTML mode, while all models are trained and evaluated in the simple mode. Note that while the environment allows for training reinforcement learning agents on raw pixels in HTML mode (like in Shi et al. [43]), we believe that it provides a very low-level non-semantic action space. Moreover, it is straightforward to write a translator that converts any new HTML page into simple format for use with trained agents, which enables sim-to-real transfer.
+Observation. Using Flask [41] and OpenAI Gym [5], we provide two parallel observation modes to render the state and instruction $\mathcal{S} \times \mathcal{I} \rightarrow \mathcal{O}$ : (1) HTML mode that contains the HTML of the web page, allowing for interaction in a web browser (Figure 1A), and (2) simple mode which strips away extraneous meta-data from raw HTML into a simpler format (Figure 1B). The human performance scores in §4.2 are collected in the HTML mode, while all models are trained and evaluated in the simple mode. Note that while the environment allows for training reinforcement learning agents on raw pixels in HTML mode (like in Shi et al. [43]), we believe that it provides a very low-level non-semantic action space. Moreover, it is straightforward to write a translator that converts any new HTML page into simple format for use with trained agents, which enables sim-to-real transfer.
 :::
 
-**观察(Observation)**。我们使用 Flask [41] 与 OpenAI Gym [5] 提供两种并行的观察模式来渲染状态与指令 S×I→O:(1) **HTML 模式**,包含网页的 HTML,允许在网页浏览器中交互(图 1A);(2) **simple(简化)模式**,把原始 HTML 中多余的元数据剥去、化为更简单的格式(图 1B)。§4.2 中的人类表现分数在 HTML 模式收集,所有模型在 simple 模式训练与评估。注意,虽然该环境允许在 HTML 模式上基于原始像素训练强化学习智能体(如 Shi et al. [43] 那样),我们认为那提供了一个非常低层的非语义动作空间。此外,写一个把任意新 HTML 页转换为 simple 格式的翻译器是直截了当的,这使训练好的智能体可用于 sim-to-real 迁移。
+**观察(Observation)**。我们使用 Flask [41] 与 OpenAI Gym [5] 提供两种并行的观察模式来渲染状态与指令 $\mathcal{S} \times \mathcal{I} \rightarrow \mathcal{O}$:(1) **HTML 模式**,包含网页的 HTML,允许在网页浏览器中交互(图 1A);(2) **simple(简化)模式**,把原始 HTML 中多余的元数据剥去、化为更简单的格式(图 1B)。§4.2 中的人类表现分数在 HTML 模式收集,所有模型在 simple 模式训练与评估。注意,虽然该环境允许在 HTML 模式上基于原始像素训练强化学习智能体(如 Shi et al. [43] 那样),我们认为那提供了一个非常低层的非语义动作空间。此外,写一个把任意新 HTML 页转换为 simple 格式的翻译器是直截了当的,这使训练好的智能体可用于 sim-to-real 迁移。
 
 ::: en
-Instruction and reward. Each natural language instruction u ∈ U contains the following information: a non-empty set of attributes Uatt, a set of options Uopt, and a price uprice. The instruction is generated based on a target product y∗ by human annotators. The instruction collection process is lightweight and scalable (§3.2). Concretely, Uatt ⊆ Y∗att is a subset of the product attributes, Uopt ⊆ Y∗opt is a subset of the product option field-value pairs, uprice > y∗price is a price set to be higher than the target product price. For example, the instruction "Can you find me a pair of black-and-blue sneaker that is good in rain weather? I want it to have puffy soles, and price less than 90 dollars." contains the aforementioned attributes Uatt = {"waterproof", "soft sole"} and option Uopt = {"color": "black and blue"}. In each episode, the agent receives a reward r = R(sT , a) in the end at timestep T, where a = choose[buy], y is the product chosen by the agent in the final state sT , and Yatt and Yopt are its corresponding attributes and options. The reward is defined as:
+Instruction and reward. Each natural language instruction $u \in \mathcal{U}$ contains the following information: a non-empty set of attributes $\mathcal{U}_{\text{att}}$, a set of options $\mathcal{U}_{\text{opt}}$, and a price $u_{\text{price}}$. The instruction is generated based on a target product $y^{\ast}$ by human annotators. The instruction collection process is lightweight and scalable (§3.2). Concretely, $\mathcal{U}_{\text{att}} \subseteq \mathcal{Y}^{\ast}_{\text{att}}$ is a subset of the product attributes, $\mathcal{U}_{\text{opt}} \subseteq \mathcal{Y}^{\ast}_{\text{opt}}$ is a subset of the product option field-value pairs, $u_{\text{price}} > y^{\ast}_{\text{price}}$ is a price set to be higher than the target product price. For example, the instruction "Can you find me a pair of black-and-blue sneaker that is good in rain weather? I want it to have puffy soles, and price less than 90 dollars." contains the aforementioned attributes $\mathcal{U}_{\text{att}} = \{\text{"waterproof"}, \text{"soft sole"}\}$ and option $\mathcal{U}_{\text{opt}} = \{\text{"color": "black and blue"}\}$. In each episode, the agent receives a reward $r = \mathcal{R}(s_{T}, a)$ in the end at timestep $T$, where $a$ = choose[buy], $y$ is the product chosen by the agent in the final state $s_{T}$ , and $\mathcal{Y}_{\text{att}}$ and $\mathcal{Y}_{\text{opt}}$ are its corresponding attributes and options. The reward is defined as:
 
-r = ( rtype · |Uatt ∩ Yatt| + |Uopt ∩ Yopt| + 1[yprice ≤ uprice] ) / ( |Uatt| + |Uopt| + 1 )    (1)
+$$r = \frac{r_{\text{type}} \cdot |\mathcal{U}_{\text{att}} \cap \mathcal{Y}_{\text{att}}| + |\mathcal{U}_{\text{opt}} \cap \mathcal{Y}_{\text{opt}}| + \mathbf{1}[y_{\text{price}} \le u_{\text{price}}]}{|\mathcal{U}_{\text{att}}| + |\mathcal{U}_{\text{opt}}| + 1} \qquad (1)$$
 
-where the type reward rtype = TextMatch(ȳ, ȳ∗) is based on text matching heuristics to assign low reward when y and y∗ have similar attributes and options but are obviously different types of products. For example, "butter" and "plant-based meat" differ in types but may both contain attributes "cruelty-free", "non-GMO", and an option "size: pack of 2". The exact formula for TextMatch(·) is in the Appendix §A.5.
+where the type reward $r_{\text{type}} = \text{TextMatch}(\bar{y}, \bar{y}^{\ast})$ is based on text matching heuristics to assign low reward when $y$ and $y^{\ast}$ have similar attributes and options but are obviously different types of products. For example, "butter" and "plant-based meat" differ in types but may both contain attributes "cruelty-free", "non-GMO", and an option "size: pack of 2". The exact formula for $\text{TextMatch}(\cdot)$ is in the Appendix §A.5.
 :::
 
-**指令与奖励**。每条自然语言指令 u ∈ U 包含以下信息:非空的属性集合 U_att、选项集合 U_opt,以及价格 u^price。指令由人类标注者基于目标商品 y\* 生成,收集过程轻量且可扩展(§3.2)。具体地,U_att ⊆ Y\*\_att 是商品属性的子集;U_opt ⊆ Y\*\_opt 是商品选项"字段-取值"对的子集;u^price > y\*\_price 是设为高于目标商品价格的价格。例如,指令 "Can you find me a pair of black-and-blue sneaker that is good in rain weather? I want it to have puffy soles, and price less than 90 dollars."(能帮我找一双蓝黑配色、适合雨天穿的运动鞋吗?我想要蓬松的鞋底,价格低于 90 美元。)包含上述属性 U_att = {"waterproof"(防水), "soft sole"(软底)} 与选项 U_opt = {"color": "black and blue"}。在每轮(episode)中,智能体在终止时刻 T 得到奖励 r = R(s_T, a),其中 a = choose[buy],y 是智能体在最终状态 s_T 所选的商品,Y_att 与 Y_opt 是其对应的属性与选项。奖励定义为:
+**指令与奖励**。每条自然语言指令 $u \in \mathcal{U}$ 包含以下信息:非空的属性集合 $\mathcal{U}_{\text{att}}$、选项集合 $\mathcal{U}_{\text{opt}}$,以及价格 $u_{\text{price}}$。指令由人类标注者基于目标商品 $y^{*}$ 生成,收集过程轻量且可扩展(§3.2)。具体地,$\mathcal{U}_{\text{att}} \subseteq \mathcal{Y}^{*}_{\text{att}}$ 是商品属性的子集;$\mathcal{U}_{\text{opt}} \subseteq \mathcal{Y}^{*}_{\text{opt}}$ 是商品选项"字段-取值"对的子集;$u_{\text{price}} > y^{*}_{\text{price}}$ 是设为高于目标商品价格的价格。例如,指令 "Can you find me a pair of black-and-blue sneaker that is good in rain weather? I want it to have puffy soles, and price less than 90 dollars."(能帮我找一双蓝黑配色、适合雨天穿的运动鞋吗?我想要蓬松的鞋底,价格低于 90 美元。)包含上述属性 $\mathcal{U}_{\text{att}} = \{\text{"waterproof"}(\text{防水}), \text{"soft sole"}(\text{软底})\}$ 与选项 $\mathcal{U}_{\text{opt}} = \{\text{"color": "black and blue"}\}$。在每轮(episode)中,智能体在终止时刻 $T$ 得到奖励 $r = \mathcal{R}(s_{T}, a)$,其中 $a$ = choose[buy],$y$ 是智能体在最终状态 $s_{T}$ 所选的商品,$\mathcal{Y}_{\text{att}}$ 与 $\mathcal{Y}_{\text{opt}}$ 是其对应的属性与选项。奖励定义为:
 
-r = ( r_type·|U_att ∩ Y_att| + |U_opt ∩ Y_opt| + 1[y^price ≤ u^price] ) / ( |U_att| + |U_opt| + 1 )    (1)
+$$r = \frac{r_{\text{type}} \cdot |\mathcal{U}_{\text{att}} \cap \mathcal{Y}_{\text{att}}| + |\mathcal{U}_{\text{opt}} \cap \mathcal{Y}_{\text{opt}}| + \mathbf{1}[y_{\text{price}} \le u_{\text{price}}]}{|\mathcal{U}_{\text{att}}| + |\mathcal{U}_{\text{opt}}| + 1} \qquad (1)$$
 
-其中类型奖励(type reward)r_type = TextMatch(ȳ, ȳ\*) 基于文本匹配启发式:当 y 与 y\* 属性、选项相近但商品类型明显不同时给低奖励。例如,"黄油(butter)"与"植物基肉(plant-based meat)"类型不同,却可能都含属性 "cruelty-free"(零残忍)、"non-GMO"(非转基因)与选项 "size: pack of 2"(两件装)。TextMatch(·) 的精确公式见附录 §A.5。
+其中类型奖励(type reward)$r_{\text{type}} = \text{TextMatch}(\bar{y}, \bar{y}^{*})$ 基于文本匹配启发式:当 $y$ 与 $y^{*}$ 属性、选项相近但商品类型明显不同时给低奖励。例如,"黄油(butter)"与"植物基肉(plant-based meat)"类型不同,却可能都含属性 "cruelty-free"(零残忍)、"non-GMO"(非转基因)与选项 "size: pack of 2"(两件装)。$\text{TextMatch}(\cdot)$ 的精确公式见附录 §A.5。
 
 ::: en
-Evaluation metrics. We use two evaluation metrics: (1) Task Score: defined as (100 × avg. reward), which captures the average reward obtained across episodes; and (2) Success Rate (SR) defined as the portion of instructions where r = 1. Note that it is possible to obtain r = 1 for an episode even if the final product is not y∗ — for example, there could be many items that satisfy the goal "I want a red shirt", even if the goal is generated from a specific red shirt item.
+Evaluation metrics. We use two evaluation metrics: (1) Task Score: defined as $(100 \times \text{avg. reward})$, which captures the average reward obtained across episodes; and (2) Success Rate (SR) defined as the portion of instructions where $r = 1$. Note that it is possible to obtain $r = 1$ for an episode even if the final product is not $y^{\ast}$ — for example, there could be many items that satisfy the goal "I want a red shirt", even if the goal is generated from a specific red shirt item.
 :::
 
-**评估指标**。我们使用两个评估指标:(1) **任务得分(Task Score)**,定义为 (100 × 平均奖励),刻画跨轮次获得的平均奖励;(2) **成功率(Success Rate, SR)**,定义为 r = 1 的指令占比。注意,即使最终商品不是 y\*,一轮也可能得到 r = 1——例如,即便目标是由某件具体的红衬衫生成的,满足"我想要一件红衬衫"这一目标的商品可能有很多件。
+**评估指标**。我们使用两个评估指标:(1) **任务得分(Task Score)**,定义为 $(100 \times \text{平均奖励})$,刻画跨轮次获得的平均奖励;(2) **成功率(Success Rate, SR)**,定义为 $r = 1$ 的指令占比。注意,即使最终商品不是 $y^{*}$,一轮也可能得到 $r = 1$——例如,即便目标是由某件具体的红衬衫生成的,满足"我想要一件红衬衫"这一目标的商品可能有很多件。
 
 #### 3.2 环境实现(Environment Implementation)
 
@@ -230,62 +230,62 @@ A simple rule baseline is to search the exact instruction text, then choose and 
 ::: en
 For the text generation and choice problems presented in WebShop, we propose using two pre-trained language models to separately learn how to search and choose from human demonstrations.
 
-Imitating human search generation. We frame searching as a sequence-to-sequence text-generation problem: the agent generates a search action a = search[...] given an instruction u without considering any other context (e.g. past searches, visited items). We use M = 1,421 instruction-search pairs from 1,012 training human trajectories to construct a dataset D = {(u, a)}^M_i=1 and fine-tune a BART model [26] parameterized by φ to perform conditional language modeling:
+Imitating human search generation. We frame searching as a sequence-to-sequence text-generation problem: the agent generates a search action $a$ = search[...] given an instruction $u$ without considering any other context (e.g. past searches, visited items). We use $M = 1{,}421$ instruction-search pairs from 1,012 training human trajectories to construct a dataset $\mathcal{D} = \{(u, a)\}^{M}_{i=1}$ and fine-tune a BART model [26] parameterized by $\phi$ to perform conditional language modeling:
 
-Lsearch = E_u,a∼D[− log πφ(a|u)]    (2)
+$$\mathcal{L}_{\text{search}} = \mathbb{E}_{u, a \sim \mathcal{D}}\left[-\log \pi_{\phi}(a \mid u)\right] \qquad (2)$$
 :::
 
 针对 WebShop 提出的"文本生成"与"选择"两类问题,我们提出用两个预训练语言模型分别从人类演示中学习如何搜索与如何选择。
 
-**模仿人类搜索生成**。我们把搜索框定为序列到序列(seq2seq)文本生成问题:给定指令 u 生成搜索动作 a = search[...],不考虑任何其他上下文(如过往搜索、看过的商品)。我们用 1,012 条训练人类轨迹中的 M = 1,421 个"指令-搜索"对构建数据集 D = {(u, a)}_{i=1}^M,并微调由 φ 参数化的 BART 模型 [26] 做条件语言建模:
+**模仿人类搜索生成**。我们把搜索框定为序列到序列(seq2seq)文本生成问题:给定指令 $u$ 生成搜索动作 $a$ = search[...],不考虑任何其他上下文(如过往搜索、看过的商品)。我们用 1,012 条训练人类轨迹中的 $M = 1{,}421$ 个"指令-搜索"对构建数据集 $\mathcal{D} = \{(u, a)\}_{i=1}^{M}$,并微调由 $\phi$ 参数化的 BART 模型 [26] 做条件语言建模:
 
-L_search = E_{u,a∼D}[− log π_φ(a|u)]    (2)
-
-::: en
-Imitating human choice. The choice-based imitation model (Figure 3) predicts a probability distribution over all the available click actions A(o) in observation o and maximizes the likelihood of the human clicked button a∗ ∈ A(o). We construct a dataset D′ = {(o, A(o), a∗)}^M′_i=1 of M′ = 9,558 samples from the training human trajectories. We use a 12-layer pre-trained BERT model [10] parameterized by θ to encode the o into an observation representation of contextualized token embeddings, and we similarly encode each action. Each action representation is passed into a cross-attention layer with the observation representation, then mean pooled into a single vector and multiplied with a matrix W to obtain a scalar score S(o, a). The policy πθ(a|o, A(o)) is the softmax distribution over action scores S(o, a):
-
-Lchoose = E_o,A(o),a∗∼D′ [− log πθ(a∗|o, A(o))]    (3)
-
-πθ(a|o, A(o)) ∼ exp( W⊤ mean[ cross-attn( BERT(o; θ), BERT(a; θ) ) ] )    (4)
-:::
-
-**模仿人类选择**。基于选择的(choice-based)模仿模型(图 3)预测观察 o 中所有可用点击动作 A(o) 上的概率分布,并最大化人类所点按钮 a\* ∈ A(o) 的似然。我们从训练人类轨迹构建 M′ = 9,558 个样本的数据集 D′ = {(o, A(o), a\*)}_{i=1}^{M′}。我们用由 θ 参数化的 12 层预训练 BERT 模型 [10] 把 o 编码为上下文化 token 嵌入构成的观察表示,同样地编码每个动作。每个动作表示经过与观察表示的交叉注意力(cross-attention)层,再均值池化为单个向量,乘以矩阵 W 得到标量分数 S(o, a)。策略 π_θ(a|o, A(o)) 是动作分数 S(o, a) 上的 softmax 分布:
-
-L_choose = E_{o,A(o),a\*∼D′}[− log π_θ(a\*|o, A(o))]    (3)
-
-π_θ(a|o, A(o)) ∼ exp( W^⊤·mean[ cross-attn( BERT(o; θ), BERT(a; θ) ) ] )    (4)
-
-**[图 3: Architecture of our choice-based imitation learning (IL) model. The image I is passed to a ResNet to obtain the image representation. The instruction text u is passed to a transformer (initialized with BERT) to obtain the text representations. The concatenated bi-modal representations are fused with the action representations using the Attention Fusion Layer. The resulting fused-action representations are mean-pooled and reduced by an MLP layer to a scalar value S(o, a) denoting the logit value of the action choose[khaki].]**
-
-图 3 中文说明:基于选择的 IL 模型架构。图像 I 经 ResNet 得到图像表示;指令文本 u 经(以 BERT 初始化的)Transformer 得到文本表示;两种模态的表示拼接后,经**注意力融合层(Attention Fusion Layer)**与各动作(如 choose[Features]、choose[black]、choose[khaki]、choose[Buy Now])的 Transformer(权重共享)表示融合;融合后的动作表示经均值池化与 MLP 层降为标量 S(o, a),即动作 choose[khaki] 的 logit 值。
+$$\mathcal{L}_{\text{search}} = \mathbb{E}_{u, a \sim \mathcal{D}}\left[-\log \pi_{\phi}(a \mid u)\right] \qquad (2)$$
 
 ::: en
-Handling Images. We use a pre-trained ResNet-50 [18] to pre-process images across different products and options into a 512 dimensional feature vector, which is then transformed into 768 dimensions with a learned linear layer and concatenated to BERT(o) as the observation representation.
+Imitating human choice. The choice-based imitation model (Figure 3) predicts a probability distribution over all the available click actions $\mathcal{A}(o)$ in observation $o$ and maximizes the likelihood of the human clicked button $a^{\ast} \in \mathcal{A}(o)$. We construct a dataset $\mathcal{D}' = \{(o, \mathcal{A}(o), a^{\ast})\}^{M'}_{i=1}$ of $M' = 9{,}558$ samples from the training human trajectories. We use a 12-layer pre-trained BERT model [10] parameterized by $\theta$ to encode the $o$ into an observation representation of contextualized token embeddings, and we similarly encode each action. Each action representation is passed into a cross-attention layer with the observation representation, then mean pooled into a single vector and multiplied with a matrix $W$ to obtain a scalar score $S(o, a)$. The policy $\pi_{\theta}(a \mid o, \mathcal{A}(o))$ is the softmax distribution over action scores $S(o, a)$:
+
+$$\mathcal{L}_{\text{choose}} = \mathbb{E}_{o, \mathcal{A}(o), a^{\ast} \sim \mathcal{D}'}\left[-\log \pi_{\theta}(a^{\ast} \mid o, \mathcal{A}(o))\right] \qquad (3)$$
+
+$$\pi_{\theta}(a \mid o, \mathcal{A}(o)) \sim \exp\left( W^{\top} \text{mean}\left[ \text{cross-attn}\left( \text{BERT}(o; \theta), \text{BERT}(a; \theta) \right) \right] \right) \qquad (4)$$
 :::
 
-**图像处理**。我们用预训练 ResNet-50 [18] 把不同商品与选项的图像预处理为 512 维特征向量,再经一个学习的线性层变换为 768 维,拼接到 BERT(o) 上作为观察表示。
+**模仿人类选择**。基于选择的(choice-based)模仿模型(图 3)预测观察 $o$ 中所有可用点击动作 $\mathcal{A}(o)$ 上的概率分布,并最大化人类所点按钮 $a^{*} \in \mathcal{A}(o)$ 的似然。我们从训练人类轨迹构建 $M' = 9{,}558$ 个样本的数据集 $\mathcal{D}' = \{(o, \mathcal{A}(o), a^{*})\}_{i=1}^{M'}$。我们用由 $\theta$ 参数化的 12 层预训练 BERT 模型 [10] 把 $o$ 编码为上下文化 token 嵌入构成的观察表示,同样地编码每个动作。每个动作表示经过与观察表示的交叉注意力(cross-attention)层,再均值池化为单个向量,乘以矩阵 $W$ 得到标量分数 $S(o, a)$。策略 $\pi_{\theta}(a \mid o, \mathcal{A}(o))$ 是动作分数 $S(o, a)$ 上的 softmax 分布:
+
+$$\mathcal{L}_{\text{choose}} = \mathbb{E}_{o, \mathcal{A}(o), a^{\ast} \sim \mathcal{D}'}\left[-\log \pi_{\theta}(a^{\ast} \mid o, \mathcal{A}(o))\right] \qquad (3)$$
+
+$$\pi_{\theta}(a \mid o, \mathcal{A}(o)) \sim \exp\left( W^{\top} \text{mean}\left[ \text{cross-attn}\left( \text{BERT}(o; \theta), \text{BERT}(a; \theta) \right) \right] \right) \qquad (4)$$
+
+**[图 3: Architecture of our choice-based imitation learning (IL) model. The image $I$ is passed to a ResNet to obtain the image representation. The instruction text $u$ is passed to a transformer (initialized with BERT) to obtain the text representations. The concatenated bi-modal representations are fused with the action representations using the Attention Fusion Layer. The resulting fused-action representations are mean-pooled and reduced by an MLP layer to a scalar value $S(o, a)$ denoting the logit value of the action choose[khaki].]**
+
+图 3 中文说明:基于选择的 IL 模型架构。图像 $I$ 经 ResNet 得到图像表示;指令文本 $u$ 经(以 BERT 初始化的)Transformer 得到文本表示;两种模态的表示拼接后,经**注意力融合层(Attention Fusion Layer)**与各动作(如 choose[Features]、choose[black]、choose[khaki]、choose[Buy Now])的 Transformer(权重共享)表示融合;融合后的动作表示经均值池化与 MLP 层降为标量 $S(o, a)$,即动作 choose[khaki] 的 logit 值。
 
 ::: en
-Full pipeline. Combining the above during environment interaction, we use the BART model in the search page to generate the top-5 search queries via beam search and choose a random one. For other pages, we sample one action from πθ(a|o, A(o)) using the BERT model. We find these methods useful to encourage diverse actions. In contrast, an ineffective strategy that uses only the top generated search query or the button with the highest probability might lead to limited product candidates or being stuck (e.g. bouncing back and forth between pages).
+Handling Images. We use a pre-trained ResNet-50 [18] to pre-process images across different products and options into a 512 dimensional feature vector, which is then transformed into 768 dimensions with a learned linear layer and concatenated to $\text{BERT}(o)$ as the observation representation.
 :::
 
-**完整流水线**。在环境交互中把上述组合起来:在搜索页用 BART 模型经束搜索(beam search)生成 top-5 搜索查询并随机选择一个;在其他页面,用 BERT 模型从 π_θ(a|o, A(o)) 采样一个动作。我们发现这些方法有助于鼓励动作多样性。相反,只使用最优生成查询或最高概率按钮的低效策略,可能导致商品候选有限或卡死(如在页面之间来回弹跳)。
+**图像处理**。我们用预训练 ResNet-50 [18] 把不同商品与选项的图像预处理为 512 维特征向量,再经一个学习的线性层变换为 768 维,拼接到 $\text{BERT}(o)$ 上作为观察表示。
+
+::: en
+Full pipeline. Combining the above during environment interaction, we use the BART model in the search page to generate the top-5 search queries via beam search and choose a random one. For other pages, we sample one action from $\pi_{\theta}(a \mid o, \mathcal{A}(o))$ using the BERT model. We find these methods useful to encourage diverse actions. In contrast, an ineffective strategy that uses only the top generated search query or the button with the highest probability might lead to limited product candidates or being stuck (e.g. bouncing back and forth between pages).
+:::
+
+**完整流水线**。在环境交互中把上述组合起来:在搜索页用 BART 模型经束搜索(beam search)生成 top-5 搜索查询并随机选择一个;在其他页面,用 BERT 模型从 $\pi_{\theta}(a \mid o, \mathcal{A}(o))$ 采样一个动作。我们发现这些方法有助于鼓励动作多样性。相反,只使用最优生成查询或最高概率按钮的低效策略,可能导致商品候选有限或卡死(如在页面之间来回弹跳)。
 
 #### 4.3 强化学习(Reinforcement Learning, RL)
 
 ::: en
-We also fine-tune the choice-based IL model with online RL (i.e. IL+RL). Prior work suggests that directly fine-tuning text generation via RL might lead to language drifting [24] and deteriorated performance. Therefore, we freeze the BART model to provide the top-10 search generations as a refined action space for the choice-based IL model to learn to pick – an inspiration borrowed from previous work in text games [55] and referential games [24]. We use the policy gradient method [32] with return-to-go Rt = Eπ[rt + γRt+1] and a learned value baseline V (o) = W⊤v BERT(o; θ) parameterized by {Wv, θ} (the BERT weights are tied with the policy):
+We also fine-tune the choice-based IL model with online RL (i.e. IL+RL). Prior work suggests that directly fine-tuning text generation via RL might lead to language drifting [24] and deteriorated performance. Therefore, we freeze the BART model to provide the top-10 search generations as a refined action space for the choice-based IL model to learn to pick – an inspiration borrowed from previous work in text games [55] and referential games [24]. We use the policy gradient method [32] with return-to-go $R_{t} = \mathbb{E}_{\pi}[r_{t} + \gamma R_{t+1}]$ and a learned value baseline $V(o) = W^{\top}_{v} \text{BERT}(o; \theta)$ parameterized by $\{W_{v}, \theta\}$ (the BERT weights are tied with the policy):
 
-LPG = Eπ [− (Rt − V (ot)) log π (at|ot, A(ot))]    (5)
+$$\mathcal{L}_{\text{PG}} = \mathbb{E}_{\pi}\left[-\left(R_{t} - V(o_{t})\right) \log \pi(a_{t} \mid o_{t}, \mathcal{A}(o_{t}))\right] \qquad (5)$$
 
-The value V (o) is learned with an L2 loss Lvalue = (Rt − V (ot))2. We also add an entropy loss Lentropy = Σ_a∈A(ot) πθ(at|ot, A(ot)) log πθ(at|ot, A(ot)) to prevent premature convergence. Our full RL model minimizes the total loss LRL = LPG + Lvalue + Lentropy.
+The value $V(o)$ is learned with an L2 loss $L_{\text{value}} = \left(R_{t} - V(o_{t})\right)^{2}$. We also add an entropy loss $L_{\text{entropy}} = \sum_{a \in \mathcal{A}(o_{t})} \pi_{\theta}(a_{t} \mid o_{t}, \mathcal{A}(o_{t})) \log \pi_{\theta}(a_{t} \mid o_{t}, \mathcal{A}(o_{t}))$ to prevent premature convergence. Our full RL model minimizes the total loss $\mathcal{L}_{\text{RL}} = \mathcal{L}_{\text{PG}} + \mathcal{L}_{\text{value}} + \mathcal{L}_{\text{entropy}}$.
 :::
 
-我们还用在线 RL 微调基于选择的 IL 模型(即 IL+RL)。前期工作表明,直接用 RL 微调文本生成可能导致语言漂移(language drifting)[24] 与性能退化。因此,我们**冻结 BART 模型**,让它提供 top-10 搜索生成作为精炼动作空间(refined action space),供基于选择的 IL 模型学习挑选——灵感借自文字游戏 [55] 与指代游戏(referential games)[24] 的前期工作。我们使用策略梯度方法 [32],return-to-go 为 R_t = E_π[r_t + γR_{t+1}],以及学得的价值基线 V(o) = W_v^⊤ BERT(o; θ),由 {W_v, θ} 参数化(BERT 权重与策略共享/绑定):
+我们还用在线 RL 微调基于选择的 IL 模型(即 IL+RL)。前期工作表明,直接用 RL 微调文本生成可能导致语言漂移(language drifting)[24] 与性能退化。因此,我们**冻结 BART 模型**,让它提供 top-10 搜索生成作为精炼动作空间(refined action space),供基于选择的 IL 模型学习挑选——灵感借自文字游戏 [55] 与指代游戏(referential games)[24] 的前期工作。我们使用策略梯度方法 [32],return-to-go 为 $R_{t} = \mathbb{E}_{\pi}[r_{t} + \gamma R_{t+1}]$,以及学得的价值基线 $V(o) = W_{v}^{\top} \text{BERT}(o; \theta)$,由 $\{W_{v}, \theta\}$ 参数化(BERT 权重与策略共享/绑定):
 
-L_PG = E_π[−(R_t − V(o_t)) log π(a_t|o_t, A(o_t))]    (5)
+$$\mathcal{L}_{\text{PG}} = \mathbb{E}_{\pi}\left[-\left(R_{t} - V(o_{t})\right) \log \pi(a_{t} \mid o_{t}, \mathcal{A}(o_{t}))\right] \qquad (5)$$
 
-价值 V(o) 用 L2 损失 L_value = (R_t − V(o_t))² 学习。我们还加入熵损失 L_entropy = Σ_{a∈A(o_t)} π_θ(a_t|o_t, A(o_t)) log π_θ(a_t|o_t, A(o_t)) 以防止过早收敛。完整 RL 模型最小化总损失 L_RL = L_PG + L_value + L_entropy。
+价值 $V(o)$ 用 L2 损失 $L_{\text{value}} = \left(R_{t} - V(o_{t})\right)^{2}$ 学习。我们还加入熵损失 $L_{\text{entropy}} = \sum_{a \in \mathcal{A}(o_{t})} \pi_{\theta}(a_{t} \mid o_{t}, \mathcal{A}(o_{t})) \log \pi_{\theta}(a_{t} \mid o_{t}, \mathcal{A}(o_{t}))$ 以防止过早收敛。完整 RL 模型最小化总损失 $\mathcal{L}_{\text{RL}} = \mathcal{L}_{\text{PG}} + \mathcal{L}_{\text{value}} + \mathcal{L}_{\text{entropy}}$。
 
 ### 5 实验(Experiments)
 
@@ -347,10 +347,10 @@ RL ablations. When we directly train an RL agent (RL) from pre-trained BERT para
 #### 5.3 分析(Analysis)
 
 ::: en
-To better understand the differences between the agents and human experts, we perform several fine-grained analyses. We first break down the overall score into its four sub-parts according to Eq. (1): 1) attribute score (|Uatt ∩ Yatt|/|Uatt|), 2) option score (|Uopt ∩ Yopt|/|Uopt|), 3) price score (1[yprice ≤ uprice]), and 4) type score (rtype). We report trajectory statistics such as the average number of states, unique items visited, and number of searches per episode in Table 2 and provide qualitative examples of the trajectories in Table 3.
+To better understand the differences between the agents and human experts, we perform several fine-grained analyses. We first break down the overall score into its four sub-parts according to Eq. (1): 1) attribute score $(|\mathcal{U}_{\text{att}} \cap \mathcal{Y}_{\text{att}}| / |\mathcal{U}_{\text{att}}|)$, 2) option score $(|\mathcal{U}_{\text{opt}} \cap \mathcal{Y}_{\text{opt}}| / |\mathcal{U}_{\text{opt}}|)$, 3) price score $(\mathbf{1}[y_{\text{price}} \le u_{\text{price}}])$, and 4) type score $(r_{\text{type}})$. We report trajectory statistics such as the average number of states, unique items visited, and number of searches per episode in Table 2 and provide qualitative examples of the trajectories in Table 3.
 :::
 
-为更好理解智能体与人类专家的差异,我们做了若干细粒度分析。我们首先按公式 (1) 把总分拆成四个子分:1) 属性分(|U_att ∩ Y_att| / |U_att|);2) 选项分(|U_opt ∩ Y_opt| / |U_opt|);3) 价格分(1[y^price ≤ u^price]);4) 类型分(r_type)。我们在表 2 报告轨迹统计(每轮平均状态数、访问的唯一商品数与搜索次数),并在表 3 给出轨迹的定性示例。
+为更好理解智能体与人类专家的差异,我们做了若干细粒度分析。我们首先按公式 (1) 把总分拆成四个子分:1) 属性分$(|\mathcal{U}_{\text{att}} \cap \mathcal{Y}_{\text{att}}| / |\mathcal{U}_{\text{att}}|)$;2) 选项分$(|\mathcal{U}_{\text{opt}} \cap \mathcal{Y}_{\text{opt}}| / |\mathcal{U}_{\text{opt}}|)$;3) 价格分$(\mathbf{1}[y_{\text{price}} \le u_{\text{price}}])$;4) 类型分$(r_{\text{type}})$。我们在表 2 报告轨迹统计(每轮平均状态数、访问的唯一商品数与搜索次数),并在表 3 给出轨迹的定性示例。
 
 ::: en
 Human expert vs. agents. Human experts outperform the agents on all score sub-parts (Table 2), but the most significant boost comes from the option score (a 28% gap), revealing that agents have trouble selecting the correct product options. Humans also have longer trajectories, explore more items and perform more searches than the agents, with a higher variance, demonstrating their flexibility. Table 3 provides some samples trajectories. In the first example, the human decides to search again after removing 'inches', 'width', 'height', and 'white' from the query since product texts often contain abbreviated symbols for these terms like '"', 'w', and 'h'. Thus, search generation is challenging for models since it involves reasoning and adapting to grounded environments, and ideas from query reformulation [37, 1] could help alleviate this. Agents also struggle to perform robust semantic matching, which is important in choosing options that contain noisy paraphrases of instruction spans. In the second example, the human explores several products first, and decides to return to the first explored product, demonstrating long-term memory that is lacking in the IL+RL model.
@@ -508,7 +508,7 @@ Each time the agent performs a search, the top 50 items are retrieved and displa
 #### A.4 指令收集(Instruction Collection)
 
 ::: en
-We collect human written instructions by providing the workers a product including the title, product category, and its set of attributes and options (Figure 5, 6). We conduct qualification task by having each participating workers to work on 2−5 examples. We inspect and assign qualification to 213 workers to perform the instruction writing task. We pay for each example 0.15 dollars. We do not anticipate any potential participant risk.
+We collect human written instructions by providing the workers a product including the title, product category, and its set of attributes and options (Figure 5, 6). We conduct qualification task by having each participating workers to work on $2 - 5$ examples. We inspect and assign qualification to 213 workers to perform the instruction writing task. We pay for each example 0.15 dollars. We do not anticipate any potential participant risk.
 :::
 
 我们通过向工人提供一件商品(含标题、商品类别及其属性与选项集合)来收集人类撰写的指令(图 5、6)。我们让每位参与的工人完成 2-5 个例子来执行资格任务;经检视,我们向 213 名工人授予执行指令撰写任务的资格。每个例子支付 0.15 美元。我们预计不存在任何潜在的参与者风险。
@@ -521,18 +521,18 @@ We collect human written instructions by providing the workers a product includi
 #### A.5 奖励计算(Reward Calculation)
 
 ::: en
-The type reward rtype consists of 3 elements: 1) course-grain product category match (c = 1 if matched), 2) fine-grain category match (f = 1 if matched), and 3) product title match. Course-grain product category refers to the 5 categories described in §3.2. Fine-grain category is the chain of categories that the product is under on the Amazon website. For example, and eye mask sheet would be under the Beauty & Personal Care > Skin Care > Eyes > Wrinkle Pads & Patches fine-grain category. The product title refers to ȳ described in §3.
+The type reward $r_{\text{type}}$ consists of 3 elements: 1) course-grain product category match ($c = 1$ if matched), 2) fine-grain category match ($f = 1$ if matched), and 3) product title match. Course-grain product category refers to the 5 categories described in §3.2. Fine-grain category is the chain of categories that the product is under on the Amazon website. For example, and eye mask sheet would be under the Beauty & Personal Care > Skin Care > Eyes > Wrinkle Pads & Patches fine-grain category. The product title refers to $\bar{y}$ described in §3.
 
-rtype = 0, if TextMatch(ȳ, ȳ∗) = 0;  0.1, if TextMatch(ȳ, ȳ∗) < 0.1;  0.5, if TextMatch(ȳ, ȳ∗) > 0.2 and c = 1 and f = 1;  1, otherwise.    (6)
+$$r_{\text{type}} = \begin{cases} 0, & \text{if } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) = 0; \\ 0.1, & \text{if } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) < 0.1; \\ 0.5, & \text{if } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) > 0.2 \text{ and } c = 1 \text{ and } f = 1; \\ 1, \text{otherwise.} \end{cases} \qquad (6)$$
 
-Here, TextMatch(ȳ, ȳ∗) is a simple string match between the selected product title text and the goal product title text. We use only the words tagged with PNOUN, NOUN, and PROPN tags parsed by the SpaCy parser in the title text.
+Here, $\text{TextMatch}(\bar{y}, \bar{y}^{\ast})$ is a simple string match between the selected product title text and the goal product title text. We use only the words tagged with PNOUN, NOUN, and PROPN tags parsed by the SpaCy parser in the title text.
 :::
 
-类型奖励 r_type 由 3 个元素组成:1) 粗粒度(course-grain)商品类别匹配(匹配则 c = 1);2) 细粒度类别匹配(匹配则 f = 1);3) 商品标题匹配。粗粒度商品类别指 §3.2 所述 5 个类别;细粒度类别是商品在 Amazon 网站所处的类别链。例如,一款眼贴膜属于 Beauty & Personal Care > Skin Care > Eyes > Wrinkle Pads & Patches(美容与个人护理 > 护肤 > 眼部 > 抗皱贴片)这一细粒度类别。商品标题指 §3 中的 ȳ。
+类型奖励 $r_{\text{type}}$ 由 3 个元素组成:1) 粗粒度(course-grain)商品类别匹配(匹配则 $c = 1$);2) 细粒度类别匹配(匹配则 $f = 1$);3) 商品标题匹配。粗粒度商品类别指 §3.2 所述 5 个类别;细粒度类别是商品在 Amazon 网站所处的类别链。例如,一款眼贴膜属于 Beauty & Personal Care > Skin Care > Eyes > Wrinkle Pads & Patches(美容与个人护理 > 护肤 > 眼部 > 抗皱贴片)这一细粒度类别。商品标题指 §3 中的 $\bar{y}$。
 
-r_type = 0,若 TextMatch(ȳ, ȳ\*) = 0;0.1,若 TextMatch(ȳ, ȳ\*) < 0.1;0.5,若 TextMatch(ȳ, ȳ\*) > 0.2 且 c = 1 且 f = 1;1,其他。    (6)
+$$r_{\text{type}} = \begin{cases} 0, & \text{若 } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) = 0; \\ 0.1, & \text{若 } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) < 0.1; \\ 0.5, & \text{若 } \text{TextMatch}(\bar{y}, \bar{y}^{\ast}) > 0.2 \text{ 且 } c = 1 \text{ 且 } f = 1; \\ 1, \text{其他。} \end{cases} \qquad (6)$$
 
-此处 TextMatch(ȳ, ȳ\*) 是所选商品标题文本与目标商品标题文本之间的简单字符串匹配。我们只使用标题文本中经 SpaCy 解析器标注为 PNOUN、NOUN 与 PROPN 的词。
+此处 $\text{TextMatch}(\bar{y}, \bar{y}^{*})$ 是所选商品标题文本与目标商品标题文本之间的简单字符串匹配。我们只使用标题文本中经 SpaCy 解析器标注为 PNOUN、NOUN 与 PROPN 的词。
 
 #### A.6 人类轨迹收集(Human Trajectory Collection)
 
@@ -600,38 +600,38 @@ Table 8 reflects our observation that our reward function is similar to a human'
 #### B.1 交叉注意力层(Cross Attention Layer)
 
 ::: en
-Our cross attention layer follows Seo et al. [42]. Denote the i-th contextualized token embedding from the observation and action to be oi and ai respectively. The attention between oi and aj is defined as
+Our cross attention layer follows Seo et al. [42]. Denote the i-th contextualized token embedding from the observation and action to be $o_i$ and $a_i$ respectively. The attention between $o_i$ and $a_j$ is defined as
 
-αij = w1 · oi + w2 · aj + w3 · (oi ⊗ aj)    (7)
+$$\alpha_{ij} = w_1 \cdot o_i + w_2 \cdot a_j + w_3 \cdot (o_i \otimes a_j) \qquad (7)$$
 
-where ⊗ denotes element-wise product and w1, w2, w3 are learnable vectors. The observation-contextualized vector for j-th action token is then
+where $\otimes$ denotes element-wise product and $w_1$, $w_2$, $w_3$ are learnable vectors. The observation-contextualized vector for $j$-th action token is then
 
-caj = w5 · leakyRELU(w4 · [aj, cj, aj ⊗ cj, q ⊗ cj])    (8)
+$$c_{a_j} = w_5 \cdot \text{leakyRELU}(w_4 \cdot [a_j, c_j, a_j \otimes c_j, q \otimes c_j]) \qquad (8)$$
 
-cj = Σ_i exp(αij) · oi / Σ_i exp(αij),  q = Σ_j′ exp(max_i αij′) aj′ / Σ_j′ exp(max_i αij′)    (9)
+$$c_j = \frac{\sum_i \exp(\alpha_{ij}) \cdot o_i}{\sum_i \exp(\alpha_{ij})}, \quad q = \frac{\sum_{j'} \exp(\max_i \alpha_{ij'}) a_{j'}}{\sum_{j'} \exp(\max_i \alpha_{ij'})} \qquad (9)$$
 
-We then average pool all caj to derive the action score S(o, a):
+We then average pool all $c_{a_j}$ to derive the action score $S(o, a)$:
 
-S(o, a) = w6 · (1/na) Σ_{j≤na} caj ∈ R    (10)
+$$S(o, a) = w_6 \cdot \frac{1}{n_a} \sum_{j \le n_a} c_{a_j} \in \mathbb{R} \qquad (10)$$
 
-where na is the number of tokens for action a.
+where $n_a$ is the number of tokens for action $a$.
 :::
 
-我们的交叉注意力层遵循 Seo et al. [42]。把来自观察与动作的第 i 个上下文化 token 嵌入分别记为 o_i 与 a_i。o_i 与 a_j 之间的注意力定义为
+我们的交叉注意力层遵循 Seo et al. [42]。把来自观察与动作的第 $i$ 个上下文化 token 嵌入分别记为 $o_i$ 与 $a_i$。$o_i$ 与 $a_j$ 之间的注意力定义为
 
-α_ij = w1·o_i + w2·a_j + w3·(o_i ⊗ a_j)    (7)
+$$\alpha_{ij} = w_1 \cdot o_i + w_2 \cdot a_j + w_3 \cdot (o_i \otimes a_j) \qquad (7)$$
 
-其中 ⊗ 表示逐元素积,w1、w2、w3 是可学习向量。第 j 个动作 token 的"观察上下文化"向量则为
+其中 $\otimes$ 表示逐元素积,$w_1$、$w_2$、$w_3$ 是可学习向量。第 $j$ 个动作 token 的"观察上下文化"向量则为
 
-ca_j = w5·leakyRELU(w4·[a_j, c_j, a_j ⊗ c_j, q ⊗ c_j])    (8)
+$$c_{a_j} = w_5 \cdot \text{leakyRELU}(w_4 \cdot [a_j, c_j, a_j \otimes c_j, q \otimes c_j]) \qquad (8)$$
 
-c_j = Σ_i exp(α_ij)·o_i / Σ_i exp(α_ij),q = Σ_j′ exp(max_i α_ij′) a_j′ / Σ_j′ exp(max_i α_ij′)    (9)
+$$c_j = \frac{\sum_i \exp(\alpha_{ij}) \cdot o_i}{\sum_i \exp(\alpha_{ij})}, \quad q = \frac{\sum_{j'} \exp(\max_i \alpha_{ij'}) a_{j'}}{\sum_{j'} \exp(\max_i \alpha_{ij'})} \qquad (9)$$
 
-然后我们对所有 ca_j 取平均池化得到动作分数 S(o, a):
+然后我们对所有 $c_{a_j}$ 取平均池化得到动作分数 $S(o, a)$:
 
-S(o, a) = w6·(1/n_a)·Σ_{j≤n_a} ca_j ∈ R    (10)
+$$S(o, a) = w_6 \cdot \frac{1}{n_a} \sum_{j \le n_a} c_{a_j} \in \mathbb{R} \qquad (10)$$
 
-其中 n_a 是动作 a 的 token 数。
+其中 $n_a$ 是动作 $a$ 的 token 数。
 
 #### B.2 RNN 基线(RNN Baseline)
 
@@ -646,20 +646,20 @@ Our RNN baseline is inspired by Guo et al. [14], where we use the same attention
 #### C.1 IL 训练细节(IL Training Details)
 
 ::: en
-The training code for our IL models is adapted from Huggingface glue training example, whose repository is licensed under Apache License 2.0. We use a training batch size of 1 with 32 gradient accumulation steps, a learning rate of 2 × 10−5, and 10 training epochs. The training takes around 2 hours on one RTX 2080 GPU with a GPU memory of around 10GB.
+The training code for our IL models is adapted from Huggingface glue training example, whose repository is licensed under Apache License 2.0. We use a training batch size of 1 with 32 gradient accumulation steps, a learning rate of $2 \times 10^{-5}$, and 10 training epochs. The training takes around 2 hours on one RTX 2080 GPU with a GPU memory of around 10GB.
 :::
 
-我们 IL 模型的训练代码改编自 Huggingface 的 GLUE 训练示例,该仓库以 Apache License 2.0 许可发布。我们使用训练 batch size 为 1、32 步梯度累积、学习率 2×10⁻⁵、10 个训练 epoch。训练在一张 RTX 2080 GPU 上约需 2 小时,GPU 显存约 10GB。
+我们 IL 模型的训练代码改编自 Huggingface 的 GLUE 训练示例,该仓库以 Apache License 2.0 许可发布。我们使用训练 batch size 为 1、32 步梯度累积、学习率 $2 \times 10^{-5}$、10 个训练 epoch。训练在一张 RTX 2080 GPU 上约需 2 小时,GPU 显存约 10GB。
 
 #### C.2 RL 训练细节(RL Training Details)
 
 ::: en
-We train the RL models using 4 parallel environments for 100,000 training steps. The backprogation through time (BPTT) is taken at every 8 steps. We use an Adam optimizer with a learning rate of 10−5 (for Transformer models) or 5 × 10−4 (for RNN models). For RL models with the Transformer (BERT) architecture, it takes around 27 hours on one RTX 3090 GPU with a GPU memory of around 20GB. For RL models with the GRU architecture, it takes around 20 hours on one RTX 2080 GPU with a GPU memory of around 10GB.
+We train the RL models using 4 parallel environments for 100,000 training steps. The backprogation through time (BPTT) is taken at every 8 steps. We use an Adam optimizer with a learning rate of $10^{-5}$ (for Transformer models) or $5 \times 10^{-4}$ (for RNN models). For RL models with the Transformer (BERT) architecture, it takes around 27 hours on one RTX 3090 GPU with a GPU memory of around 20GB. For RL models with the GRU architecture, it takes around 20 hours on one RTX 2080 GPU with a GPU memory of around 10GB.
 
 To disentangle the effects of learning to search from choosing the right actions, we construct a Choice oracle that has access to the hidden reward function as well as hidden attributes and options underlying each product and instruction.§ Given a search query, the
 :::
 
-我们用 4 个并行环境训练 RL 模型 100,000 步,每 8 步做一次随时间反传(BPTT)。使用 Adam 优化器,学习率 10⁻⁵(Transformer 模型)或 5×10⁻⁴(RNN 模型)。Transformer(BERT)架构的 RL 模型在一张 RTX 3090 GPU 上约需 27 小时,显存约 20GB;GRU 架构的 RL 模型在一张 RTX 2080 GPU 上约需 20 小时,显存约 10GB。
+我们用 4 个并行环境训练 RL 模型 100,000 步,每 8 步做一次随时间反传(BPTT)。使用 Adam 优化器,学习率 $10^{-5}$(Transformer 模型)或 $5 \times 10^{-4}$(RNN 模型)。Transformer(BERT)架构的 RL 模型在一张 RTX 3090 GPU 上约需 27 小时,显存约 20GB;GRU 架构的 RL 模型在一张 RTX 2080 GPU 上约需 20 小时,显存约 10GB。
 
 (译注:此处原稿重复了 §5.3 中"构造 Choice oracle……"一段的开头并中断,脚注 § 亦为 §5.3 脚注 † 的重复,故不再重译。)
 
@@ -905,7 +905,7 @@ Patterns that often result in LOW scores:
 - **动机**:静态 NLP 数据集缺乏接地、游戏/导航环境语言贫瘠;需要一个语言真实、可大规模收集、且奖励可自动计算的可扩展交互环境——WWW 天然满足,电商购物是理想切口。
 - **环境规模**:1,181,436 件真实商品(amazon.com,5 大类、113 个子类查询),842,849 个唯一选项,商品文本平均 262.9 词;Pyserini BM25 确定性搜索引擎;TF-IDF bi-gram 挖掘出 670 个隐藏属性用于奖励计算。
 - **指令与人类数据**:12,087 条 AMT 众包指令(平均 15.9 词),i.i.d. 切分 10,587/1,000/500;13 名工人中选 7 名专家,共 1,600+ 人类演示(1,012 训练 + 54 调参 + 500 测试全量人类轨迹)。
-- **任务设计**:POMDP;四类页面(搜索/结果/商品/详情);动作只有 search[Query] 与 choose[Button](高层语义动作,刻意避开低层鼠标点击);奖励 = 类型×属性匹配 + 选项匹配 + 价格满足,归一化到 [0,1];指标为 Task Score(100×平均奖励)与 SR(r=1 占比,r=1 不要求恰好买到原目标商品)。
+- **任务设计**:POMDP;四类页面(搜索/结果/商品/详情);动作只有 search[Query] 与 choose[Button](高层语义动作,刻意避开低层鼠标点击);奖励 = 类型×属性匹配 + 选项匹配 + 价格满足,归一化到 [0,1];指标为 Task Score(100×平均奖励)与 SR($r = 1$ 占比,$r = 1$ 不要求恰好买到原目标商品)。
 - **方法**:搜索用 BART 微调(1,421 个指令-搜索对,束搜索 top-5 随机选);选择用 12 层 BERT + 交叉注意力 + 均值池化打分 softmax(9,558 个样本),图像经 ResNet-50 融合;RL 冻结 BART 提供 top-10 查询作精炼动作空间,策略梯度 + 价值基线 + 熵正则。
 - **主结果**:规则 45.6/9.6% < IL 59.9/29.1% < IL+RL 62.4/28.7% ≪ 人类专家 82.1/59.6%(平均人类 SR 50%)——最好模型成功率不到专家一半。
 - **消融**:去掉选择模型的语言预训练,成功率 29.1%→10.6%(跌近 2/3);搜索生成换规则各降约 3 点;无 IL 热启动的纯 RL 仅 52.5/11.2%,RNN 编码器 RL 55.2/17.6% 且方差大;简单拼接历史反而降至 57.3。

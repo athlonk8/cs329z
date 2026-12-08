@@ -156,18 +156,18 @@ The prerequisite for an execution-grounded feedback loop is that current LLMs ca
 #### 3.1 端到端的想法生成与执行(End-to-End Ideation and Execution)
 
 ::: en
-In the first setting, we sample ideas from an LLM, and use the same LLM as the code execution model to execute its own ideas. We sample and execute 50 ideas from Claude-4.5-Opus, Claude-4.5-Sonnet, and GPT-5, and measure several metrics: (1) completion rate: the percentage of ideas that are successfully executed with a valid (non-zero) experiment result after execution; (2) average performance: the average validation accuracy or loss for all the successfully executed ideas among the 50 samples; (3) best performance: the highest validation accuracy or lowest validation loss among all executed ideas. We present results in the top row of Figure 2. Notably, a large fraction of the sampled ideas can indeed be executed successfully, with Claude-4.5-Opus and Claude-4.5-Sonnet having a significantly higher execution rate than GPT-5. Moreover, the best-of-N performance (N= 50) of these models can already beat the original baseline solutions. For example, on the GRPO environment, Claude-4.5-Sonnet gets a max accuracy of 60.4% as compared to the baseline of 48.0%; on nanoGPT, Claude-4.5-Opus gets a lowest loss of 3.237 as compared to the baseline of 3.255.
+In the first setting, we sample ideas from an LLM, and use the same LLM as the code execution model to execute its own ideas. We sample and execute 50 ideas from Claude-4.5-Opus, Claude-4.5-Sonnet, and GPT-5, and measure several metrics: (1) completion rate: the percentage of ideas that are successfully executed with a valid (non-zero) experiment result after execution; (2) average performance: the average validation accuracy or loss for all the successfully executed ideas among the 50 samples; (3) best performance: the highest validation accuracy or lowest validation loss among all executed ideas. We present results in the top row of Figure 2. Notably, a large fraction of the sampled ideas can indeed be executed successfully, with Claude-4.5-Opus and Claude-4.5-Sonnet having a significantly higher execution rate than GPT-5. Moreover, the best-of-N performance ($N = 50$) of these models can already beat the original baseline solutions. For example, on the GRPO environment, Claude-4.5-Sonnet gets a max accuracy of 60.4% as compared to the baseline of 48.0%; on nanoGPT, Claude-4.5-Opus gets a lowest loss of 3.237 as compared to the baseline of 3.255.
 :::
 
-第一种设定是:从某个 LLM 采样想法,并用同一个 LLM 作为代码执行模型来执行它自己的想法。我们从 Claude-4.5-Opus、Claude-4.5-Sonnet 与 GPT-5 各采样并执行 50 个想法,并测量若干指标:(1)完成率(completion rate)——执行后获得有效(非零)实验结果的想法占比;(2)平均性能——50 个样本中所有成功执行想法的平均验证准确率或损失;(3)最佳性能——所有被执行想法中的最高验证准确率或最低验证损失。结果见图 2 上排。值得注意的是,大部分采样想法确实能被成功执行,其中 Claude-4.5-Opus 与 Claude-4.5-Sonnet 的执行率显著高于 GPT-5。此外,这些模型的 best-of-N(N=50)性能已能击败原始基线方案。例如,在 GRPO 环境上,Claude-4.5-Sonnet 取得 60.4% 的最高准确率,而基线为 48.0%;在 nanoGPT 上,Claude-4.5-Opus 取得 3.237 的最低损失,而基线为 3.255。
+第一种设定是:从某个 LLM 采样想法,并用同一个 LLM 作为代码执行模型来执行它自己的想法。我们从 Claude-4.5-Opus、Claude-4.5-Sonnet 与 GPT-5 各采样并执行 50 个想法,并测量若干指标:(1)完成率(completion rate)——执行后获得有效(非零)实验结果的想法占比;(2)平均性能——50 个样本中所有成功执行想法的平均验证准确率或损失;(3)最佳性能——所有被执行想法中的最高验证准确率或最低验证损失。结果见图 2 上排。值得注意的是,大部分采样想法确实能被成功执行,其中 Claude-4.5-Opus 与 Claude-4.5-Sonnet 的执行率显著高于 GPT-5。此外,这些模型的 best-of-N($N = 50$)性能已能击败原始基线方案。例如,在 GRPO 环境上,Claude-4.5-Sonnet 取得 60.4% 的最高准确率,而基线为 48.0%;在 nanoGPT 上,Claude-4.5-Opus 取得 3.237 的最低损失,而基线为 3.255。
 
 #### 3.2 固定执行器、比较想法生成器(Comparing Ideators with the Same Executor)
 
 ::: en
-In the second setting, we fix the executor model to be GPT-5 and use different ideator models to sample ideas. As shown in the bottom row of Figure 2, even when the ideator and executor are different models, the execution rate is still decent (ranging from 42% to 78%), although we do notice that the same ideas from Claude-4.5-Sonnet get a lower execution rate when executed by GPT-5 instead of itself (84% vs 42% on GRPO and 90% vs 78% on nanoGPT). Moreover, frontier open-weight models like Kimi-K2-Thinking (Kimi Team, 2025) and Qwen3-235B-A22B (Yang et al., 2025a) can also get non-trivial completion rates and achieve best-of-N performance that outperforms the baseline solutions in this setting. For example, Qwen3-235B achieves a max accuracy of 50.2% on GRPO and min loss of 3.238 on nanoGPT with N= 50, both better than the baselines. These benchmarking results demonstrate the feasibility of the automated ideation and execution loop. Next, we build search scaffolds and RL training loops to examine whether models can learn from the execution feedback.
+In the second setting, we fix the executor model to be GPT-5 and use different ideator models to sample ideas. As shown in the bottom row of Figure 2, even when the ideator and executor are different models, the execution rate is still decent (ranging from 42% to 78%), although we do notice that the same ideas from Claude-4.5-Sonnet get a lower execution rate when executed by GPT-5 instead of itself (84% vs 42% on GRPO and 90% vs 78% on nanoGPT). Moreover, frontier open-weight models like Kimi-K2-Thinking (Kimi Team, 2025) and Qwen3-235B-A22B (Yang et al., 2025a) can also get non-trivial completion rates and achieve best-of-N performance that outperforms the baseline solutions in this setting. For example, Qwen3-235B achieves a max accuracy of 50.2% on GRPO and min loss of 3.238 on nanoGPT with $N = 50$, both better than the baselines. These benchmarking results demonstrate the feasibility of the automated ideation and execution loop. Next, we build search scaffolds and RL training loops to examine whether models can learn from the execution feedback.
 :::
 
-第二种设定是:把执行器模型固定为 GPT-5,用不同的想法生成模型采样想法。如图 2 下排所示,即使想法生成器与执行器是不同模型,执行率仍然可观(42% 至 78%),不过我们确实注意到,Claude-4.5-Sonnet 的同一批想法由 GPT-5 执行时的执行率低于由其自身执行(GRPO 上 84% vs 42%,nanoGPT 上 90% vs 78%)。此外,前沿开源权重模型如 Kimi-K2-Thinking(Kimi Team, 2025)与 Qwen3-235B-A22B(Yang et al., 2025a)也能获得不俗的完成率,并在该设定下取得超越基线方案的 best-of-N 表现。例如,Qwen3-235B 在 N=50 时于 GRPO 上达到 50.2% 的最高准确率、于 nanoGPT 上达到 3.238 的最低损失,两者均优于基线。这些基准测试结果证明了自动化「想法生成—执行」回路的可行性。接下来,我们构建搜索脚手架与 RL 训练循环,检验模型能否从执行反馈中学习。
+第二种设定是:把执行器模型固定为 GPT-5,用不同的想法生成模型采样想法。如图 2 下排所示,即使想法生成器与执行器是不同模型,执行率仍然可观(42% 至 78%),不过我们确实注意到,Claude-4.5-Sonnet 的同一批想法由 GPT-5 执行时的执行率低于由其自身执行(GRPO 上 84% vs 42%,nanoGPT 上 90% vs 78%)。此外,前沿开源权重模型如 Kimi-K2-Thinking(Kimi Team, 2025)与 Qwen3-235B-A22B(Yang et al., 2025a)也能获得不俗的完成率,并在该设定下取得超越基线方案的 best-of-N 表现。例如,Qwen3-235B 在 $N = 50$ 时于 GRPO 上达到 50.2% 的最高准确率、于 nanoGPT 上达到 3.238 的最低损失,两者均优于基线。这些基准测试结果证明了自动化「想法生成—执行」回路的可行性。接下来,我们构建搜索脚手架与 RL 训练循环,检验模型能否从执行反馈中学习。
 
 ### 4 执行引导的进化搜索(Execution-Guided Evolutionary Search)
 
@@ -198,7 +198,7 @@ Require: initial exploitation rate a₁ ∈ [0, 100], annealing schedule a(t) fo
 14: return ⋃(t=0..T) Dₜ
 ```
 
-算法 1 说明:执行引导搜索。输入为批大小 N、轮数 T 与基线性能 β。第 1–2 行先采样并执行一整批初始想法;之后每一轮按退火日程确定利用率 a(探索率为 100−a%):把此前所有轮次轨迹中奖励高于基线的正向轨迹交给「利用」子程序生成变体,再对历史轨迹下采样到上下文长度上限、交给「探索」子程序生成全新想法;合并两类想法执行,最终返回全部轨迹。
+算法 1 说明:执行引导搜索。输入为批大小 $N$、轮数 $T$ 与基线性能 $\beta$。第 1–2 行先采样并执行一整批初始想法;之后每一轮按退火日程确定利用率 $a$(探索率为 $100 - a\%$):把此前所有轮次轨迹中奖励高于基线的正向轨迹交给「利用」子程序生成变体,再对历史轨迹下采样到上下文长度上限、交给「探索」子程序生成全新想法;合并两类想法执行,最终返回全部轨迹。
 
 #### 4.1 搜索脚手架(Search Scaffold)
 
@@ -235,21 +235,21 @@ To better contextualize these solutions optimized by the model, we also compare 
 脚注 2:https://github.com/stanford-cs336/assignment5-alignment-leaderboard
 脚注 3:https://github.com/KellerJordan/modded-nanogpt
 
-[图 4: Comparison between best-of-N (blue) and our execution-guided search (red) under the same sampling budget where we sample N= 80 ideas at each epoch.]
+[图 4: Comparison between best-of-N (blue) and our execution-guided search (red) under the same sampling budget where we sample $N = 80$ ideas at each epoch.]
 
-图 4 说明:在相同采样预算(每轮采样 N=80 个想法)下,best-of-N(蓝)与我们的执行引导搜索(红)的对比。
+图 4 说明:在相同采样预算(每轮采样 $N = 80$ 个想法)下,best-of-N(蓝)与我们的执行引导搜索(红)的对比。
 
 #### 4.3 与 best-of-N 对比(Comparison with Best-of-N)
 
 ::: en
-To demonstrate the effectiveness of our search scaffold, we compare our execution-guided search with the best-of-N baseline with the same sampling budget on the nanoGPT environment. Since the batch size for our search is 80, we compare the first 3 epochs of the execution-guided search using the GPT-5 backbone with the best-of-N results of GPT-5 with N ∈ {80, 160, 240}. As shown in Figure 4, search and best-of-N start from similar performance at epoch 0 (they are not exactly the same due to variances from sampling), but evolutionary search significantly outperforms best-of-N from epoch 1 onward, demonstrating that the model is effectively leveraging trajectories from previous epochs to generate more effective ideas in future epochs.
+To demonstrate the effectiveness of our search scaffold, we compare our execution-guided search with the best-of-N baseline with the same sampling budget on the nanoGPT environment. Since the batch size for our search is 80, we compare the first 3 epochs of the execution-guided search using the GPT-5 backbone with the best-of-N results of GPT-5 with $N \in \{80, 160, 240\}$. As shown in Figure 4, search and best-of-N start from similar performance at epoch 0 (they are not exactly the same due to variances from sampling), but evolutionary search significantly outperforms best-of-N from epoch 1 onward, demonstrating that the model is effectively leveraging trajectories from previous epochs to generate more effective ideas in future epochs.
 :::
 
-为展示搜索脚手架的有效性,我们在 nanoGPT 环境上以相同采样预算,把执行引导搜索与 best-of-N 基线对比。由于搜索批大小为 80,我们把采用 GPT-5 主干(backbone)的执行引导搜索的前 3 轮,与 GPT-5 在 N ∈ {80, 160, 240} 下的 best-of-N 结果相比。如图 4 所示,搜索与 best-of-N 在第 0 轮起点性能相近(因采样方差并不完全相同),但从第 1 轮起,进化搜索显著胜过 best-of-N,说明模型有效地利用了之前轮次的轨迹,在后续轮次生成更有效的想法。
+为展示搜索脚手架的有效性,我们在 nanoGPT 环境上以相同采样预算,把执行引导搜索与 best-of-N 基线对比。由于搜索批大小为 80,我们把采用 GPT-5 主干(backbone)的执行引导搜索的前 3 轮,与 GPT-5 在 $N \in \{80, 160, 240\}$ 下的 best-of-N 结果相比。如图 4 所示,搜索与 best-of-N 在第 0 轮起点性能相近(因采样方差并不完全相同),但从第 1 轮起,进化搜索显著胜过 best-of-N,说明模型有效地利用了之前轮次的轨迹,在后续轮次生成更有效的想法。
 
 #### 4.4 生成想法的分析(Analysis of Generated Ideas)
 
-**表 2:Breakdown of hyper-parameter tuning vs algorithmic ideas throughout the entire execution-guided search. We report the percentage of each type among all generated ideas of each model (N= 500 ideas on GRPO and N= 800 ideas on nanoGPT). We also report the average and best performance for ideas under each category, where we use validation accuracy as the performance metric for GRPO and validation loss as the metric for nanoGPT. Bold numbers every row indicate the best performance by each model. All models generate a substantial amount of algorithmic ideas apart from hyper-parameter changes, while Claude-4.5-Sonnet generates significantly more hyper-parameter ideas than other models.**
+**表 2:Breakdown of hyper-parameter tuning vs algorithmic ideas throughout the entire execution-guided search. We report the percentage of each type among all generated ideas of each model ($N = 500$ ideas on GRPO and $N = 800$ ideas on nanoGPT). We also report the average and best performance for ideas under each category, where we use validation accuracy as the performance metric for GRPO and validation loss as the metric for nanoGPT. Bold numbers every row indicate the best performance by each model. All models generate a substantial amount of algorithmic ideas apart from hyper-parameter changes, while Claude-4.5-Sonnet generates significantly more hyper-parameter ideas than other models.**
 
 | 环境 / 模型 | 超参数类占比 | 超参数类平均 | 超参数类最佳 | 算法类占比 | 算法类平均 | 算法类最佳 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -260,7 +260,7 @@ To demonstrate the effectiveness of our search scaffold, we compare our executio
 | nanoGPT Claude-4.5-Sonnet | 31.3% | 3.251 | **3.208** | 68.7% | 3.679 | **3.208** |
 | nanoGPT Claude-4.5-Opus | 8.7% | 3.329 | 3.147 | 91.3% | 3.419 | **3.141** |
 
-表 2 说明:整个执行引导搜索过程中「超参数调整类」与「算法类」想法的分布。我们报告每个模型全部生成想法中各类别的占比(GRPO 上共 N=500 个想法,nanoGPT 上共 N=800 个),以及各类别下想法的平均与最佳性能——GRPO 用验证准确率、nanoGPT 用验证损失作为指标。加粗数字为各模型每行的最佳表现。除超参数改动外,所有模型都生成了大量算法类想法;Claude-4.5-Sonnet 生成的超参数类想法显著多于其他模型。
+表 2 说明:整个执行引导搜索过程中「超参数调整类」与「算法类」想法的分布。我们报告每个模型全部生成想法中各类别的占比(GRPO 上共 $N = 500$ 个想法,nanoGPT 上共 $N = 800$ 个),以及各类别下想法的平均与最佳性能——GRPO 用验证准确率、nanoGPT 用验证损失作为指标。加粗数字为各模型每行的最佳表现。除超参数改动外,所有模型都生成了大量算法类想法;Claude-4.5-Sonnet 生成的超参数类想法显著多于其他模型。
 
 ::: en
 **Hyper-parameter vs Algorithmic** To quantitatively understand the types of ideas that models generate during the execution-guided search, we perform a stratified analysis by classifying all generated ideas into either hyper-parameter tuning (including any ideas that can be implemented via changing existing configs) or algorithmic (including all ideas that involve implementing new changes not originally supported by the baseline codebase) by using an LLM-judge. Based on Table 2, all three models generate a substantial amount of algorithmic ideas apart from hyper-parameter tuning. Interestingly, different models exhibit different patterns, where Claude-4.5-Sonnet generates significantly more hyper-parameter ideas than both Claude-4.5-Opus and GPT-5. Moreover, the most effective ideas come from algorithmic ideas in most cases, except when using Claude-4.5-Sonnet.
@@ -278,8 +278,8 @@ To demonstrate the effectiveness of our search scaffold, we compare our executio
 
 | Claude-4.5-Opus | Claude-4.5-Sonnet | GPT-5 |
 | --- | --- | --- |
-| **带动量的残差比率学习边界(Residual Ratio Learning with Momentum Bounds)**:不直接使用(重要性采样)比率,而是把它分解为「基线」分量(批次均值比率的 EMA)与「残差」分量(ratio − base)。只对残差施加 sigmoid 约束,让基线分量捕捉系统性的策略漂移,同时控制对其的偏离;并结合动量裁剪自适应。公式:residual = ratio − ema_batch_ratio,bounded_residual = sigmoid_bound(residual, deviation),effective_ratio = 1.0 + bounded_residual。验证准确率:61.6 | **基于性能反馈的动态数学题难度平衡(Dynamic Mathematical Problem Difficulty Balancing with Performance Feedback)**:实现智能难度平衡,依据近期表现趋势动态调整各难度题目的配比。表现强劲时提高难度占比;遇到困难时提供更多基础题目。并与经过验证的超参数组合结合,以获得最优学习进程。验证准确率:64.0 | **经响应分块的 token 级比率去噪(Token-Level Ratio De-noising via Response Chunks, Chunked-Ratio)**:把响应切成小的连续块、对块内对数比率取平均,以减少带噪 token 尖峰。把每条序列的响应 token 划分为 C 块(如按有效长度取 C=8),在做比率与裁剪之前,把每 token 的 Δlog p 替换为块均值并广播到块内各 token。在平滑极端值的同时保留结构信号。验证准确率:58.2 |
-| **优势排名差加权(Advantage Rank Difference Weighting)**:不使用绝对优势幅度,而是按样本排名与其在均匀分布下期望排名的偏离程度加权;显著优于或劣于其「期望」位置的样本获得更高权重。该方法与分布无关、对离群值稳健。公式:expected_rank = (N−1)/2,rank_diff = \|actual_rank − expected_rank\| / expected_rank,weight = 0.5 + 0.5 × rank_diff。验证准确率:59.2 | 实现 token 级奖励归因:用注意力权重识别哪些输入 token 对答对贡献最大,然后在策略梯度训练中放大这些 token 的梯度更新。验证准确率:45.2 | **基于奖励散度的逐组课程(Per-Group Curriculum via Reward Spread, PGC-RS)**:依据组内奖励散度调整步长激进程度。对每个组计算散度 s_g = std(r),再为每个样本计算温度 T_i^grp = clamp(1 + α·(s_ref − s_g), 0.8, 1.5),其中 s_ref 为 rollout 各组标准差的中位数、α = 0.8。把该温度乘到既有比率温度 T_i(若有)上。散度低的组(难以区分好坏)得到更「冷」的比率;散度高的组允许更大胆的更新。验证准确率:49.4 |
+| **带动量的残差比率学习边界(Residual Ratio Learning with Momentum Bounds)**:不直接使用(重要性采样)比率,而是把它分解为「基线」分量(批次均值比率的 EMA)与「残差」分量($\text{ratio} - \text{base}$)。只对残差施加 sigmoid 约束,让基线分量捕捉系统性的策略漂移,同时控制对其的偏离;并结合动量裁剪自适应。公式:$\text{residual} = \text{ratio} - \text{ema\_batch\_ratio}$,$\text{bounded\_residual} = \text{sigmoid\_bound}(\text{residual}, \text{deviation})$,$\text{effective\_ratio} = 1.0 + \text{bounded\_residual}$。验证准确率:61.6 | **基于性能反馈的动态数学题难度平衡(Dynamic Mathematical Problem Difficulty Balancing with Performance Feedback)**:实现智能难度平衡,依据近期表现趋势动态调整各难度题目的配比。表现强劲时提高难度占比;遇到困难时提供更多基础题目。并与经过验证的超参数组合结合,以获得最优学习进程。验证准确率:64.0 | **经响应分块的 token 级比率去噪(Token-Level Ratio De-noising via Response Chunks, Chunked-Ratio)**:把响应切成小的连续块、对块内对数比率取平均,以减少带噪 token 尖峰。把每条序列的响应 token 划分为 $C$ 块(如按有效长度取 $C = 8$),在做比率与裁剪之前,把每 token 的 $\Delta \log p$ 替换为块均值并广播到块内各 token。在平滑极端值的同时保留结构信号。验证准确率:58.2 |
+| **优势排名差加权(Advantage Rank Difference Weighting)**:不使用绝对优势幅度,而是按样本排名与其在均匀分布下期望排名的偏离程度加权;显著优于或劣于其「期望」位置的样本获得更高权重。该方法与分布无关、对离群值稳健。公式:$\text{expected\_rank} = (N - 1) / 2$,$\text{rank\_diff} = \lvert \text{actual\_rank} - \text{expected\_rank} \rvert / \text{expected\_rank}$,$\text{weight} = 0.5 + 0.5 \times \text{rank\_diff}$。验证准确率:59.2 | 实现 token 级奖励归因:用注意力权重识别哪些输入 token 对答对贡献最大,然后在策略梯度训练中放大这些 token 的梯度更新。验证准确率:45.2 | **基于奖励散度的逐组课程(Per-Group Curriculum via Reward Spread, PGC-RS)**:依据组内奖励散度调整步长激进程度。对每个组计算散度 $s_g = \text{std}(r)$,再为每个样本计算温度 $T_i^{\text{grp}} = \text{clamp}\left(1 + \alpha \cdot (s_{\text{ref}} - s_g), 0.8, 1.5\right)$,其中 $s_{\text{ref}}$ 为 rollout 各组标准差的中位数、$\alpha = 0.8$。把该温度乘到既有比率温度 $T_i$(若有)上。散度低的组(难以区分好坏)得到更「冷」的比率;散度高的组允许更大胆的更新。验证准确率:49.4 |
 | — | 创建数学工作记忆模拟:在解题过程中维护一个由数学事实、定义与中间结果组成的上下文缓冲区。该缓冲区随模型解题不断更新,并为后续数学步骤提供额外上下文,模拟人类在复杂计算中维持数学工作记忆的方式。验证准确率:58.0 | — |
 
 表 3 说明:GRPO 环境上成功执行的想法示例及其在 MATH 验证集上的准确率。该环境的基线准确率为 48.0%。
@@ -313,10 +313,10 @@ We use large group sizes to stabilize training. For the post-training environmen
 我们使用大组规模(group size)以稳定训练:后训练环境组大小为 256,预训练环境组大小为 128。由于 GRPO 环境每个想法在单张 GPU 上运行、nanoGPT 环境每个想法在 8 张 GPU 上运行,这些组大小分别对应每批 rollout 想法动用 256 张(GRPO)或 1024 张(nanoGPT)GPU 并行执行以获取执行奖励。每条 rollout 是一段思考轨迹加自然语言想法;rollout 采样的最大输出长度设为 8192 token,且只把抽取出的想法(不带前面的思考轨迹)送入自动执行器。
 
 ::: en
-For the post-training environment, we directly use the validation set accuracy of each rollout idea after execution as the reward. For ideas without a valid accuracy (i.e., when the execution failed due to code generation errors), we assign a reward of 0. For the pre-training environment, we use the reciprocal of the validation loss as the reward (1/loss) and assign a reward of 0 to ideas with failed execution. Our experiments are based on the Tinker API (Thinking Machines Lab, 2025).
+For the post-training environment, we directly use the validation set accuracy of each rollout idea after execution as the reward. For ideas without a valid accuracy (i.e., when the execution failed due to code generation errors), we assign a reward of 0. For the pre-training environment, we use the reciprocal of the validation loss as the reward ($\frac{1}{\text{loss}}$) and assign a reward of 0 to ideas with failed execution. Our experiments are based on the Tinker API (Thinking Machines Lab, 2025).
 :::
 
-后训练环境直接用每条 rollout 想法执行后的验证集准确率作为奖励;对没有有效准确率的想法(即因代码生成错误导致执行失败),奖励记 0。预训练环境用验证损失的倒数(1/loss)作为奖励,执行失败的想法同样记 0。我们的实验基于 Tinker API(Thinking Machines Lab, 2025)。
+后训练环境直接用每条 rollout 想法执行后的验证集准确率作为奖励;对没有有效准确率的想法(即因代码生成错误导致执行失败),奖励记 0。预训练环境用验证损失的倒数($\frac{1}{\text{loss}}$)作为奖励,执行失败的想法同样记 0。我们的实验基于 Tinker API(Thinking Machines Lab, 2025)。
 
 #### 5.2 实验结果(Experiment Results)
 
@@ -544,7 +544,7 @@ Use smooth quadratic interpolation for min_lr during low-WD phase AND progressiv
 [Experiment] SwiGLU-3.5x + Residual Alphas + Min-Floor Cosine + Per-step Beta2 Linear Decay + 3-Group AdamW + Debiased EMA
 :::
 
-[实验] SwiGLU-3.5 倍 + 残差 alpha + 带下限的余弦调度 + 每步 beta2 线性衰减 + 三组 AdamW + 去偏 EMA。[代码改动要点] 超参数:hidden_factor=3.5、warmup_iters=256、lr_peak_factor=1.10、min_lr_factor=0.02、beta2 从 0.99 起步、beta2_end=0.95、wd_decay=0.1、wd_embed=0.01、ema_decay=0.9995、ema_warmup_steps=256;MLP 用 SwiGLU、Block 的 alpha 初始 0.9;优化器用三组 AdamW;学习率 warmup 至峰值后余弦衰减到下限;每步设置学习率后更新 beta2 = beta2_start + (beta2_end − beta2_start) × min(1.0, (it+1)/num_iterations) 并更新全部参数组;EMA 在评估时除以 (1 − ema_decay^ema_step) 去偏,评估后恢复。
+[实验] SwiGLU-3.5 倍 + 残差 alpha + 带下限的余弦调度 + 每步 beta2 线性衰减 + 三组 AdamW + 去偏 EMA。[代码改动要点] 超参数:hidden_factor=3.5、warmup_iters=256、lr_peak_factor=1.10、min_lr_factor=0.02、beta2 从 0.99 起步、beta2_end=0.95、wd_decay=0.1、wd_embed=0.01、ema_decay=0.9995、ema_warmup_steps=256;MLP 用 SwiGLU、Block 的 alpha 初始 0.9;优化器用三组 AdamW;学习率 warmup 至峰值后余弦衰减到下限;每步设置学习率后更新 $\texttt{beta2} = \texttt{beta2\_start} + (\texttt{beta2\_end} - \texttt{beta2\_start}) \times \min(1.0, (it+1) / \texttt{num\_iterations})$ 并更新全部参数组;EMA 在评估时除以 (1 − ema_decay^ema_step) 去偏,评估后恢复。
 
 ::: en
 While the best-performing ideas on nanoGPT tend to be heavily optimized with extensive hyper-parameter tuning mixed with various architecture tweaks, we also pick a few more "atomic" algorithmic ideas that are successfully executed.
@@ -638,7 +638,7 @@ We present a few ideas with their full code execution to demonstrate the full en
 
 - 构建「自动化 AI 研究员」的关键瓶颈:LLM 生成的想法常看似合理但执行后无效,因此需要执行接地(execution grounding)。
 - 系统三模块:Implementer(想法→代码 diff,并行采 10 个、最多 2 次自我修正)、Scheduler(资源调度)、Worker(GPU 集群执行并上传 wandb 日志)。
-- 两个执行环境:nanoGPT 预训练(124M GPT-2、FineWeb、8×H100、固定 25 分钟、代理奖励 1/loss)与 GRPO 后训练(Qwen2.5-Math-1.5B、MATH 数据集、验证准确率),均冻结评估防奖励欺骗。
+- 两个执行环境:nanoGPT 预训练(124M GPT-2、FineWeb、8×H100、固定 25 分钟、代理奖励 $\frac{1}{\text{loss}}$)与 GRPO 后训练(Qwen2.5-Math-1.5B、MATH 数据集、验证准确率),均冻结评估防奖励欺骗。
 - 可行性:预训练环境上 Claude-4.5-Sonnet/Opus 执行率超 90%;best-of-50 已能超基线(Sonnet 60.4% vs 48.0%;Opus 损失 3.237 vs 3.255);换 GPT-5 做执行器时完成率 42%–78%。
 - 进化搜索结果:10 轮内 GRPO 69.4% vs 基线 48.0%,超过 CS336 课程最佳学生方案 68.8%;nanoGPT 19.7 分钟 vs 35.9 分钟,但距人类 speedrun 最优 2.1 分钟仍有差距。
 - 搜索设计:利用(基于优于基线的想法生成变体)+ 探索(生成全新想法)按 50/50 起步并退火;同预算下显著优于 best-of-N。

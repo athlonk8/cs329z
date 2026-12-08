@@ -608,7 +608,7 @@
     "pages": 13,
     "chars": 5561,
     "extracted": "extracted/batch2/Karpukhin2020_Dense_Passage_Retrieval_EMNLP2020.paras.json",
-    "gen_md5": "726891ae5f54e39d76989b17adbf4332"
+    "gen_md5": "ea81b0b7938a76e4220b5027cfd8061a"
   },
   {
     "week": "week04a_agent_patterns",

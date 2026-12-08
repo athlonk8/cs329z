@@ -428,6 +428,9 @@ def preprocess_bilingual(text: str) -> str:
         esc = html.escape(m.group(1).strip()).replace("\n", "<br>")
         return f'<div class="en-orig"><span class="en-tag">EN</span><p>{esc}</p></div>'
     # 先保护公式,再转义英文栏:否则英文栏里的公式会被转义两次(公式里的 < 变成字面的 &lt;,KaTeX 解析失败)
+    # 正文里的美元金额写成 \$109.0:这个 $ 不是公式定界符。否则它后面 200 字符内一出现公式,两个 $ 就会被配成
+    # 一条「公式」,把中间的整段文字都排成公式(WebShop 图 1 说明里的「价格 $109.0」就出过这个问题)
+    text = text.replace("\\$", "DOLLARPLACEHOLDERENDDOLLAR")
     math_store = []
     def stash(match, display):
         math_store.append((display, match.group(0)))
@@ -443,7 +446,7 @@ def restore_math(html_out: str, math_store) -> str:
         tag = "div" if display else "span"
         esc = html.escape(raw)
         html_out = html_out.replace(f"MATHPLACEHOLDER{i}ENDMATH", f'<{tag} class="{cls}">{esc}</{tag}>')
-    return html_out
+    return html_out.replace("DOLLARPLACEHOLDERENDDOLLAR", "&#36;")
 
 # 每个英文块只与紧随其后的一个块(段落 / 列表 / 表格)配对。(?:(?!<div class="en-orig">).) 限制英文块的匹配
 # 不能越过下一个英文块:此前当英文块后面跟的是列表而非 <p> 时,正则会回溯,把下一个英文块也吞进同一对照段,

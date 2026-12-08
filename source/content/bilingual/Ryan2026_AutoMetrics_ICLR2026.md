@@ -139,11 +139,11 @@ $$\text{Sensitivity} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}\left[ s^{(i)}_{\tex
 $$\text{Stability} = 1 - \frac{1}{N} \sum_{i=1}^{N} \left| s^{(i)}_{\text{orig}} - s^{(i)}_{\text{same}} \right|.$$
 :::
 
-- **敏感度**度量一个指标是否给降质输出打更低的分。设 $s^{(i)}_{\text{orig}}$ 与 $s^{(i)}_{\text{worse}}$ 分别为大小为 $|N|$ 的数据集中样本 $i$ 的原始输出与更差质量扰动输出的归一化分数。敏感度定义为:
+• **敏感度**度量一个指标是否给降质输出打更低的分。设 $s^{(i)}_{\text{orig}}$ 与 $s^{(i)}_{\text{worse}}$ 分别为大小为 $|N|$ 的数据集中样本 $i$ 的原始输出与更差质量扰动输出的归一化分数。敏感度定义为:
 
 $$\text{Sensitivity} = \frac{1}{N} \sum_{i=1}^{N} \mathbb{1}\left[ s^{(i)}_{\text{worse}} < s^{(i)}_{\text{orig}} \right]$$
 
-- **稳定度**度量当质量理应保持不变时,一个指标是否产生一致的分数。设 $s^{(i)}_{\text{same}}$ 为大小为 $|N|$ 的数据集中样本 $i$ 的等效质量扰动的归一化分数。稳定度定义为:
+• **稳定度**度量当质量理应保持不变时,一个指标是否产生一致的分数。设 $s^{(i)}_{\text{same}}$ 为大小为 $|N|$ 的数据集中样本 $i$ 的等效质量扰动的归一化分数。稳定度定义为:
 
 $$\text{Stability} = 1 - \frac{1}{N} \sum_{i=1}^{N} \left| s^{(i)}_{\text{orig}} - s^{(i)}_{\text{same}} \right|.$$
 

@@ -53,9 +53,9 @@ Here, we bring hybrid parametric and non-parametric memory to the "workhorse of 
 
 在本文中，我们把混合的参数与非参数记忆带入"NLP 的主力机型"，即序列到序列（seq2seq）模型。我们通过一种通用微调方法为预训练的、以参数记忆为基础的生成模型配备非参数记忆，称之为检索增强生成（RAG）。我们构建的 RAG 模型中，参数记忆是预训练 seq2seq Transformer，非参数记忆是维基百科的稠密向量索引，通过预训练神经检索器访问。我们将这些组件组合成一个端到端训练的概率模型（图 1）。检索器（稠密段落检索器 Dense Passage Retriever [26]，下文简称 DPR）根据输入提供隐含文档，seq2seq 模型（BART [32]）再以这些隐含文档连同输入为条件生成输出。我们用 top-K 近似对隐含文档做边缘化（marginalize），既可以按"每条输出"进行（假设同一篇文档对所有 token 负责），也可以按"每个 token"进行（不同文档为不同 token 负责）。与 T5 [51] 或 BART 一样，RAG 可以在任何 seq2seq 任务上微调，并且生成器与检索器联合学习。
 
-[图 1：Figure 1: Overview of our approach. We combine a pre-trained retriever (Query Encoder + Document Index) with a pre-trained seq2seq model (Generator) and fine-tune end-to-end. For query x, we use Maximum Inner Product Search (MIPS) to find the top-K documents zi. For final prediction y, we treat z as a latent variable and marginalize over seq2seq predictions given different documents.]
+[图 1：Figure 1: Overview of our approach. We combine a pre-trained retriever (Query Encoder + Document Index) with a pre-trained seq2seq model (Generator) and fine-tune end-to-end. For query $x$, we use Maximum Inner Product Search (MIPS) to find the top-K documents $z_i$. For final prediction $y$, we treat $z$ as a latent variable and marginalize over seq2seq predictions given different documents.]
 
-中文说明：图 1 为方法总览。预训练检索器（查询编码器 Query Encoder + 文档索引 Document Index，即非参数检索器 `pη`）与预训练 seq2seq 生成器（Generator，即参数化 `pθ`）组合并端到端微调。对查询 `x`，用最大内积搜索（MIPS）从文档索引（`d(z)`，含 z1…z4 等）中找出 top-K 文档 `zi`；对最终预测 `y`，把 `z` 当作隐变量，对不同文档条件下的 seq2seq 预测做边缘化。图中给出三个示例任务：事实查询（输入"Barack Obama was born in Hawaii."）与标签生成（输出 supports）、问答查询（"Define middle ear"）与答案生成（"The middle ear includes the tympanic cavity and the three ossicles."）、Jeopardy 答案查询（"The Divine Comedy"）与题目生成（"This 14th century work is divided into 3 sections…"）。梯度经 `q` 与 `pθ` 端到端反向传播。
+中文说明：图 1 为方法总览。预训练检索器（查询编码器 Query Encoder + 文档索引 Document Index，即非参数检索器 $p_{\eta}$）与预训练 seq2seq 生成器（Generator，即参数化 $p_{\theta}$）组合并端到端微调。对查询 $x$，用最大内积搜索（MIPS）从文档索引（$\mathbf{d}(z)$，含 $z_1 \ldots z_4$ 等）中找出 top-K 文档 $z_i$；对最终预测 $y$，把 $z$ 当作隐变量，对不同文档条件下的 seq2seq 预测做边缘化。图中给出三个示例任务：事实查询（输入"Barack Obama was born in Hawaii."）与标签生成（输出 supports）、问答查询（"Define middle ear"）与答案生成（"The middle ear includes the tympanic cavity and the three ossicles."）、Jeopardy 答案查询（"The Divine Comedy"）与题目生成（"This 14th century work is divided into 3 sections…"）。梯度经 $q$ 与 $p_{\theta}$ 端到端反向传播。
 
 ::: en
 There has been extensive previous work proposing architectures to enrich systems with non-parametric memory which are trained from scratch for specific tasks, e.g. memory networks [64, 55], stack-augmented networks [25] and memory layers [30]. In contrast, we explore a setting where both parametric and non-parametric memory components are pre-trained and pre-loaded with extensive knowledge. Crucially, by using pre-trained access mechanisms, the ability to access knowledge is present without additional training.
@@ -74,45 +74,40 @@ Our results highlight the benefits of combining parametric and non-parametric me
 ### 2 方法（Methods）
 
 ::: en
-We explore RAG models, which use the input sequence x to retrieve text documents z and use them as additional context when generating the target sequence y. As shown in Figure 1, our models leverage two components: (i) a retriever pη(z|x) with parameters η that returns (top-K truncated) distributions over text passages given a query x and (ii) a generator pθ(yi|x,z,y1:i−1) parametrized by θ that generates a current token based on a context of the previous i−1 tokens y1:i−1, the original input x and a retrieved passage z.
+We explore RAG models, which use the input sequence $x$ to retrieve text documents $z$ and use them as additional context when generating the target sequence y. As shown in Figure 1, our models leverage two components: (i) a retriever $p_{\eta}(z \mid x)$ with parameters $\eta$ that returns (top-K truncated) distributions over text passages given a query $x$ and (ii) a generator $p_{\theta}(y_i \mid x, z, y_{1:i-1})$ parametrized by $\theta$ that generates a current token based on a context of the previous $i-1$ tokens $y_{1:i-1}$, the original input $x$ and a retrieved passage z.
 :::
 
-我们探索的 RAG 模型使用输入序列 `x` 检索文本文档 `z`，并在生成目标序列 `y` 时将其作为额外上下文。如图 1 所示，我们的模型利用两个组件：（i）检索器 `p_η(z|x)`，参数为 `η`，给定查询 `x` 时返回（top-K 截断的）文本段落分布；（ii）生成器 `p_θ(y_i|x,z,y_1:i−1)`，参数为 `θ`，基于前 `i−1` 个 token `y_1:i−1`、原始输入 `x` 与检索段落 `z` 构成的上下文生成当前 token。
+我们探索的 RAG 模型使用输入序列 $x$ 检索文本文档 $z$，并在生成目标序列 $y$ 时将其作为额外上下文。如图 1 所示，我们的模型利用两个组件：（i）检索器 $p_{\eta}(z \mid x)$，参数为 $\eta$，给定查询 $x$ 时返回（top-K 截断的）文本段落分布；（ii）生成器 $p_{\theta}(y_i \mid x, z, y_{1:i-1})$，参数为 $\theta$，基于前 $i-1$ 个 token $y_{1:i-1}$、原始输入 $x$ 与检索段落 $z$ 构成的上下文生成当前 token。
 
 ::: en
-To train the retriever and generator end-to-end, we treat the retrieved document as a latent variable. We propose two models that marginalize over the latent documents in different ways to produce a distribution over generated text. In one approach, RAG-Sequence, the model uses the same document to predict each target token. The second approach, RAG-Token, can predict each target token based on a different document. In the following, we formally introduce both models and then describe the pη and pθ components, as well as the training and decoding procedure.
+To train the retriever and generator end-to-end, we treat the retrieved document as a latent variable. We propose two models that marginalize over the latent documents in different ways to produce a distribution over generated text. In one approach, RAG-Sequence, the model uses the same document to predict each target token. The second approach, RAG-Token, can predict each target token based on a different document. In the following, we formally introduce both models and then describe the $p_{\eta}$ and $p_{\theta}$ components, as well as the training and decoding procedure.
 :::
 
-为了端到端地训练检索器与生成器，我们把检索到的文档视为隐变量（latent variable）。我们提出两种模型，以不同的方式对隐含文档做边缘化，从而得到生成文本的分布。第一种方法 RAG-Sequence 中，模型用同一篇文档预测每个目标 token；第二种方法 RAG-Token 可以为每个目标 token 基于不同文档进行预测。下文我们先形式化地介绍这两种模型，再描述 `p_η` 与 `p_θ` 组件以及训练与解码流程。
+为了端到端地训练检索器与生成器，我们把检索到的文档视为隐变量（latent variable）。我们提出两种模型，以不同的方式对隐含文档做边缘化，从而得到生成文本的分布。第一种方法 RAG-Sequence 中，模型用同一篇文档预测每个目标 token；第二种方法 RAG-Token 可以为每个目标 token 基于不同文档进行预测。下文我们先形式化地介绍这两种模型，再描述 $p_{\eta}$ 与 $p_{\theta}$ 组件以及训练与解码流程。
 
 #### 2.1 模型（Models）
 
 ::: en
-RAG-Sequence Model The RAG-Sequence model uses the same retrieved document to generate the complete sequence. Technically, it treats the retrieved document as a single latent variable that is marginalized to get the seq2seq probability p(y|x) via a top-K approximation. Concretely, the top K documents are retrieved using the retriever, and the generator produces the output sequence probability for each document, which are then marginalized,
+RAG-Sequence Model The RAG-Sequence model uses the same retrieved document to generate the complete sequence. Technically, it treats the retrieved document as a single latent variable that is marginalized to get the seq2seq probability $p(y \mid x)$ via a top-K approximation. Concretely, the top K documents are retrieved using the retriever, and the generator produces the output sequence probability for each document, which are then marginalized,
 
-pRAG-Sequence(y|x) ≈ ∑z∈top-k(p(·|x)) pη(z|x)pθ(y|x,z) = ∑z∈top-k(p(·|x)) pη(z|x) ∏Ni pθ(yi|x,z,y1:i−1)
+$$p_{\text{RAG-Sequence}}(y \mid x) \approx \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) p_{\theta}(y \mid x, z) = \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) \prod^{N}_{i} p_{\theta}(y_i \mid x, z, y_{1:i-1})$$
 :::
 
-**RAG-Sequence 模型**：RAG-Sequence 模型使用同一篇检索文档生成完整序列。形式上，它把检索文档当作单一隐变量，通过 top-K 近似做边缘化得到 seq2seq 概率 `p(y|x)`。具体而言，先用检索器取出 top-K 文档，生成器对每篇文档分别产生输出序列概率，然后做边缘化：
+**RAG-Sequence 模型**：RAG-Sequence 模型使用同一篇检索文档生成完整序列。形式上，它把检索文档当作单一隐变量，通过 top-K 近似做边缘化得到 seq2seq 概率 $p(y \mid x)$。具体而言，先用检索器取出 top-K 文档，生成器对每篇文档分别产生输出序列概率，然后做边缘化：
 
-```
-p_RAG-Sequence(y|x) ≈ Σ_{z∈top-k(p(·|x))} p_η(z|x) p_θ(y|x,z)
-                    = Σ_{z∈top-k(p(·|x))} p_η(z|x) ∏_{i=1}^{N} p_θ(y_i|x,z,y_{1:i−1})
-```
+$$p_{\text{RAG-Sequence}}(y \mid x) \approx \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) p_{\theta}(y \mid x, z) = \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) \prod^{N}_{i} p_{\theta}(y_i \mid x, z, y_{1:i-1})$$
 
-中文解释：整个序列 `y` 只依赖同一篇文档 `z`——对每篇 top-K 文档，把检索先验 `p_η(z|x)` 与"该文档条件下整条序列的生成概率"（逐 token 概率的连乘 `∏_i p_θ(y_i|x,z,y_{1:i−1})`）相乘，再对所有候选文档求和。
+中文解释：整个序列 $y$ 只依赖同一篇文档 $z$——对每篇 top-K 文档，把检索先验 $p_{\eta}(z \mid x)$ 与"该文档条件下整条序列的生成概率"（逐 token 概率的连乘 $\prod_{i} p_{\theta}(y_i \mid x, z, y_{1:i-1})$）相乘，再对所有候选文档求和。
 
 ::: en
 RAG-Token Model In the RAG-Token model we can draw a different latent document for each target token and marginalize accordingly. This allows the generator to choose content from several documents when producing an answer. Concretely, the top K documents are retrieved using the retriever, and then the generator produces a distribution for the next output token for each document, before marginalizing, and repeating the process with the following output token, Formally, we define:
 
-pRAG-Token(y|x) ≈ ∏Ni ∑z∈top-k(p(·|x)) pη(z|x)pθ(yi|x,z,y1:i−1)
+$$p_{\text{RAG-Token}}(y \mid x) \approx \prod^{N}_{i} \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) p_{\theta}(y_i \mid x, z, y_{1:i-1})$$
 :::
 
 **RAG-Token 模型**：在 RAG-Token 模型中，我们可以为每个目标 token 抽取不同的隐含文档并相应地做边缘化。这使生成器在产出答案时可以从多份文档中选取内容。具体而言，先用检索器取出 top-K 文档，然后生成器对每篇文档分别产生下一个输出 token 的分布，做边缘化，再对下一个输出 token 重复该过程。形式上定义为：
 
-```
-p_RAG-Token(y|x) ≈ ∏_{i=1}^{N} Σ_{z∈top-k(p(·|x))} p_η(z|x) p_θ(y_i|x,z,y_{1:i−1})
-```
+$$p_{\text{RAG-Token}}(y \mid x) \approx \prod^{N}_{i} \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z \mid x) p_{\theta}(y_i \mid x, z, y_{1:i-1})$$
 
 中文解释：与 RAG-Sequence 相比，这里的求和（边缘化）发生在每个 token 之内、连乘发生在 token 之间，即"每个 token 可以由不同的文档负责"，生成器因此能组合多份文档的内容。
 
@@ -125,72 +120,66 @@ Finally, we note that RAG can be used for sequence classification tasks by consi
 #### 2.2 检索器：DPR（Retriever: DPR）
 
 ::: en
-The retrieval component pη(z|x) is based on DPR [26]. DPR follows a bi-encoder architecture:
+The retrieval component $p_{\eta}(z \mid x)$ is based on DPR [26]. DPR follows a bi-encoder architecture:
 
-pη(z|x) ∝ exp(d(z)⊤q(x))
-d(z) = BERTd(z), q(x) = BERTq(x)
+$$\begin{aligned} p_{\eta}(z \mid x) & \propto \exp\left(\mathbf{d}(z)^{\top} \mathbf{q}(x)\right) \\ \mathbf{d}(z) & = \text{BERT}_{d}(z), \quad \mathbf{q}(x) = \text{BERT}_{q}(x) \end{aligned}$$
 
-where d(z) is a dense representation of a document produced by a BERTBASE document encoder [8], and q(x) a query representation produced by a query encoder, also based on BERTBASE. Calculating top-k(pη(·|x)), the list of k documents z with highest prior probability pη(z|x), is a Maximum Inner Product Search (MIPS) problem, which can be approximately solved in sub-linear time [23]. We use a pre-trained bi-encoder from DPR to initialize our retriever and to build the document index. This retriever was trained to retrieve documents which contain answers to TriviaQA [24] questions and Natural Questions [29]. We refer to the document index as the non-parametric memory.
+where $\mathbf{d}(z)$ is a dense representation of a document produced by a BERTBASE document encoder [8], and $\mathbf{q}(x)$ a query representation produced by a query encoder, also based on BERTBASE. Calculating $\text{top-k}(p_{\eta}(\cdot \mid x))$, the list of $k$ documents $z$ with highest prior probability $p_{\eta}(z \mid x)$, is a Maximum Inner Product Search (MIPS) problem, which can be approximately solved in sub-linear time [23]. We use a pre-trained bi-encoder from DPR to initialize our retriever and to build the document index. This retriever was trained to retrieve documents which contain answers to TriviaQA [24] questions and Natural Questions [29]. We refer to the document index as the non-parametric memory.
 :::
 
-检索组件 `p_η(z|x)` 基于 DPR [26]。DPR 采用双编码器（bi-encoder）架构：
+检索组件 $p_{\eta}(z \mid x)$ 基于 DPR [26]。DPR 采用双编码器（bi-encoder）架构：
 
-```
-p_η(z|x) ∝ exp(d(z)^⊤ q(x))
-d(z) = BERT_d(z),  q(x) = BERT_q(x)
-```
+$$\begin{aligned} p_{\eta}(z \mid x) & \propto \exp\left(\mathbf{d}(z)^{\top} \mathbf{q}(x)\right) \\ \mathbf{d}(z) & = \text{BERT}_{d}(z), \quad \mathbf{q}(x) = \text{BERT}_{q}(x) \end{aligned}$$
 
-其中 `d(z)` 是由 BERT-BASE 文档编码器 [8] 产生的文档稠密表示，`q(x)` 是同样基于 BERT-BASE 的查询编码器产生的查询表示。计算 `top-k(p_η(·|x))`（即先验概率 `p_η(z|x)` 最高的 `k` 篇文档 `z` 的列表）是一个最大内积搜索（Maximum Inner Product Search, MIPS）问题，可在亚线性时间内近似求解 [23]。我们用 DPR 的预训练双编码器初始化检索器并构建文档索引。该检索器的训练目标是检索包含 TriviaQA [24] 与 Natural Questions [29] 问题答案的文档。论文把这个文档索引称为**非参数记忆**。
+其中 $\mathbf{d}(z)$ 是由 BERT-BASE 文档编码器 [8] 产生的文档稠密表示，$\mathbf{q}(x)$ 是同样基于 BERT-BASE 的查询编码器产生的查询表示。计算 $\text{top-k}(p_{\eta}(\cdot \mid x))$（即先验概率 $p_{\eta}(z \mid x)$ 最高的 $k$ 篇文档 $z$ 的列表）是一个最大内积搜索（Maximum Inner Product Search, MIPS）问题，可在亚线性时间内近似求解 [23]。我们用 DPR 的预训练双编码器初始化检索器并构建文档索引。该检索器的训练目标是检索包含 TriviaQA [24] 与 Natural Questions [29] 问题答案的文档。论文把这个文档索引称为**非参数记忆**。
 
 #### 2.3 生成器：BART（Generator: BART）
 
 ::: en
-The generator component pθ(yi|x,z,y1:i−1) could be modelled using any encoder-decoder. We use BART-large [32], a pre-trained seq2seq transformer [58] with 400M parameters. To combine the input x with the retrieved content z when generating from BART, we simply concatenate them. BART was pre-trained using a denoising objective and a variety of different noising functions. It has obtained state-of-the-art results on a diverse set of generation tasks and outperforms comparably-sized T5 models [32]. We refer to the BART generator parameters θ as the parametric memory henceforth.
+The generator component $p_{\theta}(y_i \mid x, z, y_{1:i-1})$ could be modelled using any encoder-decoder. We use BART-large [32], a pre-trained seq2seq transformer [58] with 400M parameters. To combine the input $x$ with the retrieved content $z$ when generating from BART, we simply concatenate them. BART was pre-trained using a denoising objective and a variety of different noising functions. It has obtained state-of-the-art results on a diverse set of generation tasks and outperforms comparably-sized T5 models [32]. We refer to the BART generator parameters $\theta$ as the parametric memory henceforth.
 :::
 
-生成器组件 `p_θ(y_i|x,z,y_1:i−1)` 可以用任意编码器—解码器模型来建模。我们使用 BART-large [32]，一个拥有 400M 参数的预训练 seq2seq Transformer [58]。在用 BART 生成时组合输入 `x` 与检索内容 `z` 的方式是直接拼接。BART 使用去噪目标（denoising objective）与多种不同的噪声函数预训练，已在多种生成任务上取得最优结果，并优于同等规模的 T5 模型 [32]。此后论文把 BART 生成器的参数 `θ` 称为**参数记忆**。
+生成器组件 $p_{\theta}(y_i \mid x, z, y_{1:i-1})$ 可以用任意编码器—解码器模型来建模。我们使用 BART-large [32]，一个拥有 400M 参数的预训练 seq2seq Transformer [58]。在用 BART 生成时组合输入 $x$ 与检索内容 $z$ 的方式是直接拼接。BART 使用去噪目标（denoising objective）与多种不同的噪声函数预训练，已在多种生成任务上取得最优结果，并优于同等规模的 T5 模型 [32]。此后论文把 BART 生成器的参数 $\theta$ 称为**参数记忆**。
 
 #### 2.4 训练（Training）
 
 ::: en
-We jointly train the retriever and generator components without any direct supervision on what document should be retrieved. Given a fine-tuning training corpus of input/output pairs (xj,yj), we minimize the negative marginal log-likelihood of each target, ∑j − log p(yj|xj) using stochastic gradient descent with Adam [28]. Updating the document encoder BERTd during training is costly as it requires the document index to be periodically updated as REALM does during pre-training [20]. We do not find this step necessary for strong performance, and keep the document encoder (and index) fixed, only fine-tuning the query encoder BERTq and the BART generator.
+We jointly train the retriever and generator components without any direct supervision on what document should be retrieved. Given a fine-tuning training corpus of input/output pairs (xj,yj), we minimize the negative marginal log-likelihood of each target, $\sum_{j} - \log p(y_j \mid x_j)$ using stochastic gradient descent with Adam [28]. Updating the document encoder BERTd during training is costly as it requires the document index to be periodically updated as REALM does during pre-training [20]. We do not find this step necessary for strong performance, and keep the document encoder (and index) fixed, only fine-tuning the query encoder BERTq and the BART generator.
 :::
 
-我们在联合训练检索器与生成器组件时，不使用任何"应当检索哪篇文档"的直接监督。给定由输入/输出对 `(x_j, y_j)` 组成的微调训练语料，我们使用 Adam [28] 随机梯度下降最小化每个目标的负边缘对数似然 `∑_j − log p(y_j|x_j)`。训练中更新文档编码器 `BERT_d` 代价高昂，因为它要求像 REALM 在预训练中那样周期性地更新文档索引 [20]。我们发现这一步对取得强性能并非必要，因此保持文档编码器（及索引）固定，只微调查询编码器 `BERT_q` 与 BART 生成器。
+我们在联合训练检索器与生成器组件时，不使用任何"应当检索哪篇文档"的直接监督。给定由输入/输出对 $(x_j, y_j)$ 组成的微调训练语料，我们使用 Adam [28] 随机梯度下降最小化每个目标的负边缘对数似然 $\sum_{j} - \log p(y_j \mid x_j)$。训练中更新文档编码器 $\text{BERT}_{d}$ 代价高昂，因为它要求像 REALM 在预训练中那样周期性地更新文档索引 [20]。我们发现这一步对取得强性能并非必要，因此保持文档编码器（及索引）固定，只微调查询编码器 $\text{BERT}_{q}$ 与 BART 生成器。
 
 #### 2.5 解码（Decoding）
 
 ::: en
-At test time, RAG-Sequence and RAG-Token require different ways to approximate arg maxy p(y|x).
+At test time, RAG-Sequence and RAG-Token require different ways to approximate $\arg\max_{y} p(y \mid x)$.
 :::
 
-测试时，RAG-Sequence 与 RAG-Token 需要用不同的方式近似 `arg max_y p(y|x)`。
+测试时，RAG-Sequence 与 RAG-Token 需要用不同的方式近似 $\arg\max_{y} p(y \mid x)$。
 
 ::: en
-RAG-Token The RAG-Token model can be seen as a standard, autoregressive seq2seq generator with transition probability: p′θ(yi|x,y1:i−1) = ∑z∈top-k(p(·|x)) pη(zi|x)pθ(yi|x,zi,y1:i−1) To decode, we can plug p′θ(yi|x,y1:i−1) into a standard beam decoder.
+RAG-Token The RAG-Token model can be seen as a standard, autoregressive seq2seq generator with transition probability: $p'_{\theta}(y_i \mid x, y_{1:i-1}) = \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z_i \mid x) p_{\theta}(y_i \mid x, z_i, y_{1:i-1})$ To decode, we can plug $p'_{\theta}(y_i \mid x, y_{1:i-1})$ into a standard beam decoder.
 :::
 
 **RAG-Token**：RAG-Token 模型可以看作一个标准的自回归 seq2seq 生成器，其转移概率为：
 
-```
-p′_θ(y_i|x, y_{1:i−1}) = Σ_{z∈top-k(p(·|x))} p_η(z_i|x) p_θ(y_i|x, z_i, y_{1:i−1})
-```
+$$p'_{\theta}(y_i \mid x, y_{1:i-1}) = \sum_{z \in \text{top-k}(p(\cdot \mid x))} p_{\eta}(z_i \mid x) p_{\theta}(y_i \mid x, z_i, y_{1:i-1})$$
 
-即把各文档下的下一 token 分布按检索概率加权求和。解码时，只需把 `p′_θ(y_i|x, y_{1:i−1})` 代入标准 beam 解码器即可。
+即把各文档下的下一 token 分布按检索概率加权求和。解码时，只需把 $p'_{\theta}(y_i \mid x, y_{1:i-1})$ 代入标准 beam 解码器即可。
 
 ::: en
-RAG-Sequence For RAG-Sequence, the likelihood p(y|x) does not break into a conventional per-token likelihood, hence we cannot solve it with a single beam search. Instead, we run beam search for each document z, scoring each hypothesis using pθ(yi|x,z,y1:i−1). This yields a set of hypotheses Y, some of which may not have appeared in the beams of all documents. To estimate the probability of an hypothesis y we run an additional forward pass for each document z for which y does not appear in the beam, multiply generator probability with pη(z|x) and then sum the probabilities across beams for the marginals. We refer to this decoding procedure as "Thorough Decoding." For longer output sequences, |Y| can become large, requiring many forward passes. For more efficient decoding, we can make a further approximation that pθ(y|x,zi) ≈ 0 where y was not generated during beam search from x,zi. This avoids the need to run additional forward passes once the candidate set Y has been generated. We refer to this decoding procedure as "Fast Decoding."
+RAG-Sequence For RAG-Sequence, the likelihood $p(y \mid x)$ does not break into a conventional per-token likelihood, hence we cannot solve it with a single beam search. Instead, we run beam search for each document $z$, scoring each hypothesis using $p_{\theta}(y_i \mid x, z, y_{1:i-1})$. This yields a set of hypotheses $Y$, some of which may not have appeared in the beams of all documents. To estimate the probability of an hypothesis $y$ we run an additional forward pass for each document $z$ for which $y$ does not appear in the beam, multiply generator probability with $p_{\eta}(z \mid x)$ and then sum the probabilities across beams for the marginals. We refer to this decoding procedure as "Thorough Decoding." For longer output sequences, $|Y|$ can become large, requiring many forward passes. For more efficient decoding, we can make a further approximation that $p_{\theta}(y \mid x, z_i) \approx 0$ where $y$ was not generated during beam search from $x, z_i$. This avoids the need to run additional forward passes once the candidate set $Y$ has been generated. We refer to this decoding procedure as "Fast Decoding."
 :::
 
-**RAG-Sequence**：对 RAG-Sequence 而言，似然 `p(y|x)` 无法分解为常规的逐 token 似然，因此不能用单次 beam 搜索求解。我们的做法是对每篇文档 `z` 分别运行 beam 搜索，用 `p_θ(y_i|x,z,y_{1:i−1})` 为每条候选假设打分。这得到一组假设 `Y`，其中某些假设可能未出现在所有文档的 beam 中。为估计某条假设 `y` 的概率，我们对"`y` 未出现在其 beam 中"的每篇文档 `z` 额外跑一次前向传播，将生成器概率乘以 `p_η(z|x)`，再跨 beam 对概率求和得到边缘概率。我们称这种解码流程为 **Thorough Decoding（彻底解码）**。当输出序列较长时，`|Y|` 可能变得很大，需要很多次前向传播。为更高效地解码，可以进一步近似：若 `y` 未在以 `x, z_i` 为条件的 beam 搜索中被生成，则 `p_θ(y|x,z_i) ≈ 0`。这样一旦候选集 `Y` 已生成，就无需再跑额外的前向传播。我们称这种解码流程为 **Fast Decoding（快速解码）**。
+**RAG-Sequence**：对 RAG-Sequence 而言，似然 $p(y \mid x)$ 无法分解为常规的逐 token 似然，因此不能用单次 beam 搜索求解。我们的做法是对每篇文档 $z$ 分别运行 beam 搜索，用 $p_{\theta}(y_i \mid x, z, y_{1:i-1})$ 为每条候选假设打分。这得到一组假设 $Y$，其中某些假设可能未出现在所有文档的 beam 中。为估计某条假设 $y$ 的概率，我们对"$y$ 未出现在其 beam 中"的每篇文档 $z$ 额外跑一次前向传播，将生成器概率乘以 $p_{\eta}(z \mid x)$，再跨 beam 对概率求和得到边缘概率。我们称这种解码流程为 **Thorough Decoding（彻底解码）**。当输出序列较长时，$|Y|$ 可能变得很大，需要很多次前向传播。为更高效地解码，可以进一步近似：若 $y$ 未在以 $x, z_i$ 为条件的 beam 搜索中被生成，则 $p_{\theta}(y \mid x, z_i) \approx 0$。这样一旦候选集 $Y$ 已生成，就无需再跑额外的前向传播。我们称这种解码流程为 **Fast Decoding（快速解码）**。
 
 ### 3 实验（Experiments）
 
 ::: en
-We experiment with RAG in a wide range of knowledge-intensive tasks. For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents. We use the document encoder to compute an embedding for each document, and build a single MIPS index using FAISS [23] with a Hierarchical Navigable Small World approximation for fast retrieval [37]. During training, we retrieve the top k documents for each query. We consider k ∈ {5, 10} for training and set k for test time using dev data. We now discuss experimental details for each task.
+We experiment with RAG in a wide range of knowledge-intensive tasks. For all experiments, we use a single Wikipedia dump for our non-parametric knowledge source. Following Lee et al. [31] and Karpukhin et al. [26], we use the December 2018 dump. Each Wikipedia article is split into disjoint 100-word chunks, to make a total of 21M documents. We use the document encoder to compute an embedding for each document, and build a single MIPS index using FAISS [23] with a Hierarchical Navigable Small World approximation for fast retrieval [37]. During training, we retrieve the top $k$ documents for each query. We consider $k \in \{5, 10\}$ for training and set $k$ for test time using dev data. We now discuss experimental details for each task.
 :::
 
-我们在一系列知识密集型任务上实验 RAG。所有实验的非参数知识源都使用同一份维基百科转储（Wikipedia dump）。沿用 Lee et al. [31] 与 Karpukhin et al. [26] 的做法，我们使用 2018 年 12 月的转储。每篇维基百科文章被切成互不重叠的 100 词块（chunk），共约 2100 万（21M）篇文档。我们用文档编码器为每篇文档计算嵌入，并用 FAISS [23] 建立单一 MIPS 索引，采用分层可导航小世界（Hierarchical Navigable Small World, HNSW）近似以实现快速检索 [37]。训练时，我们对每条查询检索 top-k 文档；训练中考虑 k ∈ {5, 10}，测试时的 k 由开发集（dev data）选定。下面讨论每个任务的实验细节。
+我们在一系列知识密集型任务上实验 RAG。所有实验的非参数知识源都使用同一份维基百科转储（Wikipedia dump）。沿用 Lee et al. [31] 与 Karpukhin et al. [26] 的做法，我们使用 2018 年 12 月的转储。每篇维基百科文章被切成互不重叠的 100 词块（chunk），共约 2100 万（21M）篇文档。我们用文档编码器为每篇文档计算嵌入，并用 FAISS [23] 建立单一 MIPS 索引，采用分层可导航小世界（Hierarchical Navigable Small World, HNSW）近似以实现快速检索 [37]。训练时，我们对每条查询检索 top-k 文档；训练中考虑 $k \in \{5, 10\}$，测试时的 $k$ 由开发集（dev data）选定。下面讨论每个任务的实验细节。
 
 #### 3.1 开放域问答（Open-domain Question Answering）
 
@@ -296,9 +285,9 @@ Jeopardy questions often contain two separate pieces of information, and RAG-Tok
 
 Jeopardy 题目常常包含两条相互独立的信息，RAG-Token 表现最好，可能正因为它能生成组合多份文档内容的回答。图 2 给出一个例子。生成"Sun"时，提及"The Sun Also Rises"（《太阳照常升起》）的文档 2 的后验概率高；类似地，生成"A Farewell to Arms"（《永别了，武器》）时文档 1 主导后验。有趣的是，每本书名的首 token 生成之后，文档后验就变平了。这一观察说明，生成器不依赖特定文档也能补全书名——换言之，模型的参数记忆足以补全书名。我们用如下证据支持这一假设：给纯 BART 基线输入部分解码"The Sun，BART 会补全为"The Sun Also Rises" is a novel by this author of "The Sun Also Rises"，说明书名"The Sun Also Rises"存储在 BART 的参数中；类似地，输入部分解码"The Sun Also Rises" is a novel by this author of "A，BART 会补全为"The Sun Also Rises" is a novel by this author of "A Farewell to Arms"。这个例子展示了参数记忆与非参数记忆如何协作——非参数组件帮助引导生成，把存储在参数记忆中的具体知识"引出来"。
 
-[图 2：Figure 2: RAG-Token document posterior p(zi|x,yi,y−i) for each generated token for input "Hemingway" for Jeopardy generation with 5 retrieved documents. The posterior for document 1 is high when generating "A Farewell to Arms" and for document 2 when generating "The Sun Also Rises".]
+[图 2：Figure 2: RAG-Token document posterior $p(z_i \mid x, y_i, y_{-i})$ for each generated token for input "Hemingway" for Jeopardy generation with 5 retrieved documents. The posterior for document 1 is high when generating "A Farewell to Arms" and for document 2 when generating "The Sun Also Rises".]
 
-中文说明：图 2 展示输入"Hemingway"（海明威）时，RAG-Token（检索 5 篇文档）在 Jeopardy 生成中每个 token 上的文档后验 `p(z_i|x, y_i, y_{−i})`。图中 Document 1 含"His wartime experiences formed the basis for his novel 'A Farewell to Arms' (1929)…"，Document 2 含"His debut novel, 'The Sun Also Rises', was published in 1926."。生成"A Farewell to Arms"时文档 1 后验高、生成"The Sun Also Rises"时文档 2 后验高；而生成书名首 token 之后，后验分布趋于平坦——说明剩余书名靠参数记忆即可补全。
+中文说明：图 2 展示输入"Hemingway"（海明威）时，RAG-Token（检索 5 篇文档）在 Jeopardy 生成中每个 token 上的文档后验 $p(z_i \mid x, y_i, y_{-i})$。图中 Document 1 含"His wartime experiences formed the basis for his novel 'A Farewell to Arms' (1929)…"，Document 2 含"His debut novel, 'The Sun Also Rises', was published in 1926."。生成"A Farewell to Arms"时文档 1 后验高、生成"The Sun Also Rises"时文档 2 后验高；而生成书名首 token 之后，后验分布趋于平坦——说明剩余书名靠参数记忆即可补全。
 
 [表 4：Table 4: Human assessments for the Jeopardy Question Generation Task.]
 
@@ -371,10 +360,10 @@ Retrieval Ablations A key feature of RAG is learning to retrieve relevant inform
 **检索消融（Retrieval Ablations）**：RAG 的一个关键特性是为任务学习检索相关信息。为评估检索机制的有效性，我们做了在训练中冻结检索器的消融实验。如表 6 所示，学习到的检索在所有任务上都带来提升。
 
 ::: en
-We compare RAG's dense retriever to a word overlap-based BM25 retriever [53]. Here, we replace RAG's retriever with a fixed BM25 system, and use BM25 retrieval scores as logits when calculating p(z|x). Table 6 shows the results. For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval. Differentiable retrieval improves results on all other tasks, especially for Open-Domain QA, where it is crucial.
+We compare RAG's dense retriever to a word overlap-based BM25 retriever [53]. Here, we replace RAG's retriever with a fixed BM25 system, and use BM25 retrieval scores as logits when calculating $p(z \mid x)$. Table 6 shows the results. For FEVER, BM25 performs best, perhaps since FEVER claims are heavily entity-centric and thus well-suited for word overlap-based retrieval. Differentiable retrieval improves results on all other tasks, especially for Open-Domain QA, where it is crucial.
 :::
 
-我们还把 RAG 的稠密检索器与基于词重叠的 BM25 检索器 [53] 相比较：把 RAG 的检索器替换为固定的 BM25 系统，并在计算 `p(z|x)` 时把 BM25 检索分数当作 logits。表 6 给出结果。在 FEVER 上 BM25 表现最好，可能因为 FEVER 断言高度以实体为中心，很适合词重叠式检索；在其余所有任务上，可微检索（differentiable retrieval）都带来提升，在开放域问答上尤为关键。
+我们还把 RAG 的稠密检索器与基于词重叠的 BM25 检索器 [53] 相比较：把 RAG 的检索器替换为固定的 BM25 系统，并在计算 $p(z \mid x)$ 时把 BM25 检索分数当作 logits。表 6 给出结果。在 FEVER 上 BM25 表现最好，可能因为 FEVER 断言高度以实体为中心，很适合词重叠式检索；在其余所有任务上，可微检索（differentiable retrieval）都带来提升，在开放域问答上尤为关键。
 
 [表 6：Table 6: Ablations on the dev set. As FEVER is a classification task, both RAG models are equivalent.]
 
@@ -403,7 +392,7 @@ Effect of Retrieving more documents Models are trained with either 5 or 10 retri
 
 [图 3：Figure 3: Left: NQ performance as more documents are retrieved. Center: Retrieval recall performance in NQ. Right: MS-MARCO Bleu-1 and Rouge-L as more documents are retrieved.]
 
-中文说明：图 3 含三个子图（横轴均为检索文档数 K，10–50）。左：NQ 精确匹配随 K 变化——RAG-Seq 单调升至约 44，RAG-Tok 在 K=10 处达峰；中：NQ 的检索召回（Answer Recall@K）——RAG-Tok/RAG-Seq 随 K 上升，并对比 Fixed DPR 与 BM25 两条参照线；右：MS-MARCO 的 Bleu-1 与 Rouge-L 随 K 变化（RAG-Tok R-L、RAG-Tok B-1、RAG-Seq R-L、RAG-Seq B-1 四条曲线）。
+中文说明：图 3 含三个子图（横轴均为检索文档数 K，10–50）。左：NQ 精确匹配随 K 变化——RAG-Seq 单调升至约 44，RAG-Tok 在 $K = 10$ 处达峰；中：NQ 的检索召回（Answer Recall@K）——RAG-Tok/RAG-Seq 随 K 上升，并对比 Fixed DPR 与 BM25 两条参照线；右：MS-MARCO 的 Bleu-1 与 Rouge-L 随 K 变化（RAG-Tok R-L、RAG-Tok B-1、RAG-Seq R-L、RAG-Seq B-1 四条曲线）。
 
 ### 5 相关工作（Related Work）
 
@@ -492,7 +481,7 @@ Figure 4 shows the user interface for human evaluation. To avoid any biases for 
 ### 附录 C 训练设置细节（Appendix C: Training setup Details）
 
 ::: en
-We train all RAG models and BART baselines using Fairseq [45].2 We train with mixed precision floating point arithmetic [40], distributing training across 8, 32GB NVIDIA V100 GPUs, though training and inference can be run on one GPU. We find that doing Maximum Inner Product Search with FAISS is sufficiently fast on CPU, so we store document index vectors on CPU, requiring ∼100 GB of CPU memory for all of Wikipedia. After submission, We have ported our code to HuggingFace Transformers [66]3, which achieves equivalent performance to the previous version but is a cleaner and easier to use implementation. This version is also open-sourced. We also compress the document index using FAISS's compression tools, reducing the CPU memory requirement to 36GB. Scripts to run experiments with RAG can be found at https://github.com/huggingface/transformers/blob/master/examples/rag/README.md and an interactive demo of a RAG model can be found at https://huggingface.co/rag/
+We train all RAG models and BART baselines using Fairseq [45].2 We train with mixed precision floating point arithmetic [40], distributing training across 8, 32GB NVIDIA V100 GPUs, though training and inference can be run on one GPU. We find that doing Maximum Inner Product Search with FAISS is sufficiently fast on CPU, so we store document index vectors on CPU, requiring $\sim 100$ GB of CPU memory for all of Wikipedia. After submission, We have ported our code to HuggingFace Transformers [66]3, which achieves equivalent performance to the previous version but is a cleaner and easier to use implementation. This version is also open-sourced. We also compress the document index using FAISS's compression tools, reducing the CPU memory requirement to 36GB. Scripts to run experiments with RAG can be found at https://github.com/huggingface/transformers/blob/master/examples/rag/README.md and an interactive demo of a RAG model can be found at https://huggingface.co/rag/
 :::
 
 所有 RAG 模型与 BART 基线都用 Fairseq [45] 训练。训练采用混合精度浮点运算 [40]，分布在 8 块 32GB NVIDIA V100 GPU 上进行，不过训练与推理也可以在单块 GPU 上运行。我们发现用 FAISS 做最大内积搜索（MIPS）在 CPU 上已足够快，因此把文档索引向量存在 CPU 上，全部维基百科约需 100GB CPU 内存。论文提交后，我们把代码移植到了 HuggingFace Transformers [66]，性能与之前版本相当，但实现更干净、更易用，同样已开源。我们还用 FAISS 的压缩工具压缩文档索引，把 CPU 内存需求降到 36GB。运行 RAG 实验的脚本见 https://github.com/huggingface/transformers/blob/master/examples/rag/README.md ，RAG 模型的交互式 demo 见 https://huggingface.co/rag/ 。
@@ -530,7 +519,7 @@ FEVER 分类上，我们沿用 [32]（BART）的做法：先重新生成断言�
 ### 附录 F 空文档概率（Appendix F: Null Document Probabilities）
 
 ::: en
-We experimented with adding "Null document" mechanism to RAG, similar to REALM [20] in order to model cases where no useful information could be retrieved for a given input. Here, if k documents were retrieved, we would additionally "retrieve" an empty document and predict a logit for the null document, before marginalizing over k + 1 predictions. We explored modelling this null document logit by learning (i) a document embedding for the null document, (ii) a static learnt bias term, or (iii) a neural network to predict the logit. We did not find that these improved performance, so in the interests of simplicity, we omit them. For Open MS-MARCO, where useful retrieved documents cannot always be retrieved, we observe that the model learns to always retrieve a particular set of documents for questions that are less likely to benefit from retrieval, suggesting that null document mechanisms may not be necessary for RAG.
+We experimented with adding "Null document" mechanism to RAG, similar to REALM [20] in order to model cases where no useful information could be retrieved for a given input. Here, if $k$ documents were retrieved, we would additionally "retrieve" an empty document and predict a logit for the null document, before marginalizing over $k + 1$ predictions. We explored modelling this null document logit by learning (i) a document embedding for the null document, (ii) a static learnt bias term, or (iii) a neural network to predict the logit. We did not find that these improved performance, so in the interests of simplicity, we omit them. For Open MS-MARCO, where useful retrieved documents cannot always be retrieved, we observe that the model learns to always retrieve a particular set of documents for questions that are less likely to benefit from retrieval, suggesting that null document mechanisms may not be necessary for RAG.
 :::
 
 我们实验过为 RAG 加入类似 REALM [20] 的"空文档"（null document）机制，以建模"给定输入检索不到有用信息"的情形：若检索了 k 篇文档，就额外"检索"一篇空文档并预测空文档的 logit，再对 k+1 个预测做边缘化。我们探索了三种建模该 logit 的方式：(i) 为空文档学习一个文档嵌入，(ii) 一个静态的可学习偏置项，(iii) 一个预测 logit 的神经网络。这些都没有带来性能提升，为简洁起见我们将其省略。在 Open MS-MARCO 上（并非总能检索到有用的文档），我们观察到模型学会了对不太可能从检索获益的问题总是检索某一组固定文档——这提示空文档机制对 RAG 可能并非必要。

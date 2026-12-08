@@ -521,7 +521,7 @@ Relevance assigns a higher score to memory objects that are related to the curre
 **相关性（Relevance）**给与当前情境相关的记忆对象打更高分。什么是"相关"取决于"相对于什么相关"这一问题的答案，因此我们让相关性以一条查询记忆（query memory）为条件。例如，若查询是"一个学生正在与同学讨论化学考试复习什么"，那么关于其早餐的记忆对象相关性应当很低，而关于老师与功课的记忆对象相关性应当很高。在我们的实现中，我们用语言模型为每条记忆的文本描述生成**嵌入向量（embedding vector）**；然后把相关性计算为该记忆的嵌入向量与查询记忆的嵌入向量之间的余弦相似度（cosine similarity）。
 
 ::: en
-To calculate the final retrieval score, we normalize the recency, relevance, and importance scores to the range of [0, 1] using min-max scaling. The retrieval function scores all memories as a weighted combination of the three elements: $\mathit{score} = \alpha_{\mathit{recency}} \cdot \mathit{recency} + \alpha_{\mathit{importance}} \cdot \mathit{importance} + \alpha_{\mathit{relevance}} \cdot \mathit{relevance}$. In our implementation, all $\alpha$s are set to 1. The top-ranked memories that fit within the language model’s context window are included in the prompt.
+To calculate the final retrieval score, we normalize the recency, relevance, and importance scores to the range of [0, 1] using min-max scaling. The retrieval function scores all memories as a weighted combination of the three elements: $\mathit{score} = \alpha_{\mathit{recency}} \cdot \mathit{recency} + \alpha_{\mathit{importance}} \cdot \mathit{importance} + \alpha_{\mathit{relevance}} \cdot \mathit{relevance}$. In our implementation, all $\alpha\text{s}$ are set to 1. The top-ranked memories that fit within the language model’s context window are included in the prompt.
 :::
 
 计算最终检索分数时，我们用 min-max 缩放把时近性、相关性与重要性分数归一化到 [0, 1] 区间。检索函数把所有记忆按三要素的加权组合打分：

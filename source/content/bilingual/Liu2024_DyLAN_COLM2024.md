@@ -133,7 +133,7 @@ A T-FFN is a multi-layer network, of which each layer represents a time step. It
 
 Definition 1 (Agents) Agents participating the collaboration are represented by
 
-$$A = \{a_1, a_2, \cdots, a_N\}, \tag{1}$$
+$$A = \{a_1, a_2, \cdots, a_N\}, \qquad (1)$$
 
 where $N$ denotes the total number of agents, and $a_i$ can be (I) an LLM-powered agent possibly equipped with tools, or (II) an independent tool, e.g., scripts, code interpreters.
 :::
@@ -142,49 +142,49 @@ T-FFN 是一个多层网络,每一层表示一个时间步。其形式化定义�
 
 **定义 1(智能体)** 参与协作的智能体表示为
 
-$$A = \{a_1, a_2, \cdots, a_N\}, \tag{1}$$
+$$A = \{a_1, a_2, \cdots, a_N\}, \qquad (1)$$
 
 其中 $N$ 表示智能体总数,$a_i$ 可以是 (I) 可能配备工具的 LLM 智能体,或 (II) 独立工具,例如脚本、代码解释器。
 
 ::: en
 Definition 2 (Nodes) The t-th layer of a T-FFN consists of N nodes, each of which corresponding to one agent:
 
-$$V_t = \{v_{t,1}, \cdots, v_{t,N}\}, \tag{2}$$
+$$V_t = \{v_{t,1}, \cdots, v_{t,N}\}, \qquad (2)$$
 
 where $t = 1, \cdots, T$, and node $v_{t,i}$ corresponds to agent $a_i$.
 :::
 
 **定义 2(节点)** T-FFN 的第 $t$ 层由 $N$ 个节点组成,每个节点对应一个智能体:
 
-$$V_t = \{v_{t,1}, \cdots, v_{t,N}\}, \tag{2}$$
+$$V_t = \{v_{t,1}, \cdots, v_{t,N}\}, \qquad (2)$$
 
 其中 $t = 1, \cdots, T$,节点 $v_{t,i}$ 对应智能体 $a_i$。
 
 ::: en
 Definition 3 (Edges) Edges in a T-FFN refer to the communication channels between nodes, forming the communication structure between agents. Specifically, the set of edges between the nodes in layer $t-1$ and $t$ is denoted as
 
-$$E_{t-1,t} = \{(v_{t-1,i}, v_{t,j})\} \subseteq V_{t-1} \times V_t, \tag{3}$$
+$$E_{t-1,t} = \{(v_{t-1,i}, v_{t,j})\} \subseteq V_{t-1} \times V_t, \qquad (3)$$
 
 where $t = 2, \cdots, T$, and $(v_{t-1,i}, v_{t,j})$ denotes an edge connecting nodes $v_{t-1,i}$ and $v_{t,j}$.
 :::
 
 **定义 3(边)** T-FFN 中的边指节点之间的通信通道,构成智能体之间的通信结构。具体地,第 $t-1$ 层与第 $t$ 层节点之间的边集记为
 
-$$E_{t-1,t} = \{(v_{t-1,i}, v_{t,j})\} \subseteq V_{t-1} \times V_t, \tag{3}$$
+$$E_{t-1,t} = \{(v_{t-1,i}, v_{t,j})\} \subseteq V_{t-1} \times V_t, \qquad (3)$$
 
 其中 $t = 2, \cdots, T$,$(v_{t-1,i}, v_{t,j})$ 表示连接节点 $v_{t-1,i}$ 与 $v_{t,j}$ 的一条边。
 
 ::: en
 Definition 4 (T-FFN) Finally, the T-FFN corresponding to the collaboration is defined as a T-layer network:
 
-$$G = (V_1, \cdots, V_T; E_{1,2}, \cdots, E_{T-1,T}). \tag{4}$$
+$$G = (V_1, \cdots, V_T; E_{1,2}, \cdots, E_{T-1,T}). \qquad (4)$$
 
 Note that we only consider T-FFNs where edges only exist in adjacent layers. However, edge can be added to arbitrary pairs of nodes, making the T-FFN capable of representing more complex communication structures.
 :::
 
 **定义 4(T-FFN)** 最后,对应于该协作的 T-FFN 被定义为一个 $T$ 层网络:
 
-$$G = (V_1, \cdots, V_T; E_{1,2}, \cdots, E_{T-1,T}). \tag{4}$$
+$$G = (V_1, \cdots, V_T; E_{1,2}, \cdots, E_{T-1,T}). \qquad (4)$$
 
 注意,我们只考虑边仅存在于相邻层之间的 T-FFN。不过,也可以在任意节点对之间加边,使 T-FFN 能够表示更复杂的通信结构。
 
@@ -207,7 +207,7 @@ Before details, we first introduce the formulation of message passing on T-FFNs.
 
 Definition 5 (Message Passing) Given a T-FFN, a node $v_{t,j}$, a set of adjacent nodes $U = \{u_1, \cdots, u_K\}$, and the messages $M = \{m_{u_1}, \cdots, m_{u_K}\}$ received by $v_{t,j}$, where $K$ is the size of $U$, and $m_{u_k}$ is the message sent from $u_k$ to $v_{t,j}$, message passing aggregates all the messages $M$ to produce a updated message $\hat{m}_{v_{t,j}}$ for $v_{t,j}$, which is formally defined as
 
-$$\hat{m}_{v_{t,j}} = f^{\mathrm{mp}}(M, v_{t,j}), \tag{5}$$
+$$\hat{m}_{v_{t,j}} = f^{\mathrm{mp}}(M, v_{t,j}), \qquad (5)$$
 
 where $f^{\mathrm{mp}}(\cdot, \cdot)$ is the aggregator function.
 :::
@@ -216,7 +216,7 @@ where $f^{\mathrm{mp}}(\cdot, \cdot)$ is the aggregator function.
 
 **定义 5(消息传递)** 给定一个 T-FFN、一个节点 $v_{t,j}$、一组相邻节点 $U = \{u_1, \cdots, u_K\}$、以及 $v_{t,j}$ 收到的消息 $M = \{m_{u_1}, \cdots, m_{u_K}\}$,其中 $K$ 是 $U$ 的大小,$m_{u_k}$ 是从 $u_k$ 发往 $v_{t,j}$ 的消息。消息传递将所有消息 $M$ 聚合,为 $v_{t,j}$ 产生一条更新后的消息 $\hat{m}_{v_{t,j}}$,其形式化定义为
 
-$$\hat{m}_{v_{t,j}} = f^{\mathrm{mp}}(M, v_{t,j}), \tag{5}$$
+$$\hat{m}_{v_{t,j}} = f^{\mathrm{mp}}(M, v_{t,j}), \qquad (5)$$
 
 其中 $f^{\mathrm{mp}}(\cdot, \cdot)$ 是聚合函数(aggregator function)。
 
@@ -235,14 +235,14 @@ With the above formulation, we can describe the inference process of a T-FFN $G$
 ::: en
 During inference, we begin feeding the task query $q \in \mathcal{Q}$ into agents at time step 1 ($V_1$), where $\mathcal{Q}$ denotes the dataset. By passing responses of nodes $V_{t-1}$ at time step $t-1$ to nodes $V_t$ at $t$, agents can perceive responses from all nodes at the previous time step and perform collaborative behavior, which might include criticizes, advice, refinement, or quality reviews, depending on the implementation of agents. Formally, the inference process is defined as
 
-$$f^{\mathrm{Infer}}(q, G) = o, \tag{6}$$
+$$f^{\mathrm{Infer}}(q, G) = o, \qquad (6)$$
 
 where $o = \arg\max\{M_T\}$ and $M_T$ denotes the responses from $V_T$. Please refer to Algorithm 1 for detailed procedure.
 :::
 
 推理时,我们首先把任务查询 $q \in \mathcal{Q}$ 注入第 1 个时间步的智能体($V_1$),其中 $\mathcal{Q}$ 表示数据集。通过把第 $t-1$ 步节点 $V_{t-1}$ 的回复传给第 $t$ 步节点 $V_t$,智能体能够感知上一步所有节点的回复,并做出协作行为——依智能体实现而定,可能包括批评、建议、精炼或质量审查。形式化地,推理过程定义为
 
-$$f^{\mathrm{Infer}}(q, G) = o, \tag{6}$$
+$$f^{\mathrm{Infer}}(q, G) = o, \qquad (6)$$
 
 其中 $o = \arg\max\{M_T\}$,$M_T$ 表示 $V_T$(末层)的回复。详细流程见算法 1。
 
@@ -257,22 +257,22 @@ Given a set of agents $A$, agent team reformation aims to identify more contribu
 ::: en
 Formally, suppose the set of agents participates in time step $t$ is $A_t = \{a_k\}$, and the top-ranked agents are $A_{t+1} = \{a_l\}$, where $k$ and $l$ are the indices of the agents as defined in Equation (1), then we can obtain two nodes sets $V'_t = \{v_{t,k} \mid \forall a_k \in A_t\}$ and $V'_{t+1} = \{v_{t+1,l} \mid \forall a_l \in A_{t+1}\}$, and the edge set $E_{t,t+1}$ is defined as
 
-$$E_{t,t+1} = V'_t \times V'_{t+1}. \tag{7}$$
+$$E_{t,t+1} = V'_t \times V'_{t+1}. \qquad (7)$$
 :::
 
 形式化地,设参与时间步 $t$ 的智能体集合为 $A_t = \{a_k\}$,排名靠前的智能体为 $A_{t+1} = \{a_l\}$,其中 $k$ 与 $l$ 是式 (1) 定义的智能体下标。由此可得两个节点集 $V'_t = \{v_{t,k} \mid \forall a_k \in A_t\}$ 与 $V'_{t+1} = \{v_{t+1,l} \mid \forall a_l \in A_{t+1}\}$,边集 $E_{t,t+1}$ 定义为
 
-$$E_{t,t+1} = V'_t \times V'_{t+1}. \tag{7}$$
+$$E_{t,t+1} = V'_t \times V'_{t+1}. \qquad (7)$$
 
 ::: en
 The process progresses iteratively until the stop condition is met, and finally, we get a T-FFN $G^A_q$ for the query input $q$. We use function $f^{\mathrm{IAS}}$ to denote the entire computation:
 
-$$G^A_q = f^{\mathrm{IAS}}(A, q). \tag{8}$$
+$$G^A_q = f^{\mathrm{IAS}}(A, q). \qquad (8)$$
 :::
 
 该过程迭代推进,直到满足停止条件,最终得到针对输入查询 $q$ 的 T-FFN $G^A_q$。我们用函数 $f^{\mathrm{IAS}}$ 表示整个计算:
 
-$$G^A_q = f^{\mathrm{IAS}}(A, q). \tag{8}$$
+$$G^A_q = f^{\mathrm{IAS}}(A, q). \qquad (8)$$
 
 ::: en
 To further enhance efficiency, we introduce an early-stopping mechanism. Inspired by the Byzantine Consensus theory (Castro & Liskov, 1999), at least $3p + 1$ agents are needed to tolerate $p$ faulty agents in a single round of communication. Following the theory, the inference process will be terminated when over 2/3 of agents in a single layer have a consistent answer. In practice, the inference process will also be terminated when the maximum time step is reached. Note that none of the consistency measures used in prior work (Wang et al., 2023b; Aggarwal et al., 2023; Yin et al., 2023) applies to multi-round multi-agent interaction since their theories are assumed to execute a single LLM instance multiple times or expect all agents to reach the same answer.
@@ -285,46 +285,46 @@ To further enhance efficiency, we introduce an early-stopping mechanism. Inspire
 ::: en
 The goal of team optimization is to select a subset of agents from candidates based on their contributions evaluated from a primary trial, such that the new team solves the task query more effectively and efficiently. Formally, given a task query $q$, a set of agents $A$, a trial is performed based on the algorithm proposed in Section 3.3.2 resulting in a T-FFN $G^A_q$. And team optimization is formulated as
 
-$$\hat{A} = f^{\mathrm{Optim}}(A, G^A_q, q), \text{ where } \hat{A} \subset A. \tag{9}$$
+$$\hat{A} = f^{\mathrm{Optim}}(A, G^A_q, q), \text{ where } \hat{A} \subset A. \qquad (9)$$
 
 $f^{\mathrm{Optim}}$ is implemented as in a three-step procedure of agent selection (Figure 2 right):
 
 (1) Propagation: Each node rates the solutions to the task query from its predecessors, which is a forward message passing process. Formally, given a node $v_{t,j}$ and an edge $(v_{t-1,i}, v_{t,j})$, the message $m_{v_{t-1,i}}$ sent from $v_{t-1,i}$ to $v_{t,j}$ is defined as the response to the task query $q$ from the agent $a_i$ at the previous time step. The aggregator function $f^{\mathrm{mp}}(\cdot, v_{t,j})$ is implemented as a scoring function $f^{(s)}_{t,j}(\cdot, \cdot, \cdot)$, which maps the prompt $p_j$, the input query $q$, and all the messages $M$ to the rating scores. Here, we use $w_{t-1,i,j}$ to refer to the rating score on $v_{t-1,i}$ from $v_{t,j}$, and
 
-$$[w_{t-1,1,j}, w_{t-1,2,j}, ..., w_{t-1,N,j}] = f^{(s)}_{t,j}(p_j, q, M). \tag{10}$$
+$$[w_{t-1,1,j}, w_{t-1,2,j}, ..., w_{t-1,N,j}] = f^{(s)}_{t,j}(p_j, q, M). \qquad (10)$$
 
 (2) Aggregation: Each node aggregates the ratings it has received from its successors towards itself to quantify its own contribution independently at different time steps. The contribution of node $v_{t-1,i}$ is the sum of its successors' contribution multiplied by their peers' ratings on the agent's response. Aggregation is a backward message passing process. Formally, given a node $v_{t-1,i}$ and an edge $(v_{t-1,i}, v_{t,j})$, the message $m_{v_{t,j}}$ sent from $v_{t,j}$ to $v_{t-1,i}$ is defined as $w_{t-1,i,j}$. And the aggregator function $f^{\mathrm{mp}}$ is defined as a weighted sum function:
 
-$$I_{t-1,i} = \sum_{(v_{t-1,i}, v_{t,j}) \in E_{t-1,t}} I_{t,j} \cdot w_{t-1,i,j}, \tag{11}$$
+$$I_{t-1,i} = \sum_{(v_{t-1,i}, v_{t,j}) \in E_{t-1,t}} I_{t,j} \cdot w_{t-1,i,j}, \qquad (11)$$
 
 where $I_{t,i}$ denotes the contribution of $a_{t,i}$.
 
 (3) Selection: During the last step, we sum up the scores for the same agent over all time steps to derive an importance score for each agent, and extract the top-$k$ agents that are most contributory according to these scores to form the optimized agent team. Formally, the Agent Importance Score $I_i$ for agent $a_i$ is defined as
 
-$$I_i = \sum_{t=1}^{T} I_{t,i}. \tag{12}$$
+$$I_i = \sum_{t=1}^{T} I_{t,i}. \qquad (12)$$
 
 In practice, we initialize the contributions in the final layer first, and step backward to perform Aggregation layer by layer (Algorithm 2). The definition guarantees that the agent importance scores add up to 1 in each layer, which benefits fair comparison. Other details, such as initializing contributions in the final layer, are presented in Appendix B.2.
 :::
 
 团队优化的目标是:基于一次预试验评估出的贡献,从候选中选出一个智能体子集,使新团队更有效、更高效地求解任务查询。形式化地,给定任务查询 $q$ 与智能体集合 $A$,先依据 3.3.2 节提出的算法执行一次试验,得到 T-FFN $G^A_q$;团队优化则表述为
 
-$$\hat{A} = f^{\mathrm{Optim}}(A, G^A_q, q), \text{ 其中 } \hat{A} \subset A. \tag{9}$$
+$$\hat{A} = f^{\mathrm{Optim}}(A, G^A_q, q), \text{ 其中 } \hat{A} \subset A. \qquad (9)$$
 
 $f^{\mathrm{Optim}}$ 实现为三步的智能体选择流程(图 2 右):
 
 **(1)传播(Propagation)**:每个节点对其**前驱(predecessors)**就任务查询给出的解法进行评分,这是一个前向消息传递过程。形式化地,给定节点 $v_{t,j}$ 与边 $(v_{t-1,i}, v_{t,j})$,从 $v_{t-1,i}$ 发往 $v_{t,j}$ 的消息 $m_{v_{t-1,i}}$ 定义为智能体 $a_i$ 在上一时间步对任务查询 $q$ 的回复。聚合函数 $f^{\mathrm{mp}}(\cdot, v_{t,j})$ 实现为打分函数 $f^{(s)}_{t,j}(\cdot, \cdot, \cdot)$,它把提示 $p_j$、输入查询 $q$ 与全部消息 $M$ 映射为评分。这里用 $w_{t-1,i,j}$ 表示 $v_{t,j}$ 给 $v_{t-1,i}$ 的评分,且
 
-$$[w_{t-1,1,j}, w_{t-1,2,j}, ..., w_{t-1,N,j}] = f^{(s)}_{t,j}(p_j, q, M). \tag{10}$$
+$$[w_{t-1,1,j}, w_{t-1,2,j}, ..., w_{t-1,N,j}] = f^{(s)}_{t,j}(p_j, q, M). \qquad (10)$$
 
 **(2)聚合(Aggregation)**:每个节点聚合从其后继(successors)收到、指向自己的评分,从而在不同时间步独立量化自身贡献。节点 $v_{t-1,i}$ 的贡献等于其各后继的贡献乘以后继对该智能体回复的同伴评分之和。聚合是一个反向消息传递过程。形式化地,给定节点 $v_{t-1,i}$ 与边 $(v_{t-1,i}, v_{t,j})$,从 $v_{t,j}$ 发往 $v_{t-1,i}$ 的消息 $m_{v_{t,j}}$ 定义为 $w_{t-1,i,j}$;聚合函数 $f^{\mathrm{mp}}$ 定义为加权求和函数:
 
-$$I_{t-1,i} = \sum_{(v_{t-1,i}, v_{t,j}) \in E_{t-1,t}} I_{t,j} \cdot w_{t-1,i,j}, \tag{11}$$
+$$I_{t-1,i} = \sum_{(v_{t-1,i}, v_{t,j}) \in E_{t-1,t}} I_{t,j} \cdot w_{t-1,i,j}, \qquad (11)$$
 
 其中 $I_{t,i}$ 表示 $a_{t,i}$ 的贡献。
 
 **(3)选择(Selection)**:最后一步,我们把同一智能体在所有时间步上的分数求和,得到每个智能体的重要性分数,并据此提取贡献最大的 top-$k$ 个智能体,组成优化后的智能体团队。形式化地,智能体 $a_i$ 的**智能体重要性分数** $I_i$ 定义为
 
-$$I_i = \sum_{t=1}^{T} I_{t,i}. \tag{12}$$
+$$I_i = \sum_{t=1}^{T} I_{t,i}. \qquad (12)$$
 
 实践中,我们先初始化末层的贡献,再逐层向后执行聚合(算法 2)。该定义保证每一层内智能体重要性分数之和为 1,有利于公平比较。其余细节(如末层贡献的初始化)见附录 B.2。
 
@@ -818,14 +818,14 @@ We also tested different ranking methods for agent team reformation of DyLAN on 
 ::: en
 Shapley Value is a widely used supervised metric for evaluating contribution of a single agent in a multi-agent system. Though it is not suitable for unsupervised Team Optimization, by viewing it as a ground-truth metric for measuring individual contributions, we can use it for validating the Agent Importance Score. We implement a simplified algorithm for LLM-powered agent collaboration systems. Given that the collaboration process is symmetric in the formulation of the temporal feed-forward network (Section 3.2), we could reduce the permutation set in the original formula (Lundberg & Lee, 2017) to the combination set:
 
-$$S_i(R) = \frac{1}{|C||R|} \sum_{T \in C} \left(\text{Performance}(T \cup \{i\}) - \text{Performance}(T)\right), \tag{13}$$
+$$S_i(R) = \frac{1}{|C||R|} \sum_{T \in C} \left(\text{Performance}(T \cup \{i\}) - \text{Performance}(T)\right), \qquad (13)$$
 
 where $R$ is the set of agents in the system, $C$ is the combination set of $R\setminus\{i\}$, $i \in R$, and Performance denotes the overall performance of the system on the current task, e.g., classification accuracy or Pass@1. The metric requires ground truth and multi-pass results of the system with different subsets of agents. We use classification accuracy for classification tasks and Pass@1 for code generation tasks. However, its computation cost is still too high when the number of agents grows larger due to its combinatorial complexity.
 :::
 
 **沙普利值(Shapley Value)**是广泛使用的有监督指标,用于评估多智能体系统中单个智能体的贡献。虽然它不适合无监督的团队优化,但把它视为度量个体贡献的真值(ground-truth)指标,就可以用来验证智能体重要性分数。我们为 LLM 智能体协作系统实现了一个简化算法:鉴于协作过程在时序前馈网络的形式化(3.2 节)中是对称的,可以把原始公式(Lundberg & Lee, 2017)中的排列集简化为组合集:
 
-$$S_i(R) = \frac{1}{|C||R|} \sum_{T \in C} \left(\text{Performance}(T \cup \{i\}) - \text{Performance}(T)\right), \tag{13}$$
+$$S_i(R) = \frac{1}{|C||R|} \sum_{T \in C} \left(\text{Performance}(T \cup \{i\}) - \text{Performance}(T)\right), \qquad (13)$$
 
 其中 $R$ 是系统中的智能体集合,$C$ 是 $R\setminus\{i\}$ 的组合集($i \in R$),Performance 表示系统在当前任务上的整体表现,如分类准确率或 Pass@1。该指标需要真值标签以及系统在不同智能体子集下的多次运行结果;分类任务用分类准确率,代码生成任务用 Pass@1。不过,由于其组合复杂度,当智能体数量增大时,其计算成本依然过高。
 

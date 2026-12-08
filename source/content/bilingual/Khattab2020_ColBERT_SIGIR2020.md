@@ -243,9 +243,9 @@ Ed := Filter( Normalize( CNN( BERT(“[D] d0 d1 ... dn”)))) (2)
 
 总结起来，给定 $q = q_0 q_1 ... q_l$ 与 $d = d_0 d_1 ... d_n$，我们按如下方式计算嵌入袋 $E_q$ 与 $E_d$，其中 \# 指 [mask] token：
 
-$$E_q := \text{Normalize}(\text{CNN}(\text{BERT}(\text{“[Q]}\ q_0 q_1 ... q_l\ \#\#...\#\text{”}))) \tag{1}$$
+$$E_q := \text{Normalize}(\text{CNN}(\text{BERT}(\text{“[Q]}\ q_0 q_1 ... q_l\ \#\#...\#\text{”}))) \qquad (1)$$
 
-$$E_d := \text{Filter}(\text{Normalize}(\text{CNN}(\text{BERT}(\text{“[D]}\ d_0 d_1 ... d_n\text{”})))) \tag{2}$$
+$$E_d := \text{Filter}(\text{Normalize}(\text{CNN}(\text{BERT}(\text{“[D]}\ d_0 d_1 ... d_n\text{”})))) \qquad (2)$$
 
 > 译注：式中 CNN 为论文原文记法，指代本节所述编码器（BERT 加无激活线性层）；Normalize 为 L2 归一化，Filter 为标点过滤，均按原文照录。
 
@@ -261,7 +261,7 @@ ColBERT is differentiable end-to-end. We fine-tune the BERT encoders and train f
 
 给定查询 $q$ 与文档 $d$ 的表示，$d$ 对 $q$ 的相关性分数（记作 $S_{q,d}$）通过二者上下文嵌入袋之间的延迟交互来估计。如前所述，这是以"最大相似度计算之和"的方式进行的，相似度即余弦相似度（由于嵌入已做归一化，实现为点积）或平方 L2 距离。
 
-$$S_{q,d} := \sum_{i \in [|E_q|]} \max_{j \in [|E_d|]} E_{q_i} \cdot E_{d_j}^{\top} \tag{3}$$
+$$S_{q,d} := \sum_{i \in [|E_q|]} \max_{j \in [|E_d|]} E_{q_i} \cdot E_{d_j}^{\top} \qquad (3)$$
 
 ColBERT 端到端可微。我们用 Adam [16] 优化器微调 BERT 编码器，并从头训练新增参数（即线性层以及 [Q]、[D] 标记的嵌入）。注意，我们的交互机制没有任何可训练参数。给定三元组 $\langle q, d^+, d^- \rangle$（查询 $q$、正文档 $d^+$ 与负文档 $d^-$），ColBERT 对每篇文档独立产生分数，并通过对 $d^+$ 与 $d^-$ 所计算分数施加成对 softmax 交叉熵损失（pairwise softmax cross-entropy loss）来优化。
 

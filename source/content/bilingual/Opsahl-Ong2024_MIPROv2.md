@@ -96,46 +96,46 @@ We make three contributions. First, we present a formalization of the problem of
 ```
 
 ::: en
-Consider an LM program Φ consisting of m modules, each using some LM. Each module i is defined by a prompt template p_i that contains a set of variables (open slots) v. For example, a prompt template for few-shot QA might have variables for instructions, demonstrations, and the target question.
+Consider an LM program $\Phi$ consisting of $m$ modules, each using some LM. Each module $i$ is defined by a prompt template $p_i$ that contains a set of variables (open slots) $v$. For example, a prompt template for few-shot QA might have variables for instructions, demonstrations, and the target question.
 :::
 
-考虑一个由 m 个模块组成的 LM 程序 Φ,每个模块使用某个 LM。模块 i 由一个提示模板(prompt template)$p_i$ 定义,模板包含一组变量(开放槽位 open slots)$v$。例如,少样本问答的提示模板可能有分别对应指令、示例与目标问题的变量。
+考虑一个由 $m$ 个模块组成的 LM 程序 $\Phi$,每个模块使用某个 LM。模块 $i$ 由一个提示模板(prompt template)$p_i$ 定义,模板包含一组变量(开放槽位 open slots)$v$。例如,少样本问答的提示模板可能有分别对应指令、示例与目标问题的变量。
 
 ::: en
-Let V be the set of all variables used by prompt templates for Φ, and let V ↦ S be a total assignment of variables V to strings S. We use Φ_{V↦S} to specify the program Φ run under such an assignment. Our high-level goal is to find a total assignment that optimizes Φ’s performance with respect to metric µ on a trainset D that has inputs X and optional metadata X′ (such as labels):
+Let $V$ be the set of all variables used by prompt templates for $\Phi$, and let $V \mapsto S$ be a total assignment of variables $V$ to strings $S$. We use $\Phi_{V\mapsto S}$ to specify the program $\Phi$ run under such an assignment. Our high-level goal is to find a total assignment that optimizes $\Phi$’s performance with respect to metric $\mu$ on a trainset $D$ that has inputs $X$ and optional metadata $X'$ (such as labels):
 
-Φ∗ = arg max_{V↦S} (1/|D|) Σ_{(x,x′)∈D} µ(Φ_{V↦S}(x), x′)    (2)
+$$\Phi^* = \arg\max_{V\mapsto S} \frac{1}{|D|} \sum_{(x,x')\in D} \mu\left(\Phi_{V\mapsto S}(x),\, x'\right) \qquad (2)$$
 :::
 
-设 $V$ 为 Φ 的全部提示模板所用变量的集合,$V \mapsto S$ 表示把变量 $V$ 赋值为字符串集合 $S$ 的一个完全赋值(total assignment)。我们用 $\Phi_{V\mapsto S}$ 表示在该赋值下运行的程序 Φ。我们的高层目标是找到一个完全赋值,使 Φ 在训练集 $D$ 上关于指标 $\mu$ 的表现最优;其中 $D$ 含输入 $X$ 与可选元数据 $X'$(如标签):
+设 $V$ 为 $\Phi$ 的全部提示模板所用变量的集合,$V \mapsto S$ 表示把变量 $V$ 赋值为字符串集合 $S$ 的一个完全赋值(total assignment)。我们用 $\Phi_{V\mapsto S}$ 表示在该赋值下运行的程序 $\Phi$。我们的高层目标是找到一个完全赋值,使 $\Phi$ 在训练集 $D$ 上关于指标 $\mu$ 的表现最优;其中 $D$ 含输入 $X$ 与可选元数据 $X'$(如标签):
 
-$$\Phi^* = \arg\max_{V\mapsto S} \frac{1}{|D|}\sum_{(x,x')\in D}\mu\left(\Phi_{V\mapsto S}(x),\, x'\right) \tag{2}$$
+$$\Phi^* = \arg\max_{V\mapsto S} \frac{1}{|D|}\sum_{(x,x')\in D}\mu\left(\Phi_{V\mapsto S}(x),\, x'\right) \qquad (2)$$
 
 ::: en
-This is the problem faced by people designing LM programs. It is intractable, as (i) each string s ∈ S can take on any value, (ii) the metric µ provides supervision only at the level of the entire task, so every variable in V is latent, and (iii) we assume no access to the gradients or embeddings of the LMs involved, which rules out many RL and prompt-tuning algorithms (Zhang et al., 2022; Li and Liang, 2021; Shin et al., 2020). In addition, (iv) system designers generally have small datasets D and (v) small budgets of LM calls for evaluating Φ.
+This is the problem faced by people designing LM programs. It is intractable, as (i) each string $s \in S$ can take on any value, (ii) the metric $\mu$ provides supervision only at the level of the entire task, so every variable in $V$ is latent, and (iii) we assume no access to the gradients or embeddings of the LMs involved, which rules out many RL and prompt-tuning algorithms (Zhang et al., 2022; Li and Liang, 2021; Shin et al., 2020). In addition, (iv) system designers generally have small datasets $D$ and (v) small budgets of LM calls for evaluating $\Phi$.
 :::
 
-这就是设计 LM 程序的人们所面对的问题。它是不可行的(intractable),因为:(i) 每个字符串 $s \in S$ 可以取任意值;(ii) 指标 $\mu$ 只在整个任务的层面提供监督,所以 $V$ 中的每个变量都是隐变量(latent);(iii) 我们假设无法访问所涉 LM 的梯度或嵌入,这排除了许多 RL 与 prompt-tuning 算法(Zhang et al., 2022; Li and Liang, 2021; Shin et al., 2020)。此外,(iv) 系统设计者通常只有小数据集 $D$;(v) 用于评估 Φ 的 LM 调用预算也很小。
+这就是设计 LM 程序的人们所面对的问题。它是不可行的(intractable),因为:(i) 每个字符串 $s \in S$ 可以取任意值;(ii) 指标 $\mu$ 只在整个任务的层面提供监督,所以 $V$ 中的每个变量都是隐变量(latent);(iii) 我们假设无法访问所涉 LM 的梯度或嵌入,这排除了许多 RL 与 prompt-tuning 算法(Zhang et al., 2022; Li and Liang, 2021; Shin et al., 2020)。此外,(iv) 系统设计者通常只有小数据集 $D$;(v) 用于评估 $\Phi$ 的 LM 调用预算也很小。
 
 ::: en
-In many cases, we want to optimize just a subset of the variables used by Φ. In the present work, for example, we assume each prompt p has a variable i over free-form instructions and a set of K variables {d_i1, . . . , d_ik} over demonstrations. In these settings, we assume that all the other variables for Φ are set to constant values.
+In many cases, we want to optimize just a subset of the variables used by $\Phi$. In the present work, for example, we assume each prompt $p$ has a variable $i$ over free-form instructions and a set of $K$ variables $\{d_{i1}, \dots, d_{ik}\}$ over demonstrations. In these settings, we assume that all the other variables for $\Phi$ are set to constant values.
 :::
 
-在很多情况下,我们只想优化 Φ 所用变量的一个子集。例如在本文中,我们假设每个提示 $p$ 有一个自由格式指令变量 $i$,以及一组共 $K$ 个示例变量 $\{d_{i1},\dots,d_{ik}\}$。在这些设定下,我们假设 Φ 的所有其他变量都取常数值。
+在很多情况下,我们只想优化 $\Phi$ 所用变量的一个子集。例如在本文中,我们假设每个提示 $p$ 有一个自由格式指令变量 $i$,以及一组共 $K$ 个示例变量 $\{d_{i1},\dots,d_{ik}\}$。在这些设定下,我们假设 $\Phi$ 的所有其他变量都取常数值。
 
 ::: en
-To find approximate solutions to (2), we work within the general optimization framework defined by Algorithm 1. This framework generalizes prior approaches such as OPRO (Yang et al., 2023) and APE (Zhou et al., 2022) to optimizing LM programs. The main parameters to this method are the optimizer M and the unoptimized program Φ. We assume that each optimizer has methods Initialize, Propose, Update, and ExtractOptimizedSets and that it has some internal state which informs proposals, and updates on calls to update.
+To find approximate solutions to (2), we work within the general optimization framework defined by Algorithm 1. This framework generalizes prior approaches such as OPRO (Yang et al., 2023) and APE (Zhou et al., 2022) to optimizing LM programs. The main parameters to this method are the optimizer $M$ and the unoptimized program $\Phi$. We assume that each optimizer has methods Initialize, Propose, Update, and ExtractOptimizedSets and that it has some internal state which informs proposals, and updates on calls to update.
 :::
 
-为了寻找式 (2) 的近似解,我们在算法 1 定义的通用优化框架内工作。该框架把 OPRO(Yang et al., 2023)、APE(Zhou et al., 2022)等先前方法推广到 LM 程序的优化。该方法的主要参数是优化器 M 与未优化的程序 Φ。我们假设每个优化器都提供 Initialize、Propose、Update、ExtractOptimizedSets 四个方法,并拥有某种内部状态——该状态为提案提供信息,并在调用 update 时被更新。
+为了寻找式 (2) 的近似解,我们在算法 1 定义的通用优化框架内工作。该框架把 OPRO(Yang et al., 2023)、APE(Zhou et al., 2022)等先前方法推广到 LM 程序的优化。该方法的主要参数是优化器 $M$ 与未优化的程序 $\Phi$。我们假设每个优化器都提供 Initialize、Propose、Update、ExtractOptimizedSets 四个方法,并拥有某种内部状态——该状态为提案提供信息,并在调用 update 时被更新。
 
 ### 3 设计 LM 程序优化器(Designing LM Program Optimizers)
 
 ::: en
-Algorithm 1 defines a general optimization framework for LM programs. We seek efficient instantiations of this algorithm in which we minimize the number of times the program Φ is invoked (Line 10) and, as a result, the number of times we must sample proposals (Line 8). To this end, we are especially interested in building LM program optimizers with strategies that handle the proposal and credit assignment challenges discussed in Section 1. In this section, we present several novel or improved strategies for this. Section 4 then defines a few effective compositions of these strategies that allow us to empirically study their properties in practice. We showcase how these components come together to make LM Program optimizers in Figure 4.
+Algorithm 1 defines a general optimization framework for LM programs. We seek efficient instantiations of this algorithm in which we minimize the number of times the program $\Phi$ is invoked (Line 10) and, as a result, the number of times we must sample proposals (Line 8). To this end, we are especially interested in building LM program optimizers with strategies that handle the proposal and credit assignment challenges discussed in Section 1. In this section, we present several novel or improved strategies for this. Section 4 then defines a few effective compositions of these strategies that allow us to empirically study their properties in practice. We showcase how these components come together to make LM Program optimizers in Figure 4.
 :::
 
-算法 1 定义了 LM 程序的通用优化框架。我们寻求该算法的高效实例化:尽量减少程序 Φ 被调用的次数(第 10 行),从而减少必须采样提案的次数(第 8 行)。为此,我们尤其关注用能应对第 1 节讨论的提议与信用分配两大挑战的策略来构建 LM 程序优化器。本节给出若干新颖或经改进的策略;第 4 节随后定义这些策略的若干高效组合,让我们得以在实证中研究其性质。图 4 展示了这些组件如何组合成 LM 程序优化器。
+算法 1 定义了 LM 程序的通用优化框架。我们寻求该算法的高效实例化:尽量减少程序 $\Phi$ 被调用的次数(第 10 行),从而减少必须采样提案的次数(第 8 行)。为此,我们尤其关注用能应对第 1 节讨论的提议与信用分配两大挑战的策略来构建 LM 程序优化器。本节给出若干新颖或经改进的策略;第 4 节随后定义这些策略的若干高效组合,让我们得以在实证中研究其性质。图 4 展示了这些组件如何组合成 LM 程序优化器。
 
 #### 3.1 提议问题(The Proposal Problem)
 
@@ -146,13 +146,13 @@ To make the approximate optimization tractable, we must be able to efficiently s
 要让近似优化可行,我们必须能够高效地采样与任务、程序、数据、指标的性质相契合的候选提示。为此,我们借助另一个 LM 作为"提议器(proposer)LM",并考虑:(i) 自举(bootstrapping)能演示如何执行任务的少样本示例;(ii) 收集并总结可为构建高质量指令提供参考的重要因素;和/或 (iii) 元优化(meta-optimizing)提议器 LM 被用来生成高性能指令的方式。
 
 ::: en
-Bootstrapping Demonstrations Khattab et al. (2022, 2024) study a simple yet surprisingly effective rejection-sampling strategy for optimizing the prompts of LM programs. Inputs x are sampled from the training set, and run through Φ(x) to generate input/output traces τ for each module in the program. If the output scores as measured by metric µ are successful, i.e. µ(Φ(x), x′) ≥ λ for some threshold λ and (x, x′) ∈ D, they treat all values in the trace as a potential labeled demonstrations (i.e. valid input/output examples) for the respective module in Φ. Given these potential demonstrations, the optimization problem is reduced to selecting combinations of demonstrations (within and across modules) that serve as effective few-shot examples for prompting. Khattab et al. (2024) find this can often outperform hand-written demonstrations for multi-stage programs.
+Bootstrapping Demonstrations Khattab et al. (2022, 2024) study a simple yet surprisingly effective rejection-sampling strategy for optimizing the prompts of LM programs. Inputs $x$ are sampled from the training set, and run through $\Phi(x)$ to generate input/output traces $\tau$ for each module in the program. If the output scores as measured by metric $\mu$ are successful, i.e. $\mu(\Phi(x), x') \ge \lambda$ for some threshold $\lambda$ and $(x, x') \in D$, they treat all values in the trace as a potential labeled demonstrations (i.e. valid input/output examples) for the respective module in $\Phi$. Given these potential demonstrations, the optimization problem is reduced to selecting combinations of demonstrations (within and across modules) that serve as effective few-shot examples for prompting. Khattab et al. (2024) find this can often outperform hand-written demonstrations for multi-stage programs.
 :::
 
-**自举示例(Bootstrapping Demonstrations)** Khattab et al. (2022, 2024) 研究了一种简单却出奇有效的拒绝采样(rejection-sampling)策略来优化 LM 程序的提示。从训练集采样输入 $x$,运行 $\Phi(x)$ 为程序中每个模块生成输入/输出轨迹(trace)$\tau$。若按指标 $\mu$ 衡量的输出得分是成功的,即对某个阈值 $\lambda$ 有 $\mu(\Phi(x), x') \ge \lambda$ 且 $(x,x')\in D$,则把轨迹中的所有取值当作 Φ 中相应模块的潜在有标签示例(即有效的输入/输出样例)。有了这些潜在示例,优化问题就归结为选择(模块内与跨模块的)示例组合,使其成为提示中的有效少样本示例。Khattab et al. (2024) 发现:对多阶段程序而言,这常常优于手写示例。
+**自举示例(Bootstrapping Demonstrations)** Khattab et al. (2022, 2024) 研究了一种简单却出奇有效的拒绝采样(rejection-sampling)策略来优化 LM 程序的提示。从训练集采样输入 $x$,运行 $\Phi(x)$ 为程序中每个模块生成输入/输出轨迹(trace)$\tau$。若按指标 $\mu$ 衡量的输出得分是成功的,即对某个阈值 $\lambda$ 有 $\mu(\Phi(x), x') \ge \lambda$ 且 $(x,x')\in D$,则把轨迹中的所有取值当作 $\Phi$ 中相应模块的潜在有标签示例(即有效的输入/输出样例)。有了这些潜在示例,优化问题就归结为选择(模块内与跨模块的)示例组合,使其成为提示中的有效少样本示例。Khattab et al. (2024) 发现:对多阶段程序而言,这常常优于手写示例。
 
 ::: en
-Grounding How can we guide our proposal LM to craft performant instructions for a given module? We hypothesize that providing the proposal LM with relevant context, such as properties of the data, the program, and examples of successful task completions, will allow it to create instructions better suited to the task. Hence, we build a zero-shot LM program for (i) characterizing patterns in the raw dataset D, (ii) summarizing the program’s control flow, (iii) bootstrapping program demonstrations, and (iv) collecting per-stage prompts that were previously evaluated with their evaluation scores on the train set. We consider supplying each of these pieces as context to ‘ground’ the LM proposing our instructions. Details on constructing the dataset and program summaries are included in Appendix C.
+Grounding How can we guide our proposal LM to craft performant instructions for a given module? We hypothesize that providing the proposal LM with relevant context, such as properties of the data, the program, and examples of successful task completions, will allow it to create instructions better suited to the task. Hence, we build a zero-shot LM program for (i) characterizing patterns in the raw dataset $D$, (ii) summarizing the program’s control flow, (iii) bootstrapping program demonstrations, and (iv) collecting per-stage prompts that were previously evaluated with their evaluation scores on the train set. We consider supplying each of these pieces as context to ‘ground’ the LM proposing our instructions. Details on constructing the dataset and program summaries are included in Appendix C.
 :::
 
 **接地(Grounding)** 如何引导提议器 LM 为给定模块打造高性能指令?我们假设:向提议器 LM 提供相关上下文——如数据的性质、程序的性质、以及成功完成任务的示例——能让它创造出更贴合任务的指令。为此,我们构建一个零样本 LM 程序来:(i) 刻画原始数据集 $D$ 中的规律;(ii) 总结程序的控制流;(iii) 自举程序示例;(iv) 收集此前在训练集上评估过的各阶段提示及其得分。我们考虑把每一项作为上下文提供,以"接地(ground)"我们提议指令所用的 LM。数据集摘要与程序摘要的构造细节见附录 C。
@@ -199,19 +199,19 @@ We now motivate specific instantiations of optimizer algorithms composed of the 
 
 #### 4.1 Bootstrap Random Search(自举随机搜索)
 
-[图 2: Figure 2: Bootstrap Random Search. In Step 1, demonstrations are bootstrapped by running training inputs through the program Φ and keeping traces that produce sufficiently high scoring outputs, as judged by metric µ. In Step 2, these bootstrapped demonstration sets are searched over using random search, and the most performant set is returned.]
+[图 2: Figure 2: Bootstrap Random Search. In Step 1, demonstrations are bootstrapped by running training inputs through the program $\Phi$ and keeping traces that produce sufficiently high scoring outputs, as judged by metric $\mu$. In Step 2, these bootstrapped demonstration sets are searched over using random search, and the most performant set is returned.]
 
-中文说明:图 2 展示 Bootstrap Random Search(自举随机搜索)优化器。第 1 步"Bootstrap Demonstrations":把训练输入(与元数据)跑过程序 Φ,由指标 µ 判定输出得分,保留得分足够高的轨迹,作为各模块的自举示例;第 2 步"Search Combinations":对这些自举示例集的组合做随机搜索(Random Search),返回表现最好的示例集组合(图中标出了 32%、16%、54% 等候选组合的示意得分)。
+中文说明:图 2 展示 Bootstrap Random Search(自举随机搜索)优化器。第 1 步"Bootstrap Demonstrations":把训练输入(与元数据)跑过程序 $\Phi$,由指标 $\mu$ 判定输出得分,保留得分足够高的轨迹,作为各模块的自举示例;第 2 步"Search Combinations":对这些自举示例集的组合做随机搜索(Random Search),返回表现最好的示例集组合(图中标出了 32%、16%、54% 等候选组合的示意得分)。
 
 ::: en
 Khattab et al. (2024) achieve strong results by generating and selecting task demonstrations for each module using random search. This approach fits into our general framework and serves as a strong baseline in our experiments. This optimization procedure (highlighted in Figure 2) works as follows:
 
-The hyperparameters include: K, the number of demonstrations to use for each module in Φ, and N, the number of total sets to bootstrap and evaluate. To Initialize, N sets of few-shot examples are bootstrapped using the Bootstrapping Demonstrations procedure described in 3.1. An input-output pair (x, x′) ∈ D is randomly sampled from D, where x is an input to the program and x′ contains metadata (e.g. empty or final answers). Then, Φ(x) is run, which generates a full trace τ of the steps that Φ used for example x. If the output scores highly, i.e. µ(Φ(x), x′) ≥ λ for some threshold λ and given metadata or final label x′, we assume the trace to be correct, and use the inputs / outputs for each module in the trace as candidate few-shot examples. This process is repeated until N sets of K few-shot examples for each module have been bootstrapped. To Propose, we sample a set of few-shot examples and use them to parameterize each module in Φ. To Update, the parameterized Φ is added to a global store along with its evaluation score on the training set (or a dedicated validation split thereof). To ExtractOptimizedSets, the top-scoring assignment is returned.
+The hyperparameters include: $K$, the number of demonstrations to use for each module in $\Phi$, and $N$, the number of total sets to bootstrap and evaluate. To Initialize, $N$ sets of few-shot examples are bootstrapped using the Bootstrapping Demonstrations procedure described in 3.1. An input-output pair $(x, x') \in D$ is randomly sampled from $D$, where $x$ is an input to the program and $x'$ contains metadata (e.g. empty or final answers). Then, $\Phi(x)$ is run, which generates a full trace $\tau$ of the steps that $\Phi$ used for example $x$. If the output scores highly, i.e. $\mu(\Phi(x), x') \ge \lambda$ for some threshold $\lambda$ and given metadata or final label $x'$, we assume the trace to be correct, and use the inputs / outputs for each module in the trace as candidate few-shot examples. This process is repeated until $N$ sets of $K$ few-shot examples for each module have been bootstrapped. To Propose, we sample a set of few-shot examples and use them to parameterize each module in $\Phi$. To Update, the parameterized $\Phi$ is added to a global store along with its evaluation score on the training set (or a dedicated validation split thereof). To ExtractOptimizedSets, the top-scoring assignment is returned.
 :::
 
 Khattab et al. (2024) 用随机搜索为每个模块生成并选择任务示例,取得了很强的结果。该方法契合我们的通用框架,并在实验中充当强基线。这一优化过程(见图 2)的工作方式如下:
 
-超参数包括:$K$(Φ 中每个模块使用的示例数量)与 $N$(自举并评估的总组数)。**Initialize**:用 3.1 节的自举示例过程自举出 $N$ 组少样本示例。从 $D$ 中随机采样输入–输出对 $(x, x') \in D$,其中 $x$ 是程序输入,$x'$ 含元数据(如为空或为最终答案)。然后运行 $\Phi(x)$,生成 Φ 处理示例 $x$ 所用步骤的完整轨迹 $\tau$。若输出得分足够高——即对某阈值 $\lambda$、给定元数据或最终标签 $x'$ 有 $\mu(\Phi(x), x') \ge \lambda$——我们就认为轨迹正确,并把轨迹中各模块的输入/输出用作候选少样本示例。重复此过程,直到为每个模块自举出 $N$ 组、每组 $K$ 条少样本示例。**Propose**:采样一组少样本示例,用它们参数化 Φ 的各模块。**Update**:把参数化后的 Φ 连同它在训练集(或其专属验证切分)上的评估得分加入全局存储。**ExtractOptimizedSets**:返回得分最高的赋值。
+超参数包括:$K$($\Phi$ 中每个模块使用的示例数量)与 $N$(自举并评估的总组数)。**Initialize**:用 3.1 节的自举示例过程自举出 $N$ 组少样本示例。从 $D$ 中随机采样输入–输出对 $(x, x') \in D$,其中 $x$ 是程序输入,$x'$ 含元数据(如为空或为最终答案)。然后运行 $\Phi(x)$,生成 $\Phi$ 处理示例 $x$ 所用步骤的完整轨迹 $\tau$。若输出得分足够高——即对某阈值 $\lambda$、给定元数据或最终标签 $x'$ 有 $\mu(\Phi(x), x') \ge \lambda$——我们就认为轨迹正确,并把轨迹中各模块的输入/输出用作候选少样本示例。重复此过程,直到为每个模块自举出 $N$ 组、每组 $K$ 条少样本示例。**Propose**:采样一组少样本示例,用它们参数化 $\Phi$ 的各模块。**Update**:把参数化后的 $\Phi$ 连同它在训练集(或其专属验证切分)上的评估得分加入全局存储。**ExtractOptimizedSets**:返回得分最高的赋值。
 
 #### 4.2 Module-Level OPRO(模块级 OPRO)
 
@@ -220,14 +220,14 @@ Khattab et al. (2024) 用随机搜索为每个模块生成并选择任务示例,
 中文说明:图 3 展示 Module-Level OPRO 优化器:把"模块级指令 + 程序得分"的历史对(<instruction, score> 对,如 (i, s) …)作为输入交给提议器 LM,为每个模块生成一条新指令;这些新指令在程序中一起评估,得到的程序分数再连同各模块的指令加回该模块的历史;过程重复 $I$ 轮。
 
 ::: en
-We seek to extend the OPRO algorithm (Yang et al., 2023) to an arbitrary LM program Φ, e.g. with m ≥ 1 stages embedded in a larger program. In OPRO, the proposer LM is provided with a history of proposed instructions and their scores, allowing it to learn to propose better instructions over time. To extend OPRO, we first consider an approach we refer to as Module-Level OPRO, in which we assume that the program score is a good enough proxy for an individual instruction’s quality. In other words, even though the program is parameterized with m instructions, we will assume that the score is reflective enough of each. Module-level OPRO (Figure 3) works as follows:
+We seek to extend the OPRO algorithm (Yang et al., 2023) to an arbitrary LM program $\Phi$, e.g. with $m \ge 1$ stages embedded in a larger program. In OPRO, the proposer LM is provided with a history of proposed instructions and their scores, allowing it to learn to propose better instructions over time. To extend OPRO, we first consider an approach we refer to as Module-Level OPRO, in which we assume that the program score is a good enough proxy for an individual instruction’s quality. In other words, even though the program is parameterized with $m$ instructions, we will assume that the score is reflective enough of each. Module-level OPRO (Figure 3) works as follows:
 
-To Initialize, a seed instruction is used to parameterize each module in Φ, which is evaluated. To Propose, the resulting score and the ith module’s instruction are inputted into the proposer LM to create a new instruction for module i. This is done for all m modules. The set of m generated instructions are then used to parameterize Φ, and the parameterized program is evaluated. To Update, each instruction and the score is added to the history for each module. The OPRO sub-routine is run again with the updated histories to create a new set of instructions. We note that optimizers for each stage are provided with histories of module-level trajectories and proxy scores only. This process continues until the maximum number of iterations is reached. To ExtractOptimizedSets, the parameterization of Φ that scored highest is returned.
+To Initialize, a seed instruction is used to parameterize each module in $\Phi$, which is evaluated. To Propose, the resulting score and the $i\text{th}$ module’s instruction are inputted into the proposer LM to create a new instruction for module $i$. This is done for all $m$ modules. The set of $m$ generated instructions are then used to parameterize $\Phi$, and the parameterized program is evaluated. To Update, each instruction and the score is added to the history for each module. The OPRO sub-routine is run again with the updated histories to create a new set of instructions. We note that optimizers for each stage are provided with histories of module-level trajectories and proxy scores only. This process continues until the maximum number of iterations is reached. To ExtractOptimizedSets, the parameterization of $\Phi$ that scored highest is returned.
 :::
 
-我们希望把 OPRO 算法(Yang et al., 2023)扩展到任意 LM 程序 Φ,例如嵌入更大程序中的 $m \ge 1$ 个阶段。在 OPRO 中,提议器 LM 会得到"已提议指令及其分数"的历史,从而随时间学习提出更好的指令。为扩展 OPRO,我们首先考虑一种称为 Module-Level OPRO 的方法:假设程序分数足以代理单条指令的质量。换言之,尽管程序由 $m$ 条指令参数化,我们仍假设该分数对每条指令都有足够的代表性。Module-Level OPRO(图 3)的工作方式如下:
+我们希望把 OPRO 算法(Yang et al., 2023)扩展到任意 LM 程序 $\Phi$,例如嵌入更大程序中的 $m \ge 1$ 个阶段。在 OPRO 中,提议器 LM 会得到"已提议指令及其分数"的历史,从而随时间学习提出更好的指令。为扩展 OPRO,我们首先考虑一种称为 Module-Level OPRO 的方法:假设程序分数足以代理单条指令的质量。换言之,尽管程序由 $m$ 条指令参数化,我们仍假设该分数对每条指令都有足够的代表性。Module-Level OPRO(图 3)的工作方式如下:
 
-**Initialize**:用一条种子指令(seed instruction)参数化 Φ 的每个模块并评估。**Propose**:把得分与第 $i$ 个模块的指令输入提议器 LM,为模块 $i$ 生成新指令;对全部 $m$ 个模块逐一执行。随后这 $m$ 条生成的指令一起参数化 Φ,并评估参数化后的程序。**Update**:把每条指令与得分加入各模块的历史。再用更新后的历史重新运行 OPRO 子例程,生成新的一组指令。注意,每个阶段的优化器只能看到模块级轨迹与代理分数的历史。该过程持续到最大迭代数。**ExtractOptimizedSets**:返回得分最高的 Φ 参数化。
+**Initialize**:用一条种子指令(seed instruction)参数化 $\Phi$ 的每个模块并评估。**Propose**:把得分与第 $i$ 个模块的指令输入提议器 LM,为模块 $i$ 生成新指令;对全部 $m$ 个模块逐一执行。随后这 $m$ 条生成的指令一起参数化 $\Phi$,并评估参数化后的程序。**Update**:把每条指令与得分加入各模块的历史。再用更新后的历史重新运行 OPRO 子例程,生成新的一组指令。注意,每个阶段的优化器只能看到模块级轨迹与代理分数的历史。该过程持续到最大迭代数。**ExtractOptimizedSets**:返回得分最高的 $\Phi$ 参数化。
 
 #### 4.3 MIPRO
 
@@ -248,10 +248,10 @@ Bayesian optimization is known for its robustness to noise, as it effectively in
 贝叶斯优化以对噪声的鲁棒性著称,因为它把不确定性有效地纳入优化过程(Snoek et al., 2012)。因此我们提议在训练数据的 minibatch 上评估,而不是每轮都在全量数据上评估。这让我们能更高效地探索与利用参数配置。MIPRO 算法(图 4)如下:
 
 ::: en
-To Initialize, MIPRO bootstraps a set of N few-shot example sets and instructions per module using the Bootstrap Demonstration and Grounding strategies respectively, found in 3.1. Latent categorical variables representing the choice of few-shot examples and instructions for each module are initialized with a uniform prior. To Propose, we use the sampling rule from the Tree-structured Parzen Estimator (Bergstra et al., 2011) to select the instructions and few-shot examples used to parameterize Φ. To Update, this parameterized Φ is scored on a randomly selected mini-batch of B samples, and the scores are used to update the Estimator’s priors over parameter quality. To ExtractOptimizedSets, every S steps, the candidate parameterizations of Φ with the highest mean score over trials is evaluated on the full train-set. At the end, the highest scoring fully evaluated parameterization is returned as the optimal assignment.
+To Initialize, MIPRO bootstraps a set of $N$ few-shot example sets and instructions per module using the Bootstrap Demonstration and Grounding strategies respectively, found in 3.1. Latent categorical variables representing the choice of few-shot examples and instructions for each module are initialized with a uniform prior. To Propose, we use the sampling rule from the Tree-structured Parzen Estimator (Bergstra et al., 2011) to select the instructions and few-shot examples used to parameterize $\Phi$. To Update, this parameterized $\Phi$ is scored on a randomly selected mini-batch of $B$ samples, and the scores are used to update the Estimator’s priors over parameter quality. To ExtractOptimizedSets, every $S$ steps, the candidate parameterizations of $\Phi$ with the highest mean score over trials is evaluated on the full train-set. At the end, the highest scoring fully evaluated parameterization is returned as the optimal assignment.
 :::
 
-**Initialize**:MIPRO 分别用 3.1 节的自举示例与接地策略,为每个模块自举 $N$ 组少样本示例并准备 $N$ 条指令候选。表示"每个模块选用哪组少样本示例、哪条指令"的隐类别变量用均匀先验初始化。**Propose**:用树结构 Parzen 估计器(Tree-structured Parzen Estimator;Bergstra et al., 2011)的采样规则选择用于参数化 Φ 的指令与少样本示例。**Update**:在随机选取的 $B$ 个样本的 minibatch 上为参数化后的 Φ 评分,并用得分更新估计器对参数质量的先验。**ExtractOptimizedSets**:每隔 $S$ 步,把试验中平均得分最高的候选 Φ 参数化放到完整训练集上评估;最终返回经过完整评估、得分最高的参数化作为最优赋值。
+**Initialize**:MIPRO 分别用 3.1 节的自举示例与接地策略,为每个模块自举 $N$ 组少样本示例并准备 $N$ 条指令候选。表示"每个模块选用哪组少样本示例、哪条指令"的隐类别变量用均匀先验初始化。**Propose**:用树结构 Parzen 估计器(Tree-structured Parzen Estimator;Bergstra et al., 2011)的采样规则选择用于参数化 $\Phi$ 的指令与少样本示例。**Update**:在随机选取的 $B$ 个样本的 minibatch 上为参数化后的 $\Phi$ 评分,并用得分更新估计器对参数质量的先验。**ExtractOptimizedSets**:每隔 $S$ 步,把试验中平均得分最高的候选 $\Phi$ 参数化放到完整训练集上评估;最终返回经过完整评估、得分最高的参数化作为最优赋值。
 
 #### 4.4 其他 MIPRO 变体(Other MIPRO variants)
 
@@ -288,7 +288,7 @@ Program-Level OPRO provides the proposer LM with a history of full, multi-stage 
 **Program-Level OPRO** 向提议器 LM 提供完整多阶段轨迹的历史,依靠它把任务级分数的信用分配到程序各阶段。Module-level OPRO 内嵌了"各赋值之间没有相互依赖、跨模块的信用分配是均等"的假设,而 Program-level OPRO 假设 LM 在拿到长轨迹历史时能成功完成信用分配。这些都是很强的假设;尤其是,历史变长时其中的信息很可能丢失(Liu et al., 2023)。实验中我们选用 Module-level OPRO,因为 Program-Level OPRO 更复杂,且似乎没有带来额外性能收益。
 
 ::: en
-CA-OPRO “Coordinate-Ascent” OPRO (CA-OPRO) employs a greedy credit assignment approach to extend OPRO to multi-stage settings. It iterates through each module m in the program, proposes a new set of N instructions for m using Module-Level OPRO’s proposal function, and evaluates each proposal by keeping all other parameters in the program fixed. It then updates module m with the best evaluated instruction so far, and repeats with the next module. This entire process is then repeated D times. From initial experiments, we found CA-OPRO’s performance did not justify its inefficiency, so we focus our experiments on evaluating other methods more thoroughly.
+CA-OPRO “Coordinate-Ascent” OPRO (CA-OPRO) employs a greedy credit assignment approach to extend OPRO to multi-stage settings. It iterates through each module $m$ in the program, proposes a new set of $N$ instructions for $m$ using Module-Level OPRO’s proposal function, and evaluates each proposal by keeping all other parameters in the program fixed. It then updates module $m$ with the best evaluated instruction so far, and repeats with the next module. This entire process is then repeated $D$ times. From initial experiments, we found CA-OPRO’s performance did not justify its inefficiency, so we focus our experiments on evaluating other methods more thoroughly.
 :::
 
 **CA-OPRO**("坐标上升"OPRO,Coordinate-Ascent OPRO)采用贪心信用分配方式把 OPRO 扩展到多阶段设定。它遍历程序中的每个模块 $m$:用 Module-Level OPRO 的提议函数为 $m$ 提议 $N$ 条新指令,并在固定程序中所有其他参数的前提下逐一评估;随后把迄今为止评估最好的指令更新给模块 $m$,再处理下一个模块。整个过程再重复 $D$ 轮。初步实验发现 CA-OPRO 的性能配不上它的低效,因此我们把实验精力集中在更彻底地评估其他方法上。
@@ -351,7 +351,7 @@ Table 2 summarizes our main results, from which we derive five overarching lesso
 
 表 2 汇总了主结果,我们从中提炼出五条总体性 lesson。
 
-**表 2:5 次运行的平均结果,按"仅优化指令(即 0-shot 提示)、仅优化示例、两者都优化"分组。每列的最佳值在原文中以粗体标出,表示相对第二名具有 Wilcoxon 符号秩检验(p < .05)支持的显著最优;若显著性未确认,则多项并列加粗以表示性能相当。**
+**表 2:5 次运行的平均结果,按"仅优化指令(即 0-shot 提示)、仅优化示例、两者都优化"分组。每列的最佳值在原文中以粗体标出,表示相对第二名具有 Wilcoxon 符号秩检验($p < .05$)支持的显著最优;若显著性未确认,则多项并列加粗以表示性能相当。**
 
 **仅优化指令(0-shot)**
 
@@ -534,12 +534,12 @@ HotPotQA 与 ScoNe 用 50 次全量评估试验的预算优化(折合约 300 次
 #### B.3 优化器超参数(Optimizer Hyperparameters)
 
 ::: en
-Table 4 shows the number of instruction and / or few-shot demonstration candidates for each module (N) that 0-Shot MIPRO, Bayesian Bootstrap, and MIPRO were used to optimize over in our experiments. We note that these hyperparameters were not chosen with extensive sweeps, but were instead chosen built on intuition built over running past experiments. Our general rule of thumb was to set N to be < T/v, where T is the trial optimization budget, and v is the total number of variables we are optimizing over.
+Table 4 shows the number of instruction and / or few-shot demonstration candidates for each module ($N$) that 0-Shot MIPRO, Bayesian Bootstrap, and MIPRO were used to optimize over in our experiments. We note that these hyperparameters were not chosen with extensive sweeps, but were instead chosen built on intuition built over running past experiments. Our general rule of thumb was to set $N$ to be $< T/v$, where $T$ is the trial optimization budget, and $v$ is the total number of variables we are optimizing over.
 :::
 
-表 4 给出实验中 0-Shot MIPRO、Bayesian Bootstrap 与 MIPRO 所优化的"每模块指令和/或少样本示例候选数(N)"。说明:这些超参数并非经过大量扫描选出,而是基于过往实验积累的直觉。经验法则是令 $N < T/v$,其中 $T$ 是试验优化预算,$v$ 是被优化的变量总数。
+表 4 给出实验中 0-Shot MIPRO、Bayesian Bootstrap 与 MIPRO 所优化的"每模块指令和/或少样本示例候选数($N$)"。说明:这些超参数并非经过大量扫描选出,而是基于过往实验积累的直觉。经验法则是令 $N < T/v$,其中 $T$ 是试验优化预算,$v$ 是被优化的变量总数。
 
-**表 4:优化所用每模块候选数(N)。该超参数只适用于 0-Shot MIPRO、MIPRO 与 Bayesian Bootstrap 优化器;对其他优化器,探索的候选数等于试验数。**
+**表 4:优化所用每模块候选数($N$)。该超参数只适用于 0-Shot MIPRO、MIPRO 与 Bayesian Bootstrap 优化器;对其他优化器,探索的候选数等于试验数。**
 
 | 优化器 / 基准任务 | N |
 |---|---|
@@ -971,19 +971,19 @@ In this section we describe how each of the algorithms that we explore in this p
 ::: en
 Khattab et al. (2024) achieve exceptional results with an approach to LM program optimization that is centered around generating and filtering task demonstrations. This approach fits into our general framework and serves as a strong baseline in our experiments.
 
-For this optimizer, we assume that every prompt p_i used by Φ has K variables over demonstrations {d_i1, . . . , d_iK}.
+For this optimizer, we assume that every prompt $p_i$ used by $\Phi$ has $K$ variables over demonstrations $\{d_{i1}, \ldots, d_{iK}\}$.
 
 1. Initialize:
-(a) The hyperparameters θ are the number of correct examples to bootstrap and the number of demonstrations to use for each module.
-(b) Given an (x, y) ∈ D, we run Φ(x). The full trace of each run provides a value for each module-level demonstration variable. If the output of the model is equivalent to y, we assume the demonstrations to be valid and add them to a global store A.
-2. Propose: We sample demonstrations D from A (according to the hyperparameters) and use these to create a partial assignment D ↦ D from demonstration variables to demonstrations.
-3. Update: The partial assignment D ↦ D is added to a global store B with its evaluation score on the dev set.
-4. ExtractOptimizedSets: The top-scoring assignment in B is used to create the optimized program.
+(a) The hyperparameters $\theta$ are the number of correct examples to bootstrap and the number of demonstrations to use for each module.
+(b) Given an $(x, y) \in \mathcal{D}$, we run $\Phi(x)$. The full trace of each run provides a value for each module-level demonstration variable. If the output of the model is equivalent to $y$, we assume the demonstrations to be valid and add them to a global store $A$.
+2. Propose: We sample demonstrations $D$ from $A$ (according to the hyperparameters) and use these to create a partial assignment $\mathbf{D} \mapsto D$ from demonstration variables to demonstrations.
+3. Update: The partial assignment $\mathbf{D} \mapsto D$ is added to a global store $B$ with its evaluation score on the dev set.
+4. ExtractOptimizedSets: The top-scoring assignment in $B$ is used to create the optimized program.
 :::
 
 Khattab et al. (2024) 以一种围绕"生成并过滤任务示例"展开的 LM 程序优化方法取得了出色结果。该方法契合我们的通用框架,并在实验中充当强基线。
 
-对该优化器,我们假设 Φ 使用的每个提示 $p_i$ 都有 $K$ 个示例变量 $\{d_{i1},\dots,d_{iK}\}$。
+对该优化器,我们假设 $\Phi$ 使用的每个提示 $p_i$ 都有 $K$ 个示例变量 $\{d_{i1},\dots,d_{iK}\}$。
 
 1. **Initialize**:
    (a) 超参数 $\theta$ 为:要自举的正确示例数量,以及每个模块使用的示例数量。
@@ -995,16 +995,16 @@ Khattab et al. (2024) 以一种围绕"生成并过滤任务示例"展开的 LM �
 #### F.2 Single-module OPRO(单模块 OPRO)
 
 ::: en
-The goal of OPRO is to find optimal instruction for a given task. We begin with the single-module case covered in the original paper. We require only that the prompt for this single module have a variable ι for task instructions.
+The goal of OPRO is to find optimal instruction for a given task. We begin with the single-module case covered in the original paper. We require only that the prompt for this single module have a variable $\iota$ for task instructions.
 
 The starting point for OPRO is a meta-prompt, which gives the state of the optimizer at each iteration. The meta-prompt consists of meta-instructions, task instructions with their scores from training data evaluations, and task exemplars. The model is asked to generate a new candidate task instruction that is different from the ones already included in the meta-prompt.² This is scored, and then the meta-prompt is updated with the (possibly) revised set of top-scoring task instructions.
 
 1. Initialize:
-(a) The hyperparameters θ are the meta-instructions, a seed task instructions, the maximum number of scored task instructions to include in prompts, a function for choosing exemplars from D, and any hyperparameters for the underlying LM.
-(b) The dataset D is used to score Φ_{ι↦s}. This assignment–score pair is stored in a global variable A and added into the meta-prompt.
-2. Propose: The meta-prompt is used to generate a new candidate instruction s′. This forms a partial assignment function ι ↦ s′.
-3. Update: The partial assignment ι ↦ s′ is added to A with its score, and the top-scoring assignments in A are used in the updated meta-prompt.
-4. ExtractOptimizedSets: A top-scoring partial assignment ι ↦ s_i is extracted from A.
+(a) The hyperparameters $\theta$ are the meta-instructions, a seed task instruction $s$, the maximum number of scored task instructions to include in prompts, a function for choosing exemplars from $\mathcal{D}$, and any hyperparameters for the underlying LM.
+(b) The dataset $\mathcal{D}$ is used to score $\Phi_{\iota\mapsto s}$. This assignment–score pair is stored in a global variable $A$ and added into the meta-prompt.
+2. Propose: The meta-prompt is used to generate a new candidate instruction $s'$. This forms a partial assignment function $\iota \mapsto s'$.
+3. Update: The partial assignment $\iota \mapsto s'$ is added to $A$ with its score, and the top-scoring assignments in $A$ are used in the updated meta-prompt.
+4. ExtractOptimizedSets: A top-scoring partial assignment $\iota \mapsto s_i$ is extracted from $A$.
 :::
 
 OPRO 的目标是为给定任务找到最优指令。我们先从原论文覆盖的单模块情形入手,只要求该模块的提示有一个任务指令变量 $\iota$。
@@ -1023,19 +1023,19 @@ OPRO 的起点是一个元提示(meta-prompt),它给出优化器在每轮迭代�
 #### F.3 Module-Level History Based(模块级基于历史)
 
 ::: en
-How can we extend OPRO to case where we have an LM program Φ with m > 1 stages? We assume that each prompt template p_i used by Φ has a variable for instructions, and our goal is to optimize each one. This raises a problem of credit assignment: we have only task-level labels and cannot be sure how the instruction for each module contributes to assigning these labels correctly.
+How can we extend OPRO to case where we have an LM program $\Phi$ with $m > 1$ stages? We assume that each prompt template $p_i$ used by $\Phi$ has a variable for instructions, and our goal is to optimize each one. This raises a problem of credit assignment: we have only task-level labels and cannot be sure how the instruction for each module contributes to assigning these labels correctly.
 
 To begin to address this, we make the simplifying assumption that each instruction contributes equally to the score achieved by the entire program. This leads to a very simple modification of single-module OPRO:
 
 1. Initialize:
-(a) We now have a single meta-prompt per module, each with hyperparameters θ as described for OPRO. Each module has instruction variable ι_i and a seed instruction s_i.
-(b) The dataset D is used to score Φ[ι_1 ↦ s_1, . . . ι_m ↦ s_m]. Call this global score r. Each ι_i ↦ s_i is added to the global store A with r as its score.
-2. Propose: The meta-prompts are used to generate candidate instructions s′_1 . . . s′_m. These create a partial assignment [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m].
-3. Update: As in single-module OPRO, but with each ι_i . . . s′_i used for its respective module’s meta-prompt.
-4. ExtractOptimizedSets: As in single-module OPRO, again with each ι_i . . . s′_i used for its respective module’s meta-prompt.
+(a) We now have a single meta-prompt per module, each with hyperparameters $\theta$ as described for OPRO. Each module has instruction variable $\iota_i$ and a seed instruction $s_i$.
+(b) The dataset $\mathcal{D}$ is used to score $\Phi_{[\iota_1 \mapsto s_1, \ldots \iota_m \mapsto s_m]}$. Call this global score $r$. Each $\iota_i \mapsto s_i$ is added to the global store $A$ with $r$ as its score.
+2. Propose: The meta-prompts are used to generate candidate instructions $s'_1 \ldots s'_m$. These create a partial assignment $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$.
+3. Update: As in single-module OPRO, but with each $\iota_i \ldots s'_i$ used for its respective module’s meta-prompt.
+4. ExtractOptimizedSets: As in single-module OPRO, again with each $\iota_i \ldots s'_i$ used for its respective module’s meta-prompt.
 :::
 
-如何把 OPRO 扩展到含 $m > 1$ 个阶段的 LM 程序 Φ?我们假设 Φ 使用的每个提示模板 $p_i$ 都有一个指令变量,目标是优化每一条。这引出信用分配问题:我们只有任务级标签,无法确定每个模块的指令对正确标注这些标签的贡献。
+如何把 OPRO 扩展到含 $m > 1$ 个阶段的 LM 程序 $\Phi$?我们假设 $\Phi$ 使用的每个提示模板 $p_i$ 都有一个指令变量,目标是优化每一条。这引出信用分配问题:我们只有任务级标签,无法确定每个模块的指令对正确标注这些标签的贡献。
 
 作为初步解决,我们做一个简化假设:每条指令对整个程序的得分贡献均等。于是得到对单模块 OPRO 的一个极简修改:
 
@@ -1054,11 +1054,11 @@ Our Module-level adaptation of OPRO makes the credit assignment assumption that 
 In Program-level OPRO we return to the single metaprompt setting of single-module OPRO from the original paper. We make a small modification such that the LLM proposer sees all the instructions in an LM program in order to produce the instructions for all other modules. With this information we hypothesize that a very capable LLM could perform credit assignment and determine which instructions need the most significant modifications. We adapt Single-module OPRO:
 
 1. Initialize:
-(a) We have one meta-prompt for the entire program, with hyperparameters θ. Each module has instruction variable ι_i and a seed instruction s_i.
-(b) The dataset D is used to score Φ[ι_1 ↦ s_1, . . . ι_m ↦ s_m]. Call this global score r. The partial assignment of all instructions [ι_1 ↦ s_1, . . . , ι_m ↦ s_m] is added to the global store A with r as its score.
-2. Propose: The single meta-prompt is called once to generate candidate instructions s′_1 . . . s′_m. This creates a partial assignment [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m].
-3. Update: The partial assignment [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m] is added to A with its score, and the top-scoring assignments in A are used in the updated meta-prompt.
-4. ExtractOptimizedSets: A top-scoring partial assignment [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m] is extracted from A.
+(a) We have one meta-prompt for the entire program, with hyperparameters $\theta$. Each module has instruction variable $\iota_i$ and a seed instruction $s_i$.
+(b) The dataset $\mathcal{D}$ is used to score $\Phi_{[\iota_1 \mapsto s_1, \ldots \iota_m \mapsto s_m]}$. Call this global score $r$. The partial assignment of all instructions $[\iota_1 \mapsto s_1, \ldots \iota_m \mapsto s_m]$ is added to the global store $A$ with $r$ as its score.
+2. Propose: The single meta-prompt is called once to generate candidate instructions $s'_1 \ldots s'_m$. This creates a partial assignment $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$.
+3. Update: The partial assignment $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$ is added to $A$ with its score, and the top-scoring assignments in $A$ are used in the updated meta-prompt.
+4. ExtractOptimizedSets: A top-scoring partial assignment $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$ is extracted from $A$.
 :::
 
 我们的模块级 OPRO 改编假设每条指令对得分的贡献均等。实践中往往并非如此——一个表现糟糕的模块可以毁掉整个程序的性能。为此我们尝试回答:LLM 能否对多阶段程序中的各条指令做信用分配?
@@ -1078,11 +1078,11 @@ In Program-level OPRO we return to the single metaprompt setting of single-modul
 To abstract the credit assignment away from the LLM itself we also propose the use of a Bayesian Surrogate model for estimating which latent variables are most impactful and useful for the final assignment. We name this particular algorithm MIPRO (Multi-prompt Instruction PRoposal Optimizer):
 
 1. Initialize:
-(a) MIPRO proposes a complete set of T instructions per module {[ι_1,m, . . . ι_t,m]}^M_{m=1} using the proposal hyperparameters θ and bootstraps a complete set of K task demonstrations per module {[d_1,m, . . . d_k,m]}^M_{m=1} all upfront.
+(a) MIPRO proposes a complete set of $T$ instructions per module $\{[\iota_{1,m}, \ldots \iota_{t,m}]\}^{M}_{m=1}$ using the proposal hyperparameters $\theta$ and bootstraps a complete set of $K$ task demonstrations per module $\{[d_{1,m}, \ldots d_{k,m}]\}^{M}_{m=1}$ all upfront.
 (b) All latent variables in the Bayesian Model are initialized with a uniform prior for utility.
-2. Propose: We use the sampling rule from the Tree Structured Parzen Estimator (Bergstra et al., 2011) to propose a partial assignment of instructions [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m] and demonstrations [d_{1..k,1} ↦ s′_{1..k,1}, . . . , d_{1..k,m} ↦ s′_{1..k,m}]
-3. Update: The partial assignments [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m] and [d_{1..k,1} ↦ s′_{1..k,1}, . . . , d_{1..k,m} ↦ s′_{1..k,m}] are used to update the Bayesian model such that the weight over good candidates increases and the weight of bad candidates decreases.
-4. ExtractOptimizedSets: For each latent variable to parameterize Φ, the highest probability candidates are selected from the Bayesian model and evaluated on a Validation set to return the optimal assignment [ι_1 ↦ s′_1, . . . , ι_m ↦ s′_m] and demonstrations [d_{1..k,1} ↦ s′_{1..k,1}, . . . , d_{1..k,m} ↦ s′_{1..k,m}].
+2. Propose: We use the sampling rule from the Tree Structured Parzen Estimator (Bergstra et al., 2011) to propose a partial assignment of instructions $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$ and demonstrations $[d_{1..k,1} \mapsto s'_{1..k,1}, \ldots, d_{1..k,m} \mapsto s'_{1..k,m}]$
+3. Update: The partial assignments $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$ and $[d_{1..k,1} \mapsto s'_{1..k,1}, \ldots, d_{1..k,m} \mapsto s'_{1..k,m}]$ are used to update the Bayesian model such that the weight over good candidates increases and the weight of bad candidates decreases.
+4. ExtractOptimizedSets: For each latent variable to parameterize $\Phi$, the highest probability candidates are selected from the Bayesian model and evaluated on a Validation set to return the optimal assignment $[\iota_1 \mapsto s'_1, \ldots, \iota_m \mapsto s'_m]$ and demonstrations $[d_{1..k,1} \mapsto s'_{1..k,1}, \ldots, d_{1..k,m} \mapsto s'_{1..k,m}]$.
 :::
 
 为了把信用分配从 LLM 本身抽象出来,我们还提出用贝叶斯代理模型来估计哪些隐变量对最终赋值影响最大、最有用。我们把这一算法命名为 MIPRO(Multi-prompt Instruction PRoposal Optimizer):
@@ -1092,7 +1092,7 @@ To abstract the credit assignment away from the LLM itself we also propose the u
    (b) 贝叶斯模型中的全部隐变量以均匀效用先验初始化。
 2. **Propose**:用树结构 Parzen 估计器(Bergstra et al., 2011)的采样规则,提议指令的部分赋值 $[\iota_1\mapsto s'_1,\dots,\iota_m\mapsto s'_m]$ 与示例的部分赋值 $[d_{1..k,1}\mapsto s'_{1..k,1},\dots,d_{1..k,m}\mapsto s'_{1..k,m}]$。
 3. **Update**:用这两个部分赋值更新贝叶斯模型,使好候选的权重上升、坏候选的权重下降。
-4. **ExtractOptimizedSets**:对每个用于参数化 Φ 的隐变量,从贝叶斯模型中选出概率最高的候选,在验证集上评估,返回最优的指令赋值 $[\iota_1\mapsto s'_1,\dots,\iota_m\mapsto s'_m]$ 与示例赋值 $[d_{1..k,1}\mapsto s'_{1..k,1},\dots,d_{1..k,m}\mapsto s'_{1..k,m}]$。
+4. **ExtractOptimizedSets**:对每个用于参数化 $\Phi$ 的隐变量,从贝叶斯模型中选出概率最高的候选,在验证集上评估,返回最优的指令赋值 $[\iota_1\mapsto s'_1,\dots,\iota_m\mapsto s'_m]$ 与示例赋值 $[d_{1..k,1}\mapsto s'_{1..k,1},\dots,d_{1..k,m}\mapsto s'_{1..k,m}]$。
 
 ### 附录 G 优化结果(Optimization Results)
 
