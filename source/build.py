@@ -430,9 +430,11 @@ def preprocess_bilingual(text: str) -> str:
     and shield LaTeX math from markdown mangling with placeholder tokens."""
     text = align_display_math(text)
     def repl(m):
-        esc = html.escape(m.group(1).strip()).replace("\n", "<br>")
-        esc = EN_ESCAPE.sub(r"\1", esc)            # 英文栏按纯文本显示:Markdown 的转义反斜杠(作者名后的 \*、提示词里的 \#)不该露出来
-        esc = EN_BOLD.sub(r"<strong>\1</strong>", esc)   # 抽取时按字体转写的 **粗体** 显示成粗体
+        # 英文栏按纯文本显示:先还原 Markdown 的转义反斜杠(作者名后的 \*、提示词里的 \#、JSON 里的 \"),再配对粗体,
+        # 最后才转义、把换行换成 <br>——粗体只会在同一行内配对,不会把上一行落单的 ** 和下一行的配成一对
+        raw = EN_ESCAPE.sub(r"\1", m.group(1).strip()).replace("\x01", "").replace("\x02", "")
+        esc = html.escape(EN_BOLD.sub("\x01\\1\x02", raw)).replace("\n", "<br>")
+        esc = esc.replace("\x01", "<strong>").replace("\x02", "</strong>")   # 抽取时按字体转写的 **粗体** 显示成粗体
         return f'<div class="en-orig"><span class="en-tag">EN</span><p>{esc}</p></div>'
     # 先保护公式,再转义英文栏:否则英文栏里的公式会被转义两次(公式里的 < 变成字面的 &lt;,KaTeX 解析失败)
     # 正文里的美元金额写成 \$109.0:这个 $ 不是公式定界符。否则它后面 200 字符内一出现公式,两个 $ 就会被配成
@@ -1165,7 +1167,8 @@ def main():
         <li><b>翻译策略</b>:论文正文(摘要至结论,多数含实质附录)逐段英文原文+中文全译;参考文献列表不译;博客服从原文结构全文中译。</li>
         <li><b>清单来源</b>:阅读清单以 <a href="https://cs329z.stanford.edu/" target="_blank" rel="noopener">课程官网</a> 为准。「官网清单」= 官网当前列出的材料;「官网已下架」= 开课前(2026-09-14)清单中、官网后来移除的材料,译文保留备查。官网每讲分「Readings」与「Additional readings」两档;本站按讲次全部列出、按官网顺序排列,Additional readings 档的条目标「官网补充阅读」,本站不另做重要度标注。</li>
         <li><b>时效说明</b>:首批材料下载于 2026-09-14(开课前);开课后官网新增的阅读材料、讲义(slides)、作业(HW1、HW2)与课程录像陆续同步收录(见「课程讲义」「课程作业」)。阅读清单最近一次与官网核对:{OFFICIAL_SYNCED}。</li>
-        <li><b>版权</b>:原文版权归原作者及机构所有,AI 辅助译文仅供个人学习研究使用,请勿商用。</li>
+        <li><b>非官方</b>:本站是非官方的中文学习项目,与斯坦福大学、课程团队及各位作者没有隶属关系,也不代表他们的观点。</li>
+        <li><b>版权</b>:论文原文、课程讲义、作业与录像的版权归原作者、课程方及各自机构所有;本站的 AI 辅助译文与中文讲义仅供个人学习研究使用,请勿商用。</li>
       </ul>
     </div>
   </section>

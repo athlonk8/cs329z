@@ -56,7 +56,10 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 python3 check_notes.py [--sections]   # 讲义里带页码的数字逐个回到讲义 PDF 上核对;--sections 连没写页码的句子也按小节页码范围核(需要 poppler 的 pdftotext)
 python3 check_labs.py                 # 每个实验拷到空目录跑两遍:输出逐字可复现、README 里贴的输出属实、脚本只用标准库
 python3 check_urls.py site            # 构建后跑:本站页面里的站外链接逐个请求一遍(需联网;403 / 429 多半是对方反爬,要用浏览器确认)
+python3 check_translation.py         # 对照页中英数字一致性:英文块和中文段里的数字逐块比对,报出疑似抄错一位的
 ```
+
+改了对照页的译文,跑 `python3 check_translation.py <文件关键词>` 只查那一篇。它只能发现「抄错一位」的数,整段漏掉的数和差得远的错数发现不了,数字还是要在翻译时对着原文核。
 
 `check_notes.py` 报出来的条目需要对照原页人工判断:读图得到的数和讲义自己算出来的数,文字层里本来就没有,不是错;页码引偏、数字抄错才是。
 
