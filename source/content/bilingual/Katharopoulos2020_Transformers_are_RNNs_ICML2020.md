@@ -403,10 +403,10 @@ This property opens a multitude of directions for future research regarding the 
 这一性质为 RNN 与 Transformer 中信息的存储与提取开辟了众多研究方向。另一条值得探索的路线与线性注意力特征映射的选择有关。例如，用随机傅里叶特征（random Fourier features）近似 RBF 核，可以让我们使用以 softmax 注意力预训练的模型。
 
 ::: en
-Acknowledgements. Angelos Katharopoulos was supported by the Swiss National Science Foundation under grant numbers FNS-30209 ”ISUL” and FNS-30224 ”CORTI”. Apoorv Vyas was supported by the Swiss National Science Foundation under grant number FNS-30213 ”SHISSM”. Nikolaos Pappas was supported by the Swiss National Science Foundation under grant number P400P2 183911 ”UNISON”.
+Acknowledgements. Angelos Katharopoulos was supported by the Swiss National Science Foundation under grant numbers FNS-30209 “ISUL” and FNS-30224 “CORTI”. Apoorv Vyas was supported by the Swiss National Science Foundation under grant number FNS-30213 “SHISSM”. Nikolaos Pappas was supported by the Swiss National Science Foundation under grant number P400P2 183911 “UNISON”.
 :::
 
-致谢：Angelos Katharopoulos 受瑞士国家科学基金会资助（资助号 FNS-30209 ”ISUL” 与 FNS-30224 ”CORTI”）。Apoorv Vyas 受瑞士国家科学基金会资助（资助号 FNS-30213 ”SHISSM”）。Nikolaos Pappas 受瑞士国家科学基金会资助（资助号 P400P2 183911 ”UNISON”）。
+致谢：Angelos Katharopoulos 受瑞士国家科学基金会资助（资助号 FNS-30209 “ISUL” 与 FNS-30224 “CORTI”）。Apoorv Vyas 受瑞士国家科学基金会资助（资助号 FNS-30213 “SHISSM”）。Nikolaos Pappas 受瑞士国家科学基金会资助（资助号 P400P2 183911 “UNISON”）。
 
 ## 要点速览
 

@@ -55,6 +55,7 @@ python3 -m http.server -d site 8329 # 本地预览 http://127.0.0.1:8329
 ```bash
 python3 check_notes.py [--sections]   # 讲义里带页码的数字逐个回到讲义 PDF 上核对;--sections 连没写页码的句子也按小节页码范围核(需要 poppler 的 pdftotext)
 python3 check_labs.py                 # 每个实验拷到空目录跑两遍:输出逐字可复现、README 里贴的输出属实、脚本只用标准库
+python3 check_urls.py site            # 构建后跑:本站页面里的站外链接逐个请求一遍(需联网;403 / 429 多半是对方反爬,要用浏览器确认)
 ```
 
 `check_notes.py` 报出来的条目需要对照原页人工判断:读图得到的数和讲义自己算出来的数,文字层里本来就没有,不是错;页码引偏、数字抄错才是。
@@ -85,7 +86,7 @@ python3 check_labs.py                 # 每个实验拷到空目录跑两遍:输
 1. `python3 source/sync_official.py` 会列出需要补的东西:新挂的 slides(给出下载地址)、没有中文标题的新讲次、新的截止日期
 2. 下载 PDF 放入仓库根目录 `slides/`(文件名与官网一致,如 `lectureNN.pdf`);若该讲在 `source/build.py` 的 `LECTURE_ZH` 里没有中文标题,补一行
 3. 新讲次还需要中文标题与中文简介:`source/build.py` 的 `LECTURE_ZH`(或 `VIDEO_ZH`),以及 `source/data/lecture_intro_zh.json`(官网英文简介的译文,讲次页面用)
-4. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署
+4. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署;顺手跑一次 `python3 source/check_urls.py .`(在仓库根目录,检查已部署页面里的官网链接都还打得开)
 
 ## 其他
 

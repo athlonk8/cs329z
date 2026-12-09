@@ -143,13 +143,14 @@ def audit(key, ocr_dir, wide):
                 if not counted(chunk, m):
                     continue
                 num, pos = m.group(1), m.start()
-                _, a, b = min(refs, key=lambda r: min(abs(r[0] - pos), abs(r[0] + 3 - pos)))
-                b = min(b, a + 12)
+                near = min(refs, key=lambda r: min(abs(r[0] - pos), abs(r[0] + 3 - pos)))[0]
+                span = sorted({n for r0, a, b in refs if abs(r0 - near) <= 9 for n in range(a, min(b, a + 12) + 1)})
+                a, b = span[0], span[-1]                    # 「(p72、p76)」这种并列引用合在一起算
                 total += 1
-                if norm(num) in norm("".join(pages.text(n) for n in range(a, b + 1))):
+                if norm(num) in norm("".join(pages.text(n) for n in span)):
                     continue
                 ctx = chunk[max(0, pos - 34):pos + len(num) + 10].replace("\n", " ")
-                if all(len(norm(pages.text(n))) < 110 for n in range(a, b + 1)):
+                if all(len(norm(pages.text(n))) < 110 for n in span):
                     C.append((a, b, num, ctx)); read_from_fig += 1
                 elif norm(num) in norm(pages.text(a - 1) + pages.text(b + 1)):
                     B.append((a, b, num, ctx))

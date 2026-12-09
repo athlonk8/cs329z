@@ -420,12 +420,19 @@ def align_display_math(text: str) -> str:
     out.append(text[pos:])
     return "".join(out)
 
+# 英文栏里的 Markdown 痕迹:**粗体**(两头不贴空白、中间没有星号)显示成粗体;\* \# \" 这类转义还原成字符本身。
+# \n 不算转义——论文原文里常有「```python\n(code)\n```」这种写法,要照原样显示。
+EN_BOLD = re.compile(r"\*\*(?=\S)([^*\n]{1,600}?)(?<=\S)\*\*")
+EN_ESCAPE = re.compile(r"\\([*_#%&\"'])")
+
 def preprocess_bilingual(text: str) -> str:
     """Turn '::: en ... :::' blocks into styled raw-HTML English-original blocks,
     and shield LaTeX math from markdown mangling with placeholder tokens."""
     text = align_display_math(text)
     def repl(m):
         esc = html.escape(m.group(1).strip()).replace("\n", "<br>")
+        esc = EN_ESCAPE.sub(r"\1", esc)            # 英文栏按纯文本显示:Markdown 的转义反斜杠(作者名后的 \*、提示词里的 \#)不该露出来
+        esc = EN_BOLD.sub(r"<strong>\1</strong>", esc)   # 抽取时按字体转写的 **粗体** 显示成粗体
         return f'<div class="en-orig"><span class="en-tag">EN</span><p>{esc}</p></div>'
     # 先保护公式,再转义英文栏:否则英文栏里的公式会被转义两次(公式里的 < 变成字面的 &lt;,KaTeX 解析失败)
     # 正文里的美元金额写成 \$109.0:这个 $ 不是公式定界符。否则它后面 200 字符内一出现公式,两个 $ 就会被配成
