@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """生成讲义里的原创示意图(diagrams/*.svg)。
 
-讲义里用「::: diagram <文件名>」引用,build.py 构建时把 SVG 内嵌进页面。图里只写 class,颜色全部由
+讲义里用「::: diagram <文件名>」引用,build.py 构建时把 SVG 内嵌进页面。文件名用「讲次_名字」,如 l03_rag_pipeline。图里只写 class,颜色全部由
 assets/style.css 里的 .diagram 规则给出,深色模式自动换色。坐标用 viewBox 单位(1 单位 ≈ 1 像素,
 宽 920 正好是讲义正文宽度),盒子宽度按文字自适应。
 
@@ -17,6 +17,7 @@ assets/style.css 里的 .diagram 规则给出,深色模式自动换色。坐标�
 """
 import html
 import math
+import re
 import pathlib
 import sys
 
@@ -41,10 +42,14 @@ def tw(s, size=14, mono=False):
                else 0.6 if mono else 0.56 for ch in s) * size
 
 
+_TEXTS = []        # 当前这张图里写过的文字,几何检查用:[x, y, class, 对齐, 纯文本, 所属盒子, 有没有垫底]
+
+
 def T(x, y, s, cls="t", anchor="middle", raw=False):
     """文字;y 是首行基线,\\n 分行(行距 = 字号 × 1.45)。raw=True 时 s 是已经拼好的 tspan 内容。"""
     body = s if raw else "".join(f'<tspan x="{x}" dy="{0 if i == 0 else round(SIZE.get(cls, 14) * 1.45, 1)}">{esc(l)}</tspan>'
                                  for i, l in enumerate(s.split("\n")))
+    _TEXTS.append([x, y, cls, anchor, html.unescape(re.sub(r"<[^>]+>", "", s)), None, False])
     return f'<text x="{x}" y="{y}" class="{cls}" text-anchor="{anchor}">{body}</text>'
 
 
@@ -93,6 +98,8 @@ def box(cx, cy, label, cls="nd", w=None, h=None, sub=None, pad=18, rx=9, tc="t")
     else:
         n = len(label.split("\n"))
         out.append(T(cx, cy + size * 0.36 + (n - 1) * size * 1.45 / 2, label, tc))
+    for t in _TEXTS[-2:] if sub else _TEXTS[-1:]:
+        t[5] = b
     return "".join(out), b
 
 
@@ -101,14 +108,19 @@ def diamond(cx, cy, s, w=None, h=62):
     w = round(max(w or 0, tw(s) * 1.45 + 20, tw(s) + 76))
     b = {"x0": cx - w / 2, "x1": cx + w / 2, "y0": cy - h / 2, "y1": cy + h / 2, "cx": cx, "cy": cy, "w": w, "h": h,
          "label": s, "diamond": True}
-    return (f'<polygon points="{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}" class="nd llm"/>'
-            + T(cx, cy + 5, s, "t")), b
+    svg = (f'<polygon points="{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}" class="nd llm"/>'
+           + T(cx, cy + 5, s, "t"))
+    _TEXTS[-1][5] = b
+    return svg, b
 
 
 class Fig:
     def __init__(self, w, h, title="", desc=""):
         self.w, self.h, self.o, self.title, self.desc = w, h, [], title, desc
-        self.boxes, self.arrows = [], []     # 几何检查用:所有盒子、所有带箭头的连线
+        global _TEXTS
+        _TEXTS = []                          # 这张图里写过的文字(由 T 登记)
+        self.texts = _TEXTS
+        self.boxes, self.arrows, self.paths = [], [], []     # 几何检查用:所有盒子、带箭头的连线、所有连线
 
     def add(self, *parts):
         self.o.extend(p for p in parts if p)
@@ -121,8 +133,11 @@ class Fig:
             self.add(T(x + 14, y + 23, title, "tt", "start"))
         return self
 
-    def text(self, x, y, s, cls="t", anchor="middle", raw=False):
-        return self.add(T(x, y, s, cls, anchor, raw))
+    def text(self, x, y, s, cls="t", anchor="middle", raw=False, inside=None):
+        """写一段文字;inside=某个盒子,表示这段文字是特意写在这个盒子里的(几何检查就不把它当成压在盒子上)。"""
+        out = self.add(T(x, y, s, cls, anchor, raw))
+        _TEXTS[-1][5] = inside
+        return out
 
     def box(self, *a, **k):
         svg, b = box(*a, **k)
@@ -137,6 +152,7 @@ class Fig:
         return b
 
     def line(self, p, cls="ln", r=9):
+        self.paths.append(pts(p))
         return self.add(f'<path class="{cls}" d="{path(p, r)}"/>')
 
     def arrow(self, p, cls="ln", mk="a", r=9):
@@ -145,6 +161,7 @@ class Fig:
         if not mk.endswith("2") and gap < HEAD[""][0] + 2:
             mk += "2"        # 两个盒子贴得很近:换小号箭头,免得三角头伸进两边的盒子
         self.arrows.append((p, mk))
+        self.paths.append(p)
         return self.add(f'<path class="{cls}" d="{path(p, r)}" marker-end="url(#{mk})"/>')
 
     # 常用走向:从盒子 a 的某一边中点连到盒子 b 的某一边中点
@@ -174,7 +191,9 @@ class Fig:
             n = len(s.split("\n"))
             self.add(f'<rect x="{round(x - w / 2 if anchor == "middle" else x - 6)}" y="{y - 13}" width="{round(w)}" '
                      f'height="{round(n * 18.1 - 3)}" class="bg"/>')
-        return self.add(T(x, y, s, cls, anchor))
+        out = self.add(T(x, y, s, cls, anchor))
+        _TEXTS[-1][6] = bool(bg)
+        return out
 
     def svg(self):
         head = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.w} {self.h}" role="img" '
@@ -213,9 +232,42 @@ def _inside(b, x, y, pad=0.3):
     return b["x0"] + pad < x < b["x1"] - pad and b["y0"] + pad < y < b["y1"] - pad
 
 
+def _text_box(t):
+    """一段文字大致占的地方 → (x0, y0, x1, y1):宽度按 tw() 估,高度从基线上方 0.92 个字号到下方 0.22 个字号。"""
+    x, y, cls, anchor, s = t[:5]
+    size = SIZE.get(cls, 14)
+    lines = s.split("\n")
+    w = max(tw(l, size, cls == "m") for l in lines) + (3 if cls in ("tb", "tt") else 0)
+    x0 = x - w / 2 if anchor == "middle" else x - w if anchor == "end" else x
+    return x0, y - size * 0.92, x0 + w, y + size * 0.22 + (len(lines) - 1) * size * 1.45
+
+
+def _hits(b, r):
+    """文字的占位矩形 r 是否压在盒子 b 上(菱形按真正的菱形算,不按外接矩形)。"""
+    box = (b["x0"], b["y0"], b["x1"], b["y1"])
+    if not b.get("diamond"):
+        return _overlap(r, box)
+    if not _overlap(r, box, -2):
+        return False
+    for i in range(11):
+        for j in range(5):
+            x, y = r[0] + (r[2] - r[0]) * i / 10, r[1] + (r[3] - r[1]) * j / 4
+            if abs(x - b["cx"]) / (b["w"] / 2) + abs(y - b["cy"]) / (b["h"] / 2) < 0.97:
+                return True
+    return False
+
+
+def _overlap(a, b, tol=1.5):
+    """两个矩形是否明显重叠:两个方向都叠超过 tol 才算,容忍估算误差。"""
+    return min(a[2], b[2]) - max(a[0], b[0]) > tol and min(a[3], b[3]) - max(a[1], b[1]) > tol
+
+
 def lint(name, f):
-    """几何检查:箭头的三角头不许伸进任何盒子(尖端正好落在盒沿上不算)。盒子贴得太近时三角头会戳进
-    上一格的文字里;短间隙 arrow() 会自动换小号箭头,连小号都放不下就得把盒子挪开。→ 问题描述列表"""
+    """几何检查(文字的占位都是估算,所以只报明显的问题)。→ 问题描述列表
+    - 箭头的三角头不许伸进任何盒子(尖端正好落在盒沿上不算)。盒子贴得太近时三角头会戳进上一格的文字里;
+      短间隙 arrow() 会自动换小号箭头,连小号都放不下就得把盒子挪开
+    - 文字不许超出画布、不许互相叠、不属于任何盒子的文字不许压在盒子上
+    - 连线不许穿过没有垫底的文字(label(…, bg=True) 是特意压在连线上的,不算)"""
     bad = []
     for p, mk in f.arrows:
         (qx, qy), (px, py) = p[-2], p[-1]
@@ -235,11 +287,38 @@ def lint(name, f):
                         hit.append(b["label"])
         if hit:
             bad.append(f"{name}:箭头 {p[0]} → {p[-1]} 的三角头伸进了「{'」「'.join(hit)}」(间隙太短,把盒子挪开)")
+    tb = [_text_box(t) for t in f.texts]
+    for i, t in enumerate(f.texts):
+        r, what = tb[i], t[4].replace("\n", "")[:12]
+        if r[0] < -1 or r[1] < -1 or r[2] > f.w + 1 or r[3] > f.h + 1:
+            bad.append(f"{name}:文字「{what}」超出画布")
+        for j in range(i + 1, len(f.texts)):
+            if t[5] is not None and t[5] is f.texts[j][5]:
+                continue                       # 同一个盒子的标题和副标题,本来就该挨着
+            if _overlap(r, tb[j]):
+                bad.append(f"{name}:文字「{what}」和「{f.texts[j][4][:12]}」叠在一起")
+        if t[5] is None:                       # 不属于任何盒子的文字:不许压在盒子上
+            for b in f.boxes:
+                if _hits(b, r):
+                    bad.append(f"{name}:文字「{what}」压在盒子「{b['label']}」上")
+    seen = set()
+    for p in f.paths:
+        for (ax, ay), (bx, by) in zip(p, p[1:]):
+            n = max(2, int(math.hypot(bx - ax, by - ay)))
+            for k in range(n + 1):
+                x, y = ax + (bx - ax) * k / n, ay + (by - ay) * k / n
+                for t, r in zip(f.texts, tb):
+                    key = (tuple(p[0]), tuple(p[-1]), t[4])
+                    if key in seen or t[5] is not None or t[6]:
+                        continue
+                    if r[0] + 1.5 < x < r[2] - 1.5 and r[1] + 1.5 < y < r[3] - 1.5:
+                        seen.add(key)
+                        bad.append(f"{name}:连线 {p[0]} → {p[-1]} 穿过文字「{t[4][:12]}」")
     return bad
 
 
 # ---------------------------------------------------------------- 第 3 讲 RAG
-@fig("rag_architectures", "双编码器、交叉编码器与延迟交互(ColBERT)三种给问题和段落打分的架构",
+@fig("l03_rag_architectures", "双编码器、交叉编码器与延迟交互(ColBERT)三种给问题和段落打分的架构",
      "双编码器把问题和段落分别编码成一个向量再取点积;交叉编码器把两者拼在一起过模型;ColBERT 保留每个词元的向量,用 MaxSim 打分。")
 def rag_architectures():
     f = Fig(920, 452)
@@ -288,7 +367,7 @@ def rag_architectures():
     return f
 
 
-@fig("rag_pipeline", "RAG 全流程地图:建索引、检索、阅读、放进智能体循环,以及每一侧的失败模式",
+@fig("l03_rag_pipeline", "RAG 全流程地图:建索引、检索、阅读、放进智能体循环,以及每一侧的失败模式",
      "四个阶段从左到右:离线建索引;在线检索(两路召回、RRF 融合、重排序);LLM 阅读器读出答案;把检索放进智能体循环,做三个决定。下方是检索侧、阅读器侧、循环侧的失败模式。")
 def rag_pipeline():
     f = Fig(920, 550)
@@ -328,7 +407,7 @@ def rag_pipeline():
     return f
 
 
-@fig("rag_agent_loop", "智能体式 RAG 的循环:要不要检索、发什么查询、结果够不够好",
+@fig("l03_rag_agent_loop", "智能体式 RAG 的循环:要不要检索、发什么查询、结果够不够好",
      "问题进来先决定直接回答还是检索;检索前决定发什么查询;取回结果后判断够不够好,不够就换查询再检索,够好才阅读并回答。")
 def rag_agent_loop():
     f = Fig(920, 444)
@@ -358,7 +437,7 @@ def rag_agent_loop():
 
 
 # ---------------------------------------------------------------- 第 4 讲 工具使用
-@fig("toolformer_pipeline", "Toolformer 的三步:采样候选调用、执行、按损失过滤,再用过滤后的数据微调",
+@fig("l04_toolformer_pipeline", "Toolformer 的三步:采样候选调用、执行、按损失过滤,再用过滤后的数据微调",
      "在语料的一句话里采样两个候选 API 调用,分别执行得到结果;比较插入调用前后的语言建模损失,只有让损失下降足够多的调用才保留,写回原句得到增强数据集,用它微调模型。")
 def toolformer_pipeline():
     f = Fig(920, 504)
@@ -381,13 +460,13 @@ def toolformer_pipeline():
         f.add(lab(626, y, pre, low, post))
         f.add(f'<rect x="770" y="{y - 10}" width="{round(v * 34)}" height="13" rx="3" class="{"ok" if keep else "tool"}"/>',
               T(776 + round(v * 34), y, f"{v:.1f}", "s", "start"))
-    f.text(626, 262, "min(2.5, 2.1) − 0.8 = 1.3 ≥ 阈值 → 保留", "good", "start")
+    f.text(626, 256, "min(2.5, 2.1) − 0.8 = 1.3 ≥ 阈值", "good", "start"), f.text(626, 278, "→ 保留", "good", "start")
     f.arrow([r1["x1"], 212, 612, 212], r=0)
     f.text(626, 304, "候选 2:同样算一遍,损失降得不够多", "s", "start")
     f.text(626, 328, '<tspan>min(L</tspan><tspan font-size="9.5" dy="3">A</tspan><tspan dy="-3">, L</tspan>'
                      '<tspan font-size="9.5" dy="3">B</tspan><tspan dy="-3">) − L</tspan><tspan font-size="9.5" dy="3">C</tspan>'
                      '<tspan dy="-3"> 低于阈值 → 丢掉</tspan>', "acc", "start", raw=True)
-    f.text(626, 352, "「United States」帮不上预测「the Steel City」", "sub", "start")
+    f.text(626, 350, "「United States」帮不上预测", "sub", "start"), f.text(626, 370, "「the Steel City」", "sub", "start")
     f.arrow([r2["x1"], 314, 612, 314], r=0)
     f.group(10, 424, 900, 70, None)
     f.text(28, 452, "保留下来的调用写回原句,得到增强数据集 x*;没有任何人工标注:", "s", "start")
@@ -397,7 +476,7 @@ def toolformer_pipeline():
     return f
 
 
-@fig("mcp_roundtrip", "一次完整的工具调用:MCP 的 tools/list 与 tools/call",
+@fig("l04_mcp_roundtrip", "一次完整的工具调用:MCP 的 tools/list 与 tools/call",
      "时序图:宿主先向 MCP 服务器请求工具列表,把工具 schema 和用户请求交给模型;模型选出工具并填好参数;宿主用 tools/call 执行,把结果端回模型。")
 def mcp_roundtrip():
     f = Fig(920, 562)
@@ -422,7 +501,7 @@ def mcp_roundtrip():
     return f
 
 
-@fig("mcp_architecture", "MCP 架构:从 N × M 的两两适配,到 N + M 的各接一次协议",
+@fig("l04_mcp_architecture", "MCP 架构:从 N × M 的两两适配,到 N + M 的各接一次协议",
      "左边:每个应用都要和每个工具单独对接,3 个应用乘 3 个工具是 9 条适配。右边:应用作为宿主,通过 MCP 客户端接协议,工具做成 MCP 服务器接协议,共 6 个接口。")
 def mcp_architecture():
     f = Fig(920, 452)
@@ -438,7 +517,7 @@ def mcp_architecture():
     f.group(350, 10, 560, 430, "MCP:应用和工具各接一次协议")
     hosts = [f.box(446, y, "宿主", "llm", w=130, sub=t) for y, t in ((150, "聊天应用"), (250, "IDE 插件"), (350, "自建智能体"))]
     hub = f.box(650, 250, "MCP 协议", "tool", w=170, h=250, sub="宿主里的 MCP 客户端\n每个客户端连一个服务器")
-    f.add(T(650, 330, "tools/list", "m"), T(650, 348, "tools/call", "m"))
+    f.text(650, 330, "tools/list", "m", inside=hub), f.text(650, 348, "tools/call", "m", inside=hub)
     servers = [f.box(830, y, "服务器", "tool", w=150, sub=t) for y, t in ((150, "本地文件系统"), (250, "本地数据库"), (350, "远端服务(Sentry 等)"))]
     for a, b in zip(hosts, servers):
         f.arrow([a["x1"], a["cy"], hub["x0"], a["cy"]], r=0)
@@ -448,7 +527,7 @@ def mcp_architecture():
 
 
 # ---------------------------------------------------------------- 第 6 讲 设计模式
-@fig("control_flow", "工作流与智能体:控制流在哪里",
+@fig("l06_control_flow", "工作流与智能体:控制流在哪里",
      "谱系从模型到工作流再到智能体,可控性下降、自主性上升。工作流里程序含着模型,输入永远走同一条路;智能体里模型含着程序,下一步由模型根据观察决定。")
 def control_flow():
     f = Fig(920, 486)
@@ -474,12 +553,12 @@ def control_flow():
     f.arrow([tl["cx"] - 14, tl["y0"], m["cx"] - 14, m["y1"]], r=0)               # 向上:返回观察
     f.label(700, 262, "调用工具", "sub", "start"), f.label(632, 278, "返回观察", "sub", "end")
     f.right(m, f.box(838, 222, "__end__", "nd", **mono))
-    f.label(780, 212, "决定何时结束", "sub")
+    f.label(780, 198, "决定何时结束", "sub")
     f.note(487, 412, ["下一步做什么,由模型根据观察当场决定:", "能应对没预料到的情况,但更难复现。"])
     return f
 
 
-@fig("workflow_patterns", "五种工作流模式:提示链、路由、并行化、编排者—工作者、评估者—优化者",
+@fig("l06_workflow_patterns", "五种工作流模式:提示链、路由、并行化、编排者—工作者、评估者—优化者",
      "五个小面板:提示链串行调用并设检查门;路由先分类再分流;并行化分头做再聚合;编排者动态拆出子任务派给工作者;评估者给反馈让生成器重做。")
 def workflow_patterns():
     f = Fig(920, 540)
@@ -491,7 +570,7 @@ def workflow_patterns():
     f.right(a, b), f.right(b, g), f.right(g, x1)
     c, d, o = f.box(190, 170, "LLM 2", "llm", **small), f.box(112, 170, "LLM 3", "llm", **small), f.box(44, 170, "Out", "ok", **small)
     f.down(g, c), f.left(c, d), f.left(d, o)
-    f.label(198, 132, "通过", "sub", "start"), f.label(238, 68, "不通过", "sub")
+    f.label(198, 132, "通过", "sub", "start"), f.label(238, 60, "不通过", "sub")
     f.note(30, 222, ["拆成一串小步,用延迟换准确率", "中间产物不合格就提前退出"], gap=20)
     # (2) 路由:先分类,再送到合适的模型
     a, r = f.box(348, 146, "In", "data", **small), f.box(420, 146, "分类", "tool", **small)
@@ -532,7 +611,7 @@ def workflow_patterns():
     return f
 
 
-@fig("react_reflexion", "ReAct 的思考—行动—观察循环,与 Reflexion 的评估—反思—记忆回路",
+@fig("l06_react_reflexion", "ReAct 的思考—行动—观察循环,与 Reflexion 的评估—反思—记忆回路",
      "左边 ReAct:思考、行动、观察交替,直到给出答案。右边 Reflexion:执行者产生轨迹,评估器打分;未通过就由自我反思模型写出反思,追加进记忆,开始下一轮。")
 def react_reflexion():
     f = Fig(920, 472)
@@ -581,7 +660,7 @@ def main():
         for p in problems:
             print("  ", p)
         sys.exit(1)
-    print("几何检查:三角头都没有伸进盒子")
+    print("几何检查通过:箭头头部、文字重叠、文字压盒子、连线穿字、超出画布,都没有问题")
     if "--preview" in sys.argv:
         write_preview()
 
