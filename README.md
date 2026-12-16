@@ -47,7 +47,7 @@
 
 <p align="center">
   <img src="docs/screenshots/lectures.png" alt="第三讲讲次页面:讲义 / 代码链接与官方录像内嵌播放" width="400">
-  <img src="docs/screenshots/lecture.png" alt="第三讲中文讲义:本站据官方讲义整理,公式本地渲染" width="400">
+  <img src="docs/screenshots/lecture.png" alt="第三讲中文讲义:本站据官方讲义整理,配有本站绘制的示意图" width="400">
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ cd cs329z/source
 pip install -r ../requirements.txt   # 只有 markdown 一个依赖
 npm ci                              # 可选:装 Pagefind,用于重建全文搜索索引 pagefind/(需要 Node;不装也能构建)
 python3 build.py                     # 构建完整站点到 source/site/
-python3 make_diagrams.py            # 讲义里的原创示意图:按脚本里写好的布局重新生成 diagrams/*.svg(不改图可以不跑)
+python3 make_diagrams.py            # 讲义里的原创示意图:按脚本里写好的布局重新生成 diagrams/*.svg(不改图可以不跑);生成时自带几何检查
 python3 -m http.server -d site 8329  # 打开 http://127.0.0.1:8329
 ```
 
@@ -129,7 +129,7 @@ python3 check_translation.py       # 对照页中英数字一致性:专查「抄
 │   ├── check_labs.py             #   配套实验核对:空目录里跑两遍,输出可复现、README 贴的输出属实、只用标准库(含 Level 2 脚本)
 │   ├── check_urls.py             #   站外链接可达性:本站页面里的外链逐个请求(需联网,手动跑)
 │   ├── check_translation.py     #   译文数字核对:对照页里中英文两边的数字逐块比对,报出疑似抄错一位的
-│   ├── make_diagrams.py          #   讲义原创示意图的生成脚本:布局用 Python 写,输出到 diagrams/,构建时内嵌进讲义
+│   ├── make_diagrams.py          #   讲义原创示意图的生成脚本:布局用 Python 写,输出到 diagrams/,构建时内嵌进讲义;生成时检查箭头头部不伸进盒子
 │   ├── diagrams/                 #   示意图 SVG(只写 class,颜色取自 style.css,深色模式自动换色)
 │   ├── package.json              #   Node 依赖,只有 pagefind
 │   ├── make_bilingual.py         #   把逐段译文拼成全译对照页(校验每一段都有着落,首次写出时登记 manifest;md 被直接改过时拒绝覆盖)
@@ -192,6 +192,7 @@ We introduce ReAct, a new paradigm that...
 
 | 日期 | 内容 |
 |---|---|
+| 2026-12-16 | **示意图修正、首页说明对齐、README 截图更新**。当天上线的 9 张示意图里有 3 张有个毛病:相邻方框之间只留了 2–8 像素,而箭头头部有 9 像素长,三角头伸进了上一格的副标题(RAG 全流程图两处、控制流图一处、五种工作流模式图三处)。现在 RAG 全流程图重新排版(盒子之间留足间隙);生成脚本在间隙放不下箭头时自动换小号箭头,并在每次生成时做一遍几何检查(箭头头部伸进盒子就报错)。首页横幅与「关于本站」补上中文讲义、配套实验、Level 2 与示意图的说明(此前只把本站描述成论文翻译库);讲次页的中文讲义一栏有了固定锚点(`lectureNN.html#notes`),页内跳转不再被吸顶导航挡住;README 的 4 张截图按当前页面重新截取 |
 | 2026-12-16 | **实验页排版修复**。17 个配套实验页的说明此前没有套用讲义页的排版:代码块没有底色,输出里较宽的行会把整个页面撑出横向滚动(手机上尤其明显),表格没有边框。现在实验页与中文讲义用同一套样式(过宽的行在代码框内滚动,表格带边框),桌面与手机宽度下 17 页都不再横向溢出 |
 | 2026-12-16 | **Level 2 实验(试点)**。第 4、6、15 讲的实验各加一个选做的脚本,让真实模型来做 Level 1 里由手写规则模拟的那件事:第 4 讲 `tool_call_llm.py` 是完整的工具调用循环(发 JSON Schema → 模型发出 tool_call → 校验 → 执行 → 结果回填,含一次漏了必填参数、靠报错回填自愈);第 6 讲 `react_llm.py` 让模型自己跑 ReAct 多跳问答,没答对就先反思、再带着反思重试(Reflexion);第 15 讲 `judge_llm.py` 让模型当评审,并用 Level 1 里量过的指标去量它——同一对回答换个顺序问一遍看它改不改口,内容相同的简洁版与冗长版看它偏爱哪个。三个脚本只用标准库,走 OpenAI 兼容接口:默认连脚本自带的本地假接口(127.0.0.1 临时端口,按剧本回答),不出网、输出可复现;设好 `CS329Z_BASE_URL`、`CS329Z_API_KEY`、`CS329Z_MODEL` 三个环境变量后连真实模型(任何 OpenAI 兼容接口,本地的如 Ollama 也行)。`check_labs.py` 相应支持一个实验目录里有多个脚本、各自核对 README 里贴的输出,并在运行时隔离上述环境变量。说明:本站没有用真实模型跑过这三个脚本(没有可用的接口),只用同一协议的本地假接口验证了「配置环境变量后走真实接口」这条路径 |
 | 2026-12-16 | **原创教学图(试点)**。第 3、4、6 讲的中文讲义各配 3 张本站绘制的示意图,共 9 张:RAG 一讲是全流程地图、双编码器 / 交叉编码器 / ColBERT 三种打分架构、智能体式 RAG 的三个决定;工具使用一讲是 Toolformer 构造训练数据的三步(带讲义 p28 的损失数字)、MCP 架构(N × M → N + M)、一次完整工具调用的时序图;设计模式一讲是工作流与智能体的控制流对比、五种工作流模式、ReAct 与 Reflexion。图是矢量图,构建时内嵌进讲义页面,颜色取自站点样式(深色模式自动换色),窄屏横向滚动、点一下放大。新增 `make_diagrams.py`(布局用 Python 写,改完可重新生成)和讲义里的 `::: diagram` 写法。顺带修了手机竖屏下顶栏放不下、整页多出 27 像素横向滚动的问题 |

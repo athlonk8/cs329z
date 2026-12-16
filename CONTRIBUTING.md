@@ -88,7 +88,7 @@ python3 check_translation.py         # 对照页中英数字一致性:英文块�
   :::
   ```
 
-  图是 `source/diagrams/<文件名>.svg`,由 `python3 source/make_diagrams.py [文件名]` 生成:布局用 Python 写(盒子、箭头、菱形、分组框都有现成函数,盒子宽度按文字自适应),不要手改 SVG。图里只用脚本约定的 class,颜色由样式表统一给,深色模式自动换色。画完跑 `python3 source/make_diagrams.py --preview`,用本地预览服务器打开 `.diagram_preview_light.html` 和 `.diagram_preview_dark.html`,在浅色、深色下各看一遍,再跑一遍 `python3 source/build.py` 看图在讲义里的实际效果。图只画讲义里已有的内容,标注「本站绘制」,页码写进图注
+  图是 `source/diagrams/<文件名>.svg`,由 `python3 source/make_diagrams.py [文件名]` 生成:布局用 Python 写(盒子、箭头、菱形、分组框都有现成函数,盒子宽度按文字自适应),不要手改 SVG。生成时会顺带做一遍几何检查:箭头的三角头不许伸进盒子——两个盒子贴得近、放不下 9 像素的箭头头部时,`arrow()` 会自动换成小号箭头,连小号都放不下(间隙不到 5 像素)就把盒子挪开;有问题会列出来并以非零状态退出。图里只用脚本约定的 class,颜色由样式表统一给,深色模式自动换色。画完跑 `python3 source/make_diagrams.py --preview`,用本地预览服务器打开 `.diagram_preview_light.html` 和 `.diagram_preview_dark.html`,在浅色、深色下各看一遍,再跑一遍 `python3 source/build.py` 看图在讲义里的实际效果。图只画讲义里已有的内容,标注「本站绘制」,页码写进图注
 - **两级实验**:每个实验默认是 Level 1——零依赖、离线、输出可复现;可以再加一个选做的 Level 2(脚本名以 `_llm.py` 结尾),让真模型来做同一件事。Level 2 脚本要守同一个约定:不设环境变量时,连脚本自带的本地假接口(127.0.0.1 的临时端口),不出网、输出可复现;设置了 `CS329Z_BASE_URL`、`CS329Z_API_KEY`(可省)、`CS329Z_MODEL` 之后,才连真实的 OpenAI 兼容接口。README 里两个脚本各配一个「…输出…」小节,`check_labs.py` 按小节前面最近的 `python3` 命令,把输出块对到脚本上
 - 实验写完跑 `python3 check_labs.py`:README「运行输出」里贴的行要逐字来自真实输出(省略处用 `...` 或 `……` 另起一行表示),「一个 N 行的脚本」的行数要属实,顶格的 `import` 只能是标准库(可选依赖放进函数或 `try` 里)
 

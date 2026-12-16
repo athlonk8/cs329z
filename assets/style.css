@@ -67,6 +67,8 @@
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* 顶栏吸顶:跳到页内锚点时给目标留出顶栏的高度,免得标题被盖住(例如 讲次页.html#notes 直达中文讲义) */
+main [id] { scroll-margin-top: 72px; }
 body {
   margin: 0; font-family: var(--sans); color: var(--ink);
   background: var(--paper); line-height: 1.7; font-size: 16px;

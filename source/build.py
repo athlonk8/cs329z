@@ -1093,6 +1093,15 @@ def main():
         for h in HOMEWORKS)
 
     nvideos = sum(1 for l in table_rows if l.get("video"))
+    n_notes = sum(1 for info in lectures_info if info["has_notes"])        # 配了中文讲义的讲次
+    n_labs = sum(1 for info in lectures_info if info["has_lab"])           # 配了配套实验的讲次
+    n_l2 = sum(1 for info in lectures_info if info["has_lab"]
+               and "## Level 2" in (ROOT / "labs" / info["key"] / "README.md").read_text(encoding="utf-8"))   # 实验里带选做 Level 2 的讲次
+    if n_notes == n_labs == len(lectures):
+        notes_lab_text = f"这 {n_notes} 讲每讲都配了一份据官方讲义逐页整理的<b>中文讲义</b>和一个零依赖的 <b>Python 配套实验</b>"
+    else:
+        notes_lab_text = f"其中 {n_notes} 讲配了据官方讲义逐页整理的<b>中文讲义</b>,{n_labs} 讲配了零依赖的 <b>Python 配套实验</b>"
+    l2_text = (f",其中 {n_l2} 讲另有选做的 Level 2,配置自己的模型接口后可以让真实模型来做同一件事" if n_l2 else "")
     lecture_chips = ('<nav class="lecture-chips" aria-label="按讲次浏览"><span class="lc-label">按讲次浏览</span>'
                      + "".join(f'<a href="{info["href"]}">{html.escape(info["label"])}</a>' for info in lectures_info)
                      + "</nav>")
@@ -1121,13 +1130,13 @@ def main():
 </div>
 <div class="star-banner">
   <div class="star-banner-text">
-    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 {n_official} 条中已有 {n_current} 条中文版——<b>{n_cur_paper} 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),{n_cur_blog} 篇博客与规范为全文中译;另有 {n_retired} 篇官网已下架材料的译文保留备查。另收录 {len(lectures)} 讲讲义与 {nvideos} 场官方录像。完全免费、无广告、开源。
+    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 {n_official} 条中已有 {n_current} 条中文版——<b>{n_cur_paper} 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),{n_cur_blog} 篇博客与规范为全文中译;另有 {n_retired} 篇官网已下架材料的译文保留备查。另收录 {len(lectures)} 讲讲义与 {nvideos} 场官方录像;{notes_lab_text}。完全免费、无广告、开源。
   </div>
   <a class="star-btn" href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">⭐ 在 GitHub 点个 Star{banner_stars}</a>
 </div>
 <section class="index-main lecture-overview" id="lectures" data-pagefind-body>
   <h2 class="sec-title">课程讲次 · Lectures <a class="all-mats" href="#syllabus">阅读材料按主题 ↓</a></h2>
-  <div class="lecture-note">{lecture_note}点击讲次名进入<b>讲次页面</b>(该讲的讲义、录像、中文讲义与阅读清单)。</div>
+  <div class="lecture-note">{lecture_note}点击讲次名进入<b>讲次页面</b>(该讲的讲义、录像、中文讲义、配套实验与阅读清单)。</div>
 {lecture_chips}
     <table class="dates-table lecture-table">
       <tr><th>讲次</th><th>主题</th><th>日期</th><th>讲义</th><th>视频</th></tr>
@@ -1192,8 +1201,8 @@ def main():
   <section class="about" id="about">
     <h2 class="sec-title">关于本站</h2>
     <div class="markdown-body">
-      <p><b>这是什么</b>:一个把斯坦福 CS 329Z《Engineering AI Agents》课程阅读材料翻译成中文的免费学习网站。课程是 AI 智能体工程方向最系统的研究生课之一——从 ReAct、RAG、MCP、记忆系统、多智能体,到数据工程、评测、安全与编程智能体,恰好是当前工业界最抢手的能力栈。</p>
-      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的讲义、录像与阅读清单;论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
+      <p><b>这是什么</b>:一个围绕斯坦福 CS 329Z《Engineering AI Agents》的免费中文学习网站:课程阅读材料的中译,加上据官方讲义逐页整理的中文讲义和可直接运行的配套代码实验。课程是 AI 智能体工程方向最系统的研究生课之一——从 ReAct、RAG、MCP、记忆系统、多智能体,到数据工程、评测、安全与编程智能体,恰好是当前工业界最抢手的能力栈。</p>
+      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的官方讲义、录像、<strong>中文讲义</strong>(逐节标注讲义页码,带知识体系与自测题,部分小节配有本站绘制的示意图)与阅读清单;每讲配一个只用标准库的 <strong>Python 实验</strong>,不联网、不需要 API Key,几秒跑完{l2_text};论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
       <p><b>怎么读论文</b>:先看「导读」了解文章在课程中的位置 → 中英对照精读正文 → 「要点速览」巩固。公式均已排版。</p>
       <p><b>关于译文质量</b>:译文由 AI 辅助完成,经抽查校对(每篇抽若干段与原文比对,并核对数字、专名与公式),<b>未逐段人工对读</b>,个别漏译或错译在所难免。遇到可疑之处,请以原文 PDF 为准,并欢迎提 Issue 指正。</p>
       <p><b>支持本项目</b>:全部译文与网站代码开源于 <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">GitHub · athlonk8/cs329z</a>{star_text}。如果这个站帮你省下了啃英文论文的时间,<b>欢迎去点一个 ⭐ Star</b>——这是对几十万字翻译工作最好的肯定,也会让更多需要的人看到它。欢迎 Issue 提错译与建议。</p>
@@ -1341,7 +1350,7 @@ def main():
             nt_body, notes_diag = extract_diagrams(nt_body)                    # 本站绘制的示意图:先摘出来,渲染完再内嵌
             nt_protected, notes_math = preprocess_bilingual(nt_body)          # 公式占位保护,免得被 Markdown 吃掉转义
             notes_md = restore_diagrams(restore_math(render_markdown(nt_protected)[0], notes_math), notes_diag)
-            notes_html = ('<h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2>'
+            notes_html = ('<h2 class="lecture-h2" id="notes">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2>'
                           '<div class="markdown-body lecture-notes">' + notes_md + "</div>")
         # 配套代码实验:labs/<key>/,README.md 渲染成实验页面
         lab_dir = ROOT / "labs" / info["key"]

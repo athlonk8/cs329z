@@ -8,21 +8,27 @@ assets/style.css 里的 .diagram 规则给出,深色模式自动换色。坐标�
 节点:nd 通用 / llm 模型调用 / tool 工具或程序 / data 数据 / ok 通过 / ghost 虚线
 文字:t 正文 / tb 粗体 / s 小字 / sub 小字(浅色)/ tt 小标题 / m 等宽 / acc 强调色 / good 绿 / warn 橙
 连线:ln 普通 / ln-acc 强调 / ln-ok 通过 / ln-warn 警示,再加 dash 是虚线;箭头分别是 a / ar / ag / aw
+      (两个盒子贴得很近、放不下箭头头部时,arrow() 自动换成小号的 a2 / ar2 / ag2 / aw2)
+
+每次生成都会做一遍几何检查(lint):箭头的三角头不许伸进盒子;有问题照常写文件,但以非零状态退出。
 
 用法:python3 make_diagrams.py [文件名 ...]        默认重新生成全部
       python3 make_diagrams.py --preview         另外写两份预览页 .diagram_preview_light / _dark.html(用站点样式看效果)
 """
 import html
+import math
 import pathlib
 import sys
 
 OUT = pathlib.Path(__file__).parent / "diagrams"
 WIDE = set("—…→←↑↓⇒⇔↻↺✓✗×·≈∥⊕Σ①②③④⑤⑥⑦⑧⑨")
 SIZE = {"t": 14, "tb": 14.5, "s": 12.5, "sub": 12.5, "tt": 14.5, "m": 12.5, "acc": 14, "good": 14, "warn": 14}
+# 箭头头部有大、小两号(小号的 id 多一个 2);HEAD 给出三角头从尖端往回的长度和半宽
 DEFS = "".join(
-    f'<marker id="{i}" markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto">'
-    f'<path class="{c}" d="M1,1 L10,5.5 L1,10 z"/></marker>'
-    for i, c in (("a", "mk"), ("ar", "mk-acc"), ("ag", "mk-ok"), ("aw", "mk-warn")))
+    f'<marker id="{i}{s}" markerUnits="userSpaceOnUse" markerWidth="{n}" markerHeight="{n}" refX="{n - 1}" refY="{n / 2}" orient="auto">'
+    f'<path class="{c}" d="M1,1 L{n - 1},{n / 2} L1,{n - 1} z"/></marker>'
+    for n, s in ((11, ""), (7, "2")) for i, c in (("a", "mk"), ("ar", "mk-acc"), ("ag", "mk-ok"), ("aw", "mk-warn")))
+HEAD = {"": (9, 4.5), "2": (5, 2.5)}
 
 
 def esc(s):
@@ -79,7 +85,8 @@ def box(cx, cy, label, cls="nd", w=None, h=None, sub=None, pad=18, rx=9, tc="t")
     size = SIZE.get(tc, 14)
     need = max([tw(l, size, tc == "m") for l in label.split("\n")] + [tw(l, 12.5) for l in (sub or "").split("\n")] + [0]) + 2 * pad
     w, h = round(max(w or 0, need)), h or (round(size + 42) if sub else round(size * 1.5 + 17))
-    b = {"x0": cx - w / 2, "x1": cx + w / 2, "y0": cy - h / 2, "y1": cy + h / 2, "cx": cx, "cy": cy, "w": w, "h": h}
+    b = {"x0": cx - w / 2, "x1": cx + w / 2, "y0": cy - h / 2, "y1": cy + h / 2, "cx": cx, "cy": cy, "w": w, "h": h,
+         "label": label.split("\n")[0]}
     out = [f'<rect x="{b["x0"]}" y="{b["y0"]}" width="{w}" height="{h}" rx="{rx}" class="{cls}"/>']
     if sub:
         out += [T(cx, cy - 5, label, tc), T(cx, cy + 15, sub, "sub")]
@@ -92,7 +99,8 @@ def box(cx, cy, label, cls="nd", w=None, h=None, sub=None, pad=18, rx=9, tc="t")
 def diamond(cx, cy, s, w=None, h=62):
     """判断节点(菱形),单行文字;菱形中部能放文字的宽度只有一半多,所以按文字宽度的 1.45 倍留。"""
     w = round(max(w or 0, tw(s) * 1.45 + 20, tw(s) + 76))
-    b = {"x0": cx - w / 2, "x1": cx + w / 2, "y0": cy - h / 2, "y1": cy + h / 2, "cx": cx, "cy": cy, "w": w, "h": h}
+    b = {"x0": cx - w / 2, "x1": cx + w / 2, "y0": cy - h / 2, "y1": cy + h / 2, "cx": cx, "cy": cy, "w": w, "h": h,
+         "label": s, "diamond": True}
     return (f'<polygon points="{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}" class="nd llm"/>'
             + T(cx, cy + 5, s, "t")), b
 
@@ -100,6 +108,7 @@ def diamond(cx, cy, s, w=None, h=62):
 class Fig:
     def __init__(self, w, h, title="", desc=""):
         self.w, self.h, self.o, self.title, self.desc = w, h, [], title, desc
+        self.boxes, self.arrows = [], []     # 几何检查用:所有盒子、所有带箭头的连线
 
     def add(self, *parts):
         self.o.extend(p for p in parts if p)
@@ -118,17 +127,24 @@ class Fig:
     def box(self, *a, **k):
         svg, b = box(*a, **k)
         self.add(svg)
+        self.boxes.append(b)
         return b
 
     def diamond(self, *a, **k):
         svg, b = diamond(*a, **k)
         self.add(svg)
+        self.boxes.append(b)
         return b
 
     def line(self, p, cls="ln", r=9):
         return self.add(f'<path class="{cls}" d="{path(p, r)}"/>')
 
     def arrow(self, p, cls="ln", mk="a", r=9):
+        p = pts(p)
+        gap = math.hypot(p[-1][0] - p[-2][0], p[-1][1] - p[-2][1])        # 最后一段的长度
+        if not mk.endswith("2") and gap < HEAD[""][0] + 2:
+            mk += "2"        # 两个盒子贴得很近:换小号箭头,免得三角头伸进两边的盒子
+        self.arrows.append((p, mk))
         return self.add(f'<path class="{cls}" d="{path(p, r)}" marker-end="url(#{mk})"/>')
 
     # 常用走向:从盒子 a 的某一边中点连到盒子 b 的某一边中点
@@ -190,6 +206,38 @@ def vchain(f, x, rows, **kw):
     return out
 
 
+def _inside(b, x, y, pad=0.3):
+    """点是否在盒子内部(留出 pad 的边距;菱形按真正的菱形算,不按外接矩形)。"""
+    if b.get("diamond"):
+        return abs(x - b["cx"]) / (b["w"] / 2 - pad) + abs(y - b["cy"]) / (b["h"] / 2 - pad) < 1
+    return b["x0"] + pad < x < b["x1"] - pad and b["y0"] + pad < y < b["y1"] - pad
+
+
+def lint(name, f):
+    """几何检查:箭头的三角头不许伸进任何盒子(尖端正好落在盒沿上不算)。盒子贴得太近时三角头会戳进
+    上一格的文字里;短间隙 arrow() 会自动换小号箭头,连小号都放不下就得把盒子挪开。→ 问题描述列表"""
+    bad = []
+    for p, mk in f.arrows:
+        (qx, qy), (px, py) = p[-2], p[-1]
+        m = math.hypot(px - qx, py - qy) or 1
+        dx, dy = (px - qx) / m, (py - qy) / m                   # 指向尖端的方向;法向是 (-dy, dx)
+        back, half = HEAD["2" if mk.endswith("2") else ""]
+        hit = []
+        for i in range(1, int(back / 0.5)):
+            u = i * 0.5                                          # 从尖端往回的距离
+            for j in range(-int(half / 0.4), int(half / 0.4) + 1):
+                v = j * 0.4
+                if abs(v) > half * u / back:
+                    continue
+                x, y = px - dx * u - dy * v, py - dy * u + dx * v
+                for b in f.boxes:
+                    if b["label"] not in hit and _inside(b, x, y):
+                        hit.append(b["label"])
+        if hit:
+            bad.append(f"{name}:箭头 {p[0]} → {p[-1]} 的三角头伸进了「{'」「'.join(hit)}」(间隙太短,把盒子挪开)")
+    return bad
+
+
 # ---------------------------------------------------------------- 第 3 讲 RAG
 @fig("rag_architectures", "双编码器、交叉编码器与延迟交互(ColBERT)三种给问题和段落打分的架构",
      "双编码器把问题和段落分别编码成一个向量再取点积;交叉编码器把两者拼在一起过模型;ColBERT 保留每个词元的向量,用 MaxSim 打分。")
@@ -243,7 +291,7 @@ def rag_architectures():
 @fig("rag_pipeline", "RAG 全流程地图:建索引、检索、阅读、放进智能体循环,以及每一侧的失败模式",
      "四个阶段从左到右:离线建索引;在线检索(两路召回、RRF 融合、重排序);LLM 阅读器读出答案;把检索放进智能体循环,做三个决定。下方是检索侧、阅读器侧、循环侧的失败模式。")
 def rag_pipeline():
-    f = Fig(920, 500)
+    f = Fig(920, 550)
     heads = [f.box(175, 72, "① 建索引(离线)", "tool", h=36, pad=14), f.box(452, 72, "② 检索(在线)", "tool", h=36, pad=14),
              f.box(655, 72, "③ 阅读", "llm", h=36, pad=14), f.box(827, 72, "④ 放进智能体循环", "llm", h=36, pad=14)]
     for a, b in zip(heads, heads[1:]):
@@ -252,30 +300,31 @@ def rag_pipeline():
     f.label(640, 28, "检索结果不够好:换个查询再来", "acc", bg=True)
     for x, w, title in ((18, 314, "索引什么:分块、上下文化、嵌入"), (346, 212, "怎么搜:两路召回、融合、重排"),
                         (572, 166, "LLM 阅读器"), (752, 150, "循环里的三个决定")):
-        f.group(x, 108, w, 270, title)
-    vchain(f, 175, [(162, "文档库", "data", {}), (218, "分块", "tool", {"sub": "固定长度 / 语义分块"}),
-                    (276, "上下文化(可选)", "tool", {"sub": "LLM 生成上下文 · Late chunking"}),
-                    (334, "嵌入 → 向量索引", "tool", {"sub": "每块一个向量;可用 HNSW 加速"})])
-    f.text(175, 370, "BM25 不嵌向量,另建倒排索引", "sub")
-    vchain(f, 452, [(162, "查询", "data", {}), (218, "BM25 ∥ 稠密检索", "tool", {"sub": "词面匹配 · 语义匹配"}),
-                    (276, "RRF 融合", "tool", {"sub": "只合并名次,k = 60"}),
-                    (334, "交叉编码器重排", "tool", {"sub": "只看前 K 个候选"})])
-    f.text(452, 370, "输出:前 n 个段落", "sub")
-    vchain(f, 655, [(176, "问题 + 前 n 个段落", "data", {}), (254, "阅读器 LLM", "llm", {"sub": "把两者拼进提示词"}),
-                    (332, "答案 + 引用", "ok", {})])
-    vchain(f, 827, [(162, "要不要检索?", "llm", {"h": 36}), (218, "发什么查询?", "llm", {"h": 36}),
-                    (274, "结果够不够好?", "llm", {"h": 36})])
-    f.text(827, 326, "Self-RAG · CRAG", "sub"), f.text(827, 346, "Search-R1", "sub")
+        f.group(x, 108, w, 321, title)
+    # 带副标题的盒子高 56,盒子之间留 16px 以上,箭头头部(9px)才放得下
+    vchain(f, 175, [(162, "文档库", "data", {}), (227, "分块", "tool", {"sub": "固定长度 / 语义分块"}),
+                    (299, "上下文化(可选)", "tool", {"sub": "LLM 生成上下文 · Late chunking"}),
+                    (371, "嵌入 → 向量索引", "tool", {"sub": "每块一个向量;可用 HNSW 加速"})])
+    f.text(175, 417, "BM25 不嵌向量,另建倒排索引", "sub")
+    vchain(f, 452, [(162, "查询", "data", {}), (227, "BM25 ∥ 稠密检索", "tool", {"sub": "词面匹配 · 语义匹配"}),
+                    (299, "RRF 融合", "tool", {"sub": "只合并名次,k = 60"}),
+                    (371, "交叉编码器重排", "tool", {"sub": "只看前 K 个候选"})])
+    f.text(452, 417, "输出:前 n 个段落", "sub")
+    vchain(f, 655, [(162, "问题 + 前 n 个段落", "data", {}), (259, "阅读器 LLM", "llm", {"sub": "把两者拼进提示词"}),
+                    (356, "答案 + 引用", "ok", {})])
+    vchain(f, 827, [(162, "要不要检索?", "llm", {"h": 36}), (222, "发什么查询?", "llm", {"h": 36}),
+                    (282, "结果够不够好?", "llm", {"h": 36})])
+    f.text(827, 334, "Self-RAG · CRAG", "sub"), f.text(827, 354, "Search-R1", "sub")
     # 失败模式(p63):检索侧、阅读器侧、循环侧
-    f.text(175, 440, "失败模式分三层(p63)", "s"), f.text(175, 462, "各出在下面三列上", "sub")
+    f.text(175, 491, "失败模式分三层(p63)", "s"), f.text(175, 513, "各出在下面三列上", "sub")
     for x, w, title, lines in ((346, 212, "检索侧", ["召回上限 · 索引过期", "权限泄露"]),
                                (572, 166, "阅读器侧", ["迷失在中间", "被无关内容干扰", "证据冲突"]),
                                (752, 150, "循环侧", ["错误累积", "没有停止规则", "提示注入"])):
         cx = x + w / 2
-        f.group(x, 402, w, 84, None, "wgrp")
-        f.text(cx, 424, title, "warn")
-        f.note(cx - (max(tw(l, 12.5) for l in lines) + 16) / 2 + 8, 446, lines, gap=18, cls="sub")
-        f.arrow([cx, 378, cx, 402], cls="ln ln-warn dash", mk="aw", r=0)
+        f.group(x, 453, w, 84, None, "wgrp")
+        f.text(cx, 475, title, "warn")
+        f.note(cx - (max(tw(l, 12.5) for l in lines) + 16) / 2 + 8, 497, lines, gap=18, cls="sub")
+        f.arrow([cx, 429, cx, 453], cls="ln ln-warn dash", mk="aw", r=0)
     return f
 
 
@@ -519,12 +568,20 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     todo = [n for n in FIGS if not args or any(n.startswith(a) or a in n for a in args)]
     OUT.mkdir(exist_ok=True)
+    problems = []
     for n in todo:
         fn, title, desc = FIGS[n]
         f = fn()
         f.title, f.desc = title, desc
+        problems += lint(n, f)
         (OUT / f"{n}.svg").write_text(f.svg(), encoding="utf-8")
         print("写出", OUT / f"{n}.svg", f"{f.w}×{f.h}")
+    if problems:
+        print("\n几何检查发现问题:")
+        for p in problems:
+            print("  ", p)
+        sys.exit(1)
+    print("几何检查:三角头都没有伸进盒子")
     if "--preview" in sys.argv:
         write_preview()
 
