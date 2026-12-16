@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture08.html">L8</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第八讲配套实验:用零依赖的 Python 把多智能体系统做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第八讲配套实验:用零依赖的 Python 把多智能体系统做一遍</h1>
 <p>一个 215 行的脚本 <code>mas_mini.py</code>,把第八讲(多智能体系统)的五个核心概念各实现一次:四种编排拓扑的复杂度账本、MetaGPT 式留言板的发布订阅、Magentic-One 式任务台账与停滞检测、MAST 式失败分类统计、从众(conformity)的机制缩影。语料是 5 条 Flappy Bird 开发的 SOP 消息、3 个编码子任务、50 条人工标注的 toy 失败轨迹和 60 个智能体的项目选择,不下载任何模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 mas_mini.py
@@ -115,7 +115,7 @@
 <li><strong>调停滞阈值</strong>:把 <code>demo_ledger</code> 里 <code>stall &gt; 2</code> 改成 <code>stall &gt; 0</code> 或 <code>stall &gt; 5</code>,看完成用时怎么变——阈值太敏感会在正常的慢启动上乱重规划,太迟钝则在无效循环里烧预算。</li>
 <li><strong>加一个不跟风的智能体</strong>:把 <code>demo_conformity</code> 里 <code>chase</code> 改成每个智能体从 <code>[0, 0.3, 0.6, 0.9]</code> 里随机抽取,观察多样性(p11 的「更广探索」)和从众(p78)之间怎么平衡。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第八讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第八讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="mas_mini.py" target="_blank" rel="noopener"><code>mas_mini.py</code></a></li></ul>
   </article>

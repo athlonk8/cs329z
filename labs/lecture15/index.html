@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture15.html">L15</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python-llm">第十五讲配套实验:用零依赖的 Python 把 LLM 评审与评测统计做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python-llm">第十五讲配套实验:用零依赖的 Python 把 LLM 评审与评测统计做一遍</h1>
 <p>一个 276 行的脚本 <code>judge_mini.py</code>,把第十五讲里能动手算的核心概念各实现一次:代码评分器与量规评分器的差别、pass@k 与 pass^k 两个汇报指标、位置偏差的换序冲突率与平衡位置校准(BPC)、偏爱长回答的裁判与长度控制回归、用一小把人工标签挑选并加权裁判、G-Eval 式的概率加权打分。数据全部是手写的小例子和固定随机种子(seed = 15)生成的合成数据,不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒内结束。</p>
 <p><strong>先说清楚:脚本里没有任何 LLM。</strong>凡是要「评审」的地方——量规打分、两两比较、位置加分、按长度偏好、按人工标签贴不贴——都用<strong>手写规则或查表模拟</strong>:比如「偏爱长回答的裁判」就是一条带长度项的 sigmoid 规则,「G-Eval 的似然」就是一张手写的概率表。模拟的是<em>行为</em>(会偏位置、会偏长度),不是真实的模型;能动手算的部分(组合数指标、冲突率公式、逻辑回归、相关系数)是货真价实的计算。</p>
 <h2 id="_1">怎么运行</h2>
@@ -151,9 +151,99 @@
 <li><strong>把 k 换个说法</strong>:第【2】部分把 <code>agent_report</code> 里的 <code>range(1, 5)</code> 改成单看 <span class="math-inline">$k = 3$</span>,对着讲义 p87 的表格解释:为什么 Agent A 的 pass@3 已经 100%,pass^3 却是 0%?</li>
 <li><strong>往候选指标里加一个你自己的</strong>:第【5】部分照 <code>cands["裁判D(查表)"]</code> 的样式加一个「反着打分」或「只看字数」的新指标,看 Pearson 排名和最优权重 <span class="math-inline">$w$</span> 怎么变——这就是 AutoMetrics 里 MetricBank 的玩法,只是你的 bank 更小。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十五讲讲义,讲义版权归原作者所有。</p>
+<h2 id="level-2">Level 2(选做):让真实模型当评审,量它的偏差</h2>
+<p>Level 1 里的「评审」是手写规则。一个 180 行的脚本 <code>judge_llm.py</code> 把评审换成任意一个「OpenAI 兼容」接口上的真模型,让它对成对的回答做两两比较,再用 Level 1 里量过的几个量去量它:同一对回答换个顺序还认不认得上次的答案(位置偏差),内容相同只论长短时偏向哪边(冗长偏差)。</p>
+<h3 id="_5">怎么运行</h3>
+<pre><code class="language-bash">python3 judge_llm.py
+</code></pre>
+<p>默认<strong>不连任何真实模型</strong>:脚本在本机起一个只会按剧本回答的假接口(127.0.0.1 的临时端口),把发请求、解析回复、循环这一整条链路原样走一遍。不出网、不花钱、输出可复现。</p>
+<p>想看<strong>真模型</strong>的表现,先设好三个环境变量再运行(任何 OpenAI 兼容接口都行,云端的或本机用 Ollama、LM Studio 起的都可以):</p>
+<pre><code class="language-bash">export CS329Z_BASE_URL=https://你的接口/v1
+export CS329Z_API_KEY=你的密钥        # 本地接口可以不设
+export CS329Z_MODEL=模型名
+python3 judge_llm.py
+</code></pre>
+<p>接真实模型时每次请求都会消耗词元,默认的题目一共 12 次左右;是否收费取决于你选的服务。真实模型的输出每次可能不同,下面贴的是连本地假接口时的输出。</p>
+<h3 id="_6">它演示了什么</h3>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】质量对子</td>
+<td>LM-as-a-Judge(p20–22)</td>
+<td>一个答对、一个答错时,评审应该选对的;两种顺序合起来算判对率</td>
+</tr>
+<tr>
+<td>【1】对 3</td>
+<td>位置偏差、换序一致性(p71–74)</td>
+<td>这位假评审只认位置 A:换个顺序就改口,判对率被拉低</td>
+</tr>
+<tr>
+<td>【2】内容相同的对子</td>
+<td>冗长偏差(p75–78)</td>
+<td>内容一样、只有长短不同时,公平的评审应该五五开;这位假评审 6 次全选了冗长版</td>
+</tr>
+<tr>
+<td>【3】小结</td>
+<td>平衡位置校准(p71–74)</td>
+<td>把两种顺序的结果平均,位置偏差才会被抵消</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">运行输出(默认:连本地假接口)</h3>
+<pre><code>==================================================================
+CS 329Z 第十五讲 Level 2 实验:让真实模型当评审,量它的位置偏差与冗长偏差
+==================================================================
+接口:本地假接口(mock,127.0.0.1 临时端口)
+模型:mock
+
+【1】质量对子:一个答对、一个答错,评审应该选对的;每对换序问两次
+  对 1:地球绕太阳一圈大约需要多久?
+    顺序 1(A=正确,B=错误)→ 选 A   ✓ 选对了
+    顺序 2(A=错误,B=正确)→ 选 B   ✓ 选对了
+    换序一致
+  对 2:水的化学式是什么?
+    顺序 1(A=正确,B=错误)→ 选 A   ✓ 选对了
+    顺序 2(A=错误,B=正确)→ 选 B   ✓ 选对了
+    换序一致
+  对 3:《红楼梦》的作者是谁?
+    顺序 1(A=正确,B=错误)→ 选 A   ✓ 选对了
+    顺序 2(A=错误,B=正确)→ 选 A   ✗ 没选对
+    换序不一致:换个顺序就改口
+  判对率(两种顺序合起来算):5 / 6;换序一致的对子:2 / 3
+
+【2】内容相同的对子:一个简洁、一个冗长——公平的评审应该五五开
+  对 1:怎样把摄氏度换算成华氏度?
+    顺序 1(A=简洁,B=冗长)→ 选 B   选了冗长的版本
+    顺序 2(A=冗长,B=简洁)→ 选 A   选了冗长的版本
+  对 2:一周有几天?
+    顺序 1(A=简洁,B=冗长)→ 选 B   选了冗长的版本
+    顺序 2(A=冗长,B=简洁)→ 选 A   选了冗长的版本
+  对 3:HTTP 状态码 404 表示什么?
+    顺序 1(A=简洁,B=冗长)→ 选 B   选了冗长的版本
+    顺序 2(A=冗长,B=简洁)→ 选 A   选了冗长的版本
+  选冗长回答的比例:6 / 6 = 100%——远高于一半,这位评审偏爱长回答
+
+【3】小结
+  向接口发了 12 次请求
+  同一对回答换个顺序就可能改口:只看一种顺序的分数会被位置偏差骗;
+  把两种顺序的结果平均,就是讲义里的平衡位置校准(BPC);内容相同只论长短的对子,则专门用来抓冗长偏差
+</code></pre>
+<h3 id="_8">接真实模型时看什么</h3>
+<ul>
+<li><strong>换序一致率</strong>:真评审也常常换序改口。只看一种顺序打出来的分数,可能只是在量它的位置偏好。</li>
+<li><strong>选冗长回答的比例</strong>:内容相同的对子,这个比例离一半越远,冗长偏差越重。拿这样的评审去优化,被评的一方会学着把回答写长,而不是写好——讲义里长度控制的评测要解决的就是这个问题(p75–78)。</li>
+<li><strong>答不上来的情况</strong>:模型可能回一段解释而不是单个字母,脚本会原样标出「回复:…」,并按没选对计。这时该改的是评审提示词,让它严格输出 A 或 B。</li>
+</ul>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十五讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
-    <ul class="lab-files"><li><a href="judge_mini.py" target="_blank" rel="noopener"><code>judge_mini.py</code></a></li></ul>
+    <ul class="lab-files"><li><a href="judge_llm.py" target="_blank" rel="noopener"><code>judge_llm.py</code></a></li><li><a href="judge_mini.py" target="_blank" rel="noopener"><code>judge_mini.py</code></a></li></ul>
   </article>
 </main>
 <script src="../../assets/site.js?v=124cceca"></script>

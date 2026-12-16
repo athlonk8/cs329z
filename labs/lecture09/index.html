@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture09.html">L9</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第九讲配套实验:用零依赖的 Python 把「优化」的核心机制做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第九讲配套实验:用零依赖的 Python 把「优化」的核心机制做一遍</h1>
 <p>一个 300 行的脚本 <code>optimizer_mini.py</code>,把第九讲(优化)里反复出现的五个机制各实现一次:提示顺序敏感与熵选择、DSPy 式引导少样本、OPRO/MIPROv2 式搜索、GRPO 的组优势 z-score,以及 SFT / RL / 在线策略蒸馏三种监督信号的对比。语料是 28 条玩具影评(16 条训练 + 12 条探测)和一个 8 选 1 的算术小任务;不下载任何模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 optimizer_mini.py
@@ -116,7 +116,7 @@
 <li><strong>调评测噪声</strong>:把 <code>part3</code> 里 <code>ev()</code> 的 <code>0.20</code> 改成 <code>0.05</code> 或 <code>0.40</code>,看 OPRO 与随机搜索的差距、以及 MIPROv2 信念搜索需要多少个 minibatch 才能命中全量最优组合——评测越噪,代理模型越要靠「每隔几轮做一次完整评测」兜底(讲义 p53、p57)。</li>
 <li><strong>调 GRPO 的学习率与初始化</strong>:把 <code>lr</code> 从 <code>0.5</code> 改成 <code>2.0</code>(震荡?)或 <code>0.05</code>(收敛变慢);把初始 <code>logits</code> 全设 0,看找到第一个「组内有差异的组」要等多久——全同分的组不产生梯度,这正是 p92 那个 z-score 公式的另一面。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第九讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第九讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="optimizer_mini.py" target="_blank" rel="noopener"><code>optimizer_mini.py</code></a></li></ul>
   </article>

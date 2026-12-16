@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture04.html">L4</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第四讲配套实验:用零依赖的 Python 把工具调用循环搭一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第四讲配套实验:用零依赖的 Python 把工具调用循环搭一遍</h1>
 <p>一个 260 行的脚本 <code>tool_call_mini.py</code>,把第四讲的「函数调用」拆开重装一遍:JSON Schema 校验、模型输出的解析与容错、MCP 风格的 <code>tools/list</code> / <code>tools/call</code> 分发、带最大步数的 ReAct 式循环,以及 <span class="math-inline">$\text{pass}^{k}$</span> / pass@k 可靠性指标。语料/数据只有三件:一个查表天气工具、一个只准四则运算的计算器、三个不同难度的模拟任务。不下载模型、不调用 LLM、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒出结果。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 tool_call_mini.py
@@ -130,9 +130,102 @@
 <li><strong>玩坏 schema</strong>:把 <code>get_weather</code> 的 <code>units</code> 枚举里加一个 <code>"kelvin"</code>,看【1】的校验输出怎么变;再往 (a) 的第一次调用里塞 <code>"units": "fahrenheit"</code>,观察纠错规则只补 <code>location</code>、不修 enum——报错信息有多精确,模型自愈就有多容易。</li>
 <li><strong>改 pass_trials 的参数</strong>:<code>n_trials=100</code> 或换 <code>seed</code>,看 <span class="math-inline">$\text{pass}^{k}$</span> / pass@k 曲线怎么随随机涨落移动;再对 <span class="math-inline">$p=0.5$</span> 手算一下 <span class="math-inline">$k=3$</span> 的理论值,和「中 p=0.5」这一行的实测对比。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第四讲讲义,讲义版权归原作者所有。</p>
+<h2 id="level-2">Level 2(选做):让真实模型来调用工具</h2>
+<p>Level 1 里的「模型」是手写的规则。一个 269 行的脚本 <code>tool_call_llm.py</code> 把模型换成任意一个「OpenAI 兼容」接口上的真模型:你把工具的 JSON Schema 发给它,由它决定调哪个工具、传什么参数;参数校验、执行、结果回填和循环骨架,用的还是同一套代码。</p>
+<h3 id="_5">怎么运行</h3>
+<pre><code class="language-bash">python3 tool_call_llm.py
+</code></pre>
+<p>默认<strong>不连任何真实模型</strong>:脚本在本机起一个只会按剧本回答的假接口(127.0.0.1 的临时端口),把发请求、解析回复、循环这一整条链路原样走一遍。不出网、不花钱、输出可复现。</p>
+<p>想看<strong>真模型</strong>的表现,先设好三个环境变量再运行(任何 OpenAI 兼容接口都行,云端的或本机用 Ollama、LM Studio 起的都可以):</p>
+<pre><code class="language-bash">export CS329Z_BASE_URL=https://你的接口/v1
+export CS329Z_API_KEY=你的密钥        # 本地接口可以不设
+export CS329Z_MODEL=模型名
+python3 tool_call_llm.py
+</code></pre>
+<p>接真实模型时每次请求都会消耗词元,默认的题目一共 10 次左右;是否收费取决于你选的服务。真实模型的输出每次可能不同,下面贴的是连本地假接口时的输出。</p>
+<h3 id="_6">它演示了什么</h3>
+<table>
+<thead>
+<tr>
+<th>脚本里的部分</th>
+<th>对应讲义内容</th>
+<th>你能看到的结论</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>【1】工具清单</td>
+<td>工具即 JSON Schema(p50)</td>
+<td>模型只凭名字、描述和参数 schema,就知道有哪些工具、该怎么调</td>
+</tr>
+<tr>
+<td>【2】任务 1、4</td>
+<td>模型输出 tool_call、结果回填(p50)</td>
+<td>同一个天气工具,问题里要摄氏度时模型自己带上 <code>units="metric"</code></td>
+</tr>
+<tr>
+<td>【2】任务 3</td>
+<td>多步工具调用(p50)</td>
+<td>算术题调了两次计算器:前一次的结果拼进后一次的表达式</td>
+</tr>
+<tr>
+<td>【2】任务 2</td>
+<td>失败模式:漏参数;报错回填(p67)</td>
+<td>模型漏了必填的 <code>location</code>,校验器把报错回填,它下一步就改对了</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">运行输出(默认:连本地假接口)</h3>
+<pre><code>==================================================================
+CS 329Z 第四讲 Level 2 实验:让模型真的来调用工具(OpenAI 兼容接口)
+==================================================================
+接口:本地假接口(mock,127.0.0.1 临时端口)
+模型:mock
+
+【1】发给模型的工具清单(JSON Schema)
+  get_weather:必填 ['location']
+  calculator:必填 ['expression']
+
+【2】逐个任务跑工具调用循环(每个任务最多 6 步)
+  任务 1:斯坦福现在的天气怎么样?(用华氏度)
+    步 1 → get_weather({&quot;location&quot;: &quot;Stanford&quot;})
+           观察:{&quot;temp_f&quot;: 74, &quot;conditions&quot;: &quot;sunny&quot;}
+    步 2 → 最终回答:斯坦福现在 74°F,天气 sunny。
+    判定:答对(期望回答里出现 74)
+  任务 2:北京现在多少摄氏度?
+    步 1 → get_weather({&quot;units&quot;: &quot;metric&quot;})   参数不合规:缺少必填参数 location
+           观察:{&quot;error&quot;: &quot;缺少必填参数 location&quot;}
+    步 2 → get_weather({&quot;location&quot;: &quot;北京&quot;, &quot;units&quot;: &quot;metric&quot;})
+           观察:{&quot;temp_f&quot;: 50, &quot;conditions&quot;: &quot;cloudy&quot;, &quot;temp_c&quot;: 10.0}
+    步 3 → 最终回答:北京现在 10.0°C,天气 cloudy。
+    判定:答对(期望回答里出现 10)
+  任务 3:(17 × 23 + 4) ÷ 5 等于多少?
+    步 1 → calculator({&quot;expression&quot;: &quot;17 * 23 + 4&quot;})
+           观察:{&quot;value&quot;: 395}
+    步 2 → calculator({&quot;expression&quot;: &quot;395 / 5&quot;})
+           观察:{&quot;value&quot;: 79.0}
+    步 3 → 最终回答:(17 × 23 + 4) ÷ 5 = 79。
+    判定:答对(期望回答里出现 79)
+  任务 4:斯坦福现在多少摄氏度?
+    步 1 → get_weather({&quot;location&quot;: &quot;Stanford&quot;, &quot;units&quot;: &quot;metric&quot;})
+           观察:{&quot;temp_f&quot;: 74, &quot;conditions&quot;: &quot;sunny&quot;, &quot;temp_c&quot;: 23.3}
+    步 2 → 最终回答:斯坦福现在 23.3°C,天气 sunny。
+    判定:答对(期望回答里出现 23.3)
+
+【3】小结
+  向接口发了 10 次请求;工具被调用 6 次,其中参数合规 5 次、被校验器拦下 1 次
+  4 个任务答对 4 个
+  被拦下的那次调用,模型下一步就按报错改对了:校验 + 把报错回填,是工具调用最便宜的自愈手段
+</code></pre>
+<h3 id="_8">接真实模型时看什么</h3>
+<ul>
+<li><strong>参数合规率</strong>:真模型也会漏字段、把枚举写错(比如 <code>"fahrenheit"</code> 不在 <code>units</code> 里)。看「被校验器拦下」之后,它能不能照着报错自己改对——报错写得越具体,自愈越容易。</li>
+<li><strong>会不会多调或少调</strong>:有的模型把一步能算完的式子拆成好几次调用,步数蹭蹭涨;有的想不调工具、直接心算 <code>(17 × 23 + 4) ÷ 5</code>,那正是讲义 p15–17 讲的「算不出来」。把脚本里的 <code>MAX_STEPS</code> 调小一点,看任务在哪一步被截断。</li>
+<li><strong>换一个模型再跑一遍</strong>:同一份 schema,不同模型的参数合规率和步数可能差别很大——BFCL 这类基准量的就是这件事(p58–60)。</li>
+</ul>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第四讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
-    <ul class="lab-files"><li><a href="tool_call_mini.py" target="_blank" rel="noopener"><code>tool_call_mini.py</code></a></li></ul>
+    <ul class="lab-files"><li><a href="tool_call_llm.py" target="_blank" rel="noopener"><code>tool_call_llm.py</code></a></li><li><a href="tool_call_mini.py" target="_blank" rel="noopener"><code>tool_call_mini.py</code></a></li></ul>
   </article>
 </main>
 <script src="../../assets/site.js?v=124cceca"></script>

@@ -1356,7 +1356,7 @@ def main():
             lab_summary = re.sub(r"^<p>(.*)</p>$", r"\1", restore_math(render_markdown(lp_protected)[0], _lp_math).strip(), flags=re.S)
             lab_card = (f'<h2 class="lecture-h2">配套代码实验</h2><div class="lab-card"><a class="lr-title" href="../labs/{info["key"]}/">🧪 {html.escape(lab_title)}</a>'
                         f'<div class="mat-summary">{lab_summary}</div>'
-                        f'<div class="lr-sub">可直接运行的 Python 脚本,无需 API Key</div></div>')
+                        f'<div class="lr-sub">可直接运行的 Python 脚本,无需 API Key{";含选做的 Level 2,可接你自己的模型" if "## Level 2" in lab_readme else ""}</div></div>')
         links_html = "".join(links)
         speakers = "、".join(f'<a href="{sp["url"]}" target="_blank" rel="noopener">{html.escape(sp["name"])}</a>'
                             if sp.get("url") else html.escape(sp["name"]) for sp in l["speakers"])
@@ -1442,7 +1442,7 @@ def main():
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / {crumb}配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-{body_html}
+    <div class="markdown-body lecture-notes">{body_html}</div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files">{files_html}</ul>
   </article>

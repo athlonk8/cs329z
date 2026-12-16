@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture13.html">L13</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第十三讲配套实验:用零依赖的 Python 把「评测与基准设计」做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第十三讲配套实验:用零依赖的 Python 把「评测与基准设计」做一遍</h1>
 <p>一个 240 行的脚本 <code>benchmark_mini.py</code>,把第十三讲的五个核心概念各实现一次:arena 对局与 Elo 排名、基准的区分度(Discriminative)、透明报告(误差棒与「挑最好的一次」)、古德哈特定律、以及验证的 2×2(二元 vs. 部分得分)与尝试次数对分数的影响。「模型」「智能体」「写作者」全部用手写规则和概率采样模拟——三个 arena 智能体是「实力 + 高斯噪声」的骰子机器,五个参加考试的模型是伯努利采样的答题机器,写作的智能体是查表拼词的机器;<strong>全程不调用任何 LLM</strong>,结论看的是评测统计层的算法,而不是模型行为。没有语料需要下载:第 5 部分内置了一个 12 件商品的迷你商店目录。固定随机种子 <code>random.seed(13)</code>,任何装了 Python 3 的机器直接跑,几秒完成,输出可复现。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 benchmark_mini.py
@@ -170,7 +170,7 @@
 <li><strong>把判分器换成「长度 + 内容词」</strong>:给第 4 部分的 <code>write_essay</code> 判分加一项内容词奖励,再观察刷分者还能不能登顶;然后在填充词表里混入内容词表的词,看新判分器被怎么钻空子——这是「稳健判分器」一节(p60)的攻防演习。</li>
 <li><strong>改 best-of-k 的尝试次数</strong>:把第 5 部分的 <code>range(5)</code> 改成 2 或 10,对照理论值 <span class="math-inline">$1-(1-p)^k$</span>,看协议从「1 次尝试」放宽到「10 次取最佳」能把 50.7% 推到多高——再想想为什么排行榜必须固定尝试次数(p65)。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十三讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十三讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="benchmark_mini.py" target="_blank" rel="noopener"><code>benchmark_mini.py</code></a></li></ul>
   </article>

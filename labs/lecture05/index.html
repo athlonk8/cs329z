@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture05.html">L5</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第五讲配套实验:用零依赖的 Python 把「框架与编排」做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第五讲配套实验:用零依赖的 Python 把「框架与编排」做一遍</h1>
 <p>一个 297 行的脚本 <code>orchestrate_mini.py</code>,把第五讲里出现的几类核心抽象各实现一次:DSPy 式的<strong>签名与结构化输出</strong>、<strong>指标评测</strong>、<strong>指令优化(GEPA 式反思)</strong>、LangGraph 式的 <strong>State/Node/条件 Edge 状态图</strong>、Temporal 式的 <strong>Activity 重试、执行历史重放与持久 sleep</strong>,最后从运行记录算一份 <strong>可观测性迷你仪表盘</strong>。语料是仿照讲义生成的 50 封带金标签的日历邮件(固定随机种子,可复现),不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 orchestrate_mini.py
@@ -123,7 +123,7 @@
 <li><strong>把条件边写错</strong>:在 <code>build_calendar_graph</code> 的 <code>route</code> 里把判断条件改成只看 <code>d["event_name"]</code>(忽略 date 和 start),然后找一封只有部分字段的邮件跑【4】。对照讲义 p69 的写法,理解为什么条件边是普通 Python 函数、以及判断不严会发生什么。</li>
 <li><strong>给仪表盘加 P95</strong>:【6】里用 <code>sorted(LAT)</code> 算了 P50 和 P99,试着加一行 P95;再把模拟的活动延迟(那三个 12/25/18ms)改得更悬殊,看 P99 如何被单个慢活动拉高——这正是讲义 p120–121 里 P50/P99 分位数的作用。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第五讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第五讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="orchestrate_mini.py" target="_blank" rel="noopener"><code>orchestrate_mini.py</code></a></li></ul>
   </article>

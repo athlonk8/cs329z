@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture19.html">L19</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第十九讲配套实验:用零依赖的 Python 把「主动式智能体」做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第十九讲配套实验:用零依赖的 Python 把「主动式智能体」做一遍</h1>
 <p>一个 244 行的脚本 <code>proactive_mini.py</code>,把第十九讲里能不靠真模型讲清楚的核心概念各实现一次:主动与被动的提示负担、通用用户模型(GUM)的提出—检索—修订、GUMBO「何时开口」的期望效用门槛、下一动作预测(NAP),以及观察者智能体的四象限与时机指标(准确率/精确率/召回率/F1)。语料是脚本里手写的一天工作情境、几条命题和四个「用户」的事件序列,不联网、不下载模型、不需要 API Key,任何装了 Python 3 的机器都能直接跑。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 proactive_mini.py
@@ -118,7 +118,7 @@
 <li><strong>给 NAP 换一批用户</strong>:把 <code>USERS</code> 里某人的习惯强度改成 0.99 或 0.05,或给两个用户用同一条习惯环路,看准确率是不是只跟习惯强度有关——即讲义 p37 右图「用户之间的差异」。</li>
 <li><strong>改 GUM 的合并阈值</strong>:把 <code>gum_revise()</code> 里 <code>best_s &gt;= 0.4</code> 的 0.4 提到 0.6 再跑一遍——「对参加 acl 2025 感到兴奋」还会被合并进旧命题吗?阈值设太严的用户模型会发生什么?</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十九讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第十九讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="proactive_mini.py" target="_blank" rel="noopener"><code>proactive_mini.py</code></a></li></ul>
   </article>

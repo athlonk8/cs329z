@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture07.html">L7</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第七讲配套实验:用零依赖的 Python 把智能体记忆架构做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第七讲配套实验:用零依赖的 Python 把智能体记忆架构做一遍</h1>
 <p>一个 300 行的脚本 <code>memory_mini.py</code>,把第七讲的五个核心机制各实现一次:MemGPT 式的分层记忆(FIFO 窗口 + 工作上下文 + 召回存储)、Generative Agents 的记忆检索打分(时近性 + 重要性 + 相关性)、Mem0 更新阶段的四个动作(ADD / UPDATE / DELETE / NOOP)、Voyager 的技能库检索,以及 PersonaMem 式的「偏好演化」多会话评测。语料是手写的中文短会话和技能描述,不下载任何模型、不联网、不需要 API Key,任何装了 Python 3 的机器都能直接跑,几秒内出结果。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 memory_mini.py
@@ -121,7 +121,7 @@
 <li><strong>加一条捣乱的候选事实</strong>:往 <code>NEW_FACTS</code> 里加一条「用户不再住在北京」,观察【3】会不会正确地 DELETE;再改成「用户住在上海郊区」,看它走 UPDATE 还是 ADD,想想规则的漏洞在哪。</li>
 <li><strong>把第【5】题数放大</strong>:把 <code>N_SESSIONS</code> 改成 100,「检索式」的平均查看条数会涨到约 250,「检索+更新」仍是 3 条——这正是讲义第 66 页「记忆维护:更好的组织要花算力(写时),但读取更省」的量化版。</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第七讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第七讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="memory_mini.py" target="_blank" rel="noopener"><code>memory_mini.py</code></a></li></ul>
   </article>

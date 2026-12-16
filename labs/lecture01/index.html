@@ -26,7 +26,7 @@
 <main class="lecture-main">
   <div class="crumb"><a href="../../index.html">首页</a> / <a href="../../index.html#lectures">课程讲次</a> / <a href="../../lectures/lecture01.html">L1</a> / 配套实验</div>
   <article class="lecture-article" data-pagefind-body>
-<h1 id="python">第一讲配套实验:用零依赖的 Python 把智能体循环做一遍</h1>
+    <div class="markdown-body lecture-notes"><h1 id="python">第一讲配套实验:用零依赖的 Python 把智能体循环做一遍</h1>
 <p>一个 292 行的脚本 <code>agent_loop_mini.py</code>,把第一讲的五个核心概念各实现一次:ReAct 式的智能体—环境循环(Think/Act/Obs)、生成式智能体的记忆检索打分(新近度 × 重要性 × 相关性)、Self-Consistency 多数投票、多智能体辩论的逐轮收敛,以及「可靠性 = 同一任务跑两遍结果是否一致」的统计。语料是一个 4 个地点的小厨房、7 条记忆和一组手写的答案分布,不下载模型、不联网、不需要 API Key,任何装了 Python 3 的机器直接跑,几秒完成。<strong>脚本全程不调用 LLM</strong>:所有「模型的决策」都用手写规则或查表模拟,详见下面「一个诚实的说明」。</p>
 <h2 id="_1">怎么运行</h2>
 <pre><code class="language-bash">python3 agent_loop_mini.py
@@ -168,7 +168,7 @@ CS 329Z 第 1 讲配套实验:零依赖模拟智能体循环 / 记忆 / 投票 /
 <li><strong>让投票失效</strong>:把 <code>PATH_DIST</code> 改成 <code>{"18": 0.45, "26": 0.30, "14": 0.25}</code> 再跑——<span class="math-inline">$k=9$</span> 的命中率还能到 0.9 吗?找出「多数派不够大」时投票和单次采样没差别的临界分布,这正是 Self-Consistency「殊途同归」假设的边界。</li>
 <li><strong>造一个「更准但更不稳」的配置</strong>:给【5】加配置 C(如 <code>{"成功": 0.55, "绕路成功-慢": 0.05, "答错": 0.32, "崩溃": 0.08}</code>),算它的 <span class="math-inline">$\sum_i p_i^2$</span> 并和 A、B 比;再对照讲义 p63 的实测——Gemini 2.5 Flash 准确率 65.4% 高于 GPT-5.2 的 59.2%,可靠性 0.73 却低于 0.80:分布形状要怎么长,才会出现「更准但更不稳」?</li>
 </ol>
-<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第 1 讲讲义,讲义版权归原作者所有。</p>
+<p>本实验由本站整理,代码以 MIT 许可开源;内容依据斯坦福 CS 329Z 第 1 讲讲义,讲义版权归原作者所有。</p></div>
     <h2 class="lecture-h2">文件</h2>
     <ul class="lab-files"><li><a href="agent_loop_mini.py" target="_blank" rel="noopener"><code>agent_loop_mini.py</code></a></li></ul>
   </article>
