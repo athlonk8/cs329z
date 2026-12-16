@@ -457,6 +457,40 @@ def restore_math(html_out: str, math_store) -> str:
         html_out = html_out.replace(f"MATHPLACEHOLDER{i}ENDMATH", f'<{tag} class="{cls}">{esc}</{tag}>')
     return html_out.replace("DOLLARPLACEHOLDERENDDOLLAR", "&#36;")
 
+# 本站绘制的示意图。图是单独的 SVG 文件,放在 diagrams/,由 make_diagrams.py 生成;讲义和实验说明里这样引用——
+#   ::: diagram <文件名>
+#   图注(行内 Markdown,可以带公式)
+#   :::
+# 构建时把 SVG 内嵌进页面,而不是用 <img> 引用:图里的颜色走站点的 CSS 变量,深色模式下照常可读。
+DIAGRAM = re.compile(r"^:::[ \t]*diagram[ \t]+(\w+)[ \t]*\n(.*?)\n:::[ \t]*$", re.S | re.M)
+DIAGRAMS = _data_dir("diagrams")
+
+def extract_diagrams(text: str):
+    """把 ::: diagram 块换成占位符(图里的内容不能被 Markdown 当正文处理)。→ (正文, [(SVG, 图注)])"""
+    stash = []
+    def repl(m):
+        f = DIAGRAMS / f"{m.group(1)}.svg"
+        if not f.exists():
+            raise SystemExit(f"找不到示意图 {f}")
+        svg = re.sub(r"^<\?xml[^>]*>\s*|<!DOCTYPE[^>]*>\s*", "", f.read_text(encoding="utf-8").strip())
+        if not svg.startswith("<svg") or re.search(r"<script|<[a-zA-Z][^>]*\son[a-zA-Z]+\s*=", svg, flags=re.I):
+            raise SystemExit(f"{f} 不是干净的 SVG(应以 <svg 开头,不能含脚本或事件属性)")
+        stash.append((svg, m.group(2).strip()))
+        return f"\n\nDIAGRAMPLACEHOLDER{len(stash) - 1}ENDDIAGRAM\n\n"
+    return DIAGRAM.sub(repl, text), stash
+
+def restore_diagrams(html_out: str, stash) -> str:
+    for i, (svg, cap) in enumerate(stash):
+        for x in re.findall(r'id="([^"]+)"', svg):           # 一页里内嵌多张图时,id 不能撞
+            svg = (svg.replace(f'id="{x}"', f'id="dg{i}-{x}"').replace(f"url(#{x})", f"url(#dg{i}-{x})")
+                       .replace(f'href="#{x}"', f'href="#dg{i}-{x}"'))
+        cap_p, cap_math = preprocess_bilingual(cap)
+        cap_html = re.sub(r"^<p>(.*)</p>$", r"\1", restore_math(render_markdown(cap_p)[0], cap_math).strip(), flags=re.S)
+        fig = (f'<figure class="diagram"><div class="diagram-frame">{svg}</div>'
+               f'<figcaption><span class="dg-badge">本站绘制</span>{cap_html}<span class="dg-hint">(点图可放大)</span></figcaption></figure>')
+        html_out = html_out.replace(f"<p>DIAGRAMPLACEHOLDER{i}ENDDIAGRAM</p>", fig).replace(f"DIAGRAMPLACEHOLDER{i}ENDDIAGRAM", fig)
+    return html_out
+
 # 每个英文块只与紧随其后的一个块(段落 / 列表 / 表格)配对。(?:(?!<div class="en-orig">).) 限制英文块的匹配
 # 不能越过下一个英文块:此前当英文块后面跟的是列表而非 <p> 时,正则会回溯,把下一个英文块也吞进同一对照段,
 # 造成左栏出现两段英文、右栏配错(Kapoor 一文暴露,旧页面同样可能受影响)。
@@ -1304,8 +1338,9 @@ def main():
         if notes_path.exists():
             nt = notes_path.read_text(encoding="utf-8")
             nt_body = nt.split("\n---\n", 1)[1] if nt.startswith("---") else nt
+            nt_body, notes_diag = extract_diagrams(nt_body)                    # 本站绘制的示意图:先摘出来,渲染完再内嵌
             nt_protected, notes_math = preprocess_bilingual(nt_body)          # 公式占位保护,免得被 Markdown 吃掉转义
-            notes_md = restore_math(render_markdown(nt_protected)[0], notes_math)
+            notes_md = restore_diagrams(restore_math(render_markdown(nt_protected)[0], notes_math), notes_diag)
             notes_html = ('<h2 class="lecture-h2">中文讲义 <span class="lecture-count">本站据官方讲义整理 · 以原讲义为准</span></h2>'
                           '<div class="markdown-body lecture-notes">' + notes_md + "</div>")
         # 配套代码实验:labs/<key>/,README.md 渲染成实验页面
@@ -1397,8 +1432,9 @@ def main():
                     shutil.copy2(f, out_dir / f.name)
                     files.append(f.name)
             rt = readme.read_text(encoding="utf-8")
+            rt, rt_diag = extract_diagrams(rt)
             rt_protected, rt_math = preprocess_bilingual(rt)
-            body_html = restore_math(render_markdown(rt_protected)[0], rt_math)
+            body_html = restore_diagrams(restore_math(render_markdown(rt_protected)[0], rt_math), rt_diag)
             files_html = "".join(f'<li><a href="{html.escape(f)}" target="_blank" rel="noopener"><code>{html.escape(f)}</code></a></li>' for f in files)
             lec_link = lec_href.get(lab.name, "")
             crumb = (f'<a href="../../{lec_link}">{html.escape(next((i["label"] for i in lectures_info if i["key"] == lab.name), lab.name))}</a> / ' if lec_link else "")

@@ -207,3 +207,19 @@ window.addEventListener("resize", function () {
   clearTimeout(fitTimer);
   fitTimer = setTimeout(fitDisplayMath, 200);
 });
+
+// 讲义里的示意图比手机屏幕宽(框内可以横向滚动):点一下放大到全屏看,再点一下或按 Esc 收起
+document.querySelectorAll(".diagram-frame").forEach(function (fr) {
+  fr.setAttribute("tabindex", "0");
+  fr.setAttribute("role", "button");
+  fr.setAttribute("aria-label", "放大示意图");
+  function toggle() { fr.classList.toggle("zoomed"); }
+  fr.addEventListener("click", toggle);
+  fr.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+  });
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll(".diagram-frame.zoomed").forEach(function (fr) { fr.classList.remove("zoomed"); });
+});

@@ -127,6 +127,10 @@ $$\min(L_A, L_B) - L_C = \min(2.5,\, 2.1) - 0.8 = 1.3$$
 
 **本站补充**:为什么取 $\min(L_A, L_B)$ 而不是 $L_A$?因为要排除「光是有个调用摆在那儿就能帮上忙」的情形——如果插入未执行的调用也能降损失,那帮模型的其实是「这里有个问题要问」这个提示本身,而不是工具的答案。真正的有用性必须压过这两种「没真用上工具」的基线中较好的那个。
 
+::: diagram toolformer_pipeline
+**图 4-1 Toolformer 构造训练数据的三步(p24、p27–28)。** 例子是讲义贯穿全讲的那一句「Pittsburgh is also known as the Steel City」:在位置 i 采样两个候选调用,分别执行;候选 1 让预测后文的损失从 2.1 降到 0.8(下降 1.3),保留;候选 2 降得不够多,丢掉。保留下来的调用写回原句,得到增强数据集,再用它微调 GPT-J。整个过程没有任何人工标注。
+:::
+
 ### 4.7 有用性分数的更多示例(p29)
 
 p29 给了三条真实文本和算出的有用性分数,一正一负很能说明问题。得 2.11 的:日历调用「The WL will be open on Friday, [Calendar() → Today is Thursday, March 9, 2017.] March 10, and Sunday, March 19 for regular hours.」——不知道今天是 2017 年 3 月 9 日星期四,后面的「周五、3 月 10 日、3 月 19 日」完全读不通。得 1.59 的:计算器调用「如果金星有类似地球的大气,它的主温度会是 499 K 而不是 735 K,后者是前者的 [Calculator(735 / 499) → 1.47] 1.47 倍」。得 $-1.23$ 的:问答调用「The last time I was with [QA("Who was the last time I was with?") → The Last Time] him I asked what he likes about me.」——问了一个毫无信息量的问题,插入调用反而让下文更难预测,所以是负分;这种调用会被过滤掉。
@@ -259,6 +263,10 @@ REST API 就是把工具挂在 HTTP 动词上。页面的例子:`GET https://api
 
 架构上(p52)分三层:**MCP 宿主(host,AI 应用)**里跑着若干 **MCP 客户端(client)**,每个客户端与一个 **MCP 服务器(server)**保持专线连接(dedicated connection)——服务器 A 可以是本地的(如文件系统),服务器 B 本地的(如数据库),服务器 C 远端的(如 Sentry)。宿主是容器,客户端是插头,服务器是被插的工具箱。
 
+::: diagram mcp_architecture
+**图 4-2 MCP 的架构(p51–52)。** 左边是两两适配:N 个应用对 M 个工具要 N × M 条对接;右边是 MCP:应用(宿主,里面跑着 MCP 客户端)和工具(MCP 服务器)各自接一次协议,变成 N + M 个接口。每个客户端与一个服务器保持专线连接,服务器可以是本地的(文件系统、数据库),也可以是远端的(如 Sentry)。
+:::
+
 ### 7.6 tools/list 与 tools/call(p53–54)
 
 MCP 的两个核心动作对应「发现」和「执行」。**发现**(p53):客户端发 JSON-RPC 请求 `{"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {"_meta": {...}}}`——「你有哪些工具?」;服务器返回一个列表,每个工具带名字、描述和 JSON inputSchema。响应里的例子是 `weather_current`:title 为 Weather Information,description 为「Current weather for a location」,inputSchema 是 object 类型,属性有 `location: string` 和 `units: enum["metric","imperial"]`,必填 `location`;列表里还有 `calculator_arithmetic` 等工具;整个列表的存活时间是 `ttlMs: 300000`(毫秒,即五分钟,过期需要重新拉取)。**执行**(p54):请求是 `{"method": "tools/call", "params": {"name": "weather_current", "arguments": {"location": "Stanford", "units": "imperial"}}}`——**name 从列表里挑一个工具,arguments 遵循它的 inputSchema**,响应的 result 是一个内容数组,由宿主递回给 LLM:`"Current weather in Stanford: 68°F, partly cloudy, wind W 8 mph"`。
@@ -266,6 +274,10 @@ MCP 的两个核心动作对应「发现」和「执行」。**发现**(p53):客
 把两个动作连起来就是一次完整的工具使用周期:宿主先 `tools/list` 拿到「菜单」(连同每道菜的原料清单 inputSchema),把菜单交给模型;模型点菜(生成 name + arguments);宿主把点单交给 `tools/call`,拿到 content 数组再端回给模型。整个过程中模型只见过 schema 和返回文本,从不直接接触网络、数据库或文件系统——这也是为什么 p56 的两道认证都架在宿主与服务器这一侧。
 
 **本站补充**:JSON-RPC 2.0 是一种用 JSON 承载的远程过程调用约定:请求必须带 `method`(要调的方法名)和 `params`(参数),`id` 用来把响应对回请求。`tools/list`、`tools/call` 就是 MCP 在这个约定上定义的两个方法名——工具的「发现」和「调用」被压成了两个动词,和 REST 的 GET/POST 一样简单,但带机器可读的 schema。
+
+::: diagram mcp_roundtrip
+**图 4-3 一次完整的工具调用:MCP 的「发现」与「执行」(p53–54)。** 宿主先 `tools/list` 拿到菜单(每个工具的名字、描述和 inputSchema),交给模型;模型选一个工具、按 schema 填好参数;宿主用 `tools/call` 执行,把结果端回模型。模型全程只见到 schema 和返回的文本,不直接接触网络、数据库或文件系统。
+:::
 
 ### 7.7 两个例子:从 REST 到 MCP、入站与出站认证(p55–56)
 

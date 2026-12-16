@@ -35,6 +35,11 @@
   --cat-head-bg: linear-gradient(90deg, #faf1f0, #fbf8f5 70%); --cat-head-line: #efdcdc;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
   --star-bg: #fffbea; --star-line: #eadfb8; --star-text: #5a5240; --star-text-b: #3d3628;
+  /* 本站绘制的示意图(讲义里内嵌的 SVG)用的颜色 */
+  --dg-box-bg: #ffffff; --dg-box-line: #cfc9c2; --dg-llm-bg: #fdeaea; --dg-llm-line: #d08f8f;
+  --dg-tool-bg: #f3f4f6; --dg-tool-line: #aeb5bf; --dg-data-bg: #fef3c7; --dg-data-line: #d9a648;
+  --dg-ok-bg: #eef4ee; --dg-ok-line: #9cc7a6; --dg-arrow: #6b6b75; --dg-ok: #2f6b3a; --dg-warn: #b45309;
+  --dg-warn-bg: #fdf4e8; --dg-warn-line: #e0b48a;
   color-scheme: light;
 }
 /* ---------- 暗色模式(顶栏按钮切换,偏好记在 localStorage;默认跟随系统) ---------- */
@@ -54,6 +59,10 @@
   --cat-head-bg: linear-gradient(90deg, rgba(140, 21, 21, 0.22), rgba(30, 30, 34, 0.4) 70%); --cat-head-line: #3b2a2a;
   --shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
   --star-bg: #2a2618; --star-line: #4a4228; --star-text: #c9c0a8; --star-text-b: #e6dfcc;
+  --dg-box-bg: #26262c; --dg-box-line: #5a5a66; --dg-llm-bg: #3a1d1d; --dg-llm-line: #a85050;
+  --dg-tool-bg: #2a2b31; --dg-tool-line: #646a75; --dg-data-bg: #3a2d14; --dg-data-line: #a8802e;
+  --dg-ok-bg: #1d2a20; --dg-ok-line: #4f7a5a; --dg-arrow: #a9a7a4; --dg-ok: #8fd19e; --dg-warn: #f0b35a;
+  --dg-warn-bg: #33271a; --dg-warn-line: #7a5a2e;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -468,6 +477,12 @@ body.zh-only .math-dual-en { display: none; }
 .lr-empty { color: var(--ink-soft); font-size: 14px; }
 .lecture-topics { margin-top: 28px; font-size: 14px; color: var(--ink-soft); }
 @media (max-width: 960px) { .lecture-article { padding: 24px 18px; } .search-results { width: 300px; } }
+/* 手机竖屏:顶栏放不下「站名 + 150px 搜索框 + 主题按钮」,整页会多出二十几像素的横向滚动。这里让搜索框伸缩 */
+@media (max-width: 520px) {
+  .topbar-inner { padding: 0 14px; gap: 12px; }
+  .searchbox { flex: 1 1 auto; min-width: 0; }
+  .searchbox input, .searchbox input:focus { width: 100%; }
+}
 
 /* ---------- 打印时始终用浅色 ---------- */
 @media print {
@@ -485,6 +500,47 @@ body.zh-only .math-dual-en { display: none; }
 .video-embed { position: relative; padding-top: 56.25%; max-width: 760px; margin: 0 0 22px; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--line); }
 .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .video-embed .mt-sub { position: absolute; left: 0; right: 0; bottom: -24px; font-style: normal; }
+/* ---------- 本站绘制的示意图:讲义 / 实验说明里 ::: diagram 块内嵌的 SVG ---------- */
+.diagram { margin: 22px 0 26px; padding: 16px 18px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+.diagram-frame { overflow-x: auto; cursor: zoom-in; }   /* 窄屏上图不缩小到看不清:框内横向滚动,或点一下放大到全屏 */
+.diagram-frame.zoomed { position: fixed; inset: 0; z-index: 300; overflow: auto; background: var(--paper); padding: 28px; cursor: zoom-out; }
+.diagram-frame.zoomed svg { min-width: 940px; max-width: 1400px; margin: 0 auto; }
+.diagram svg { display: block; width: 100%; min-width: 700px; height: auto; font-family: var(--sans); }
+.diagram figcaption { margin-top: 10px; font-size: 13.5px; line-height: 1.75; color: var(--ink-soft); }
+.diagram figcaption strong, .diagram figcaption b { color: var(--ink); }
+.dg-hint { margin-left: 4px; font-size: 12px; color: var(--ink-soft); opacity: 0.85; }
+.dg-badge { display: inline-block; margin-right: 8px; padding: 0 8px; font-size: 11.5px; font-weight: 600; line-height: 1.7; color: var(--cardinal); background: var(--must-bg); border: 1px solid var(--toggle-line); border-radius: 999px; vertical-align: 1px; }
+/* 图内元素:节点按角色着色(nd 通用、llm 模型调用、tool 工具 / 程序、data 数据、ok 通过、ghost 虚线),颜色都取自上面的变量 */
+.diagram svg .nd { fill: var(--dg-box-bg); stroke: var(--dg-box-line); stroke-width: 1.3; }
+.diagram svg .llm { fill: var(--dg-llm-bg); stroke: var(--dg-llm-line); stroke-width: 1.4; }
+.diagram svg .tool { fill: var(--dg-tool-bg); stroke: var(--dg-tool-line); stroke-width: 1.3; }
+.diagram svg .data { fill: var(--dg-data-bg); stroke: var(--dg-data-line); stroke-width: 1.3; }
+.diagram svg .ok { fill: var(--dg-ok-bg); stroke: var(--dg-ok-line); stroke-width: 1.3; }
+.diagram svg .ghost { fill: none; stroke: var(--dg-box-line); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.diagram svg .grp { fill: var(--paper); stroke: var(--line); stroke-width: 1; stroke-dasharray: 0; }
+.diagram svg .hl { fill: none; stroke: var(--cardinal); stroke-width: 1.6; }
+.diagram svg .bg { fill: var(--paper); stroke: none; }               /* 压在连线上的说明文字的底色 */
+.diagram svg .wgrp { fill: var(--dg-warn-bg); stroke: var(--dg-warn-line); stroke-width: 1.2; }   /* 失败模式一类的警示分组 */
+.diagram svg .lane { fill: var(--card); stroke: var(--line); stroke-width: 1; }                      /* 时序图里每个参与者下面的一列底色 */
+.diagram svg .t { fill: var(--ink); font-size: 14px; font-weight: 500; }
+.diagram svg .tb { fill: var(--ink); font-size: 14.5px; font-weight: 700; }
+.diagram svg .s { fill: var(--ink); font-size: 12.5px; font-weight: 400; }
+.diagram svg .sub { fill: var(--ink-soft); font-size: 12.5px; }
+.diagram svg .tt { fill: var(--cardinal-ink); font-size: 14.5px; font-weight: 700; }   /* 小标题 */
+.diagram svg .acc { fill: var(--cardinal); }
+.diagram svg .good { fill: var(--dg-ok); }
+.diagram svg .warn { fill: var(--dg-warn); }
+.diagram svg .m { font-family: var(--mono); font-size: 12.5px; fill: var(--ink); }
+.diagram svg .ln { fill: none; stroke: var(--dg-arrow); stroke-width: 1.5; stroke-linejoin: round; }
+.diagram svg .ln-acc { stroke: var(--cardinal); }
+.diagram svg .ln-ok { stroke: var(--dg-ok); }
+.diagram svg .ln-warn { stroke: var(--dg-warn); }
+.diagram svg .ln-thin { stroke-width: 1.1; }
+.diagram svg .dash { stroke-dasharray: 6 5; }
+.diagram svg .mk { fill: var(--dg-arrow); stroke: none; }
+.diagram svg .mk-acc { fill: var(--cardinal); stroke: none; }
+.diagram svg .mk-ok { fill: var(--dg-ok); stroke: none; }
+.diagram svg .mk-warn { fill: var(--dg-warn); stroke: none; }
 .lecture-notes { font-size: 15.5px; }
 .lecture-notes h2 { font-size: 19px; margin-top: 26px; }
 .lecture-notes pre { font-size: 12.5px; }

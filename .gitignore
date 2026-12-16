@@ -6,3 +6,6 @@ source/node_modules/
 
 # 系统
 .DS_Store
+
+# make_diagrams.py --preview 写出的本地预览页
+.diagram_preview_*.html

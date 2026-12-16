@@ -80,6 +80,15 @@ python3 check_translation.py         # 对照页中英数字一致性:英文块�
 - 讲义:`source/content/lectures/<key>.md`(`<key>` 为 `lecture01` 这样的讲义文件名,或 `guest-11-16` 这样的活动键),用 Markdown 写;构建时自动渲染进该讲的页面,有公式的会自动加载 KaTeX
 - 实验:`source/labs/<key>/README.md`(说明页,第一个标题和第一段会显示在讲次页面的实验卡片上)+ 脚本文件,构建时拷贝到 `labs/<key>/` 并生成说明页。脚本尽量零依赖、不需要 API Key 即可运行
 - **内容必须有据**:讲义只整理官方讲义已有的内容,标注页码(如 p12–13),以原讲义为准;凡本站补充的解释,明确标注「本站补充」。数字、公式、引用要能对应到讲义原文,不确定的不写。表格和紧跟在「结果(p51)」后面的数字也会被 `check_notes.py` 拿去核对,写完跑一遍
+- **示意图**:讲义里这样引用——
+
+  ```markdown
+  ::: diagram <文件名>
+  图注(行内 Markdown,写明对应的讲义页码)
+  :::
+  ```
+
+  图是 `source/diagrams/<文件名>.svg`,由 `python3 source/make_diagrams.py [文件名]` 生成:布局用 Python 写(盒子、箭头、菱形、分组框都有现成函数,盒子宽度按文字自适应),不要手改 SVG。图里只用脚本约定的 class,颜色由样式表统一给,深色模式自动换色。画完跑 `python3 source/make_diagrams.py --preview`,用本地预览服务器打开 `.diagram_preview_light.html` 和 `.diagram_preview_dark.html`,在浅色、深色下各看一遍,再跑一遍 `python3 source/build.py` 看图在讲义里的实际效果。图只画讲义里已有的内容,标注「本站绘制」,页码写进图注
 - 实验写完跑 `python3 check_labs.py`:README「运行输出」里贴的行要逐字来自真实输出(省略处用 `...` 或 `……` 另起一行表示),「一个 N 行的脚本」的行数要属实,顶格的 `import` 只能是标准库(可选依赖放进函数或 `try` 里)
 
 ## 同步新讲义 / 新材料
