@@ -34,6 +34,10 @@ ReAct 引入的是一个**提示范式**:让语言模型通过「动作—观察
 
 把每条命令的返回码(RC)一并打印出来,正是「环境反馈」的一部分:模型不仅看到帮助文本,还知道哪些调用是成功的。这三页同时把「动作改变环境」演了出来——后面的步骤建立在前面命令留下的知识之上。
 
+::: diagram l18_agent_terminal_loop
+**图 18-1 编码智能体:环境是终端,动作空间是 bash(p5–11)。** 左边是核心定义(p7):LM 智能体隔着智能体—计算机接口 ACI 驱动终端和文件系统,动作向下、观察向上;右边是这个循环跑起来的四步 —— 写代码、CLI 执行、收回标准输出和返回码、环境状态改变,然后重复;怎么评见底部一行。
+:::
+
 ## 二、会写代码的机器:一段简史(p12–20)
 
 p12 是这一节的主题页,副标题写着「or, 'AI coding before it was called AI coding'」——在「AI 编程」这个词出现之前,机器就已经在写代码了。p13 用一张时间线图概括全节:编程系统从**符号式综合**演化到**神经代码生成**,图上按「给机器的规范怎么写」分四层,自下而上依次是:
@@ -159,6 +163,10 @@ p47 给出一个具体任务实例,四个部分一目了然:**元数据**——�
 
 规模数据(p48)说明为什么这个任务难:任务分布在 12 个开源 GitHub 仓库上,django 最多(850 题),其后是 sympy(386)、scikit-learn(229)、sphinx(187)、matplotlib(184)、xarray(110)、astropy(95)、pytest(119)、pylint(57)、requests(44)、seaborn(22)、flask(11)。每个任务实例的平均/最大属性:issue 文本平均 195.1 词,最长 4,477 词;代码库平均 3,010 个非测试文件、438K 行,最多 5,890 个文件、886K 行;黄金补丁平均只改 32.8 行、1.7 个文件、3 个函数,但最大改过 5,888 行;测试平均 9.1 个「从失败到通过」(fail-to-pass)的测试、总共 120.8 个,最多 1,633 个 F2P、9,459 个总测试。要在几百个文件、几十万行里找到该改的那三十几行,和一道孤立的函数补全题完全不是一个难度。
 
+::: diagram l18_swebench_task_flow
+**图 18-2 SWE-bench:从 issue–PR 配对到基于执行的判定(p46–48)。** 左侧流水线从取材走到判定:配对出的任务实例 = issue 文本 + 代码库快照,模型据此生成补丁,仓库自带的 fail-to-pass 测试全部通过才算解决;右上是一个真实任务实例(sympy__sympy-17022)的四部分,右下是任务在 12 个仓库上的分布。
+:::
+
 ### 5.2 模型在这个任务上真的很吃力(p49–50)
 
 「模型在这个任务上真的很吃力」(p49)。SWE-bench 上的结果(% Resolved = 补丁让 fail-to-pass 测试全部通过的比例;% Apply = 补丁至少能打上的比例):
@@ -216,6 +224,10 @@ p57 顺带统一术语:「Agent Computer Interface」「Harness」「Scaffold」
 - **纯 bash 策略**:模型反复 `ls`、`cd`,再用 `grep`、`find`,搜索结果多到爆炸。失败模式:(1) `ls` + `cd` 的无意义重复;(2) `grep`、`find` 带回海量的搜索结果。
 - **search V1**:`search_all "PVSystem"` 返回「[Result 1/15 (Line 70)] [File: /pvlib/pvlib.py] (3095 lines total) 22:if a dict of required pa…」这样逐条带省略的结果,模型只好一直 `next`、`prev` 翻完所有 15 条结果——每一条都占一段上下文。
 - **search V2**:`search_dir "class PVSystem"` 一次性返回「Found 1 matches for 'class PVSystem' in /pvlib/pvlib-python/pvlib/pvsystem.py」「End of matches」,模型直接 `open pvlib/pvsystem.py`。「以 LM 为中心」的搜索 = (1) 把所有结果放进**单个**输出;(2) 结果太多时**明确告诉智能体重试**(换个更精确的关键词)。
+
+::: diagram l18_aci_edit_search
+**图 18-3 两课 ACI 设计:编辑与搜索(p58–59)。** 两个真实 issue,各对比三种做法,越往下越「以 LM 为中心」:编辑课从 cat+sed 走到带 lint 的编辑函数,搜索课从裸 bash 走到一次给全的 search_dir;绿色一行是每课的定论,橙色一行是前两种做法的失败模式。
+:::
 
 ### 6.5 级联失败与上下文管理(p60)
 

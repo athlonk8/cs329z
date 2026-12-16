@@ -1102,6 +1102,13 @@ def main():
     else:
         notes_lab_text = f"其中 {n_notes} 讲配了据官方讲义逐页整理的<b>中文讲义</b>,{n_labs} 讲配了零依赖的 <b>Python 配套实验</b>"
     l2_text = (f",其中 {n_l2} 讲另有选做的 Level 2,配置自己的模型接口后可以让真实模型来做同一件事" if n_l2 else "")
+    n_diag = [len(re.findall(r"(?m)^::: diagram ", (ROOT / "content/lectures" / f"{info['key']}.md").read_text(encoding="utf-8")))
+              for info in lectures_info if info["has_notes"]]      # 每份中文讲义里本站绘制的示意图张数
+    k_diag = n_diag[0] if n_diag and len(set(n_diag)) == 1 else 0   # 每讲张数一致才写张数
+    diag_text = (f";中文讲义每讲配 {k_diag} 张本站绘制的示意图" if k_diag else
+                 f";其中 {sum(1 for k in n_diag if k)} 讲的中文讲义配有本站绘制的示意图" if any(n_diag) else "")
+    diag_about = (f"每讲另配 {k_diag} 张本站绘制的示意图" if k_diag else
+                  "部分小节配有本站绘制的示意图" if any(n_diag) else "")
     lecture_chips = ('<nav class="lecture-chips" aria-label="按讲次浏览"><span class="lc-label">按讲次浏览</span>'
                      + "".join(f'<a href="{info["href"]}">{html.escape(info["label"])}</a>' for info in lectures_info)
                      + "</nav>")
@@ -1130,7 +1137,7 @@ def main():
 </div>
 <div class="star-banner">
   <div class="star-banner-text">
-    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 {n_official} 条中已有 {n_current} 条中文版——<b>{n_cur_paper} 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),{n_cur_blog} 篇博客与规范为全文中译;另有 {n_retired} 篇官网已下架材料的译文保留备查。另收录 {len(lectures)} 讲讲义与 {nvideos} 场官方录像;{notes_lab_text}。完全免费、无广告、开源。
+    <b>关于本站</b>:Stanford CS 329Z《Engineering AI Agents》(2026 秋)阅读材料的中文学习库。官网当前清单 {n_official} 条中已有 {n_current} 条中文版——<b>{n_cur_paper} 篇论文为逐段中英对照全译</b>(宽屏下英文左栏/中文右栏),{n_cur_blog} 篇博客与规范为全文中译;另有 {n_retired} 篇官网已下架材料的译文保留备查。另收录 {len(lectures)} 讲讲义与 {nvideos} 场官方录像;{notes_lab_text}{diag_text}。完全免费、无广告、开源。
   </div>
   <a class="star-btn" href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">⭐ 在 GitHub 点个 Star{banner_stars}</a>
 </div>
@@ -1202,7 +1209,7 @@ def main():
     <h2 class="sec-title">关于本站</h2>
     <div class="markdown-body">
       <p><b>这是什么</b>:一个围绕斯坦福 CS 329Z《Engineering AI Agents》的免费中文学习网站:课程阅读材料的中译,加上据官方讲义逐页整理的中文讲义和可直接运行的配套代码实验。课程是 AI 智能体工程方向最系统的研究生课之一——从 ReAct、RAG、MCP、记忆系统、多智能体,到数据工程、评测、安全与编程智能体,恰好是当前工业界最抢手的能力栈。</p>
-      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的官方讲义、录像、<strong>中文讲义</strong>(逐节标注讲义页码,带知识体系与自测题,部分小节配有本站绘制的示意图)与阅读清单;每讲配一个只用标准库的 <strong>Python 实验</strong>,不联网、不需要 API Key,几秒跑完{l2_text};论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
+      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的官方讲义、录像、<strong>中文讲义</strong>(逐节标注讲义页码,带知识体系与自测题,{diag_about})与阅读清单;每讲配一个只用标准库的 <strong>Python 实验</strong>,不联网、不需要 API Key,几秒跑完{l2_text};论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
       <p><b>怎么读论文</b>:先看「导读」了解文章在课程中的位置 → 中英对照精读正文 → 「要点速览」巩固。公式均已排版。</p>
       <p><b>关于译文质量</b>:译文由 AI 辅助完成,经抽查校对(每篇抽若干段与原文比对,并核对数字、专名与公式),<b>未逐段人工对读</b>,个别漏译或错译在所难免。遇到可疑之处,请以原文 PDF 为准,并欢迎提 Issue 指正。</p>
       <p><b>支持本项目</b>:全部译文与网站代码开源于 <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">GitHub · athlonk8/cs329z</a>{star_text}。如果这个站帮你省下了啃英文论文的时间,<b>欢迎去点一个 ⭐ Star</b>——这是对几十万字翻译工作最好的肯定,也会让更多需要的人看到它。欢迎 Issue 提错译与建议。</p>
