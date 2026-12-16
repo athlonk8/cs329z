@@ -197,6 +197,11 @@ a:hover { text-decoration: underline; }
 .dates-table th, .dates-table td { padding: 10px 16px; border-bottom: 1px solid var(--line-soft); text-align: left; }
 .dates-table th { background: var(--line-soft); color: var(--ink-soft); font-size: 13px; letter-spacing: 1px; }
 .dates-table tr:last-child td { border-bottom: none; }
+/* 窄屏:课程讲次表、作业表放不下时在表格内部横向滚动,不把整页撑出横向滚动条 */
+@media (max-width: 760px) {
+  .dates-table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .dates-table th, .dates-table td { padding: 8px 10px; }
+}
 .d-week { color: var(--cardinal); font-weight: 700; white-space: nowrap; }
 .d-date { white-space: nowrap; color: var(--ink-soft); }
 .lecture-note { font-size: 14px; color: var(--ink-soft); margin: -6px 0 14px; line-height: 1.7; }
