@@ -471,6 +471,11 @@ def _video_chapters_data():
     return _VIDEO_CHAPTERS
 
 
+def video_embeddable(yt):
+    """上传者有没有开放嵌入播放。只有 sync_videos.py 明确记了 false 才算不能嵌入;没记录(或没查出来)时照常嵌入"""
+    return ((_video_chapters_data()[0].get(yt) or {}).get("embed")) is not False
+
+
 def video_chapters_html(yt):
     """录像下面的章节时间轴。章节取自视频简介(data/video_chapters.json,由 sync_videos.py 抓取),
     中文标题手写在 data/video_chapters_zh.json,按位置配对;条数对不上的录像只显示英文原标题。
@@ -491,11 +496,14 @@ def video_chapters_html(yt):
                      f'title="{html.escape(c["title"])}"><span class="vc-time">{clock}</span>'
                      f'<span class="vc-title">{html.escape(titles[i] if has_zh else c["title"])}</span></a></li>')
     note = f'{len(chapters)} 章 · 取自视频简介' + (",标题为本站翻译" if has_zh else "")
+    if video_embeddable(yt):                         # 能嵌入:播放器报错时由 site.js 把这行显示出来
+        tip = ('<p class="vc-note" hidden>内嵌的播放器播不了这个视频(上传者限制了嵌入,或 YouTube 要求登录)。'
+               '点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p>')
+    else:                                            # 不开放嵌入:页面上没有播放器,直接说明
+        tip = '<p class="vc-note">这个录像不能在页面内播放。点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p>'
     # --rows:宽屏分两列、按列排(先排满左列再排右列),行数由条数算出;窄屏单列按行排,用不到它
     return (f'<section class="video-chapters" data-video="{yt}"><h2 class="lecture-h2">录像章节 '
-            f'<span class="lecture-count">{note}</span></h2>'
-            # 播放器报错时由 site.js 显示(比如上传者限制了嵌入的第 1、2 讲录像)
-            f'<p class="vc-note" hidden>内嵌的播放器播不了这个视频(上传者限制了嵌入,或 YouTube 要求登录)。点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p>'
+            f'<span class="lecture-count">{note}</span></h2>{tip}'
             f'<ol class="vc-list" style="--rows:{(len(chapters) + 1) // 2}">{"".join(items)}</ol></section>')
 
 # 本站绘制的示意图。图是单独的 SVG 文件,放在 diagrams/,由 make_diagrams.py 生成;讲义和实验说明里这样引用——
@@ -1388,10 +1396,17 @@ def main():
             links.append(f'<a class="res-link video-link" href="{l["video"]}" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a>')
         yt = re.search(r"(?:youtu\.be/|youtube\.com/watch\?v=)([\w-]{11})", l["video"] or "")
         chapters_html = video_chapters_html(yt.group(1)) if yt else ""     # 录像章节时间轴(紧跟在录像下面)
-        embed = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}?enablejsapi=1" '
-                 f'title="{html.escape(info["title_zh"])} · 官方录像" loading="lazy" '
-                 'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
-                 'allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>' if yt else "")
+        embed = ""
+        if yt and video_embeddable(yt.group(1)):
+            embed = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}?enablejsapi=1" '
+                     f'title="{html.escape(info["title_zh"])} · 官方录像" loading="lazy" '
+                     'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
+                     'allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>')
+        elif yt:          # 上传者关闭了嵌入播放(如第 1、2 讲):不放播不了的播放器,放一张说明卡片;下面的章节照常可点
+            embed = (f'<div class="video-embed video-off"><div class="video-off-card"><b>这个视频没有开放嵌入播放</b>'
+                     '<span>上传者关闭了在其他网站上的播放,本站页面里放不了播放器,请到 YouTube 观看。</span>'
+                     f'<a class="res-link video-link" href="{l["video"]}" target="_blank" rel="noopener">▶ 在 YouTube 观看 ↗</a>'
+                     '</div><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>')
         # 中文讲义(本站据官方讲义整理):source/content/lectures/<key>.md,有则渲染进讲次页面
         notes_path = CONTENT / "lectures" / f'{info["key"]}.md'
         notes_html = ""

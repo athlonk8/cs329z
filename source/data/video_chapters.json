@@ -3,6 +3,7 @@
  "videos": {
   "DGI4vucR71w": {
    "lecture": 1,
+   "embed": false,
    "chapters": [
     {
      "t": 0,
@@ -64,6 +65,7 @@
   },
   "Vr1NzH8bT44": {
    "lecture": 2,
+   "embed": false,
    "chapters": [
     {
      "t": 0,
@@ -125,6 +127,7 @@
   },
   "psLc-46GqY0": {
    "lecture": 3,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -186,6 +189,7 @@
   },
   "s0S38lz6O7M": {
    "lecture": 4,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -221,8 +225,43 @@
     }
    ]
   },
+  "q0Q-Hy8TTps": {
+   "lecture": 5,
+   "embed": true,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to agent engineering"
+    },
+    {
+     "t": 170,
+     "title": "Framework landscape and pillars"
+    },
+    {
+     "t": 482,
+     "title": "Deep dive into DSPy"
+    },
+    {
+     "t": 2540,
+     "title": "LangGraph workflows"
+    },
+    {
+     "t": 3336,
+     "title": "Open source agent harnesses"
+    },
+    {
+     "t": 3741,
+     "title": "Orchestration and telemetry"
+    },
+    {
+     "t": 4067,
+     "title": "Best practices and challenges"
+    }
+   ]
+  },
   "JC_pLC5EX_w": {
    "lecture": 6,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -282,8 +321,59 @@
     }
    ]
   },
+  "qh5tP6PBZ6U": {
+   "lecture": 7,
+   "embed": true,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction"
+    },
+    {
+     "t": 15,
+     "title": "Motivating agent memory"
+    },
+    {
+     "t": 113,
+     "title": "Types of agent memory"
+    },
+    {
+     "t": 406,
+     "title": "Parametric vs context memory"
+    },
+    {
+     "t": 1268,
+     "title": "Memory architecture patterns"
+    },
+    {
+     "t": 1856,
+     "title": "Learning from experience"
+    },
+    {
+     "t": 2480,
+     "title": "Tiered memory architectures"
+    },
+    {
+     "t": 3268,
+     "title": "Reflective consolidation"
+    },
+    {
+     "t": 3498,
+     "title": "Memory maintenance"
+    },
+    {
+     "t": 4024,
+     "title": "Evaluating agent memory"
+    },
+    {
+     "t": 4478,
+     "title": "Challenges and conclusions"
+    }
+   ]
+  },
   "TlX_ft_PQIM": {
    "lecture": 8,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -409,6 +499,7 @@
   },
   "e_m99aR7_3Q": {
    "lecture": 9,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -486,6 +577,7 @@
   },
   "7GW-9ug2nvw": {
    "lecture": 10,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -547,6 +639,7 @@
   },
   "HbgZFwWj4vY": {
    "lecture": 11,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -604,6 +697,7 @@
   },
   "y2cwbmOy12U": {
    "lecture": 12,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -665,6 +759,7 @@
   },
   "_iVIugwpiUI": {
    "lecture": 13,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -726,6 +821,7 @@
   },
   "aDHf1r6ZZRA": {
    "lecture": null,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -787,6 +883,7 @@
   },
   "J61-q-mk9y0": {
    "lecture": 15,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -848,6 +945,7 @@
   },
   "heiGKFgvJvk": {
    "lecture": null,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -909,6 +1007,7 @@
   },
   "svGRZtwuUs4": {
    "lecture": 17,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -970,6 +1069,7 @@
   },
   "kx6314HoVPI": {
    "lecture": 18,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -1023,6 +1123,7 @@
   },
   "qGPH0rxoBwE": {
    "lecture": 19,
+   "embed": true,
    "chapters": [
     {
      "t": 0,
@@ -1071,88 +1172,6 @@
     {
      "t": 3529,
      "title": "System optimization and closure"
-    }
-   ]
-  },
-  "q0Q-Hy8TTps": {
-   "lecture": 5,
-   "chapters": [
-    {
-     "t": 0,
-     "title": "Introduction to agent engineering"
-    },
-    {
-     "t": 170,
-     "title": "Framework landscape and pillars"
-    },
-    {
-     "t": 482,
-     "title": "Deep dive into DSPy"
-    },
-    {
-     "t": 2540,
-     "title": "LangGraph workflows"
-    },
-    {
-     "t": 3336,
-     "title": "Open source agent harnesses"
-    },
-    {
-     "t": 3741,
-     "title": "Orchestration and telemetry"
-    },
-    {
-     "t": 4067,
-     "title": "Best practices and challenges"
-    }
-   ]
-  },
-  "qh5tP6PBZ6U": {
-   "lecture": 7,
-   "chapters": [
-    {
-     "t": 0,
-     "title": "Introduction"
-    },
-    {
-     "t": 15,
-     "title": "Motivating agent memory"
-    },
-    {
-     "t": 113,
-     "title": "Types of agent memory"
-    },
-    {
-     "t": 406,
-     "title": "Parametric vs context memory"
-    },
-    {
-     "t": 1268,
-     "title": "Memory architecture patterns"
-    },
-    {
-     "t": 1856,
-     "title": "Learning from experience"
-    },
-    {
-     "t": 2480,
-     "title": "Tiered memory architectures"
-    },
-    {
-     "t": 3268,
-     "title": "Reflective consolidation"
-    },
-    {
-     "t": 3498,
-     "title": "Memory maintenance"
-    },
-    {
-     "t": 4024,
-     "title": "Evaluating agent memory"
-    },
-    {
-     "t": 4478,
-     "title": "Challenges and conclusions"
     }
    ]
   }

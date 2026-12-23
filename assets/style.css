@@ -508,6 +508,11 @@ body.zh-only .math-dual-en { display: none; }
 .video-embed { position: relative; padding-top: 56.25%; max-width: 760px; margin: 0 0 34px; }
 .video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; background: #000; box-shadow: 0 0 0 1px var(--line); }
 .video-embed .mt-sub { position: absolute; left: 0; right: 0; bottom: -24px; font-style: normal; }
+/* 不开放嵌入的录像(上传者关闭了嵌入播放,见 data/video_chapters.json 的 embed):不放播不了的播放器,放一张说明卡片;下面照常有章节列表 */
+.video-off { padding-top: 0; }
+.video-off-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 24px 28px; background: var(--card); border-radius: 12px; box-shadow: 0 0 0 1px var(--line); color: var(--ink-soft); font-size: 14.5px; line-height: 1.7; }
+.video-off-card b { color: var(--ink); font-size: 16px; }
+.video-off-card .video-link { margin-top: 4px; }
 /* 录像章节时间轴(讲次页,录像下面):每章是一个带时间参数的链接,点一下让内嵌的播放器跳过去(site.js);
    播放器没加载出来时照常在新标签页打开。播放到哪一章,哪一章左侧亮起竖条。
    宽屏两列按列排(先排满左列,时间顺着往下走),窄屏单列;--rows 是条数折半的行数,build.py 写在 <ol> 上 */

@@ -4,9 +4,11 @@
 课程团队把章节写在每个 YouTube 视频的简介里(「Chapters:」下面的「0:00 标题」若干行)。这些信息不登录也能读到:
 视频页面的内嵌数据(ytInitialData)里有完整简介。本脚本只读公开页面,不用任何账号或 Cookie。
 
+顺带记下每个录像有没有开放嵌入播放(YouTube 的公开 oEmbed 接口):上传者关闭了嵌入的录像,页面上不放播放器、改放说明卡片。
+
   python3 sync_videos.py              抓取课表里有录像的讲次,列出与现有 video_chapters.json 的差异(不写文件)
   python3 sync_videos.py --write      确认后重新生成 data/video_chapters.json
-  python3 sync_videos.py --local DIR  不联网,读取本地保存的录像页面(DIR/<视频 id>.html)
+  python3 sync_videos.py --local DIR  不联网,读取本地保存的录像页面(DIR/<视频 id>.html);嵌入状态沿用现有记录
   python3 sync_videos.py --write --only <视频 id>,<视频 id>   只重抓这几个录像,其余沿用 data/video_chapters.json 里的记录
 
 中文标题不在这里:手写在 data/video_chapters_zh.json(视频 id → 按顺序的中文标题),build.py 按位置配对;
@@ -44,6 +46,29 @@ def fetch(vid, tries=4):
                 raise SystemExit(f"抓不到视频 {vid}(已试 {tries} 次):{e}")
             print(f"  抓 {vid} 失败({e}),{3 * (attempt + 1)} 秒后重试…", file=sys.stderr)
             time.sleep(3 * (attempt + 1))
+
+
+def embeddable(vid, tries=2):
+    """上传者有没有开放嵌入播放。YouTube 的公开 oEmbed 接口:开放返回 200,关闭嵌入返回 401(查两次都 401 才算关闭);
+    其他情况(限流、断线、别的状态码)返回 None,调用方沿用上次的记录。"""
+    url = f"https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v={vid}&format=json"
+    for attempt in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return True
+        except urllib.error.HTTPError as e:
+            if e.code == 401 and attempt < tries - 1:
+                time.sleep(3)
+                continue
+            if e.code != 401:
+                print(f"  {vid} 的嵌入状态查不出(HTTP {e.code}),沿用上次的记录", file=sys.stderr)
+            return False if e.code == 401 else None
+        except (urllib.error.URLError, TimeoutError, OSError) as e:
+            if attempt == tries - 1:
+                print(f"  {vid} 的嵌入状态查不出({e}),沿用上次的记录", file=sys.stderr)
+                return None
+            time.sleep(3)
 
 
 def initial_data(page):
@@ -128,13 +153,21 @@ def main():
             continue
         if not local:
             time.sleep(1.5)
-        rec = {"lecture": l["no"], "chapters": [{"t": t, "title": s} for t, s in chapters]}
+        emb = None if local else embeddable(vid)
+        if emb is None:                                     # 查不出来,或离线模式:沿用上次的记录
+            emb = old.get(vid, {}).get("embed")
+        prev = old.get(vid) or {}
+        if not local and not chapters and prev.get("chapters"):     # 重试过了仍然没抓到章节,而原来有:多半是页面没给全,不拿空记录覆盖
+            chapters = [(c["t"], c["title"]) for c in prev["chapters"]]
+            print(f"  {where} {vid}:这次没抓到章节(原有 {len(chapters)} 章),沿用原记录;要重抓用 --only {vid}")
+        rec = {"lecture": l["no"], "embed": emb, "chapters": [{"t": t, "title": s} for t, s in chapters]}
         videos[vid] = rec
-        if old.get(vid) != rec:
+        if prev != rec:
             changed += 1
-            state = "新增" if vid not in old else "有变化"
-            before = len(old[vid]["chapters"]) if vid in old else 0
-            print(f"  {where} {vid}:{state},{len(chapters)} 章" + (f"(原 {before} 章)" if vid in old else "")
+            state = "新增" if not prev else ("只有嵌入状态变了" if prev.get("chapters") == rec["chapters"] else "有变化")
+            before = len(prev["chapters"]) if prev else 0
+            print(f"  {where} {vid}:{state},{len(chapters)} 章" + (f"(原 {before} 章)" if prev else "")
+                  + ("" if emb is None else (",不开放嵌入" if emb is False else ",开放嵌入"))
                   + ("" if chapters else "  ← 简介里没有章节"))
     print(f"{len(lectures)} 个录像,{len(videos)} 个抓到;与现有文件相比 {changed} 个有变化" + ("(--write 写入)" if changed and not write else ""))
     if write:

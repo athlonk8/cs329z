@@ -100,7 +100,7 @@ python3 check_translation.py         # 对照页中英数字一致性:英文块�
 2. 下载 PDF 放入仓库根目录 `slides/`(文件名与官网一致,如 `lectureNN.pdf`);若该讲在 `source/build.py` 的 `LECTURE_ZH` 里没有中文标题,补一行
 3. 新讲次还需要中文标题与中文简介:`source/build.py` 的 `LECTURE_ZH`(或 `VIDEO_ZH`),以及 `source/data/lecture_intro_zh.json`(官网英文简介的译文,讲次页面用)
 4. `python3 source/sync_official.py --write` 更新快照,重新构建并推送,线上自动部署;顺手跑一次 `python3 source/check_urls.py .`(在仓库根目录,检查已部署页面里的官网链接都还打得开)
-5. 新录像,或课程团队给录像补了章节:`python3 source/sync_videos.py` 列出章节的差异(只读公开的视频简介,不用登录),`--write` 写入 `source/data/video_chapters.json`;再到 `source/data/video_chapters_zh.json` 给该录像按顺序补上中文标题(条数对不上时,页面上先显示英文原标题),重新构建
+5. 新录像,或课程团队给录像补了章节:`python3 source/sync_videos.py` 列出章节的差异(只读公开的视频简介,不用登录),`--write` 写入 `source/data/video_chapters.json`;再到 `source/data/video_chapters_zh.json` 给该录像按顺序补上中文标题(条数对不上时,页面上先显示英文原标题),重新构建。`sync_videos.py` 同时会查每个录像有没有开放嵌入(YouTube 的公开接口,记在 `embed` 字段):上传者关闭了嵌入的录像,页面自动改为说明卡片、不放播放器
 
 ## 其他
 
