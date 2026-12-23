@@ -504,9 +504,20 @@ body.zh-only .math-dual-en { display: none; }
 /* ---------- 首页课程讲次(置顶) / 讲次页面的视频、讲义与实验 ---------- */
 .lecture-overview { padding-top: 30px; padding-bottom: 6px; }
 .lecture-overview .sec-title { margin-top: 0; }
-.video-embed { position: relative; padding-top: 56.25%; max-width: 760px; margin: 0 0 22px; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--line); }
-.video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+/* 圆角和描边画在 iframe 上,外框不裁切:原来外框 overflow: hidden,把定位在框外的说明行也裁没了 */
+.video-embed { position: relative; padding-top: 56.25%; max-width: 760px; margin: 0 0 34px; }
+.video-embed iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: 12px; background: #000; box-shadow: 0 0 0 1px var(--line); }
 .video-embed .mt-sub { position: absolute; left: 0; right: 0; bottom: -24px; font-style: normal; }
+/* 录像章节时间轴(讲次页,录像下面):每章是一个带时间参数的链接,点一下让内嵌的播放器跳过去(site.js);
+   播放器没加载出来时照常在新标签页打开。播放到哪一章,哪一章左侧亮起竖条。
+   宽屏两列按列排(先排满左列,时间顺着往下走),窄屏单列;--rows 是条数折半的行数,build.py 写在 <ol> 上 */
+.vc-note { margin: 2px 0 10px; padding: 9px 14px; border-left: 3px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink-soft); font-size: 14px; line-height: 1.6; }
+.vc-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; gap: 2px 14px; }
+@media (max-width: 759px) { .vc-list { grid-template-columns: 1fr; grid-template-rows: none; grid-auto-flow: row; } }
+.vc-item { display: flex; align-items: baseline; gap: 10px; padding: 5px 10px 5px 12px; border-left: 3px solid transparent; border-radius: 8px; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.vc-item:hover { background: var(--card); border-left-color: var(--line); text-decoration: none; }
+.vc-time { flex: none; min-width: 7ch; font-family: var(--mono); font-variant-numeric: tabular-nums; font-size: 12.5px; font-weight: 600; color: var(--cardinal); }   /* 7ch:放得下 1:01:05,同一行的标题对齐 */
+.vc-item.vc-active { background: var(--card); border-left-color: var(--cardinal); font-weight: 600; }
 /* ---------- 本站绘制的示意图:讲义 / 实验说明里 ::: diagram 块内嵌的 SVG ---------- */
 .diagram { margin: 22px 0 26px; padding: 16px 18px 13px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
 .diagram-frame { overflow-x: auto; cursor: zoom-in; }   /* 窄屏上图不缩小到看不清:框内横向滚动,或点一下放大到全屏 */

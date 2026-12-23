@@ -1,0 +1,1160 @@
+{
+ "synced": "2026-12-23",
+ "videos": {
+  "DGI4vucR71w": {
+   "lecture": 1,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Welcome & instructor introductions"
+    },
+    {
+     "t": 78,
+     "title": "Course overview & logistics"
+    },
+    {
+     "t": 460,
+     "title": "A short history of AI agents"
+    },
+    {
+     "t": 840,
+     "title": "ReAct, BabyAGI & AutoGPT: the agent boom"
+    },
+    {
+     "t": 1146,
+     "title": "Q&A: Will model capabilities saturate?"
+    },
+    {
+     "t": 1325,
+     "title": "Anatomy of an LLM agent"
+    },
+    {
+     "t": 1699,
+     "title": "Planning & reasoning: CoT, ReAct, Reflexion"
+    },
+    {
+     "t": 2212,
+     "title": "Q&A: ReAct vs. chain of thought"
+    },
+    {
+     "t": 2439,
+     "title": "Multi-agent debate & orchestration"
+    },
+    {
+     "t": 2592,
+     "title": "Agent memory: episodic, semantic, procedural"
+    },
+    {
+     "t": 2790,
+     "title": "Tool use: Toolformer & Gorilla"
+    },
+    {
+     "t": 3211,
+     "title": "Compound AI systems: workflows vs. agents"
+    },
+    {
+     "t": 3521,
+     "title": "Tool calls & Model Context Protocol (MCP)"
+    },
+    {
+     "t": 3665,
+     "title": "Key challenges: reliability, safety & privacy"
+    }
+   ]
+  },
+  "Vr1NzH8bT44": {
+   "lecture": 2,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction: the LLM stack"
+    },
+    {
+     "t": 237,
+     "title": "What is a language model?"
+    },
+    {
+     "t": 466,
+     "title": "Sampling: greedy, top-p, top-k & temperature"
+    },
+    {
+     "t": 963,
+     "title": "Transformer architecture & self-attention"
+    },
+    {
+     "t": 1707,
+     "title": "Attention vs. recurrence & linear attention"
+    },
+    {
+     "t": 2161,
+     "title": "Pretraining & mid-training"
+    },
+    {
+     "t": 2661,
+     "title": "Post-training: SFT, RLHF & RLVR"
+    },
+    {
+     "t": 2853,
+     "title": "Training LLMs for coding agents"
+    },
+    {
+     "t": 2951,
+     "title": "Q&A: long-horizon data"
+    },
+    {
+     "t": 3150,
+     "title": "Inference: prefill, decode & KV cache"
+    },
+    {
+     "t": 3596,
+     "title": "Reasoning models & test-time scaling"
+    },
+    {
+     "t": 3898,
+     "title": "Structured outputs & constrained decoding"
+    },
+    {
+     "t": 4212,
+     "title": "Context engineering & context rot"
+    },
+    {
+     "t": 4563,
+     "title": "Recursive language models"
+    }
+   ]
+  },
+  "psLc-46GqY0": {
+   "lecture": 3,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction & course project guidelines"
+    },
+    {
+     "t": 353,
+     "title": "Why RAG? Grounding answers in evidence"
+    },
+    {
+     "t": 535,
+     "title": "From retriever-reader QA to RAG"
+    },
+    {
+     "t": 1222,
+     "title": "Q&A: do frontier models still need RAG?"
+    },
+    {
+     "t": 1408,
+     "title": "Indexing: embeddings & chunking strategies"
+    },
+    {
+     "t": 1765,
+     "title": "Contextual retrieval & late chunking"
+    },
+    {
+     "t": 2187,
+     "title": "Hierarchical & graph RAG: RAPTOR, GraphRAG"
+    },
+    {
+     "t": 2425,
+     "title": "Q&A: GraphRAG & compounding errors"
+    },
+    {
+     "t": 2714,
+     "title": "Vector search: ANN & HNSW"
+    },
+    {
+     "t": 2922,
+     "title": "BM25 vs. dense retrieval (DPR)"
+    },
+    {
+     "t": 3342,
+     "title": "Retrieval metrics & hybrid search"
+    },
+    {
+     "t": 3754,
+     "title": "Bi-encoders, cross-encoders & ColBERT"
+    },
+    {
+     "t": 4098,
+     "title": "Agentic RAG: Self-RAG, CRAG, Search-R1"
+    },
+    {
+     "t": 4469,
+     "title": "RAG failure modes"
+    }
+   ]
+  },
+  "s0S38lz6O7M": {
+   "lecture": 4,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Reviewing RAG and its issues"
+    },
+    {
+     "t": 875,
+     "title": "The necessity of tools"
+    },
+    {
+     "t": 1254,
+     "title": "What are tools and tool usage"
+    },
+    {
+     "t": 1852,
+     "title": "Training LLMs to use tools"
+    },
+    {
+     "t": 2942,
+     "title": "Scaling to many tools"
+    },
+    {
+     "t": 3368,
+     "title": "Tool hallucination and Gorilla"
+    },
+    {
+     "t": 3864,
+     "title": "Standardizing tool interfaces"
+    },
+    {
+     "t": 4524,
+     "title": "Tool use evaluation"
+    }
+   ]
+  },
+  "JC_pLC5EX_w": {
+   "lecture": 6,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction: design patterns for agents"
+    },
+    {
+     "t": 209,
+     "title": "Review: workflows vs. agents"
+    },
+    {
+     "t": 405,
+     "title": "Anthropic's 5 workflow patterns"
+    },
+    {
+     "t": 894,
+     "title": "Composing patterns: STORM case study"
+    },
+    {
+     "t": 1537,
+     "title": "Archon: automated workflow search"
+    },
+    {
+     "t": 2020,
+     "title": "Agent patterns: ReAct"
+    },
+    {
+     "t": 2261,
+     "title": "Reflexion, CRITIC & limits of self-correction"
+    },
+    {
+     "t": 2725,
+     "title": "CodeAct: code as actions"
+    },
+    {
+     "t": 2949,
+     "title": "Plan-then-execute: ReWOO & LLMCompiler"
+    },
+    {
+     "t": 3343,
+     "title": "Context engineering principles"
+    },
+    {
+     "t": 3549,
+     "title": "Event logs & memory offloading"
+    },
+    {
+     "t": 3800,
+     "title": "Compaction vs. observation masking"
+    },
+    {
+     "t": 4050,
+     "title": "Context isolation: subagents & skills"
+    },
+    {
+     "t": 4325,
+     "title": "Pi harness case study & Q&A"
+    }
+   ]
+  },
+  "TlX_ft_PQIM": {
+   "lecture": 8,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to multi-agent systems"
+    },
+    {
+     "t": 164,
+     "title": "Lecture objectives and overview"
+    },
+    {
+     "t": 236,
+     "title": "Single vs. multi-agent systems"
+    },
+    {
+     "t": 301,
+     "title": "Benefits and definition of MAS"
+    },
+    {
+     "t": 430,
+     "title": "Q&A on agentic design"
+    },
+    {
+     "t": 540,
+     "title": "Drawbacks and performance analysis"
+    },
+    {
+     "t": 706,
+     "title": "Guidelines for system design"
+    },
+    {
+     "t": 844,
+     "title": "Q&A on cost and model logic"
+    },
+    {
+     "t": 1001,
+     "title": "Comparison summary"
+    },
+    {
+     "t": 1014,
+     "title": "Orchestration patterns"
+    },
+    {
+     "t": 1118,
+     "title": "Orchestration architecture details"
+    },
+    {
+     "t": 1256,
+     "title": "Comparison of orchestration models"
+    },
+    {
+     "t": 1355,
+     "title": "Task-specific performance"
+    },
+    {
+     "t": 1494,
+     "title": "Dynamic architectures"
+    },
+    {
+     "t": 1743,
+     "title": "Orchestration wrap-up and Q&A"
+    },
+    {
+     "t": 1865,
+     "title": "Communication patterns"
+    },
+    {
+     "t": 2102,
+     "title": "Emergent communication and Q&A"
+    },
+    {
+     "t": 2228,
+     "title": "Communication channels"
+    },
+    {
+     "t": 2385,
+     "title": "Message boards"
+    },
+    {
+     "t": 2562,
+     "title": "Hacking and social agents"
+    },
+    {
+     "t": 2763,
+     "title": "Agent-to-agent protocol"
+    },
+    {
+     "t": 3133,
+     "title": "Coordination infrastructure"
+    },
+    {
+     "t": 3374,
+     "title": "Task ledger examples"
+    },
+    {
+     "t": 3518,
+     "title": "Coordination patterns"
+    },
+    {
+     "t": 3622,
+     "title": "Memory architectures"
+    },
+    {
+     "t": 3912,
+     "title": "Coordination pattern deep dive"
+    },
+    {
+     "t": 4040,
+     "title": "Failure modes taxonomy"
+    },
+    {
+     "t": 4160,
+     "title": "Curse of coordination"
+    },
+    {
+     "t": 4365,
+     "title": "Behavioral challenges"
+    },
+    {
+     "t": 4667,
+     "title": "Concluding case study and wrap-up"
+    }
+   ]
+  },
+  "e_m99aR7_3Q": {
+   "lecture": 9,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to optimization"
+    },
+    {
+     "t": 272,
+     "title": "Conditions for optimization"
+    },
+    {
+     "t": 447,
+     "title": "When to optimize AI systems"
+    },
+    {
+     "t": 622,
+     "title": "Few-shot prompt optimization"
+    },
+    {
+     "t": 840,
+     "title": "Metrics for prompt optimization"
+    },
+    {
+     "t": 1028,
+     "title": "Bootstrap reasoning techniques"
+    },
+    {
+     "t": 1263,
+     "title": "Reflective optimization methods"
+    },
+    {
+     "t": 1550,
+     "title": "MIPROv2 and Bayesian search"
+    },
+    {
+     "t": 2144,
+     "title": "Feedback gradients and TextGrad"
+    },
+    {
+     "t": 2282,
+     "title": "Genetic Pareto optimization"
+    },
+    {
+     "t": 2420,
+     "title": "Genetic prompt evolution details"
+    },
+    {
+     "t": 2781,
+     "title": "Privacy and GEPA results"
+    },
+    {
+     "t": 3033,
+     "title": "Supervised fine-tuning for agents"
+    },
+    {
+     "t": 3375,
+     "title": "FireAct and agent fine-tuning"
+    },
+    {
+     "t": 3495,
+     "title": "Reinforcement learning for agents"
+    },
+    {
+     "t": 3670,
+     "title": "DeepSeek and GRPO mechanics"
+    },
+    {
+     "t": 4176,
+     "title": "On-policy distillation"
+    },
+    {
+     "t": 4543,
+     "title": "Agent self-improvement and wrap-up"
+    }
+   ]
+  },
+  "7GW-9ug2nvw": {
+   "lecture": 10,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to Terminal Bench"
+    },
+    {
+     "t": 48,
+     "title": "Evolution of software engineering"
+    },
+    {
+     "t": 346,
+     "title": "The shift to inductive development"
+    },
+    {
+     "t": 642,
+     "title": "The role of evaluation"
+    },
+    {
+     "t": 1001,
+     "title": "Terminal Bench overview"
+    },
+    {
+     "t": 1241,
+     "title": "Origins of Terminal Bench"
+    },
+    {
+     "t": 1478,
+     "title": "Harbor evaluation framework"
+    },
+    {
+     "t": 1777,
+     "title": "Designing agent tasks"
+    },
+    {
+     "t": 2224,
+     "title": "Verifiers and reward mechanisms"
+    },
+    {
+     "t": 2612,
+     "title": "Evaluation infrastructure"
+    },
+    {
+     "t": 2831,
+     "title": "Task maintenance and QA"
+    },
+    {
+     "t": 3075,
+     "title": "Versioning and reporting"
+    },
+    {
+     "t": 3335,
+     "title": "Offline vs online evaluation"
+    },
+    {
+     "t": 3443,
+     "title": "Q&A and discussion"
+    }
+   ]
+  },
+  "HbgZFwWj4vY": {
+   "lecture": 11,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction & roadmap"
+    },
+    {
+     "t": 268,
+     "title": "Why data matters: labs & data vendors"
+    },
+    {
+     "t": 424,
+     "title": "Recap: pretraining, SFT & RL data"
+    },
+    {
+     "t": 539,
+     "title": "Why agents need environments"
+    },
+    {
+     "t": 885,
+     "title": "Trajectories vs. environments"
+    },
+    {
+     "t": 1117,
+     "title": "Verification: tests, rubrics, preferences"
+    },
+    {
+     "t": 1527,
+     "title": "Five data strategies & human demonstrations"
+    },
+    {
+     "t": 2240,
+     "title": "Mining the web: SWE-bench, tutorials, video"
+    },
+    {
+     "t": 3273,
+     "title": "Synthesizing trajectories with LLMs"
+    },
+    {
+     "t": 3898,
+     "title": "Synthesizing tasks: SWE-smith & R2E-Gym"
+    },
+    {
+     "t": 4350,
+     "title": "Simulated users & LLM-as-environment"
+    },
+    {
+     "t": 4548,
+     "title": "Pitfalls: reward hacking & overfitting"
+    },
+    {
+     "t": 5034,
+     "title": "Summary"
+    }
+   ]
+  },
+  "y2cwbmOy12U": {
+   "lecture": 12,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction & recap"
+    },
+    {
+     "t": 330,
+     "title": "Millions of trajectories: which to keep?"
+    },
+    {
+     "t": 493,
+     "title": "The funnel: valid, learnable, selected"
+    },
+    {
+     "t": 873,
+     "title": "How SWE-bench Verified was built"
+    },
+    {
+     "t": 1313,
+     "title": "Automating quality checks: APIGen"
+    },
+    {
+     "t": 1507,
+     "title": "Filtering coding tasks: flaky tests & leakage"
+    },
+    {
+     "t": 1840,
+     "title": "Learnable tasks: RL signal & curricula"
+    },
+    {
+     "t": 2357,
+     "title": "Self-evolving curricula: WebRL"
+    },
+    {
+     "t": 2522,
+     "title": "Q&A: filtering & contamination"
+    },
+    {
+     "t": 2959,
+     "title": "Selecting SFT trajectories"
+    },
+    {
+     "t": 3449,
+     "title": "Masking low-quality actions"
+    },
+    {
+     "t": 3688,
+     "title": "Learning from failed trajectories"
+    },
+    {
+     "t": 3979,
+     "title": "More data vs. better data"
+    },
+    {
+     "t": 4374,
+     "title": "Summary & what's next: evaluation"
+    }
+   ]
+  },
+  "_iVIugwpiUI": {
+   "lecture": 13,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction: Measuring Agent Progress"
+    },
+    {
+     "t": 159,
+     "title": "From Next-Token Prediction to NLP Benchmarks"
+    },
+    {
+     "t": 657,
+     "title": "Exam Benchmarks: MMLU to Humanity's Last Exam"
+    },
+    {
+     "t": 1012,
+     "title": "Chat and Safety Benchmarks: Chatbot Arena"
+    },
+    {
+     "t": 1553,
+     "title": "Q&A: Responding to Poor Benchmark Results"
+    },
+    {
+     "t": 1645,
+     "title": "Why Benchmarks Matter and Benchmark Overfitting"
+    },
+    {
+     "t": 1875,
+     "title": "Q&A: How Models Overfit to Benchmarks"
+    },
+    {
+     "t": 2021,
+     "title": "Agent Benchmarks: Task Formulation and Protocol"
+    },
+    {
+     "t": 2373,
+     "title": "Designing Tasks, Environments, and Verification"
+    },
+    {
+     "t": 2733,
+     "title": "Q&A: Harnesses, Scaffolds, and Reward Hacking"
+    },
+    {
+     "t": 2969,
+     "title": "Evaluation Protocol: Attempts, Stopping, Budgets"
+    },
+    {
+     "t": 3110,
+     "title": "Case Studies: Text Games, Web Agents, τ-bench"
+    },
+    {
+     "t": 3754,
+     "title": "Case Studies: Terminal-Bench, OSWorld, CodeClash"
+    },
+    {
+     "t": 4242,
+     "title": "Properties of a Good Agent Benchmark"
+    }
+   ]
+  },
+  "aDHf1r6ZZRA": {
+   "lecture": null,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction"
+    },
+    {
+     "t": 24,
+     "title": "Error Analysis, Evals, and Rapid Prototyping"
+    },
+    {
+     "t": 292,
+     "title": "Where Agents Fail: Harnesses and Sandboxing"
+    },
+    {
+     "t": 536,
+     "title": "Is Building Agents an Elegant Process?"
+    },
+    {
+     "t": 861,
+     "title": "Human Advantage: Verifiable vs. Judgment Tasks"
+    },
+    {
+     "t": 1228,
+     "title": "AI Chatbots, Learning, and Judgment"
+    },
+    {
+     "t": 1714,
+     "title": "Should Engineers Still Write and Review Code?"
+    },
+    {
+     "t": 2489,
+     "title": "Concise Code and Token Incentives"
+    },
+    {
+     "t": 2616,
+     "title": "Academic Research vs. Frontier Lab Resources"
+    },
+    {
+     "t": 2849,
+     "title": "Audience Q&A: Open-Weight Models and Regulation"
+    },
+    {
+     "t": 2980,
+     "title": "Audience Q&A: AI Knowledge Gaps in the Workforce"
+    },
+    {
+     "t": 3463,
+     "title": "Audience Q&A: AI Anxiety and Advice for Scientists"
+    },
+    {
+     "t": 3676,
+     "title": "Audience Q&A: Will Humans Stop Writing Code?"
+    },
+    {
+     "t": 4067,
+     "title": "Audience Q&A: AI in Education"
+    }
+   ]
+  },
+  "J61-q-mk9y0": {
+   "lecture": 15,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction and lecture overview"
+    },
+    {
+     "t": 250,
+     "title": "Why verification quality matters"
+    },
+    {
+     "t": 664,
+     "title": "Run-to-run variance and choosing a metric"
+    },
+    {
+     "t": 902,
+     "title": "Three grader types and unit-test graders"
+    },
+    {
+     "t": 1435,
+     "title": "Human graders: flexibility vs. cost"
+    },
+    {
+     "t": 1669,
+     "title": "LLM-as-a-judge: rubric vs. pairwise setups"
+    },
+    {
+     "t": 1847,
+     "title": "LLM judges replacing BLEU and ROUGE (G-Eval)"
+    },
+    {
+     "t": 2526,
+     "title": "Learning judges from human preferences"
+    },
+    {
+     "t": 2606,
+     "title": "Q&A: What counts as \"unnatural\" text?"
+    },
+    {
+     "t": 2716,
+     "title": "Reward models, RLHF, and InstructGPT"
+    },
+    {
+     "t": 3178,
+     "title": "MT-Bench, Chatbot Arena, and Prometheus"
+    },
+    {
+     "t": 3616,
+     "title": "Agent-as-a-judge for agent trajectories"
+    },
+    {
+     "t": 4250,
+     "title": "Validating judges: position and length bias"
+    },
+    {
+     "t": 4539,
+     "title": "pass@k vs. pass^k for multiple rollouts"
+    }
+   ]
+  },
+  "heiGKFgvJvk": {
+   "lecture": null,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction and session format"
+    },
+    {
+     "t": 85,
+     "title": "Guest introductions: Carlos Jimenez, Alex Wettig"
+    },
+    {
+     "t": 152,
+     "title": "Coding and long-context evaluation in 2023"
+    },
+    {
+     "t": 336,
+     "title": "Why GitHub issues and pull requests"
+    },
+    {
+     "t": 490,
+     "title": "Memorization concerns and the 2% baseline"
+    },
+    {
+     "t": 935,
+     "title": "Building SWE-bench environments by hand"
+    },
+    {
+     "t": 1494,
+     "title": "Sourcing verification from real pull requests"
+    },
+    {
+     "t": 1814,
+     "title": "How SWE-bench was adopted after release"
+    },
+    {
+     "t": 2266,
+     "title": "From benchmark to harness: SWE-agent"
+    },
+    {
+     "t": 2669,
+     "title": "Research habits and collaboration"
+    },
+    {
+     "t": 2876,
+     "title": "What is worth measuring next"
+    },
+    {
+     "t": 3232,
+     "title": "Audience Q&A: Building evals with coding agents"
+    },
+    {
+     "t": 3985,
+     "title": "Audience Q&A: Validating evaluation metrics"
+    },
+    {
+     "t": 4329,
+     "title": "Audience Q&A: Open research questions for 2026"
+    }
+   ]
+  },
+  "svGRZtwuUs4": {
+   "lecture": 17,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction: Safety Risks for AI Agents"
+    },
+    {
+     "t": 87,
+     "title": "Case Studies: Agent Accidents vs. Attacks"
+    },
+    {
+     "t": 493,
+     "title": "Why Agents Change the Risk Picture"
+    },
+    {
+     "t": 666,
+     "title": "Threat Modeling and the STRIDE Checklist"
+    },
+    {
+     "t": 868,
+     "title": "Q&A: Sandboxes, Reward Hacking, Message Boards"
+    },
+    {
+     "t": 1029,
+     "title": "Agent Accidents: Reward Hacking"
+    },
+    {
+     "t": 1431,
+     "title": "Wrong Actions: Overeager Agents, Privacy Leaks"
+    },
+    {
+     "t": 1848,
+     "title": "Wrong Context and Wrong Reports"
+    },
+    {
+     "t": 2398,
+     "title": "Prompt Injection and Indirect Injection"
+    },
+    {
+     "t": 3090,
+     "title": "Misuse and Misalignment in AI Agents"
+    },
+    {
+     "t": 3432,
+     "title": "Emergent Collusion Among Multiple Agents"
+    },
+    {
+     "t": 3922,
+     "title": "Defenses, Guard Models, and Adaptive Attacks"
+    },
+    {
+     "t": 4108,
+     "title": "Secure Design Patterns: Plan-Execute, Dual LLM"
+    },
+    {
+     "t": 4440,
+     "title": "Risk Discovery, Monitoring, and Open Problems"
+    }
+   ]
+  },
+  "kx6314HoVPI": {
+   "lecture": 18,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to coding agents"
+    },
+    {
+     "t": 143,
+     "title": "Defining coding agents"
+    },
+    {
+     "t": 444,
+     "title": "History of program synthesis"
+    },
+    {
+     "t": 822,
+     "title": "Neural methods in code generation"
+    },
+    {
+     "t": 1256,
+     "title": "Early evaluation in AI coding"
+    },
+    {
+     "t": 1673,
+     "title": "Interactive agent environments"
+    },
+    {
+     "t": 2190,
+     "title": "Real-world software challenges"
+    },
+    {
+     "t": 2455,
+     "title": "Harness design and interventions"
+    },
+    {
+     "t": 2842,
+     "title": "Improving agent performance"
+    },
+    {
+     "t": 3392,
+     "title": "Analyzing agent trajectories"
+    },
+    {
+     "t": 3620,
+     "title": "Modern agent systems and trends"
+    },
+    {
+     "t": 4433,
+     "title": "Future of coding evaluations"
+    }
+   ]
+  },
+  "qGPH0rxoBwE": {
+   "lecture": 19,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to agents"
+    },
+    {
+     "t": 98,
+     "title": "Proactive agent benefits"
+    },
+    {
+     "t": 326,
+     "title": "Historical context of agents"
+    },
+    {
+     "t": 561,
+     "title": "Designing proactive agents"
+    },
+    {
+     "t": 777,
+     "title": "Always-on agent architectures"
+    },
+    {
+     "t": 1082,
+     "title": "General user modeling"
+    },
+    {
+     "t": 1812,
+     "title": "Predicting user actions"
+    },
+    {
+     "t": 2347,
+     "title": "Evaluation of proactive agents"
+    },
+    {
+     "t": 2653,
+     "title": "Scoring and metrics"
+    },
+    {
+     "t": 3052,
+     "title": "Case study: Coco agent"
+    },
+    {
+     "t": 3239,
+     "title": "Privacy and ethics"
+    },
+    {
+     "t": 3529,
+     "title": "System optimization and closure"
+    }
+   ]
+  },
+  "q0Q-Hy8TTps": {
+   "lecture": 5,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction to agent engineering"
+    },
+    {
+     "t": 170,
+     "title": "Framework landscape and pillars"
+    },
+    {
+     "t": 482,
+     "title": "Deep dive into DSPy"
+    },
+    {
+     "t": 2540,
+     "title": "LangGraph workflows"
+    },
+    {
+     "t": 3336,
+     "title": "Open source agent harnesses"
+    },
+    {
+     "t": 3741,
+     "title": "Orchestration and telemetry"
+    },
+    {
+     "t": 4067,
+     "title": "Best practices and challenges"
+    }
+   ]
+  },
+  "qh5tP6PBZ6U": {
+   "lecture": 7,
+   "chapters": [
+    {
+     "t": 0,
+     "title": "Introduction"
+    },
+    {
+     "t": 15,
+     "title": "Motivating agent memory"
+    },
+    {
+     "t": 113,
+     "title": "Types of agent memory"
+    },
+    {
+     "t": 406,
+     "title": "Parametric vs context memory"
+    },
+    {
+     "t": 1268,
+     "title": "Memory architecture patterns"
+    },
+    {
+     "t": 1856,
+     "title": "Learning from experience"
+    },
+    {
+     "t": 2480,
+     "title": "Tiered memory architectures"
+    },
+    {
+     "t": 3268,
+     "title": "Reflective consolidation"
+    },
+    {
+     "t": 3498,
+     "title": "Memory maintenance"
+    },
+    {
+     "t": 4024,
+     "title": "Evaluating agent memory"
+    },
+    {
+     "t": 4478,
+     "title": "Challenges and conclusions"
+    }
+   ]
+  }
+ }
+}

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L4 工具调用与函数调用 · CS 329Z 中文学习站</title>
 <script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<link rel="stylesheet" href="../assets/style.css?v=1e75fe63">
+<link rel="stylesheet" href="../assets/style.css?v=eadcea45">
 
 </head>
 <body>
@@ -31,7 +31,8 @@
     <p class="lecture-title-en">Tool Use &amp; Function Calling</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture04.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture04.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/s0S38lz6O7M" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
-    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/s0S38lz6O7M" title="工具调用与函数调用 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/s0S38lz6O7M?enablejsapi=1" title="工具调用与函数调用 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
+    <section class="video-chapters" data-video="s0S38lz6O7M"><h2 class="lecture-h2">录像章节 <span class="lecture-count">8 章 · 取自视频简介,标题为本站翻译</span></h2><p class="vc-note" hidden>内嵌的播放器播不了这个视频(上传者限制了嵌入,或 YouTube 要求登录)。点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p><ol class="vc-list" style="--rows:4"><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=0" data-t="0" target="_blank" rel="noopener" title="Reviewing RAG and its issues"><span class="vc-time">0:00</span><span class="vc-title">回顾 RAG 及其问题</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=875" data-t="875" target="_blank" rel="noopener" title="The necessity of tools"><span class="vc-time">14:35</span><span class="vc-title">为什么需要工具</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=1254" data-t="1254" target="_blank" rel="noopener" title="What are tools and tool usage"><span class="vc-time">20:54</span><span class="vc-title">什么是工具与工具使用</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=1852" data-t="1852" target="_blank" rel="noopener" title="Training LLMs to use tools"><span class="vc-time">30:52</span><span class="vc-title">训练 LLM 使用工具</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=2942" data-t="2942" target="_blank" rel="noopener" title="Scaling to many tools"><span class="vc-time">49:02</span><span class="vc-title">扩展到大量工具</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=3368" data-t="3368" target="_blank" rel="noopener" title="Tool hallucination and Gorilla"><span class="vc-time">56:08</span><span class="vc-title">工具幻觉与 Gorilla</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=3864" data-t="3864" target="_blank" rel="noopener" title="Standardizing tool interfaces"><span class="vc-time">1:04:24</span><span class="vc-title">工具接口的标准化</span></a></li><li><a class="vc-item" href="https://youtu.be/s0S38lz6O7M?t=4524" data-t="4524" target="_blank" rel="noopener" title="Tool use evaluation"><span class="vc-time">1:15:24</span><span class="vc-title">工具使用的评测</span></a></li></ol></section>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么 LLM 需要工具、它们如何学会用工具:Toolformer,用 Gorilla 和 ToolLLM 扩展到数千个 API,从 REST 到函数调用再到 MCP 的标准接口,用 BFCL、ToolBench 和 τ-bench 评测工具使用,以及常见的失败模式。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why LLMs need tools and how they learn to use them: Toolformer, scaling to thousands of APIs with Gorilla and ToolLLM, standard interfaces from REST to function calling to MCP, evaluating tool use with BFCL, ToolBench, and τ-bench, and common failure modes.</p></details>
@@ -468,6 +469,6 @@
   </article>
   <nav class="pager"><a class="pager-prev" href="lectures/lecture03.html"><span>上一讲</span>L3 · 构建基石:检索增强生成 RAG</a><a class="pager-next" href="lectures/lecture05.html"><span>下一讲</span>L5 · 框架与编排</a></nav>
 </main>
-<script src="../assets/site.js?v=1e75fe63"></script>
+<script src="../assets/site.js?v=eadcea45"></script>
 </body>
 </html>

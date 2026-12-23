@@ -17,6 +17,8 @@ import datetime
 import json
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -85,10 +87,18 @@ def norm(url):
     return re.sub(r"^https?://(www\.)?", "", url.strip()).rstrip("/")
 
 
-def fetch(name):
+def fetch(name, tries=4):
+    """抓一个 json。raw.githubusercontent.com 时通时断(连接被重置、读到一半断开),失败了隔几秒再试。"""
     req = urllib.request.Request(RAW + name, headers={"User-Agent": "Mozilla/5.0", "Cache-Control": "no-cache"})
-    with urllib.request.urlopen(req, timeout=40) as r:
-        return json.load(r)
+    for attempt in range(tries):
+        try:
+            with urllib.request.urlopen(req, timeout=40) as r:
+                return json.load(r)
+        except (urllib.error.URLError, OSError, ValueError) as e:      # 连不上、被重置、内容不完整
+            if attempt == tries - 1:
+                raise SystemExit(f"抓不到 {RAW}{name}(已试 {tries} 次):{e}")
+            print(f"  抓 {name} 失败({e}),{3 * (attempt + 1)} 秒后重试…", file=sys.stderr)
+            time.sleep(3 * (attempt + 1))
 
 
 def normalize(schedule, deadlines):

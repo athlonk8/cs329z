@@ -457,6 +457,47 @@ def restore_math(html_out: str, math_store) -> str:
         html_out = html_out.replace(f"MATHPLACEHOLDER{i}ENDMATH", f'<{tag} class="{cls}">{esc}</{tag}>')
     return html_out.replace("DOLLARPLACEHOLDERENDDOLLAR", "&#36;")
 
+_VIDEO_CHAPTERS = None      # data/video_chapters.json(抓来的章节)与 video_chapters_zh.json(手写的中文标题),第一次用到时读入
+
+
+def _video_chapters_data():
+    """(抓来的章节, 手写的中文标题)"""
+    global _VIDEO_CHAPTERS
+    if _VIDEO_CHAPTERS is None:
+        def load(name):
+            p = ROOT / "data" / name
+            return json.loads(p.read_text(encoding="utf-8")).get("videos", {}) if p.exists() else {}
+        _VIDEO_CHAPTERS = load("video_chapters.json"), load("video_chapters_zh.json")
+    return _VIDEO_CHAPTERS
+
+
+def video_chapters_html(yt):
+    """录像下面的章节时间轴。章节取自视频简介(data/video_chapters.json,由 sync_videos.py 抓取),
+    中文标题手写在 data/video_chapters_zh.json,按位置配对;条数对不上的录像只显示英文原标题。
+
+    每一章都是带时间参数的 YouTube 链接:页面上内嵌的播放器可用时,site.js 拦下点击、让播放器跳到那一刻;
+    播放器没加载出来(比如网络不通)时照常在新标签页打开,所以不依赖 JavaScript 也能用。"""
+    en, zh = _video_chapters_data()
+    chapters = (en.get(yt) or {}).get("chapters") or []
+    if not chapters:
+        return ""
+    titles = zh.get(yt) or []
+    has_zh = len(titles) == len(chapters)
+    items = []
+    for i, c in enumerate(chapters):
+        t, h, m, s = c["t"], c["t"] // 3600, c["t"] % 3600 // 60, c["t"] % 60
+        clock = f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"                      # 写法与视频简介一致:1:18、1:01:05
+        items.append(f'<li><a class="vc-item" href="https://youtu.be/{yt}?t={t}" data-t="{t}" target="_blank" rel="noopener" '
+                     f'title="{html.escape(c["title"])}"><span class="vc-time">{clock}</span>'
+                     f'<span class="vc-title">{html.escape(titles[i] if has_zh else c["title"])}</span></a></li>')
+    note = f'{len(chapters)} 章 · 取自视频简介' + (",标题为本站翻译" if has_zh else "")
+    # --rows:宽屏分两列、按列排(先排满左列再排右列),行数由条数算出;窄屏单列按行排,用不到它
+    return (f'<section class="video-chapters" data-video="{yt}"><h2 class="lecture-h2">录像章节 '
+            f'<span class="lecture-count">{note}</span></h2>'
+            # 播放器报错时由 site.js 显示(比如上传者限制了嵌入的第 1、2 讲录像)
+            f'<p class="vc-note" hidden>内嵌的播放器播不了这个视频(上传者限制了嵌入,或 YouTube 要求登录)。点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p>'
+            f'<ol class="vc-list" style="--rows:{(len(chapters) + 1) // 2}">{"".join(items)}</ol></section>')
+
 # 本站绘制的示意图。图是单独的 SVG 文件,放在 diagrams/,由 make_diagrams.py 生成;讲义和实验说明里这样引用——
 #   ::: diagram <文件名>
 #   图注(行内 Markdown,可以带公式)
@@ -1109,6 +1150,8 @@ def main():
                  f";其中 {sum(1 for k in n_diag if k)} 讲的中文讲义配有本站绘制的示意图" if any(n_diag) else "")
     diag_about = (f"每讲另配 {k_diag} 张本站绘制的示意图" if k_diag else
                   "部分小节配有本站绘制的示意图" if any(n_diag) else "")
+    vc_about = ("(内嵌播放,下面列出取自视频简介的章节时间轴,点一章跳到对应时刻,标题为本站翻译)"
+                if any((v or {}).get("chapters") for v in _video_chapters_data()[0].values()) else "")   # 「关于本站」里对录像的一句话
     lecture_chips = ('<nav class="lecture-chips" aria-label="按讲次浏览"><span class="lc-label">按讲次浏览</span>'
                      + "".join(f'<a href="{info["href"]}">{html.escape(info["label"])}</a>' for info in lectures_info)
                      + "</nav>")
@@ -1209,7 +1252,7 @@ def main():
     <h2 class="sec-title">关于本站</h2>
     <div class="markdown-body">
       <p><b>这是什么</b>:一个围绕斯坦福 CS 329Z《Engineering AI Agents》的免费中文学习网站:课程阅读材料的中译,加上据官方讲义逐页整理的中文讲义和可直接运行的配套代码实验。课程是 AI 智能体工程方向最系统的研究生课之一——从 ReAct、RAG、MCP、记忆系统、多智能体,到数据工程、评测、安全与编程智能体,恰好是当前工业界最抢手的能力栈。</p>
-      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的官方讲义、录像、<strong>中文讲义</strong>(逐节标注讲义页码,带知识体系与自测题,{diag_about})与阅读清单;每讲配一个只用标准库的 <strong>Python 实验</strong>,不联网、不需要 API Key,几秒跑完{l2_text};论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
+      <p><b>怎么用</b>:按首页 12 个主题大类或「材料总目录」浏览;「课程讲义」表里点击讲次名进入<strong>讲次页面</strong>,一页看完该讲的官方讲义、录像{vc_about}、<strong>中文讲义</strong>(逐节标注讲义页码,带知识体系与自测题,{diag_about})与阅读清单;每讲配一个只用标准库的 <strong>Python 实验</strong>,不联网、不需要 API Key,几秒跑完{l2_text};论文页宽屏下自动<strong>英文原文/中文全译左右对照</strong>,点页面顶部按钮可只看中文;每页可跳转 PDF 原文核对;顶部搜索框先按标题 / 简介匹配,再搜索全部译文正文(全文索引按需加载)。</p>
       <p><b>怎么读论文</b>:先看「导读」了解文章在课程中的位置 → 中英对照精读正文 → 「要点速览」巩固。公式均已排版。</p>
       <p><b>关于译文质量</b>:译文由 AI 辅助完成,经抽查校对(每篇抽若干段与原文比对,并核对数字、专名与公式),<b>未逐段人工对读</b>,个别漏译或错译在所难免。遇到可疑之处,请以原文 PDF 为准,并欢迎提 Issue 指正。</p>
       <p><b>支持本项目</b>:全部译文与网站代码开源于 <a href="https://github.com/athlonk8/cs329z" target="_blank" rel="noopener">GitHub · athlonk8/cs329z</a>{star_text}。如果这个站帮你省下了啃英文论文的时间,<b>欢迎去点一个 ⭐ Star</b>——这是对几十万字翻译工作最好的肯定,也会让更多需要的人看到它。欢迎 Issue 提错译与建议。</p>
@@ -1344,7 +1387,8 @@ def main():
         if l["video"]:
             links.append(f'<a class="res-link video-link" href="{l["video"]}" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a>')
         yt = re.search(r"(?:youtu\.be/|youtube\.com/watch\?v=)([\w-]{11})", l["video"] or "")
-        embed = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}" '
+        chapters_html = video_chapters_html(yt.group(1)) if yt else ""     # 录像章节时间轴(紧跟在录像下面)
+        embed = (f'<div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/{yt.group(1)}?enablejsapi=1" '
                  f'title="{html.escape(info["title_zh"])} · 官方录像" loading="lazy" '
                  'allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" '
                  'allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>' if yt else "")
@@ -1417,6 +1461,7 @@ def main():
     {speakers_line}
     <div class="lecture-res">{links_html}</div>
     {embed}
+    {chapters_html}
     <h2 class="lecture-h2">本讲简介</h2>
     {desc}
     {orig_desc}

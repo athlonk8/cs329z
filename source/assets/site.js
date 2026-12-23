@@ -172,6 +172,70 @@
   });
 })();
 
+/* 录像章节时间轴(讲次页):点一章,让内嵌的播放器跳到那一刻;播放中标出当前章节。
+   播放器不可用时不拦点击——章节链接照常在新标签页打开 YouTube:没回话之前(没加载完,或网络不通),
+   以及播放器报错之后(视频禁止嵌入、YouTube 要求登录等),后者会显示页面里备好的一行说明。
+
+   与播放器互通消息,格式照 YouTube 官方 iframe API 的做法,不加载官方的脚本。实测(未登录、真实时间)的几条规矩:
+   - 每条消息都带同一个 id 与 channel:"widget",指令不带的话播放器直接无视;
+   - 握手(listening)在播放器加载完之前发会被丢掉,要重发,直到它回 initialDelivery / onReady;
+   - 进度(infoDelivery,带 currentTime)由播放器主动推:跳转、播放、暂停时都会推;getCurrentTime 查询没有回音,所以不靠它;
+   - 播放与跳转时出的错(onError)只推给订阅过的页面,所以一接上就先 addEventListener;加载时出的错(禁止嵌入)不订阅也会推。 */
+(function () {
+  var sec = document.querySelector(".video-chapters");
+  var frame = document.querySelector(".video-embed iframe");
+  if (!sec || !frame) return;
+  var items = [].slice.call(sec.querySelectorAll(".vc-item"));
+  var times = items.map(function (a) { return +a.getAttribute("data-t"); });
+  var wid = frame.id || "cs329z";
+  var live = false;                              // 播放器回话了才算可用
+  var failed = false;                            // 播放器报了错(播不了、要求登录):不再拦点击
+  function post(msg) { msg.id = wid; msg.channel = "widget"; frame.contentWindow.postMessage(JSON.stringify(msg), "*"); }
+  function mark(t) {                             // 当前时刻落在哪一章
+    var cur = -1;
+    times.forEach(function (x, i) { if (t >= x) cur = i; });
+    items.forEach(function (a, i) { a.classList.toggle("vc-active", i === cur); });
+  }
+  window.addEventListener("message", function (e) {
+    if (e.source !== frame.contentWindow || !/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    var msg;
+    try { msg = JSON.parse(e.data); } catch (err) { return; }
+    if (!msg || !msg.event || failed) return;
+    if (msg.event === "onError") {                 // 播不了:页面里备好一行说明,告诉读者点章节会去 YouTube
+      live = false; failed = true; mark(-1);
+      var note = sec.querySelector(".vc-note");
+      if (note) note.hidden = false;
+      return;
+    }
+    if (msg.event === "alreadyInitialized" || msg.event === "readyToListen") return;   // 这两种应答不代表能播
+    var was = live;
+    live = true;
+    if (!was) {                                   // 刚接上:订阅状态变化与报错
+      clearInterval(timer);
+      post({ event: "command", func: "addEventListener", args: ["onStateChange"] });
+      post({ event: "command", func: "addEventListener", args: ["onError"] });
+    }
+    if (msg.info && typeof msg.info.currentTime === "number") mark(msg.info.currentTime);
+  });
+  function listen() { post({ event: "listening" }); }   // 握手
+  frame.addEventListener("load", listen);
+  listen();
+  var timer = setInterval(function () {           // 播放器加载完之前发的握手会被丢掉:每秒再发一次,直到它回话(官方 API 是每 0.25 秒)
+    if (live || failed) clearInterval(timer);
+    else listen();
+  }, 1000);
+  items.forEach(function (a, i) {
+    a.addEventListener("click", function (e) {
+      if (!live) return;                        // 播放器不可用:照常打开链接
+      e.preventDefault();
+      post({ event: "command", func: "seekTo", args: [times[i], true] });
+      post({ event: "command", func: "playVideo", args: [] });
+      mark(times[i]);
+      frame.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+  });
+})();
+
 // 公式渲染:只渲染构建时标记好的公式(.math-inline / .math-display)。不在正文里全文找 $…$——
 // 那会把「$1.33 vs $0.67」这样的美元金额配成公式。公式范围由 build.py 的 MATH_INLINE / MATH_DISPLAY 判定。
 window.renderMarkedMath = function () {

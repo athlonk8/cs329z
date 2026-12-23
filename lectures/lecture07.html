@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>L7 智能体记忆架构 · CS 329Z 中文学习站</title>
 <script>(function(){try{var t=localStorage.getItem("cs329z-theme")||(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.setAttribute("data-theme",t);}catch(e){}})();</script>
-<link rel="stylesheet" href="../assets/style.css?v=1e75fe63">
+<link rel="stylesheet" href="../assets/style.css?v=eadcea45">
 
 </head>
 <body>
@@ -31,7 +31,8 @@
     <p class="lecture-title-en">Agent Memory Architectures</p>
     
     <div class="lecture-res"><a class="res-link slide-dl" href="../slides/lecture07.pdf" target="_blank" rel="noopener">📖 讲义 PDF(本站镜像)</a><a class="res-link" href="https://web.stanford.edu/class/cs329z/slides/lecture07.pdf" target="_blank" rel="noopener">官网原始链接 ↗</a><a class="res-link video-link" href="https://youtu.be/qh5tP6PBZ6U" target="_blank" rel="noopener">▶ 观看视频(YouTube)↗</a></div>
-    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/qh5tP6PBZ6U" title="智能体记忆架构 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
+    <div class="video-embed"><iframe src="https://www.youtube-nocookie.com/embed/qh5tP6PBZ6U?enablejsapi=1" title="智能体记忆架构 · 官方录像" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe><div class="mt-sub">官方录像(YouTube,国内访问需自备网络)</div></div>
+    <section class="video-chapters" data-video="qh5tP6PBZ6U"><h2 class="lecture-h2">录像章节 <span class="lecture-count">11 章 · 取自视频简介,标题为本站翻译</span></h2><p class="vc-note" hidden>内嵌的播放器播不了这个视频(上传者限制了嵌入,或 YouTube 要求登录)。点下面的章节,会在 YouTube 的新标签页打开并跳到对应时刻。</p><ol class="vc-list" style="--rows:6"><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=0" data-t="0" target="_blank" rel="noopener" title="Introduction"><span class="vc-time">0:00</span><span class="vc-title">导论</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=15" data-t="15" target="_blank" rel="noopener" title="Motivating agent memory"><span class="vc-time">0:15</span><span class="vc-title">为什么需要智能体记忆</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=113" data-t="113" target="_blank" rel="noopener" title="Types of agent memory"><span class="vc-time">1:53</span><span class="vc-title">智能体记忆的类型</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=406" data-t="406" target="_blank" rel="noopener" title="Parametric vs context memory"><span class="vc-time">6:46</span><span class="vc-title">参数记忆与上下文记忆</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=1268" data-t="1268" target="_blank" rel="noopener" title="Memory architecture patterns"><span class="vc-time">21:08</span><span class="vc-title">记忆架构模式</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=1856" data-t="1856" target="_blank" rel="noopener" title="Learning from experience"><span class="vc-time">30:56</span><span class="vc-title">从经验中学习</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=2480" data-t="2480" target="_blank" rel="noopener" title="Tiered memory architectures"><span class="vc-time">41:20</span><span class="vc-title">分层记忆架构</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=3268" data-t="3268" target="_blank" rel="noopener" title="Reflective consolidation"><span class="vc-time">54:28</span><span class="vc-title">反思式巩固</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=3498" data-t="3498" target="_blank" rel="noopener" title="Memory maintenance"><span class="vc-time">58:18</span><span class="vc-title">记忆维护</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=4024" data-t="4024" target="_blank" rel="noopener" title="Evaluating agent memory"><span class="vc-time">1:07:04</span><span class="vc-title">智能体记忆的评测</span></a></li><li><a class="vc-item" href="https://youtu.be/qh5tP6PBZ6U?t=4478" data-t="4478" target="_blank" rel="noopener" title="Challenges and conclusions"><span class="vc-time">1:14:38</span><span class="vc-title">挑战与总结</span></a></li></ol></section>
     <h2 class="lecture-h2">本讲简介</h2>
     <p class="lecture-desc">为什么智能体需要记忆,以及四种记忆类型(工作记忆、情景记忆、语义记忆、程序性记忆)。四种架构模式:技能库、MemGPT 式的分层结构、反思式整合、记忆维护。记忆基准,以及遗忘、隐私与过度个性化方面的开放问题。</p>
     <details class="orig-desc"><summary>官网英文简介</summary><p>Why agents need memory and the four types (working, episodic, semantic, procedural). Four architecture patterns: skill libraries, tiered hierarchies like MemGPT, reflective consolidation, and memory maintenance. Memory benchmarks and open problems in forgetting, privacy, and over-personalization.</p></details>
@@ -421,6 +422,6 @@
   </article>
   <nav class="pager"><a class="pager-prev" href="lectures/lecture06.html"><span>上一讲</span>L6 · 智能体设计模式与脚手架</a><a class="pager-next" href="lectures/lecture08.html"><span>下一讲</span>L8 · 多智能体系统</a></nav>
 </main>
-<script src="../assets/site.js?v=1e75fe63"></script>
+<script src="../assets/site.js?v=eadcea45"></script>
 </body>
 </html>
